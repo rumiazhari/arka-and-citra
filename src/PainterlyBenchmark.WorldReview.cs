@@ -27,7 +27,7 @@ public partial class PainterlyBenchmark
             FrameWalk();
             Adapt(0,true);
         }
-        if(frames<12)return;
+        if(frames<(RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3))return;
         using var frame=GetViewport().GetTexture().GetImage();
         var mode=firstPerson?"eye":"iso";
         string file=$"world-{pose.name}-{mode}.jpg";

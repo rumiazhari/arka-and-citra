@@ -100,7 +100,8 @@ public partial class PainterlyBenchmark
         ground.Name="LaneBase";
         Solid(world,new(0,-.1f,0),new(62,.2f,54));
         Boundary();
-        Ink();
+        // The outline pass samples the Forward+ normal buffer, unavailable on GL.
+        if(RenderingServer.GetCurrentRenderingMethod()=="forward_plus") Ink();
         Survey();
         foreach(var lot in lots) House(lot);
         Neighbourhood();
