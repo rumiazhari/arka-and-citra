@@ -1,31 +1,70 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, world_vertex_coords, cull_disabled;
-uniform vec4 pigment : source_color = vec4(0.6,0.57,0.47,1.0);
-uniform vec4 weathered : source_color = vec4(0.27,0.30,0.25,1.0);
-uniform float wear : hint_range(0.0,1.0) = 0.35;
-uniform float brush_scale = 3.0;
-uniform float roughness_value : hint_range(0.0,1.0) = 0.93;
+
+uniform vec4 pigment : source_color;
+uniform vec4 weathered : source_color;
+uniform float wear : hint_range(0.0, 1.0);
+uniform float brush_scale = 1.0;
+uniform float load_amount = 0.35;
+uniform float roughness_value = 0.91;
+uniform float glaze = 0.0;
 varying vec3 world_pos;
-float hash3(vec3 p){
- p=fract(p*0.1031); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z);
+varying vec3 world_normal;
+
+vec2 seed(vec2 cell) {
+    vec3 h = fract(cell.xyx * vec3(.1031, .11369, .13787));
+    h += dot(h, h.yzx + 19.19);
+    return fract((h.xx + h.yz) * h.zy);
 }
-float noise3(vec3 p){
- vec3 i=floor(p), f=fract(p); f=f*f*f*(f*(f*6.0-15.0)+10.0);
- return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z);
+
+float wash(vec2 p) {
+    vec2 i = floor(p);
+    vec2 t = smoothstep(vec2(0.), vec2(1.), fract(p));
+    return mix(mix(seed(i).x, seed(i+vec2(1,0)).x, t.x),
+               mix(seed(i+vec2(0,1)).x, seed(i+1.).x, t.x), t.y);
 }
-void vertex(){world_pos=VERTEX;}
-void fragment(){
- vec3 p=world_pos*brush_scale;
- vec3 warp=vec3(noise3(p*.68),noise3(p*.73+13.0),noise3(p*.59-8.0))-.5;
- vec3 q=p+warp*.9;
- float broad=noise3(q*.31)*.58+noise3(q*.91)*.29+noise3(q*2.4)*.13;
- float strokes=noise3(vec3(q.x*3.9+q.z*1.1,q.y*7.4,q.z*1.5));
- float flecks=noise3(q*9.0);
- float grain=noise3(q*22.0);
- float patch=smoothstep(.27,.76,broad*.70+strokes*.30);
- vec3 col=mix(pigment.rgb,weathered.rgb,patch*wear);
- col*=.78+strokes*.28+flecks*.10+grain*.07;
- ALBEDO=col*mix(vec3(1.0),COLOR.rgb,0.75); if(!FRONT_FACING){NORMAL=-NORMAL;}
- ROUGHNESS=roughness_value;
- SPECULAR=.13;
+
+// One tapered, split-bristle dab per staggered cell. Signed pigment
+// lets adjacent marks lift the ground or deposit a darker scumble.
+float dab(vec2 p) {
+    p.x += seed(vec2(floor(p.y), 7.)).y;
+    vec2 s = seed(floor(p));
+    vec2 q = fract(p) * 2. - 1.;
+    float v = q.y + (s.x-.5) * (.68*q.x + .32);
+    float tooth = seed(vec2(floor(v*6.), s.y)).x;
+    float cut = abs(v) + .28*q.x*q.x + .14*q.x + .19*tooth;
+    float mask = (1.-smoothstep(.45,.78,cut)) * (1.-smoothstep(.68,1.,abs(q.x)));
+    return mask * (s.y*2.-1.) * (.6+.6*tooth);
+}
+
+void vertex() {
+    world_pos = VERTEX;
+    world_normal = NORMAL;
+}
+
+void fragment() {
+    if (!FRONT_FACING) { NORMAL = -NORMAL; }
+    vec3 n = abs(world_normal);
+    bool flat_land = n.y > max(n.x,n.z);
+    vec2 p = flat_land ? world_pos.xz : (n.x > n.z ? world_pos.zy : world_pos.xy);
+    p *= brush_scale;
+    float pool = wash(p*.49);
+    vec2 sweep = p + vec2(.16*pool, .38*wash(p*.86+5.));
+    vec2 lay = vec2(sweep.x-.13*sweep.y, sweep.y+.13*sweep.x);
+    float broad = dab(lay*vec2(1.24,4.6));
+    float fine = dab(vec2(sweep.x+.44*sweep.y, sweep.y-.44*sweep.x)*vec2(2.8,10.));
+    float footprint = length(fwidth(p));
+    float stroke = broad*(1.-smoothstep(.06,.19,footprint))
+                 + .65*fine*(1.-smoothstep(.025,.083,footprint));
+    float damp = flat_land ? 0. : 1.-smoothstep(.0,.72,world_pos.y+.29*stroke);
+    float stain = smoothstep(.34,.79,pool+.24*stroke+.24*damp);
+    vec3 base = mix(pigment.rgb,weathered.rgb,wear*stain);
+    vec3 tint = mix(vec3(.79,.94,1.09),vec3(1.14,1.02,.83),smoothstep(.22,.76,pool+.32*stroke));
+    vec3 paint = base * mix(vec3(1.),tint,load_amount*1.8);
+    paint *= 1.+load_amount*(stroke+.54*(pool-.5));
+    paint *= mix(vec3(1.), COLOR.rgb, .75);
+    float sky = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+    ALBEDO = paint + glaze*vec3(.32,.48,.53)*(.08+sky);
+    ROUGHNESS = clamp(roughness_value-.12*stain+.09*stroke,.19,1.);
+    SPECULAR = .14+.31*glaze;
 }

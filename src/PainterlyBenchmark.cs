@@ -34,30 +34,7 @@ public partial class PainterlyBenchmark : Node3D
         BuildUI(); if(detail){camera.Size=10.6f;camera.Position+=new Vector3(0,0,-2.2f);camera.LookAt(new Vector3(0,0,-1.95f));}
         if(smoke) RunChecks();
     }
-    private void SetLighting()
-    {
-        var env = new Godot.Environment { BackgroundMode=Godot.Environment.BGMode.Color, BackgroundColor=new Color("#46534d"),
-            AmbientLightSource=Godot.Environment.AmbientSource.Color, AmbientLightColor=new Color("#c6d0c5"), AmbientLightEnergy=0.59f,
-            TonemapMode=Godot.Environment.ToneMapper.Filmic, SsaoEnabled=true, SsaoRadius=1.3f, SsaoIntensity=1.5f,
-            SsilEnabled=true, SsilIntensity=0.45f, AdjustmentEnabled=true, AdjustmentSaturation=0.82f };
-        AddChild(new WorldEnvironment { Environment=env });
-        var sun = new DirectionalLight3D { RotationDegrees=new Vector3(-52,-37,0), LightColor=new Color("#e5d9bd"), LightEnergy=0.65f, ShadowEnabled=true, ShadowBlur=5.0f };
-        AddChild(sun);
-        camera = new Camera3D { Name="OrthographicCamera", Projection=Camera3D.ProjectionType.Orthogonal, Size=16.3f, Position=new Vector3(15.6f,31.8f,16.4f), Current=true, Far=100 };
-        AddChild(camera); camera.LookAt(new Vector3(0,0,0.25f));
-    }
     private float R(float a,float b) => a+(b-a)*(float)rng.NextDouble();
-    private ShaderMaterial Mat(string color, float wear=.48f)
-    {
-        string key=color+":"+wear;
-        if(materials.TryGetValue(key,out var m))return m;
-        var pigment=new Color(color);
-        m=new ShaderMaterial { Shader=shader };
-        m.SetShaderParameter("pigment",pigment);
-        m.SetShaderParameter("weathered",pigment.Lerp(new Color("#4a5141"),.65f));
-        m.SetShaderParameter("wear",wear);
-        materials.Add(key,m); return m;
-    }
     private MeshInstance3D Mesh(Mesh mesh,Vector3 pos,string color,Node3D? parent=null,float wear=.48f)
     {
         var n=new MeshInstance3D { Mesh=mesh, Position=pos, MaterialOverride=Mat(color,wear) };
