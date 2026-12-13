@@ -63,6 +63,7 @@ public partial class PainterlyBenchmark
         ResidentAt(5,new(8.42f,0,10.32f),.34f);
         FrameWalk();
         if(shot>=0)Compose();
+        StartMeter(args);
     }
 
     private void KampungInput(InputEvent ev)
@@ -208,6 +209,7 @@ public partial class PainterlyBenchmark
     private void KampungFrame()
     {
         if(shot<0)return;
+        if(passes.Length>0){MeterFrame();return;}
         if(++frames==12) sampleStart=Time.GetTicksUsec();
         if(frames<72)return;
         GD.Print($"P04_MS {views[shot]} {(Time.GetTicksUsec()-sampleStart)/60000.0:F2}");
