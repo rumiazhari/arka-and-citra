@@ -118,7 +118,6 @@ public partial class PainterlyBenchmark
         Cylinder(new(.29f,1.98f,.66f),.021f,3.96f,"#786859",guard.Root);
         Hanging(guard.Root,new(.29f,3.92f,.66f),true);
         Explore(args);
-        foreach(var m in materials.Values)if(m.Shader==shader)movingMaterials.Add(m);
         WaterCan(world,new(9.36f,0,-.77f),true);
         WaterCan(world,new(8.96f,0,-.68f),false);
         WaterCan(world,new(-3.2f,0,.09f),false);

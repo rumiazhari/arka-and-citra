@@ -15,7 +15,9 @@ public partial class PainterlyBenchmark
         public int Triangles {get;private set;}
         public Sculpt(){st.Begin(Godot.Mesh.PrimitiveType.Triangles);}
         public Func<Vector3,float>? Flex;
+        public bool Animated {get;private set;}
         private void Vertex(Vector3 point,Color color){
+            Animated |= Flex!=null;
             st.SetColor(color);
             st.SetUV2(new Vector2(Flex?.Invoke(point)??0,0));
             st.AddVertex(point);
@@ -80,7 +82,11 @@ public partial class PainterlyBenchmark
     private MeshInstance3D Authored(Sculpt s,Vector3 p,string pigment,Node3D? parent=null,float wear=.5f,FinishKind kind=FinishKind.Paint)
     {
         authoredMeshes++;
-        return Mesh(s.Finish(),p,pigment,parent,wear,kind);
+        var part=Mesh(s.Finish(),p,pigment,parent,wear,kind);
+        if(kampung && (s.Animated || kind==FinishKind.Leaf) &&
+            part.MaterialOverride is ShaderMaterial paint && !movingMaterials.Contains(paint))
+            movingMaterials.Add(paint);
+        return part;
     }
     private Color Shade(string hex,float variation=.16f)
     {

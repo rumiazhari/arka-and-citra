@@ -102,6 +102,7 @@ public partial class PainterlyBenchmark
                 "utility stems clear carriageway");
             Expect(!Atmosphere.GlowEnabled,"bloom disabled");
             Expect(Atmosphere.Sky?.SkyMaterial==skyPaint && Sun.GlobalBasis.Z.IsNormalized(),"sky with authoritative directional light");
+            Expect(movingMaterials.Count>0 && movingMaterials.Count<materials.Count,"wind updates limited to flexible batches");
             Expect(looseItems.Count==3 && looseItems.All(b=>b.CanSleep && b.GlobalPosition.Y>0),"loose containers above floor");
             Expect(lots.All(l=>l.Levels.Select((level,i)=>
                 MasonryOrigin(l,level.walls).IsEqualApprox(MasonryOrigin(l,level.near)) &&
