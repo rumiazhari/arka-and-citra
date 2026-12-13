@@ -43,6 +43,7 @@ public partial class PainterlyBenchmark
             }
             Place(distant,l.Paint,far); Place(close,l.Paint,near);
             Facade(l,front,door,half,left,right,shop,level);
+            ServiceSide(l,back,facing?near:far,level);
             if(stair)Stairs(room);
             Furnish(l,room,level);
         }

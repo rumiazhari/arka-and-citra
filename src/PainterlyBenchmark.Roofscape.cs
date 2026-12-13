@@ -45,6 +45,8 @@ public partial class PainterlyBenchmark
         // Taper successive overlapping courses into the hip. Raised pans
         // catch the overcast light along each fired tile and folded sheet.
         void Pitch(Vector3 left,Vector3 right,Vector3 topLeft,Vector3 topRight){
+            if(topLeft==topRight)cover.Shape.Tri(left,right,topLeft,new Color("#754934"));
+            else cover.Shape.Quad(left,right,topRight,topLeft,new Color("#825c4b"));
             int rows=metal?2:(int)(left.DistanceTo(topLeft)/.34f);
             for(int j=0;j<rows;j++){
                 float t=(float)j/rows,u=(j+1f)/rows;

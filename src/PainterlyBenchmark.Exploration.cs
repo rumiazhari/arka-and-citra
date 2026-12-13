@@ -103,7 +103,7 @@ public partial class PainterlyBenchmark
                 var dir=lot.Root.Basis.Inverse()*viewAxis;
                 for(float t=.25f;t<13;t+=.25f){
                     var r=q+dir*t;
-                    if(r.X<-.28f||r.X>lot.W+.28f||r.Z>1.04f||r.Z<-lot.D-.25f)continue;
+                    if(r.X<-.65f||r.X>lot.W+.65f||r.Z>1.13f||r.Z<-lot.D-.58f)continue;
                     if(r.Y<lot.Floors*Rise+1.5f)visible=Mathf.Clamp((int)(r.Y/Rise)-1,-1,lot.Floors-1);
                     break;
                 }
@@ -124,17 +124,20 @@ public partial class PainterlyBenchmark
         var p=new Vector3(-4.48f,0,.35f);
         var target=p;var offset=viewAxis*34;
         camera.Size=11;
+        camera.Near=.05f;
+        camera.Projection=Camera3D.ProjectionType.Orthogonal;
         switch(views[shot]){
-            case "overhead": target=new(0,2,0);offset=new(13,30,14);camera.Size=38;break;
-            case "street": target=new(2,1.9f,-.8f);offset=new(6,3.4f,14);camera.Size=7.6f;break;
+            case "overhead": target=new(0,2,0);offset=new(13,30,14);camera.Size=34;break;
+            case "street": target=new(1.3f,1.86f,-1);offset=new(4.66f,-.13f,2.42f);
+                camera.Projection=Camera3D.ProjectionType.Perspective;camera.Fov=63;break;
             case "interior": p=new(-4.65f,0,-4.6f);target=new(-3.8f,.7f,-5.1f);camera.Size=9;break;
             case "terrace": p=new(-4.2f,6,-6);target=p;camera.Size=10;break;
-            case "road": target=new(1,1,11.5f);offset=new(6,9,16);camera.Size=10;break;
+            case "road": target=new(1,1,11.5f);offset=new(1,4,4);camera.Size=9;camera.Near=.9f;break;
         }
         walker.Position=p;
         camera.Position=target+offset;
         camera.LookAt(target);
-        Cutaway(p,shot==0);
+        Cutaway(p,shot is 0 or 1 or 4);
     }
 
     private void KampungFrame()

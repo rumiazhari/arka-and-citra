@@ -37,6 +37,7 @@ public partial class PainterlyBenchmark
         Survey();
         foreach(var lot in lots) House(lot);
         Neighbourhood();
+        Additions();
         Explore(args);
     }
 
