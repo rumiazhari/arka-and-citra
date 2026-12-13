@@ -76,6 +76,7 @@ jobs:
           if (($p01 -join "`n") -notmatch 'P02_SMOKE_RESULT:PASS failures=0') { throw 'P02 packaged smoke test failed' }
           if (($p01 -join "`n") -notmatch 'P02B_SMOKE_RESULT:PASS failures=0') { throw 'P02-B packaged smoke test failed' }
           if (($p01 -join "`n") -notmatch 'ARTINT_SMOKE_RESULT:PASS failures=0') { throw 'Art integration packaged smoke test failed' }
+          & ./scripts/verify-population.ps1 -Godot $console.FullName
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         with:
