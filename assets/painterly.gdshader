@@ -67,7 +67,7 @@ vec4 masonry(vec2 uv,float grain,float grit,float aa){
     float face=1.-smoothstep(-.003,.001+aa*.28,distance_to_edge);
     vec3 clay=mix(vec3(.165,.042,.023),vec3(.63,.205,.077),rnd.y);
     clay=mix(clay,vec3(.57,.312,.142),smoothstep(.79,.98,rnd.x));
-    vec3 mortar=vec3(.32,.283,.226)*(.46+grain);
+    vec3 mortar=vec3(.30,.29,.272)*(.46+grain);
     vec3 color=mix(mortar,clay,face);
     color*=1.-.38*exp(-abs(distance_to_edge+.001)*390.);
     float detail=1.-smoothstep(.017,.064,aa);
@@ -112,11 +112,11 @@ void fragment() {
             vec4 brick=masonry(uv,grain,grit,aa);
             float loss=smoothstep(.633,.666,erosion);
             float breach=smoothstep(.782,.814,erosion);
-            vec3 cement=mix(vec3(.126,.128,.117),vec3(.51,.465,.38),grain);
-            vec3 coat=mix(pigment.rgb,vec3(.79,.712,.566),.19);
+            vec3 cement=mix(vec3(.123,.128,.131),vec3(.48,.471,.455),grain);
+            vec3 coat=mix(pigment.rgb,vec3(.74,.738,.725),.19);
             coat*=.79+.38*seep+.17*(grain-.5);
             if(substrate==1){
-                coat=vec3(.77,.729,.61);
+                coat=vec3(.735,.73,.702);
                 loss=smoothstep(.27,.37,deposit);
                 breach=smoothstep(.36,.415,deposit);
             }

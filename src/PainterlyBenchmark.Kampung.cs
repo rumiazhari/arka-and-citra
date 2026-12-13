@@ -26,26 +26,29 @@ public partial class PainterlyBenchmark
     private void Daylight()
     {
         var env=GetChildren().OfType<WorldEnvironment>().First().Environment;
-        env.AmbientLightEnergy=.235f;
+        env.BackgroundColor=new Color("#c5d5e5");
+        env.AmbientLightColor=new Color("#c4d8f2");
+        env.AmbientLightEnergy=.285f;
         env.AdjustmentSaturation=.94f;
         env.TonemapExposure=1.01f;
         env.SsaoRadius=.74f;
         env.SsaoIntensity=1.75f;
         env.SsaoLightAffect=.23f;
-        env.FogLightColor=new Color("#ffe2af");
+        env.FogLightColor=new Color("#d6e2ec");
         env.FogDensity=.12f;
         env.VolumetricFogEnabled=true;
         env.VolumetricFogDensity=.003f;
         env.VolumetricFogLength=61;
-        env.VolumetricFogAlbedo=new Color("#ffdfad");
+        env.VolumetricFogAlbedo=new Color("#e2eafb");
         env.VolumetricFogAnisotropy=.55f;
         var sun=GetChildren().OfType<DirectionalLight3D>().First();
-        sun.RotationDegrees=new(-56,28,0);
-        sun.LightEnergy=1.74f;
-        sun.LightColor=new Color("#fff1dc");
+        sun.RotationDegrees=new(-53,34,0);
+        sun.ShadowEnabled=true;
+        sun.LightEnergy=1.56f;
+        sun.LightColor=new Color("#fffdf9");
         sun.LightVolumetricFogEnergy=1.35f;
         sun.ShadowBlur=1.2f;
-        sun.LightAngularDistance=.7f;
+        sun.LightAngularDistance=1.15f;
         sun.DirectionalShadowMaxDistance=96;
         sun.DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel4Splits;
         GetViewport().Msaa3D=Viewport.Msaa.Msaa4X;
