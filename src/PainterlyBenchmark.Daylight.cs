@@ -39,7 +39,7 @@ public partial class PainterlyBenchmark
                     float door=area/(area+Mathf.Pi*(q.Z*q.Z+dx*dx));
                     float window=q.X-lot.W*(axis>.5f?.25f:.75f);
                     float glass=shop?0:1.35f/(2+Mathf.Pi*(q.Z*q.Z+window*window));
-                    float access=Mathf.Clamp(.115f+.84f*door+.57f*glass,.1f,1);
+                    float access=Mathf.Clamp(.086f+.84f*door+.57f*glass,.075f,1);
                     bytes[4*(z*FieldSize+x)+level]=(byte)(access*255);
                 }
             }

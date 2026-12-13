@@ -42,6 +42,8 @@ public partial class PainterlyBenchmark
         env.SsaoEnabled=tier!=Tier.Low;
         env.SsrEnabled=ultra;
         env.AdjustmentEnabled=false;
+        env.TonemapMode=Godot.Environment.ToneMapper.Aces;
+        env.TonemapExposure=.89f;
         env.GlowEnabled=false;
         env.VolumetricFogEnabled=high;
         env.VolumetricFogDensity=.00135f;

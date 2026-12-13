@@ -50,6 +50,7 @@ public partial class PainterlyBenchmark
                     Box(new(x,h,0),new(.64f,.03f,.16f),"#695648",deck);
                 }
             }
+            RS.DirectionalSoftShadowFilterSetQuality(pass=="hard"?RS.ShadowQuality.Hard:RS.ShadowQuality.SoftHigh);
             Sun.LightAngularDistance=pass=="hard"?0:.53f;
             camera.Size=4.4f;
             camera.Position=new Vector3(-4,6.3f,-5)+viewAxis*34;
