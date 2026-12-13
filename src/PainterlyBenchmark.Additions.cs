@@ -105,7 +105,7 @@ public partial class PainterlyBenchmark
             float shift=0;
             for(int j=0;j<spans.Length;j++){
                 float width=Abs(spans[j]);
-                float h=spans[j]<0?6.23f:3.19f;
+                float h=(spans[j]<0?6.23f:3.19f)+.16f*(j%3);
                 var n=Group("Eaves",new(shift,0,-.53f*(j%3)),row);
                 var shell=new Joinery();
                 float d=7.2f+j%4*.72f;
@@ -118,23 +118,36 @@ public partial class PainterlyBenchmark
                 Place(shell,new[]{"#cbb893","#80a49a","#c6bcb6","#aca395","#d09873"}[j%5],n);
                 var lot=new Lot("Background",n,width,d,1,new[]{"genteng","seng","limas"}[j%3],"#ac9c86",j+1);
                 lot.Cap=Group("Tiles",Vector3.Up*h,n);
-                Roof(lot);
+                if((j+(int)Abs(z))%5==0){
+                    Box(new(width/2,.11f,-d/2),new(width,.22f,d),"#908975",lot.Cap);
+                    Tank(lot.Cap,width-.93f,-d+.95f);
+                    Laundry(lot.Cap,new(.3f,.2f,-1),new(width-.4f,.2f,-1));
+                }else Roof(lot);
+                var rooflet=new Joinery();
+                for(int i=0;i<24;i++){
+                    float x0=width*i/24,x1=width*(i+1)/24;
+                    float drop=i%2*.055f;
+                    rooflet.Shape.Quad(new(x0,2.61f+drop,0),new(x1,2.665f-drop,0),
+                        new(x1,2.27f-drop,1.18f),new(x0,2.215f+drop,1.18f),Colors.White);
+                }
+                Place(rooflet,j%2==0?"#546f7b":"#927763",n);
                 shift+=width;
             }
         }
         Row(-28,-24,-4,5,-6,5,5,-7);
         Row(1,-27,0,6,-4,8,5,-6);
         Row(30,29,180,7,6,-6,5,-4,6,7,-6,5,-8);
-        Row(30,-24,-90,6,5,-5,7,-6,5,-2.8f);
-        Row(30,17,-90,-5,6);
-        Row(-30,5,90,5,-8,5,-6,4);
-        Row(-30,28,90,-6,5,5);
+        Row(31.6f,-25,-86,6,5,-5,6,-5);
+        Row(28.96f,1.97f,-95,5,-5);
+        Row(30,17,-84,-5,6);
+        Row(-30,5,97,5,-8,5,-6,4);
+        Row(-31.3f,28,85,-6,5,6);
         Row(-30,-41,0,-5,6,8,-4,7,-6,5,-6,7,6);
         Row(30,41,180,5,-7,5,6,-7,4,6,-8,5,-7);
-        Row(42,-26,-90,-6,7,-5,8,-6,6);
+        Row(44,-26,-86,-6,7,-5,8,-6,6);
         Row(42,16,-90,6,-7);
-        Row(-42,2,90,7,-6,5,7,-4);
-        Row(-42,27,90,5,-8,5);
+        Row(-42,2,95,7,-6,5,7,-4);
+        Row(-43,27,85,5,-8,5);
         Row(-54,-30,0,-6,5,7,-6);
         Row(30,-31,0,6,-5,7,-6);
         Row(54,31,180,-5,7,6,-6);

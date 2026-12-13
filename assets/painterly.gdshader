@@ -65,9 +65,9 @@ void fragment() {
         float grit=wash(grain_uv*13.);
         float fleck=smoothstep(.53,.76,grit+.21*stroke);
         float streak=wash(grain_uv*vec2(6.,.48));
-        float age=flat_land ? wash(grain_uv*1.9) : streak;
+        float age=flat_land ? .32+.36*wash(grain_uv*.77) : .13+.74*streak;
         base*=mix(vec3(.64,.69,.63),vec3(1.23,1.15,1.04),smoothstep(.19,.82,age));
-        base=mix(base,vec3(.18,.14,.092),fleck*.34);
+        base=mix(base,vec3(.18,.14,.092),fleck*.21);
     }
     vec3 tint = mix(vec3(.79,.94,1.09),vec3(1.14,1.02,.83),smoothstep(.22,.76,pool+.32*stroke));
     vec3 paint = base * mix(vec3(1.),tint,load_amount*1.8);

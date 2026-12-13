@@ -151,7 +151,7 @@ public partial class PainterlyBenchmark
             case "district": target=new(0,2,0);offset=new(0,52,10);camera.Size=59;
                 GetChildren().OfType<WorldEnvironment>().First().Environment.FogEnabled=false;
                 break;
-            case "road": target=new(1,1,11.5f);offset=new(1,4,4);camera.Size=9;camera.Near=.9f;break;
+            case "road": target=new(6,1,12.85f);offset=new(1,6,4);camera.Size=16;camera.Near=.9f;break;
         }
         walker.Position=p;
         camera.Position=target+offset;

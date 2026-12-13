@@ -19,7 +19,17 @@ public partial class PainterlyBenchmark
                 lip.Beam(a,b,.075f,"#c8bc99",4);
             }
         }
-        Place(asphalt,"#646969",street,.66f);
+        void Feeder(params Vector2[] points){
+            for(int i=1;i<points.Length;i++){
+                var a=new Vector3(points[i-1].X,-.004f,points[i-1].Y);
+                var b=new Vector3(points[i].X,-.004f,points[i].Y);
+                var u=(b-a).Normalized();var v=u.Cross(Vector3.Up)*1.28f;
+                asphalt.Shape.Quad(a-v-u*.12f,b-v+u*.12f,b+v+u*.12f,a+v-u*.12f,Colors.White);
+            }
+        }
+        Feeder(new(-28,8),new(-27,-7),new(-26,-22),new(3,-21.8f),new(8,-26),new(26,-25.5f),new(29,-19),new(27.8f,2),new(29.6f,14));
+        Feeder(new(-28,8),new(-28.6f,22),new(-20,25.4f),new(-8,27.74f),new(16,27.6f),new(26.7f,27),new(28,14));
+        Place(asphalt,"#464f51",street,.48f);
         // Twin concrete lips enclose a silt-dark channel; doorways get footbridges.
         foreach(var l in lots){
             if(l.Id=="PosRonda")continue;
@@ -56,6 +66,8 @@ public partial class PainterlyBenchmark
         Park("Angkutan",-13.5f,13.73f,163,"#709397");
         Park("NeighbourCar",35,12.1f,9,"#cdbf91");
         Cables();
+        foreach(var p in new Vector3[]{new(-29,0,-14),new(-30,0,1),new(-27,0,24),new(-13,0,28.9f),
+            new(6,0,28.8f),new(29,0,23),new(30,0,5),new(30,0,-14),new(-8,0,-23.6f),new(3,0,-26.7f)})ShadeTree(p);
         foreach(var p in new Vector3[]{new(-12.52f,0,.12f),new(13.94f,0,-1.4f),new(-12.88f,0,7.95f),
             new(5.62f,0,-12.8f),new(-21,0,-1.6f),new(-3.86f,0,17.63f),new(25.4f,0,1.2f),
             new(24.8f,0,-10.5f),new(-24,0,-14),new(17,0,17.18f)})ShadeTree(p);
