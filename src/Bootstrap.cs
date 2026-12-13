@@ -5,6 +5,12 @@ public partial class Bootstrap : Node3D
 {
     public override void _Ready()
     {
+        // Export templates disallow command-line scene overrides. Keep the review entry opt-in.
+        if (OS.GetCmdlineUserArgs().Contains("--character-atlas"))
+        {
+            GetTree().CallDeferred("change_scene_to_file", "res://scenes/CharacterAtlas.tscn");
+            return;
+        }
         if (!OS.GetCmdlineUserArgs().Contains("--p00-smoke-test")) { GetTree().CallDeferred("change_scene_to_file", "res://scenes/PainterlyBenchmark.tscn"); return; }
         int failures = 0;
         void Check(bool condition, string name)

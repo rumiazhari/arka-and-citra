@@ -74,9 +74,10 @@ public partial class CharacterAtlas : Node3D
         float h=actor.Person.Height;
         camera.Size=h*1.29f*zoom;
         float shift = (right.Size.X-left.Size.X)*camera.Size/(2*size.Y);
-        Vector3 target=new(shift,h*(zoom<.65f?.82f:.5f),0);
+        Vector3 target=new(0,h*(.5f+Mathf.Clamp((1-zoom)*.64f,0,.37f)),0);
         camera.Position=target+(elevated ? new Vector3(15.2f,30.2f,17.9f) : new Vector3(0,2,10));
         camera.LookAt(target);
+        camera.Position+=camera.Basis.X*shift;
     }
 
     public override void _Process(double delta)
@@ -96,7 +97,11 @@ public partial class CharacterAtlas : Node3D
         {
             if(activity==Activity.Fold) { GetTree().Quit(); return; }
             activity++;
-            elapsed=.52f;
+            elapsed=.71f;
+            kit=(Kit)((int)activity%4);
+            mood=(Mood)((int)activity%7);
+            health=(Condition)((int)activity%3);
+            elevated=activity==Activity.Fold;
             turntable.RotationDegrees=new Vector3(0,65,0);
             Select((int)activity);
         }

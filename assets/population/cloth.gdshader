@@ -14,7 +14,7 @@ void fragment() {
     if (pattern==3) {
         vec2 uv = clamp(UV,.02,.98);
         vec3 face = texture(sheet,(uv+vec2(column,row))/vec2(4.,7.)).rgb;
-        float front = smoothstep(.012,.047,UV2.x);
+        float front = smoothstep(.02,.055,UV2.x);
         paint = mix(paint,condition_color(face,uv,worn,bandage),front);
     } else {
         vec2 q = UV * vec2(15.,7.);

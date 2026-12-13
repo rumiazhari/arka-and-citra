@@ -26,16 +26,16 @@ public partial class Figure
         {
             int s=i*2-1, thigh=thighs[i], shin=shins[i], foot=feet[i];
             float x=s*legX,k=hip-stride;
-            Loft(pants,16,new(shorts?k+.022f:.049f,.037f*b,.039f,shorts?thigh:shin,x),
-                new(shorts?k+.03f:.062f,.038f*b,.04f,shorts?thigh:shin,x),
-                new(shorts?k+.045f:k-.08f,.042f*b,.047f,shorts?thigh:shin,x,-.005f),
+            Loft(pants,16,new(shorts?k+.022f:.049f,shorts?.049f:.037f*b,shorts?.051f:.039f,shorts?thigh:shin,x),
+                new(shorts?k+.03f:.062f,shorts?.048f:.038f*b,shorts?.052f:.04f,shorts?thigh:shin,x),
+                new(shorts?k+.045f:k-.08f,shorts?.048f:.042f*b,shorts?.053f:.047f,shorts?thigh:shin,x,-.005f),
                 new(shorts?k+.07f:k,.045f*b,.05f,thigh,x,.004f,shin,shorts?0:.5f),
                 new(k+.11f,.054f*b,.064f,thigh,x),
                 new(hip-.063f,.055f*b,.061f,thigh,x,0,root,.12f),
                 new(hip-.018f,.051f*b,.056f,thigh,x*.91f,0,root,.62f),
                 new(hip+.017f,.037f*b,.044f,root,x*.74f));
             if (shorts) Loft(SkinTone,14,new(.036f,.021f,.027f,shin,x),new(k-.085f,.034f,.04f,shin,x,-.007f),
-                new(k,.033f,.036f,shin,x,.002f,thigh,.5f),new(k+.06f,.041f,.045f,thigh,x));
+                new(k,.033f,.036f,shin,x,.002f,thigh,.5f),new(k+.046f,.032f,.034f,thigh,x));
             Loft(Ink,16,new(.002f,.035f,.075f,foot,x,.03f),new(.011f,.039f,.081f,foot,x,.03f),
                 new(.017f,.038f,.079f,foot,x,.03f),new(.018f,.001f,.001f,foot,x,.03f));
             Oval(foot,Person.Sandals ? SkinTone : new Color("584c3f"),x,.031f,.026f,.037f,.028f,.074f);
@@ -56,7 +56,7 @@ public partial class Figure
                 Loft(dress?Dye:pants,24,new(hip-stride-.08f,.079f*b,.082f,shins[i],x),
                     new(hip-stride,.073f*b,.079f,thighs[i],x,0,shins[i],.5f),
                     new(hip-.1f,.069f*b,.083f,thighs[i],x),
-                    new(hip-.033f,.053f*b,.052f,root,x*.87f),new(hip+.008f,.034f*b,.04f,root,x*.68f));
+                    new(hip-.031f,.056f*b,.058f,root,x*.85f),new(hip+.014f,.036f*b,.041f,root,x*.68f));
             }
             Finish("Drape",dress?1:2);
         }
@@ -65,12 +65,14 @@ public partial class Figure
         float hem = hip-(rain?.046f:.027f);
         if (Person.Top==Shirt.Tee) hem+=.011f;
         float cut = rain || dress ? 1.08f : Person.Top==Shirt.Tee ? .95f : 1;
+        followHips = true;
         Loft(cloth,24,new(hem,.132f*b,.104f,root),new(hem+.013f,.13f*b,.101f,root),
             new(waist,.107f*b*cut,.085f*b*cut,root,0,0,chest,.52f),
             new(shoulder-.115f,.112f*b,.087f*b,chest,0,.006f),
             new(shoulder-.05f,.122f*b,.086f,chest),
             new(shoulder-.006f,.12f*b,.066f,chest),new(shoulder+.018f,.064f,.052f,chest),
             new(shoulder+.021f,.026f,.027f,chest));
+        followHips = false;
         for(int i=0;i<2;i++)
         {
             int s=i*2-1, a=arms[i],e=elbows[i];
@@ -169,7 +171,7 @@ public partial class Figure
             {
                 var cap = Person.Id==28?Thread:style==Hair.Peci?Ink:new Color("75373b");
                 Loft(cap,20,new(chin+tall*.74f,w*1.16f,d*1.1f,head),new(1.01f,w*1.09f,d,head),new(1.014f,.001f,.001f,head));
-                if(style==Hair.Cap) Oval(head,cap,0,.957f,.075f,.066f,.006f,.051f);
+                if(style==Hair.Cap) Oval(head,cap,0,.971f,.075f,.066f,.006f,.051f);
             }
             if (style==Hair.Crop && Person.Id==3)
                 foreach(int side in new[]{-1,1}) Oval(head,new("77736a"),side*w*.9f,mid+.024f,-.008f,.009f,.022f,.029f);
@@ -194,7 +196,7 @@ public partial class Figure
             }
         }
         if(Person.Moustache) Oval(head,Person.Age>=55?new("786e64"):Ink,0,chin+.335f*tall,d+.009f,.024f,.004f,.003f);
-        if(Person.Beard) Oval(head,hair,0,chin+.067f*tall,d*.77f,.026f,.021f,.017f);
+        if(Person.Beard) Oval(head,hair,0,chin+.089f*tall,d*.74f,.022f,.016f,.011f);
         Finish("HairAndEars");
     }
 
@@ -212,7 +214,7 @@ public partial class Figure
         float y=shoulder-.36f,x=-armX-.02f;
         Begin();
         Oval(hands[0],new("926337"),x,y-.19f,0,.008f,.42f,.008f);
-        Loft(new("c09659"),18,new(y-.51f,.072f,.039f,hands[0],x),new(y-.37f,.013f,.014f,hands[0],x));
+        Loft(new("c09659"),18,new(y-.48f,.072f,.039f,hands[0],x),new(y-.36f,.013f,.014f,hands[0],x));
         broom=Finish("Broom");
         Begin();
         Loft(new("9e764f"),24,new(y-.064f,.137f,.079f,hands[0],x+.101f),new(y+.04f,.145f,.074f,hands[0],x+.101f),

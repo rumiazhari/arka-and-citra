@@ -21,7 +21,7 @@ public partial class Figure : CharacterBody3D
     private readonly int[] thighs = new int[2], shins = new int[2], feet = new int[2],
         arms = new int[2], elbows = new int[2], hands = new int[2];
     private float h, hip, shoulder, breadth, stride, armX, legX;
-    private bool child;
+    private bool child, followHips;
 
     public static Figure Create(Resident person, Kit kit = Kit.Everyday, Condition condition = Condition.Well)
     {
@@ -118,10 +118,10 @@ public partial class Figure : CharacterBody3D
             Turn(feet[i],-thigh-knee);
             reach = Max(reach,stride*(Cos(thigh)+Cos(thigh+knee)));
             float upper = carry ? -.38f : fold ? -.45f+.15f*Sin(t) : sweep && i==0 ? -.52f+.29f*Sin(t)
-                : low ? -.88f : sit ? -.62f : swing;
+                : low ? -.88f : sit ? -.48f : swing;
             Turn(arms[i],upper,0,-s*(carry || fold ? .205f : -.012f));
             Turn(elbows[i], carry ? -1.16f : fold ? -1.1f-.34f*Cos(t) : run ? -1.22f :
-                sweep && i==0 ? -.36f : sit || low ? -.83f : -.24f+s*rest*3);
+                sweep && i==0 ? -.36f : sit || low ? -.79f : -.24f+s*rest*3);
             Turn(hands[i],carry || fold ? 1.43f : .12f);
         }
         if (amplitude > 0) drop = 2*stride-reach;
@@ -160,10 +160,20 @@ public partial class Figure : CharacterBody3D
                         +.003f*Bump(.45f,.48f,.24f,.09f)-.003f*Bump(.4f,.59f,.22f,.055f);
                 }
                 var point = new Vector3(r.X+x*r.W*fold,r.Y,r.Z+z*r.D*fold+relief)*h;
-                surface.SetBones([r.Joint,r.Other,0,0]);
-                surface.SetWeights([1-r.Blend,r.Blend,0,0]);
+                // Lift the front of the hem on the advancing leg, leaving the back at the pelvis.
+                if (followHips && j<2 && z>0)
+                {
+                    float lift = (j==0 ? .82f : .47f)*SmoothStep(0,.52f,z);
+                    surface.SetBones([root,thighs[x<0?0:1],0,0]);
+                    surface.SetWeights([1-lift,lift,0,0]);
+                }
+                else
+                {
+                    surface.SetBones([r.Joint,r.Other,0,0]);
+                    surface.SetWeights([1-r.Blend,r.Blend,0,0]);
+                }
                 surface.SetColor(color);
-                surface.SetUV(face ? new Vector2(.5f+.36f*x,1-v) : new Vector2((float)k/sides,v));
+                surface.SetUV(face ? new Vector2(.5f+x*Lerp(.16f,.333f,SmoothStep(0,.39f,v)),.91f-.88f*v) : new Vector2((float)k/sides,v));
                 surface.SetUV2(new Vector2(point.Z/h,0));
                 surface.AddVertex(point);
                 int cur = nextVertex++;
