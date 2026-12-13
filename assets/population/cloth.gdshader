@@ -27,9 +27,10 @@ void fragment() {
             paint *= 1.-.43*step(.29,abs(cell.x))-.31*step(.36,abs(cell.y));
         }
         float seam = smoothstep(.94,.98,UV.y)+1.-smoothstep(.02,.05,UV.y);
-        vec2 strokes = vec2(q.x+q.y*.24,q.y*6.+.36*sin(q.x));
-        float brush = fract(sin(dot(floor(strokes),vec2(31.41,47.77)))*1758.);
-        paint *= .94+.14*brush+.12*seam;
+        // Filter out the weave once threads are smaller than a pixel.
+        vec2 weave=UV*vec2(104.,84.);
+        float thread=sin(weave.x*6.283)*sin(weave.y*6.283);
+        paint *= 1.+.045*thread*(1.-smoothstep(.2,.6,length(fwidth(weave))))+.08*seam;
         if(worn) { paint *= .77+.18*sin(11.*UV.x+UV.y*7.); }
     }
     ALBEDO = paint;

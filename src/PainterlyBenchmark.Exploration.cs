@@ -13,7 +13,7 @@ public partial class PainterlyBenchmark
     private int ticks,failures,shot=-1;
     private float viewSize=11;
     private Vector3 viewAxis;
-    private readonly string[] views={"overhead","street","interior","unlit","terrace","road","gate","district","aerial","portrait"};
+    private readonly string[] views={"overhead","street","interior","unlit","terrace","road","gate","district","aerial","portrait","stride"};
     private readonly System.Collections.Generic.List<Figure> residents=new();
     private float idleTime,walkPhase;
 
@@ -175,7 +175,11 @@ public partial class PainterlyBenchmark
         camera.Projection=Camera3D.ProjectionType.Orthogonal;
         switch(views[shot]){
             case "overhead": target=new(0,2,0);offset=new(13,30,14);camera.Size=34;break;
-            case "portrait": target=p+Vector3.Up*.97f;offset=new(.42f,.18f,2.4f);camera.Size=2.35f;break;
+            case "stride":
+                residents[0].Pose(Activity.Walk,.195f);
+                walker.RotateY(1.26f);
+                goto case "portrait";
+            case "portrait": camera.Near=1.85f; target=p+Vector3.Up*.97f;offset=new(.42f,.18f,2.4f);camera.Size=2.35f;break;
             case "street": target=new(1.3f,1.86f,-1);offset=new(3.26f,-.13f,2.62f);
                 camera.Projection=Camera3D.ProjectionType.Perspective;camera.Fov=63;break;
             case "unlit":
@@ -204,9 +208,9 @@ public partial class PainterlyBenchmark
     private void KampungFrame()
     {
         if(shot<0)return;
-        if(++frames==3) sampleStart=Time.GetTicksUsec();
-        if(frames<13)return;
-        GD.Print($"P04_MS {views[shot]} {(Time.GetTicksUsec()-sampleStart)/10000.0:F2}");
+        if(++frames==12) sampleStart=Time.GetTicksUsec();
+        if(frames<72)return;
+        GD.Print($"P04_MS {views[shot]} {(Time.GetTicksUsec()-sampleStart)/60000.0:F2}");
         frames=0;
         using var image=GetViewport().GetTexture().GetImage();
         var file=$"user://p03-{views[shot]}.png";

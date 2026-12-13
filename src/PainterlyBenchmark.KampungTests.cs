@@ -74,6 +74,19 @@ public partial class PainterlyBenchmark
             Expect(residents.Count==8 && residents[0]==walker &&
                 residents.All(actor=>actor.Rig.GetBoneCount()==15 && actor.Vertices>1000 &&
                     actor.Person.Id!=4 && actor.Agent.IsInsideTree()),"eight rigged opening residents");
+            // The footwear soles are .043 stature units below the ankle.
+            float maxGap=0;
+            foreach(var actor in residents){
+                var rig=actor.Rig;
+                int left=rig.FindBone("LeftFoot"),right=rig.FindBone("RightFoot");
+                for(int sample=0;sample<32;sample++){
+                    actor.Pose(Population.Activity.Walk,sample*.033f);
+                    var ankle=Min(rig.GetBoneGlobalPose(left).Origin.Y,rig.GetBoneGlobalPose(right).Origin.Y);
+                    maxGap=Max(maxGap,Abs(ankle-.043f*actor.Person.Height));
+                }
+                actor.Pose(Population.Activity.Stand,0);
+            }
+            Expect(maxGap<.008f,$"stance foot near flat ground {maxGap:F4}m");
             Expect(home.Cap.Visible,"street roof intact");
             foreach(int side in new[]{-1,1}){
                 float z=side==1?14:8.3f;
