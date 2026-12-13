@@ -31,13 +31,13 @@ public partial class PainterlyBenchmark
                 }
                 var paint=new Color(new[]{"#e4deca","#acbcc0","#ebbc92","#b1ccc1","#e0ded4","#b3a99c","#dca39b"}[id%7]);
                 void Wall(float x,float z,float xx,float zz,float top){
-                    plaster.Shape.Quad(P(x,z,0),P(xx,zz,0),P(xx,zz,top),P(x,z,top),paint);
+                    plaster.Shape.FlatQuad(P(x,z,0),P(xx,zz,0),P(xx,zz,top),P(x,z,top),paint);
                 }
                 float rear=.985f;
                 Wall(0,setback,1,setback,h);Wall(1,setback,1,rear,h);
                 Wall(1,rear,0,rear,h);Wall(0,rear,0,setback,h);
                 void Panel(Joinery batch,float u,float end,float y,float high,float z,Color col){
-                    batch.Shape.Quad(P(u,z,y),P(end,z,y),P(end,z,high),P(u,z,high),col);
+                    batch.Shape.FlatQuad(P(u,z,y),P(end,z,y),P(end,z,high),P(u,z,high),col);
                 }
                 for(float top=h;top>2;top-=3){
                     Panel(trim,0,1,top-.18f,top,setback-.008f,paint);
@@ -69,7 +69,7 @@ public partial class PainterlyBenchmark
                     }
                     if(!ground&&id%3==1){
                         float z=setback-.085f;
-                        trim.Shape.Quad(P(.04f,z,sill),P(.96f,z,sill),P(.96f,setback,sill),P(.04f,setback,sill),paint);
+                        trim.Shape.FlatQuad(P(.04f,z,sill),P(.96f,z,sill),P(.96f,setback,sill),P(.04f,setback,sill),paint);
                         Panel(trim,.04f,.96f,sill,sill+.44f,z,paint);
                         openings.Beam(P(.04f,z,sill+.88f),P(.96f,z,sill+.88f),.037f);
                         for(int bar=0;bar<=8;bar++){
@@ -82,7 +82,7 @@ public partial class PainterlyBenchmark
                     var color=new Color(new[]{"#c7c3ad","#88a6ac","#d4c6ba","#b38567","#afaaa4"}[id%5]);
                     for(int j=0;j<18;j++){
                         float u=j/18f,v=(j+1)/18f;
-                        zinc.Shape.Quad(P(u,from,y0),P(v,from,y0),P(v,to,y1),P(u,to,y1),color.Darkened(j%2*.115f));
+                        zinc.Shape.FlatQuad(P(u,from,y0),P(v,from,y0),P(v,to,y1),P(u,to,y1),color.Darkened(j%2*.115f));
                     }
                     seams.Beam(P(0,from,y0),P(1,from,y0),.049f);
                 }
@@ -91,7 +91,7 @@ public partial class PainterlyBenchmark
                 if(front>setback)Sheet(setback,front,h,h+.43f);
                 char kind=char.ToLowerInvariant(type);
                 if(kind=='d'||kind=='t'){
-                    plaster.Shape.Quad(P(0,front,h),P(1,front,h),P(1,rear,h),P(0,rear,h),new Color("#aaa69c"));
+                    plaster.Shape.FlatQuad(P(0,front,h),P(1,front,h),P(1,rear,h),P(0,rear,h),new Color("#aaa69c"));
                     foreach(float x in new[]{.02f,.98f})
                         trim.Beam(P(x,front,h+.1f),P(x,rear,h+.1f),.12f);
                     if(id%3!=1){
@@ -108,7 +108,7 @@ public partial class PainterlyBenchmark
                     }
                 }else if(kind=='s'){
                     Sheet(front,.63f,h,h+.81f);Sheet(.63f,rear,h+.81f,h);
-                    foreach(float x in new[]{0f,1f})plaster.Shape.Tri(P(x,front,h),P(x,.63f,h+.81f),P(x,rear,h),paint);
+                    foreach(float x in new[]{0f,1f})plaster.Shape.FlatTri(P(x,front,h),P(x,.63f,h+.81f),P(x,rear,h),paint);
                 }else{
                     bool cross=kind=='p';
                     Vector3 Rafter(float u,float v,float lift)=>cross?P(v,Mathf.Lerp(front,rear,u),h+lift):P(u,Mathf.Lerp(front,rear,v),h+lift);
@@ -121,12 +121,12 @@ public partial class PainterlyBenchmark
                         for(int j=0;j<12;j++){
                             float f=j/12f,g=(j+1)/12f;
                             var lip=Vector3.Up*.035f;
-                            clay.Shape.Quad(left.Lerp(l,f)+lip,right.Lerp(r,f)+lip,right.Lerp(r,g),left.Lerp(l,g),color.Darkened(.05f*(j%3)));
+                            clay.Shape.FlatQuad(left.Lerp(l,f)+lip,right.Lerp(r,f)+lip,right.Lerp(r,g),left.Lerp(l,g),color.Darkened(.05f*(j%3)));
                             seams.Beam(left.Lerp(l,f),right.Lerp(r,f),.023f);
                         }
                         var end=side==0?l:r;
                         var face=hip>0?clay:plaster;
-                        face.Shape.Tri(Rafter(side,0,0),Rafter(side,1,0),end,hip>0?color:paint);
+                        face.Shape.FlatTri(Rafter(side,0,0),Rafter(side,1,0),end,hip>0?color:paint);
                         clay.Beam(left,l,.083f);clay.Beam(right,r,.083f);
                     }
                     clay.Beam(l,r,.125f);
