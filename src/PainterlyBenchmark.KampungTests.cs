@@ -89,13 +89,14 @@ public partial class PainterlyBenchmark
             Expect(overlaps==0,"separate building footprints");
             CheckJoinery();
             float intrusion=0;
-            foreach(var road in roadSurvey)foreach(var lot in lots)
-                foreach(var polygon in Geometry2D.IntersectPolygons(road,lot.Plot)){
+            var plots=lots.Select(l=>l.Plot).Concat(exteriorBlocks).ToArray();
+            foreach(var road in roadSurvey)foreach(var plot in plots)
+                foreach(var polygon in Geometry2D.IntersectPolygons(road,plot)){
                     float twice=0;
                     for(int k=0;k<polygon.Length;k++)twice+=polygon[k].Cross(polygon[(k+1)%polygon.Length]);
                     intrusion+=Abs(twice)/2;
                 }
-            Expect(roadSurvey.Count==9 && intrusion<.001f,$"asphalt overlap {intrusion:F4} m2");
+            Expect(roadSurvey.Count==9 && intrusion<.001f,$"asphalt overlap across {plots.Length} polygons {intrusion:F4} m2");
             Expect(poleBases.All(p=>roadSurvey.All(r=>!Geometry2D.IsPointInPolygon(p,r) &&
                 Enumerable.Range(0,4).All(i=>Geometry2D.GetClosestPointToSegment(p,r[i],r[(i+1)%4]).DistanceTo(p)>.14f))),
                 "utility stems clear carriageway");

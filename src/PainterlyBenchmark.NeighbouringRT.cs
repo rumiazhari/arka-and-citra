@@ -136,8 +136,8 @@ public partial class PainterlyBenchmark
         // Frontage on the two approaches fans out as the road changes bearing.
         Block(new(-69,-4),new(-49,1.9f),new(-65,-13),new(-44,-7),"lPdg",5,4,6,5);
         Block(new(-48,2),new(-28.9f,5.32f),new(-44,-7),new(-26,-4),"Dspl",4,5,4,6);
-        Block(new(-69,1),new(-49,7.9f),new(-71,11),new(-52,16),"sLgD",6,5,4,6);
-        Block(new(-48,7.8f),new(-29,10.9f),new(-52,16),new(-28,18),"gSlpD",5,3,4,5,4);
+        Block(new(-69,2.62f),new(-49,7.9f),new(-71,11),new(-52,16),"sLgD",6,5,4,6);
+        Block(new(-48,7.8f),new(-29,12.55f),new(-52,16),new(-28,18),"gSlpD",5,3,4,5,4);
         Block(new(28.9f,11.14f),new(48,8.32f),new(27.1f,3),new(46,-2),"lDdPG",4,4,3,5,4);
         Block(new(48,8.32f),new(69,1.3f),new(46,-2),new(65,-8),"slGP",5,6,5,4);
         Block(new(28.7f,16.8f),new(48,13.7f),new(26.2f,25),new(50,21),"pSdLg",5,4,4,4,5);
