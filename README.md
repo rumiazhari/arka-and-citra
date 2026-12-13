@@ -18,3 +18,7 @@ See [integration notes and actual GPU captures](docs/P02-INTEGRATED.md).
 
 ## P03 — Act I kampung
 Press **F3** from the clinic to explore the [opening settlement](docs/P03.md). Press F3 again to return. Launch directly with `-- --kampung`. Move with WASD relative to the screen, or use arrows along world axes. Scroll to zoom. Stairways, wall cutaways and roof visibility respond to movement.
+
+## P04 — Integrated kampung
+
+See [surface generation, rig integration, hardware comparisons and remaining issues](docs/P04.md).
