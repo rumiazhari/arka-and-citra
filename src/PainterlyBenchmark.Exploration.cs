@@ -85,7 +85,8 @@ public partial class PainterlyBenchmark
     {
         if(!kampung||shot>=0)return;
         Vector3 dir=Vector3.Zero;
-        if(checking){
+        if(recordVisit)dir=VisitInput();
+        else if(checking){
             if(NavigationServer3D.RegionGetIterationId(region.GetRid())==0||NavigationServer3D.MapGetIterationId(GetWorld3D().NavigationMap)==0)return;
             if(ticks==0 && NavigationServer3D.MapGetClosestPoint(GetWorld3D().NavigationMap,walker.Position)==Vector3.Zero){
                 OS.DelayMsec(2);
@@ -212,6 +213,7 @@ public partial class PainterlyBenchmark
 
     private void KampungFrame()
     {
+        if(recordVisit){RecordVisit();return;}
         if(shot<0)return;
         if(passes.Length>0){MeterFrame();return;}
         if(++frames==12) sampleStart=Time.GetTicksUsec();

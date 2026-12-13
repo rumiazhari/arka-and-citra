@@ -5,11 +5,17 @@ New-Item -ItemType Directory -Force $dir|Out-Null
 $user=Join-Path $env:APPDATA 'Godot/app_userdata/Arka and Citra'
 $log=Join-Path $dir 'run.txt'
 $start=Get-Date
-& $Godot --audio-driver Dummy --resolution 1280x720 --disable-vsync --position 20,20 -- "--$Mode" "--quality=$Quality" *> gpu5.log
+$extra=@()
+if($Mode -eq 'p05-visit'){$extra=@('--fixed-fps','60')}
+& $Godot @extra --audio-driver Dummy --resolution 1280x720 --disable-vsync --position 20,20 -- "--$Mode" "--quality=$Quality" *> gpu5.log
 if($LASTEXITCODE -or (Select-String 'ERROR:' gpu5.log)){Get-Content gpu5.log -First 30;throw 'Rendering failed'}
 Select-String '^(Godot Engine|D3D12|P05|P03_CAPTURE)' gpu5.log|ForEach-Object Line|Set-Content $log
 Get-Content $log
-if($Mode -eq 'p03-qa'){
+if($Mode -eq 'p05-visit'){
+    if((Get-ChildItem $user -Filter 'visit-*.jpg'|Where-Object LastWriteTime -ge $start).Count -ne 180){throw 'Incomplete transition'}
+    ffmpeg -loglevel error -y -framerate 20 -start_number 1 -i "$user/visit-%03d.jpg" -frames:v 180 -pix_fmt yuv420p -c:v libx264 -crf 18 -movflags +faststart "$dir/visit.mp4"
+    if($LASTEXITCODE){throw 'Video encoding failed'}
+}elseif($Mode -eq 'p03-qa'){
     Add-Type -AssemblyName System.Drawing
     $enc=[Drawing.Imaging.ImageCodecInfo]::GetImageEncoders()|Where-Object MimeType -eq 'image/jpeg'
     $opt=[Drawing.Imaging.EncoderParameters]::new(1)

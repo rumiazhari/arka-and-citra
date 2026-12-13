@@ -88,6 +88,9 @@ public partial class PainterlyBenchmark
             }
             Expect(maxGap<.008f,$"stance foot near flat ground {maxGap:F4}m");
             Expect(home.Cap.Visible,"street roof intact");
+            var darkPoint=home.Point(2,0,-6);
+            Expect(MeterTarget(darkPoint)>.42f && MeterTarget(walker.Position)<.05f,"local exposure responds to shelter");
+            Expect(Sun.ShadowEnabled && Sun.LightAngularDistance>0 || tier<Tier.High,"directional shadow profile");
             foreach(int side in new[]{-1,1}){
                 float z=side==1?14:8.3f;
                 var ray=PhysicsRayQueryParameters3D.Create(new(side*26,1,z),new(side*29,1,z));
