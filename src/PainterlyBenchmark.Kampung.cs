@@ -27,7 +27,8 @@ public partial class PainterlyBenchmark
     {
         var env=GetChildren().OfType<WorldEnvironment>().First().Environment;
         env.AmbientLightEnergy=.235f;
-        env.AdjustmentSaturation=1.06f;
+        env.AdjustmentSaturation=.94f;
+        env.TonemapExposure=1.01f;
         env.SsaoRadius=.74f;
         env.SsaoIntensity=1.75f;
         env.SsaoLightAffect=.23f;
@@ -40,8 +41,8 @@ public partial class PainterlyBenchmark
         env.VolumetricFogAnisotropy=.55f;
         var sun=GetChildren().OfType<DirectionalLight3D>().First();
         sun.RotationDegrees=new(-56,28,0);
-        sun.LightEnergy=2.05f;
-        sun.LightColor=new Color("#ffebcb");
+        sun.LightEnergy=1.74f;
+        sun.LightColor=new Color("#fff1dc");
         sun.LightVolumetricFogEnergy=1.35f;
         sun.ShadowBlur=1.2f;
         sun.LightAngularDistance=.7f;

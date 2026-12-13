@@ -51,7 +51,7 @@ public partial class PainterlyBenchmark
         if(kampung){
             int substrate=color switch{
                 "#aea185" or "#aa9f8f" => 1,
-                "#bcb49f" or "#938f85" or "#999887" or "#dbc69e" or "#80aea0" or "#dbd8c2" or "#c9c2b5" or "#b8ac8e" => 2,
+                "#bcb49f" or "#8198ab" or "#cf906c" or "#bcca8a" or "#c29492" or "#dbc69e" or "#80aea0" or "#dbd8c2" or "#c9c2b5" or "#b8ac8e" => 2,
                 "#303f3e" or "#313b39" or "#728c83" or "#44746d" => 3,
                 "#788f9b" or "#94948b" or "#aaa999" or "#858a85" or "#738c89" => 4,
                 _ => 0
