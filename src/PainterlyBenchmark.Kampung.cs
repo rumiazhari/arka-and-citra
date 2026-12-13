@@ -164,6 +164,7 @@ public partial class PainterlyBenchmark
         public void Plank(float x,float y,float z,float w,float h,float d,string color="#ffffff")
         {
             var c=new Color(color);
+            Shape.HardFaces(true);
             var p=new Vector3(x-w/2,y-h/2,z-d/2);
             var u=Vector3.Right*w; var v=Vector3.Up*h; var t=Vector3.Back*d;
             void Pair(Vector3 a,Vector3 b,Vector3 offset){
@@ -172,6 +173,7 @@ public partial class PainterlyBenchmark
                 Shape.Quad(q,q+b,q+a+b,q+a,c);
             }
             Pair(u,v,t); Pair(v,t,u); Pair(t,u,v);
+            Shape.HardFaces(false);
         }
     }
     private void Place(Joinery batch,string color,Node3D parent,float wear=.36f,FinishKind kind=FinishKind.Paint){

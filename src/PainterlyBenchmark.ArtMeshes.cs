@@ -11,6 +11,7 @@ public partial class PainterlyBenchmark
     private sealed class Sculpt
     {
         private readonly SurfaceTool st = new();
+        public void HardFaces(bool enabled)=>st.SetSmoothGroup(enabled?uint.MaxValue:0);
         public int Triangles {get;private set;}
         public Sculpt(){st.Begin(Godot.Mesh.PrimitiveType.Triangles);}
         public void Tri(Vector3 a,Vector3 b,Vector3 c,Color tint)
