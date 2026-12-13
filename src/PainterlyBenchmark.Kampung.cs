@@ -106,6 +106,7 @@ public partial class PainterlyBenchmark
         foreach(var lot in lots)Shelter(lot);
         BuildSkyField();
         Quality(args);
+        Rain(args.Contains("--wet")?1f:args.Contains("--damp")?.45f:0);
         Explore(args);
     }
 

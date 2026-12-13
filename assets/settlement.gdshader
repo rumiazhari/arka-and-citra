@@ -8,6 +8,7 @@ uniform sampler2D stock : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform int surface_id;
 uniform vec4 pigment : source_color;
 uniform float wear;
+uniform float rainfall : hint_range(0,1) = 0.;
 varying vec3 local_pos;
 varying vec3 axis;
 varying float elevation;
@@ -16,6 +17,12 @@ void vertex(){
     axis=abs(transpose(mat3(MODEL_MATRIX))*NORMAL);
     elevation=VERTEX.y;
     site=VERTEX;
+    // Authoring meshes lack UV tangents. Construct an orthonormal basis
+    // along their local grain for the brushed metal lobe.
+    vec3 along=normalize(MODEL_MATRIX[0].xyz);
+    if(abs(dot(along,NORMAL))>.96) along=normalize(MODEL_MATRIX[2].xyz);
+    BINORMAL=normalize(cross(NORMAL,along));
+    TANGENT=cross(BINORMAL,NORMAL);
 }
 vec2 seed(vec2 cell) {
     vec3 h = fract(cell.xyx * vec3(.1031, .11369, .13787));
@@ -137,9 +144,21 @@ void fragment(){
         NORMAL=normalize(NORMAL-sign(det)*gradient/max(abs(det),.0000001));
     AO=sky_visibility(site);
     AO_LIGHT_AFFECT=0.;
-    ALBEDO=base*mix(vec3(1.),COLOR.rgb,.8);
+    bool metal=surface_id==6 || surface_id==12;
+    bool leaf=surface_id==11;
+    bool porous=surface_id==1 || surface_id==2 || surface_id==3 || surface_id==5 || surface_id==7;
+    float access=sky_visibility(site);
+    float film=rainfall*access*smoothstep(.13,.64,field.r+.27*n.y);
+    if(!porous && !metal && !leaf) film=0.;
+    float matte=surface_id==9?.21:(surface_id==4?.36:(metal?.48:leaf?.58:.83));
+    if(metal)matte+=.34*(1.-metal_fraction);
+    ALBEDO=base*mix(vec3(1.),COLOR.rgb,.8)*(1.-(porous?.29:.055)*film);
     METALLIC=metal_fraction;
-    float matte=surface_id==9?.23:(surface_id==4?.39:(metal_fraction>.2?.63:.84));
-    ROUGHNESS=clamp(matte+.25*(field.b-.5),.19,.98);
-    SPECULAR=surface_id==9?.38:.19;
+    ROUGHNESS=clamp(mix(matte+.22*(field.b-.5),.265,.69*film),.16,.98);
+    SPECULAR=surface_id==9?.5:(porous?.29:.38);
+    CLEARCOAT=film*.35;
+    CLEARCOAT_ROUGHNESS=.34;
+    ANISOTROPY=metal?.36*metal_fraction:0.;
+    ANISOTROPY_FLOW=vec2(1.,0.);
+    BACKLIGHT=leaf?ALBEDO*vec3(.35,.52,.22):vec3(0.);
 }

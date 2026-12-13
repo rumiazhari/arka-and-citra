@@ -8,6 +8,9 @@ public partial class PainterlyBenchmark
     private enum Tier { Low, Medium, High, Ultra }
     private Tier tier=Tier.High;
     private bool configured;
+    private void Rain(float amount){
+        foreach(var m in materials.Values)if(m.Shader==shader)m.SetShaderParameter("rainfall",amount);
+    }
     private void Quality(string[] args){
         var value=args.FirstOrDefault(s=>s.StartsWith("--quality="))?.Substring(10);
         if(System.Enum.TryParse<Tier>(value,true,out var requested)&&System.Enum.IsDefined(requested))tier=requested;

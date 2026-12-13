@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_burley;
+render_mode cull_disabled, diffuse_burley, sss_mode_skin;
 #include "res://assets/population/condition.gdshaderinc"
 #include "res://assets/sky_access.gdshaderinc"
 varying vec3 site;
@@ -38,6 +38,9 @@ void fragment() {
     }
     AO=sky_visibility(site);
     ALBEDO = paint;
-    ROUGHNESS = .91;
-    SPECULAR = .12;
+    SPECULAR = pattern==3?.31:.16;
+    SSS_STRENGTH=pattern==3?.16:0.;
+    ROUGHNESS=pattern==3?.59:.86;
+    RIM=pattern==3?0.:.075;
+    RIM_TINT=.85;
 }

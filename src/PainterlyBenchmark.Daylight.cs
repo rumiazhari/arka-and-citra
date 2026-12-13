@@ -66,7 +66,7 @@ public partial class PainterlyBenchmark
             if(q.X<0||q.X>lot.W||q.Z>0||q.Z< -lot.D||q.Y>Rise-.1f)continue;
             incident+=lamp.LightEnergy*.105f/Max(1,(q+Vector3.Up*1.4f).DistanceSquaredTo(lamp.Position));
         }
-        return Mathf.Clamp(-.56f*Log2(Max(.1f,incident)),0,1.55f);
+        return Mathf.Clamp(-.47f*Log2(Max(.1f,incident)),0,1.18f);
     }
     private void Adapt(float dt,bool settle=false){
         float goal=MeterTarget(walker.Position);

@@ -42,6 +42,7 @@ public partial class PainterlyBenchmark : Node3D
     private MeshInstance3D Mesh(Mesh mesh,Vector3 pos,string color,Node3D? parent=null,float wear=.48f,FinishKind kind=FinishKind.Paint)
     {
         var n=new MeshInstance3D { Mesh=mesh, Position=pos, MaterialOverride=Mat(color,wear,kind) };
+        if(kind==FinishKind.Pane)n.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
         (parent??world).AddChild(n);meshCount++;return n;
     }
     private MeshInstance3D Box(Vector3 pos,Vector3 size,string color,Node3D? parent=null,float wear=.48f)
