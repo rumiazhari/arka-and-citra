@@ -83,17 +83,10 @@ public partial class PainterlyBenchmark
         Box(new Vector3(2.15f,.79f,1.24f),new Vector3(1.8f,.12f,.8f),"#9d8564",clinic);
         for(int i=0;i<4;i++)Box(new Vector3(1.45f+(i%2)*1.4f,.47f,.95f+(i/2)*.58f),new Vector3(.12f,.6f,.12f),"#6d6453",clinic);
         Box(new Vector3(2.28f,.89f,1.18f),new Vector3(.34f,.035f,.25f),"#d3c6a0",clinic);
-        Box(new Vector3(2.1f,.55f,2.18f),new Vector3(.52f,.09f,.48f),"#747b6e",clinic);
-        Box(new Vector3(2.1f,.87f,2.4f),new Vector3(.48f,.48f,.08f),"#747b6e",clinic);
-        Cylinder(new Vector3(2.1f,.35f,2.18f),.055f,.3f,"#626e67",clinic);
+        AbandonedStation(clinic);
         Box(new Vector3(-.6f,.08f,3.6f),new Vector3(2.4f,.25f,.8f),"#a5a38c",clinic);
         // Original clinic signage on the ground-facing facade.
         var sign=new Label3D { Text="KLINIK",FontSize=72,PixelSize=.0045f,Modulate=new Color("#ddd0a9"),OutlineSize=4,Position=new Vector3(-2.5f,2.42f,-2.94f)};
         clinic.AddChild(sign);
-        for(int i=0;i<29;i++){
-            float x=R(-4.3f,4.3f),z=R(-2.8f,2.8f);
-            var debris=Box(new Vector3(x,.235f,z),new Vector3(R(.07f,.30f),.035f,R(.07f,.22f)),i%2==0?"#8a8777":"#c5b99b",clinic);
-            debris.RotationDegrees=new Vector3(0,R(0,360),0);
-        }
     }
 }
