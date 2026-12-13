@@ -74,6 +74,7 @@ public partial class PainterlyBenchmark
     {
         if(shot>=0||checking)return;
         if(ViewInput(ev))return;
+        if(ev is InputEventKey {Pressed:true,Echo:false,Keycode:Key.E}){SlideDoor();return;}
         if(ev is InputEventKey {Pressed:true,Echo:false,Keycode:Key.F3}){
             if(firstPerson)SetFirstPerson(false);
             GetTree().SetMeta("visit",false);
@@ -144,6 +145,7 @@ public partial class PainterlyBenchmark
 
     private void Cutaway(Vector3 p,bool overview=false)
     {
+        RoomCutaway(p,overview);
         foreach(var panel in perimeter){
             var delta=panel.GlobalPosition-p;
             panel.Visible=overview||delta.Length()>5.4f||delta.Dot(viewAxis)<0;

@@ -48,6 +48,11 @@ public partial class PainterlyBenchmark
             Furnish(l,room,level);
         }
         l.Cap=Group("Cover",Vector3.Up*(l.Floors*Rise),l.Root);
+        if(!l.Terrace){
+            var ceiling=new Joinery();
+            for(int i=0;i<8;i++)ceiling.Plank(w*(i+.5f)/8,-.022f,-d/2,w/8-.003f,.04f,d-.04f);
+            Place(ceiling,"#bfaf91",l.Cap,kind:FinishKind.Wood);
+        }
         if(l.Terrace){
             Floor(l,l.Cap,l.Floors);
             var rim=new Joinery();

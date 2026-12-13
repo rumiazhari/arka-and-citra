@@ -75,14 +75,15 @@ public partial class PainterlyBenchmark
             }
         }else{
             bool sleeping=level>0||l.Floors==1;
+            if(level==0 && l.Id!="Kulsum" && (l.Floors==1 || w>=6.1f))
+                Enclose(l,n,true,l.Floors==1?.16f:1.52f,1.94f,l.Style%2==0?1.85f:1.66f);
             float x=w-1.16f;
             if(sleeping){
                 Table(x,-d+1.5f,1.71f,2.15f,.33f);
                 fabric.Plank(x,.425f,-d+1.5f,1.68f,.19f,2.08f);
                 foreach(float side in new[]{-.39f,.39f})fabric.Plank(x+side,.58f,-d+.8f,.68f,.14f,.44f);
                 for(int i=0;i<22;i++)fabric.Plank(x,.537f,-d+1.44f+i*.052f,1.69f,.032f,.052f,i%4==0?"#ddab66":"#597685");
-                wood.Plank(w-1.29f,1.36f,-d+2.94f,2.3f,2.72f,.095f);
-                Solid(n,new(w-1.29f,1.36f,-d+2.94f),new(2.3f,2.72f,.095f));
+                Enclose(l,n,false,w-2.54f,2.39f,Min(3.34f,d-3.36f));
             }else{
                 Shelf(w-1.1f,-d+.5f);
                 Table(w-1.28f,-d+2.06f,1.44f,.78f,.75f);
