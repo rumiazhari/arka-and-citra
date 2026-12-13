@@ -66,6 +66,7 @@ public partial class PainterlyBenchmark
         FrameWalk();
         if(shot>=0)Compose();
         StartMeter(args);
+        if(args.Contains("--p05-inspect")){inspection=0;shot=0;}
     }
 
     private void KampungInput(InputEvent ev)
@@ -213,6 +214,7 @@ public partial class PainterlyBenchmark
 
     private void KampungFrame()
     {
+        if(inspection>=0){InspectFrame();return;}
         if(recordVisit){RecordVisit();return;}
         if(shot<0)return;
         if(passes.Length>0){MeterFrame();return;}

@@ -6,6 +6,8 @@ render_mode diffuse_burley, specular_schlick_ggx, world_vertex_coords, cull_disa
 varying vec3 site;
 uniform sampler2D stock : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform int surface_id;
+uniform bool inspect_sky=false;
+uniform bool inspect_normal=false;
 uniform vec4 pigment : source_color;
 uniform float wear;
 uniform float rainfall : hint_range(0,1) = 0.;
@@ -141,8 +143,8 @@ void fragment(){
         vec3 r=cross(dy,NORMAL),s=cross(NORMAL,dx);
         float det=dot(dx,r);
         vec3 gradient=dFdx(relief)*r+dFdy(relief)*s;
-        NORMAL=normalize(NORMAL-sign(det)*gradient/max(abs(det),.0000001));
-    AO=sky_visibility(site);
+        if(!inspect_normal) NORMAL=normalize(NORMAL-sign(det)*gradient/max(abs(det),.0000001));
+    AO=inspect_sky?1.:sky_visibility(site);
     AO_LIGHT_AFFECT=0.;
     bool metal=surface_id==6 || surface_id==12;
     bool leaf=surface_id==11;
