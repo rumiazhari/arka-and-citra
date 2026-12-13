@@ -81,7 +81,7 @@ public partial class PainterlyBenchmark
         }
         // Left wall with water streaks and peeling paint, variable edge widths.
         for(int i=0;i<42;i++){
-            float z=R(-2.9f,2.9f),y=R(.4f,2.78f);
+            float z=R(-2.9f,1.22f),y=R(.4f,2.78f);
             JaggedPatch(damage,new Vector3(-4.573f,y,z),Vector3.Forward,Vector3.Up,R(.035f,.21f),R(.045f,.36f),Shade(i%3==0?"#8b8b72":"#c0b8a2"),7);damageCount++;
         }
         // Branching cracks represented as continuous tapered strips, not scattered bars.
