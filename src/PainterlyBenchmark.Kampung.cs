@@ -75,10 +75,10 @@ public partial class PainterlyBenchmark
         Site("PosRonda",6.95f,11.22f,0,3.85f,2.72f,1,"limas",cream,16);
         Site("DapurBarat",-19.12f,-17.35f,180,4.2f,6.28f,1,"seng",cream,31);
         // Back lane compresses into blind courts against the north boundary.
-        Site("Utara",3.9f,-17.52f,180,4.6f,7.1f,2,"genteng",peach,17);
-        Site("Paviliun",-.7f,-18,180,6.7f,7.8f,1,"limas",white,18);
-        Site("Pipa",-7.4f,-17.3f,180,4.9f,7.3f,2,"seng",stone,19);
-        Site("Kenanga",-12.3f,-17.5f,180,6,7.8f,3,"dak",jade,20);
+        Site("Utara",4.45f,-18.96f,180,4.8f,7.85f,2,"genteng",peach,17);
+        Site("Paviliun",-.92f,-18.6f,184,6.68f,7.93f,1,"limas",white,18);
+        Site("Pipa",-7.59f,-18.11f,184,4.89f,7.78f,2,"seng",stone,19);
+        Site("Kenanga",-12.47f,-17.71f,184,6,7.63f,3,"dak",jade,20);
         Site("Belimbing",7.9f,-13.2f,-6,6.4f,7.6f,2,"limas",lime,21);
         Site("Atelier",14.36f,-12.53f,-6,5.2f,7.1f,1,"seng",stone,22);
         Site("Ujung",19.54f,-11.99f,-6,5.4f,8.2f,2,"genteng",cream,23);
@@ -86,10 +86,10 @@ public partial class PainterlyBenchmark
         Site("TambalBan",-17.88f,15.04f,166,6.8f,7.8f,1,"seng",peach,24);
         Site("Apotek",-12.42f,16.75f,163,5.3f,7.5f,2,"dak",white,25);
         Site("Lurik",-5.52f,17.7f,174,6.15f,7,2,"limas",pink,26);
-        Site("Pagar",2.6f,18.4f,180,5.2f,7,1,"genteng",lime,27);
-        Site("Tiga",8.6f,18,180,6,7.4f,3,"seng",stone,28);
-        Site("Jambu",15.6f,17.8f,180,7,7.5f,1,"limas",indigo,29);
-        Site("Kios",24,17.6f,180,6.2f,7.2f,2,"genteng",cream,30);
+        Site("Pagar",2.6f,17.36f,180,6.44f,7.89f,1,"genteng",lime,27);
+        Site("Tiga",8.6f,17.57f,180,6,7.78f,3,"seng",stone,28);
+        Site("Jambu",15.6f,17.04f,180,7,8.24f,1,"limas",indigo,29);
+        Site("Kios",24,17.14f,180,7.1f,7.59f,2,"genteng",cream,30);
     }
 
     private static void Solid(Node3D parent,Vector3 p,Vector3 size,float pitch=0)

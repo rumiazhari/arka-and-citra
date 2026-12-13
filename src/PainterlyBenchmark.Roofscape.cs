@@ -85,7 +85,7 @@ public partial class PainterlyBenchmark
         ridge.Beam(a1,r1,.084f);ridge.Beam(b1,r1,.084f);
         Place(ridge,metal?"#656960":"#9e4e34",l.Cap);
         Place(cover,metal?(l.Style%3==0?"#788f9b":"#94948b"):
-            new[]{"#bc5939","#ab6049","#97503a","#cb7751"}[l.Style%4],l.Cap,.54f);
+            new[]{"#dc784a","#c37357","#b66746","#e58a55"}[l.Style%4],l.Cap,.54f);
     }
 
     private void Laundry(Node3D n,Vector3 a,Vector3 b)

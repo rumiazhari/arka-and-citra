@@ -8,7 +8,7 @@ public partial class PainterlyBenchmark
     {
         var street=Group("Jalan",Vector3.Zero);
         var asphalt=new Joinery();var lip=new Joinery(); var water=new Joinery();
-        Vector3[] bends={new(-48,0,5),new(-29,0,8),new(-19,0,10.4f),new(-11,0,13.17f),new(0,0,14.3f),new(11,0,14.25f),new(28,0,14),new(48,0,11)};
+        Vector3[] bends={new(-76,0,-2),new(-48,0,5),new(-29,0,8),new(-19,0,10.4f),new(-11,0,13.17f),new(0,0,14.3f),new(11,0,14.25f),new(28,0,14),new(48,0,11),new(75,0,2)};
         Vector3 Normal(int i)=>(bends[System.Math.Min(i+1,bends.Length-1)]-
             bends[System.Math.Max(i-1,0)]).Normalized().Cross(Vector3.Up);
         for(int i=1;i<bends.Length;i++){
@@ -19,16 +19,6 @@ public partial class PainterlyBenchmark
                 lip.Beam(a,b,.075f,"#c8bc99",4);
             }
         }
-        void Feeder(params Vector2[] points){
-            for(int i=1;i<points.Length;i++){
-                var a=new Vector3(points[i-1].X,-.004f,points[i-1].Y);
-                var b=new Vector3(points[i].X,-.004f,points[i].Y);
-                var u=(b-a).Normalized();var v=u.Cross(Vector3.Up)*1.28f;
-                asphalt.Shape.Quad(a-v-u*.12f,b-v+u*.12f,b+v+u*.12f,a+v-u*.12f,Colors.White);
-            }
-        }
-        Feeder(new(-28,8),new(-27,-7),new(-26,-22),new(3,-21.8f),new(8,-26),new(26,-25.5f),new(29,-19),new(27.8f,2),new(29.6f,14));
-        Feeder(new(-28,8),new(-28.6f,22),new(-20,25.4f),new(-8,27.74f),new(16,27.6f),new(26.7f,27),new(28,14));
         Place(asphalt,"#464f51",street,.48f);
         // Twin concrete lips enclose a silt-dark channel; doorways get footbridges.
         foreach(var l in lots){
@@ -66,11 +56,12 @@ public partial class PainterlyBenchmark
         Park("Angkutan",-13.5f,13.73f,163,"#709397");
         Park("NeighbourCar",35,12.1f,9,"#cdbf91");
         Cables();
-        foreach(var p in new Vector3[]{new(-29,0,-14),new(-30,0,1),new(-27,0,24),new(-13,0,28.9f),
-            new(6,0,28.8f),new(29,0,23),new(30,0,5),new(30,0,-14),new(-8,0,-23.6f),new(3,0,-26.7f)})ShadeTree(p);
+        foreach(var p in new Vector3[]{new(-43,0,-11),new(-33,0,-6.75f),new(-28,0,23),new(-26,0,29),
+            new(9,0,35),new(35,0,24.5f),new(39,0,-2.12f),new(30,0,-7.4f),new(-8,0,-30.1f),new(3,0,-30.5f),
+            new(46,0,8.2f),new(-38,0,9.7f),new(-48,0,15.9f),new(28.6f,0,-19.5f)})ShadeTree(p);
         foreach(var p in new Vector3[]{new(-12.52f,0,.12f),new(13.94f,0,-1.4f),new(-12.88f,0,7.95f),
-            new(5.62f,0,-12.8f),new(-21,0,-1.6f),new(-3.86f,0,17.63f),new(25.4f,0,1.2f),
-            new(24.8f,0,-10.5f),new(-24,0,-14),new(17,0,17.18f)})ShadeTree(p);
+            new(5.62f,0,-12.8f),new(-21,0,-1.6f),new(-4.65f,0,17.09f),new(25.4f,0,1.2f),
+            new(24.8f,0,-10.5f),new(-24,0,-14),new(16.19f,0,17.51f)})ShadeTree(p);
     }
 
     private int cableConflicts;
@@ -126,7 +117,7 @@ public partial class PainterlyBenchmark
         for(int j=0;j<14;j++){
             var tip=new Vector3(Cos(j*2.4f)*R(.53f,1.61f),h+R(-.94f,.12f),Sin(j*2.4f)*R(.63f,1.34f));
             bark.Tube(new[]{Vector3.Up*(h*.56f),tip},new[]{.072f,.012f},Colors.White,6);
-            for(int k=0;k<160;k++){
+            for(int k=0;k<126;k++){
                 var a=tip+new Vector3(R(-.69f,.69f),R(-.46f,.43f),R(-.68f,.68f));
                 foliage.Leaf(a,a+new Vector3(Cos(k)*.46f,R(-.31f,.21f),Sin(k)*.46f),.134f,Shade(k%2==0?"#c3be72":"#699454"));
             }

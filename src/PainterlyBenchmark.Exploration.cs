@@ -11,7 +11,7 @@ public partial class PainterlyBenchmark
     private int ticks,failures,shot=-1;
     private float viewSize=11;
     private Vector3 viewAxis;
-    private readonly string[] views={"overhead","street","interior","terrace","road","gate","district"};
+    private readonly string[] views={"overhead","street","interior","terrace","road","gate","district","aerial"};
     private void Explore(string[] args)
     {
         checking=args.Contains("--p03-test");
@@ -151,12 +151,13 @@ public partial class PainterlyBenchmark
             case "district": target=new(0,2,0);offset=new(0,52,10);camera.Size=59;
                 GetChildren().OfType<WorldEnvironment>().First().Environment.FogEnabled=false;
                 break;
+            case "aerial": target=new(0,2,0);offset=new(22,33,39);camera.Size=51;break;
             case "road": target=new(6,1,12.85f);offset=new(1,6,4);camera.Size=16;camera.Near=.9f;break;
         }
         walker.Position=p;
         camera.Position=target+offset;
         camera.LookAt(target);
-        Cutaway(p,shot is 0 or 1 or 4 or 5 or 6);
+        Cutaway(p,shot is 0 or 1 or 4 or 5 or 6 or 7);
     }
 
     private void KampungFrame()

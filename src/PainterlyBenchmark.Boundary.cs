@@ -30,7 +30,7 @@ public partial class PainterlyBenchmark
         }
         // Follow the back boundaries of the plots, breaking at both portals.
         Vector2[] trace={new(-28,5.98f),new(-27.5f,1),new(-25,-5),new(-25,-12),
-            new(-24.4f,-19.7f),new(3,-20.2f),new(8,-24.8f),new(22,-23.1f),
+            new(-24.4f,-20.15f),new(3,-21.65f),new(8,-24.8f),new(22,-23.1f),
             new(27.6f,-20.4f),new(26.8f,-6),new(26.2f,4),new(28,11.68f),
             new(28,16.32f),new(25,25.6f),new(13,26.2f),new(-6,26.5f),
             new(-16,25.5f),new(-26.9f,21.7f),new(-28,10.62f)};
