@@ -32,9 +32,11 @@ void sky(){
     float density=.57*cloud(p)+.24*cloud(p*2.63)+.13*cloud(p*6.4)+.06*cloud(p*14.);
     float veil=smoothstep(.8-cloud_cover*.62,1.-cloud_cover*.62,density);
     veil=mix(veil,cloud_cover,(1.-smoothstep(.01,.12,h)));
+    float reach=smoothstep(.015,.23,h);
     vec3 layer=mix(vec3(.87,.84,.76),vec3(.25,.31,.37),density)*mix(dusk,vec3(1.),.65);
-    atmosphere=mix(atmosphere,layer,veil*.94);
-    atmosphere+=.075*cloud(high*vec2(.8,3.))*cloud_cover;
+    atmosphere=mix(atmosphere,layer,veil*.94*reach);
+    atmosphere+=reach*.075*cloud(high*vec2(.8,3.))*cloud_cover;
+    atmosphere=mix(dusk*.84,atmosphere,smoothstep(-.06,.19,ray.y));
     float radius=.004625;
     float disc=1.-smoothstep(radius-.0005,radius+.0005,length(ray-sun));
     atmosphere+=disc*dusk*14.*(1.-veil*.97)*smoothstep(-.01,.025,sun.y);
