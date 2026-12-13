@@ -61,6 +61,7 @@ public partial class PainterlyBenchmark
     {
         var home=lots[0];
         if(ticks==6){
+            CheckFirstPerson();
             int reached=0,goals=0;
             int overlaps=0;
             for(int i=0;i<lots.Count;i++)for(int j=0;j<i;j++){

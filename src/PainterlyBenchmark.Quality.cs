@@ -57,6 +57,7 @@ public partial class PainterlyBenchmark
     }
 
     public override void _ExitTree(){
+        if(firstPerson && DisplayServer.GetName()!="headless")Input.MouseMode=Input.MouseModeEnum.Visible;
         if(!configured)return;
         int Setting(string key)=>ProjectSettings.GetSetting("rendering/lights_and_shadows/"+key).AsInt32();
         RS.DirectionalShadowAtlasSetSize(Setting("directional_shadow/size"),false);

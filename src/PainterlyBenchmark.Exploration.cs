@@ -67,12 +67,15 @@ public partial class PainterlyBenchmark
         if(shot>=0)Compose();
         StartMeter(args);
         if(args.Contains("--p05-inspect")){inspection=0;shot=0;}
+        SetupView(args);
     }
 
     private void KampungInput(InputEvent ev)
     {
         if(shot>=0||checking)return;
+        if(ViewInput(ev))return;
         if(ev is InputEventKey {Pressed:true,Echo:false,Keycode:Key.F3}){
+            if(firstPerson)SetFirstPerson(false);
             GetTree().SetMeta("visit",false);
             GetTree().ReloadCurrentScene();
         }
@@ -96,6 +99,12 @@ public partial class PainterlyBenchmark
             ticks++;
             if(ticks<6)return;
             dir=CheckWalk();
+        }else if(firstPerson){
+            if(Input.MouseMode==Input.MouseModeEnum.Captured){
+                float f=(Input.IsKeyPressed(Key.W)||Input.IsKeyPressed(Key.Up)?1:0)-(Input.IsKeyPressed(Key.S)||Input.IsKeyPressed(Key.Down)?1:0);
+                float r=(Input.IsKeyPressed(Key.D)||Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.A)||Input.IsKeyPressed(Key.Left)?1:0);
+                dir=FirstPersonDirection(f,r);
+            }
         }else{
             if(Input.IsKeyPressed(Key.W))dir-=camera.Basis.Z;
             if(Input.IsKeyPressed(Key.S))dir+=camera.Basis.Z;
@@ -106,7 +115,8 @@ public partial class PainterlyBenchmark
             dir.X+= (Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.Left)?1:0);
             dir.Z+= (Input.IsKeyPressed(Key.Down)?1:0)-(Input.IsKeyPressed(Key.Up)?1:0);
         }
-        if(dir.LengthSquared()>.01f)walker.Rotation=new(0,Atan2(dir.X,dir.Z),0);
+        if(firstPerson)walker.Rotation=new(0,lookYaw+Mathf.Pi,0);
+        else if(dir.LengthSquared()>.01f)walker.Rotation=new(0,Atan2(dir.X,dir.Z),0);
         walker.Velocity=dir.Normalized()*2.65f+Vector3.Up*(walker.IsOnFloor()?-.1f:walker.Velocity.Y-18*(float)delta);
         var before=walker.Position;
         walker.MoveAndSlide();
@@ -124,6 +134,7 @@ public partial class PainterlyBenchmark
 
     private void FrameWalk()
     {
+        if(firstPerson){FirstPersonFrame();return;}
         var p=walker.Position;
         camera.Size=viewSize;
         camera.Position=p+viewAxis*34;
