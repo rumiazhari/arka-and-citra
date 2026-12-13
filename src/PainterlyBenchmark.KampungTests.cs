@@ -124,6 +124,14 @@ public partial class PainterlyBenchmark
                 }
             }
             Expect(reached==goals&&goals>40,$"floor and terrace routes {reached}/{goals}");
+            int bayRoutes=0;
+            foreach(var b in bays){
+                var goal=b.Floor.ToGlobal(new(.53f,0,b.Depth-.37f));
+                var path=NavigationServer3D.MapGetPath(map,walker.Position,goal,true);
+                if(path.Length>0 && path[^1].DistanceTo(goal)<.38f)bayRoutes++;
+                else GD.Print($"Bay miss {b.Owner.Id} wet={b.Wet} goal={goal}");
+            }
+            Expect(bayRoutes==bays.Count,$"interior bay routes {bayRoutes}/{bays.Count}");
             Expect(residents.Count==8 && residents[0]==walker &&
                 residents.All(actor=>actor.Rig.GetBoneCount()==15 && actor.Vertices>1000 &&
                     actor.Person.Id!=4 && actor.Agent.IsInsideTree()),"eight rigged opening residents");

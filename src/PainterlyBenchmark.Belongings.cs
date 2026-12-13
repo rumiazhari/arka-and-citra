@@ -7,6 +7,44 @@ public partial class PainterlyBenchmark
     // Rectangles are in metres from the rear left corner of each enclosed bay.
     // Reserve the door throat before placing floor-supported objects.
     private int placedKits;
+    private void Pantry(Node3D home)
+    {
+        // Counter top at 1.001 m. Keep the tap, wash bowl and both burners free.
+        var cook=Group("PenanakNasi",new(2.22f,1.002f,-7.21f),home);
+        Cylinder(new(0,.127f,0),.14f,.254f,"#e1ceaa",cook,.162f);
+        Cylinder(new(0,.264f,0),.166f,.023f,"#47453b",cook);
+        Cylinder(new(0,.282f,0),.156f,.016f,"#ba6f49",cook,.108f);
+        Box(new(0,.306f,0),new(.106f,.034f,.041f),"#493c34",cook);
+        Box(new(0,.107f,.154f),new(.089f,.082f,.022f),"#8f5642",cook);
+        var spice=new Joinery();
+        for(int j=0;j<4;j++){
+            float x=2.53f+j*.136f;
+            float h=1.14f+(j%2)*.057f;
+            spice.Beam(new(x,1.002f,-7.53f),new(x,h,-7.53f),.055f,
+                j==2?"#b65430":"#d8ad67",12);
+            spice.Beam(new(x,h,-7.53f),new(x,h+.025f,-7.53f),.057f,"#486b63",12);
+        }
+        spice.Beam(new(3.94f,1.17f,-7.3f),new(4.29f,1.23f,-7.35f),.023f,"#62412e");
+        Place(spice,"#eeddb8",home);
+        Cylinder(new(3.83f,1.14f,-7.27f),.092f,.102f,"#383b39",home,.209f);
+        Cylinder(new(3.83f,1.194f,-7.27f),.19f,.006f,"#252825",home);
+        Sign(home,"GILIRAN AIR\nPAGI   06.00\nSORE  16.00",new(2.61f,1.58f,-7.66f),.067f);
+    }
+
+    private void WaterStand(Node3D room,float x,float z)
+    {
+        var n=Group("Galon",new(x,0,z),room);
+        Box(new(0,.4f,0),new(.34f,.8f,.36f),"#b8bcab",n);
+        Solid(n,new(0,.4f,0),new(.34f,.8f,.36f));
+        Box(new(0,.55f,.185f),new(.26f,.28f,.016f),"#43585a",n);
+        Box(new(0,.42f,.23f),new(.26f,.023f,.116f),"#919987",n);
+        Cylinder(new(0,.88f,0),.05f,.16f,"#517e97",n,.143f);
+        Cylinder(new(0,1.11f,0),.143f,.3f,"#56849c",n);
+        foreach(float y in new[]{.98f,1.07f,1.21f,1.26f})
+            Cylinder(new(0,y,0),.148f,.018f,"#679aad",n);
+        Box(new(0,.657f,.216f),new(.052f,.054f,.087f),"#8fa7a8",n);
+    }
+
     private void DressBay(RoomBay bay)
     {
         var floor=bay.Floor;

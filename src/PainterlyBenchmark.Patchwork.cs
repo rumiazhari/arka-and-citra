@@ -29,6 +29,8 @@ public partial class PainterlyBenchmark
     private void LivedIn()
     {
         var home=lots[0].Levels[0].fittings;
+        Pantry(home);
+        WaterStand(lots[1].Levels[0].fittings,4.54f,-4.8f);
         var cabinet=new Joinery();var trim=new Joinery();var kitchen=new Joinery();
         // Rear kitchen with a tiled splashback, double burner, and wash basin.
         cabinet.Plank(2.64f,.46f,-7.27f,3.24f,.92f,.72f);
