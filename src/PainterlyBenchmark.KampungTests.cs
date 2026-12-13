@@ -62,6 +62,20 @@ public partial class PainterlyBenchmark
         var home=lots[0];
         if(ticks==6){
             CheckFirstPerson();
+            var shutter=shutters.First();
+            ShiftShutter(shutter);
+            Expect(shutter.Position.X>0,"jalousie runner moves");
+            ShiftShutter(shutter);
+            var saved=walker.Position;
+            var bath=bays.First(b=>b.Wet);
+            walker.Position=bath.Screen.ToGlobal(bath.Shut+Vector3.Back*.69f);
+            Cutaway(walker.Position,true);
+            SlideDoor();
+            Expect(bath.Leaf.Position.IsEqualApprox(bath.Shut),"close WC screen outside threshold");
+            SlideDoor();
+            Expect(bath.Leaf.Position.IsEqualApprox(bath.Open),"reopen WC screen");
+            walker.Position=saved;
+            FrameWalk();
             Expect(placedKits==2*bays.Count(b=>b.Wet) && placedKits>0,"wet fixtures clear door reservations");
             Expect(bays.Count>20 && bays.Any(b=>b.Wet) && bays.All(b=>b.Open.X-b.Shut.X>.8f),"privacy doors and service bays");
             int reached=0,goals=0;

@@ -41,6 +41,21 @@ public partial class PainterlyBenchmark
         DressBay(bays[^1]);
     }
 
+    private readonly List<Node3D> shutters=new();
+    private static void ShiftShutter(Node3D panel)
+    {
+        // Slide the louvred section along the inner track behind the grille.
+        panel.Position=new(panel.Position.X==0?panel.GetMeta("travel").AsSingle():0,0,0);
+    }
+
+    private void Window()
+    {
+        var panel=shutters.OrderBy(s=>s.ToGlobal(s.GetMeta("centre").AsVector3())
+            .DistanceSquaredTo(walker.Position+Vector3.Up*1.5f)).FirstOrDefault();
+        if(panel!=null && panel.ToGlobal(panel.GetMeta("centre").AsVector3())
+            .DistanceTo(walker.Position+Vector3.Up*1.5f)<1.65f)ShiftShutter(panel);
+    }
+
     private void SlideDoor()
     {
         var door=bays.Where(b=>b.Floor.IsVisibleInTree()).OrderBy(b=>

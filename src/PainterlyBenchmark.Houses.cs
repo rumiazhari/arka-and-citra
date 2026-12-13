@@ -150,12 +150,18 @@ public partial class PainterlyBenchmark
             if((level+l.Style)%3==1){
                 // Partially closed timber jalousies.
                 float bay=span*.25f;
+                var track=Group("Jalusi",Vector3.Zero,node);
+                track.SetMeta("travel",bay);
+                track.SetMeta("centre",new Vector3(left+bay/2,1.55f,0));
+                shutters.Add(track);
+                var blind=new Joinery();
                 for(int row=0;row<13;row++){
                     float y=.94f+row*.097f;
-                    trim.Shape.Quad(new(left,y,-.09f),new(left+bay,y,-.09f),
-                        new(left+bay,y+.11f,-.136f),new(left,y+.11f,-.136f),
+                    blind.Shape.Quad(new(left,y,-.16f),new(left+bay,y,-.16f),
+                        new(left+bay,y+.11f,-.206f),new(left,y+.11f,-.206f),
                         new Color(row%2==0?"#dbd3b6":"#fff2da"));
                 }
+                Place(blind,"#bda47f",track,kind:FinishKind.Wood);
             }
             foreach(float y in new[]{.87f,2.24f})trim.Plank(mid,y,0,span+.16f,.096f,.23f);
             for(int i=0;i<=4;i++)trim.Plank(left+span*i/4,1.55f,-.06f,.046f,1.39f,.08f);
