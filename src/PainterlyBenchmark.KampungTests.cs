@@ -31,6 +31,7 @@ public partial class PainterlyBenchmark
                 overlaps++;
             }
             Expect(overlaps==0,"separate building footprints");
+            Expect(cableConflicts==0,"overhead spans clear all core building envelopes");
             var map=GetWorld3D().NavigationMap;
             GD.Print("Nav polygons ",region.NavigationMesh.GetPolygonCount());
             foreach(var lot in lots){
@@ -44,6 +45,11 @@ public partial class PainterlyBenchmark
             }
             Expect(reached==goals&&goals>40,$"floor and terrace routes {reached}/{goals}");
             Expect(home.Cap.Visible,"street roof intact");
+            foreach(int side in new[]{-1,1}){
+                float z=side==1?14:8.3f;
+                var ray=PhysicsRayQueryParameters3D.Create(new(side*26,1,z),new(side*29,1,z));
+                Expect(GetWorld3D().DirectSpaceState.IntersectRay(ray).Count>0,"closed portal "+side);
+            }
             walker.Position=home.Point(.72f,.02f,-.83f);
         }
         if(ticks==11)Expect(!home.Cap.Visible&&!home.Levels[0].near.Visible&&home.Levels[0].walls.Visible,"inside cutaway");

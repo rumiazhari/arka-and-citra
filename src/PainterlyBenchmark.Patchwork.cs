@@ -74,17 +74,36 @@ public partial class PainterlyBenchmark
         Place(racks,"#855938",shop);
         Place(produce,"#f9d290",shop);
         var lane=new Joinery();
-        // Cast paving modules and patched sections follow the dogleg.
-        for(int i=0;i<120;i++){
-            float x=-23+i*.39f;
-            float z=x< -12?(x+12)*.205f+.19f:x<4?.53f:.53f-(x-4)*.045f;
-            for(int j=-2;j<=2;j++){
-                var p=new Vector3(x, .005f, z+j*.31f);
-                var u=new Vector3(.382f,0,x< -12?.08f:x<4?0:-.017f);
-                var v=Vector3.Back*.303f;
-                lane.Shape.Quad(p,p+u,p+u+v,p+v,Shade(j==2||j==-2?"#ae9981":"#c5c0ae",.15f));
+        // Running bond with brick shoulders and clipped corners. Sample both
+        // ends on the same centreline so paving wraps around the bends.
+        var moss=new Sculpt();
+        void Path(float start,float end,System.Func<float,Vector3> centre,Vector3 across,int rows){
+            for(int row=0;row<rows;row++){
+                bool edge=row==0||row==rows-1;
+                float step=edge?.22f:.36f;
+                for(float t=start+(row%2)*step*.5f;t<end;t+=step){
+                    float offset=(row-rows*.5f)*.185f;
+                    var a=centre(t)+across*offset;
+                    var b=centre(t+step-.014f)+across*offset;
+                    var u=(b-a).Normalized()*.024f;
+                    var v=across*.171f;
+                    var c=Shade(edge?"#b47f57":Sin(t*1.7f+row)>.56f?"#d8cfb2":"#adae9d",.19f);
+                    lane.Shape.Quad(a+u,b-u,b+v-u,a+v+u,c);
+                    lane.Shape.Quad(a+v*.13f,a+u,a+v+u,a+v*.87f,c.Darkened(.13f));
+                    lane.Shape.Quad(b-u,b+v*.13f,b+v*.87f,b+v-u,c.Darkened(.09f));
+                    if(edge&&Sin(t*2+row)>.46f){
+                        var root=a+across*(row==0?-.025f:.2f);
+                        for(int j=0;j<5;j++)
+                            moss.Leaf(root,root+new Vector3(R(-.09f,.09f),R(.035f,.14f),R(-.09f,.09f)),.019f,Shade("#96a854"));
+                    }
+                }
             }
         }
-        Place(lane,"#959183",world,.58f);
+        Path(-26,26,x=>new(x,.006f,x< -12?(x+12)*.205f+.19f:x<4?.53f:.53f-(x-4)*.045f),Vector3.Back,9);
+        Path(-21,-.55f,z=>new(5.72f+.27f*Sin(z*.44f),.007f,z),Vector3.Right,8);
+        Path(1.53f,11.72f,z=>new(5.59f+.18f*Sin(z*.7f),.007f,z),Vector3.Right,7);
+        Path(1.62f,10,z=>new(-12.55f+.12f*Cos(z),.007f,z),Vector3.Right,6);
+        Authored(moss,Vector3.Zero,"#78864f",world);
+        Place(lane,"#999887",world,.52f);
     }
 }

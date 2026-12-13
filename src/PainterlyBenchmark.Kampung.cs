@@ -30,10 +30,7 @@ public partial class PainterlyBenchmark
         var ground=Box(new(0,-.135f,0),new(105,.25f,95),"#988f79",world,.68f);
         ground.Name="LaneBase";
         Solid(world,new(0,-.1f,0),new(62,.2f,54));
-        foreach(int s in new[]{-1,1}){
-            Solid(world,new(30*s,1,0),new(.2f,3,54));
-            Solid(world,new(0,1,26*s),new(62,3,.2f));
-        }
+        Boundary();
         Survey();
         foreach(var lot in lots) House(lot);
         Neighbourhood();

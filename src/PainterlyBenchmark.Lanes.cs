@@ -58,12 +58,17 @@ public partial class PainterlyBenchmark
             new(24.8f,0,-10.5f),new(-24,0,-14),new(17,0,17.18f)})ShadeTree(p);
     }
 
+    private int cableConflicts;
     private void Cables(){
         var wires=new Joinery();var poles=new Joinery();
-        Vector3[] line={new(-27,0,-3),new(-14,0,-.77f),new(-7.3f,0,.18f),new(4.6f,0,-.26f),new(14.6f,0,-1.3f),new(26,0,-.13f),
-            new(25.65f,0,11.73f),new(12.3f,0,11.69f),new(4.3f,0,11.58f),new(-9,0,10.7f),new(-20,0,7.56f)};
+        Vector3[] line={new(-27,0,-2.08f),new(-14,0,.46f),new(-7.3f,0,.55f),new(5.43f,0,.04f),new(14.6f,0,-.41f),new(26,0,-.13f),
+            new(25.65f,0,12.39f),new(12.3f,0,12.27f),new(5.52f,0,12.31f),new(-9,0,11.5f),new(-16,0,14.05f)};
         void Span(Vector3 a,Vector3 b,float slack,float radius){
             Vector3 P(float t)=>a.Lerp(b,t)-Vector3.Up*(slack*4*t*(1-t));
+            foreach(var lot in lots){
+                var envelope=new Aabb(new(-.1f,0,-lot.D-.2f),new(lot.W+.2f,14,lot.D+.69f));
+                if(envelope.IntersectsSegment(lot.Root.ToLocal(a),lot.Root.ToLocal(b)))cableConflicts++;
+            }
             for(int j=0;j<15;j++)wires.Beam(P(j/15f),P((j+1)/15f),radius,"#ffffff",4);
         }
         for(int i=0;i<line.Length;i++){
@@ -72,19 +77,16 @@ public partial class PainterlyBenchmark
             Solid(world,p+Vector3.Up*3,new(.2f,6,.2f));
             poles.Plank(p.X,6,p.Z,.11f,.088f,1.22f);
             wires.Plank(p.X,2.34f,p.Z,.28f,.51f,.32f);
-            if(i==0)continue;
+            poles.Plank(p.X,5.23f,p.Z,.09f,.088f,.86f);
             for(int j=0;j<4;j++){
-                var offset=new Vector3(0,j==3?5.31f:6.07f,(j%3-1)*.48f);
-                Span(line[i-1]+offset,p+offset,.45f+j*.153f,.014f);
+                var offset=new Vector3(0,j==3?5.43f:6.2f,j==3?.33f:(j-1)*.48f);
+                var pin=p+offset;
+                wires.Beam(pin-Vector3.Up*.19f,pin,.042f);
+                poles.Beam(pin-Vector3.Up*.08f,pin,.066f);
+                if(i>0)Span(line[i-1]+offset,pin,.43f+j*.12f,.014f);
             }
         }
-        Span(line[3]+Vector3.Up*5.65f,line[8]+Vector3.Up*5.65f,1.03f,.024f);
-        foreach(var lot in lots){
-            var a=lot.Point(.33f,2.9f,.2f);
-            var nearest=line[0];
-            foreach(var p in line)if(p.DistanceTo(a)<nearest.DistanceTo(a))nearest=p;
-            if(nearest.DistanceTo(a)<7)Span(a,nearest+Vector3.Up*5.3f,.56f,.013f);
-        }
+        Span(line[3]+new Vector3(0,5.43f,.33f),line[8]+new Vector3(0,5.43f,.33f),.87f,.023f);
         Place(wires,"#242c2d",world);Place(poles,"#70685c",world);
     }
 

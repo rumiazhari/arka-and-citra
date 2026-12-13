@@ -11,7 +11,7 @@ public partial class PainterlyBenchmark
     private int ticks,failures,shot=-1;
     private float viewSize=11;
     private Vector3 viewAxis;
-    private readonly string[] views={"overhead","street","interior","terrace","road"};
+    private readonly string[] views={"overhead","street","interior","terrace","road","gate","district"};
     private void Explore(string[] args)
     {
         checking=args.Contains("--p03-test");
@@ -95,6 +95,10 @@ public partial class PainterlyBenchmark
 
     private void Cutaway(Vector3 p,bool overview=false)
     {
+        foreach(var panel in perimeter){
+            var delta=panel.GlobalPosition-p;
+            panel.Visible=overview||delta.Length()>5.4f||delta.Dot(viewAxis)<0;
+        }
         bool indoors=!overview && lots.Any(l=>{
             var pos=l.Root.ToLocal(p);
             return pos.X>0&&pos.X<l.W&&pos.Z<0&&pos.Z>-l.D&&pos.Y<l.Floors*Rise-.1f;
@@ -143,17 +147,21 @@ public partial class PainterlyBenchmark
                 camera.Projection=Camera3D.ProjectionType.Perspective;camera.Fov=63;break;
             case "interior": p=new(-4.65f,0,-4.6f);target=new(-3.8f,.7f,-5.1f);camera.Size=9;break;
             case "terrace": p=new(-4.2f,6,-6);target=p;camera.Size=10;break;
+            case "gate": target=new(28,1.5f,14);offset=new(-5,3,1);camera.Size=8;break;
+            case "district": target=new(0,2,0);offset=new(13,49,16);camera.Size=76;
+                GetChildren().OfType<WorldEnvironment>().First().Environment.FogEnabled=false;
+                break;
             case "road": target=new(1,1,11.5f);offset=new(1,4,4);camera.Size=9;camera.Near=.9f;break;
         }
         walker.Position=p;
         camera.Position=target+offset;
         camera.LookAt(target);
-        Cutaway(p,shot is 0 or 1 or 4);
+        Cutaway(p,shot is 0 or 1 or 4 or 5 or 6);
     }
 
     private void KampungFrame()
     {
-        if(shot<0||++frames<8)return;
+        if(shot<0||++frames<7)return;
         frames=0;
         using var image=GetViewport().GetTexture().GetImage();
         var file=$"user://p03-{views[shot]}.png";
