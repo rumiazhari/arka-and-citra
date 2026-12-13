@@ -77,7 +77,7 @@ public partial class PainterlyBenchmark
     private int cableConflicts;
     private void Cables(){
         var wires=new Joinery();var poles=new Joinery();
-        Vector3[] line={new(-27,0,-2.08f),new(-14,0,.46f),new(-7.3f,0,.55f),new(5.43f,0,.04f),new(14.6f,0,-.41f),new(26,0,-.13f),
+        Vector3[] line={new(-27,0,-2.08f),new(-14,0,.32f),new(-7.3f,0,.55f),new(5.43f,0,.04f),new(14.6f,0,-.41f),new(26,0,-.13f),
             new(25.65f,0,12.39f),new(12.3f,0,12.27f),new(5.52f,0,12.31f),new(-9,0,11.5f),new(-16,0,14.05f)};
         void Span(Vector3 a,Vector3 b,float slack,float radius){
             Vector3 P(float t)=>a.Lerp(b,t)-Vector3.Up*(slack*4*t*(1-t));
@@ -101,14 +101,15 @@ public partial class PainterlyBenchmark
             poles.Plank(p.X,5.23f,line[i].Z,.09f,.088f,.86f);
             for(int j=0;j<4;j++){
                 var offset=new Vector3(0,j==3?5.43f:6.2f,j==3?.33f:(j-1)*.48f);
-                var pin=line[i]+offset;
+                Vector3 Arm(int index)=>index==1?new Vector3(0,offset.Y,offset.Z*.36f):offset;
+                var pin=line[i]+Arm(i);
                 wires.Beam(pin-Vector3.Up*.19f,pin,.042f);
                 poles.Beam(pin-Vector3.Up*.08f,pin,.066f);
                 for(int disk=0;disk<3;disk++){
                     var cap=pin-Vector3.Up*(.04f+disk*.05f);
                     poles.Beam(cap,cap+Vector3.Up*.022f,.087f,"#bad7cc",10);
                 }
-                if(i>0)Span(line[i-1]+offset,pin,.43f+j*.12f,.014f);
+                if(i>0)Span(line[i-1]+Arm(i-1),pin,.43f+j*.12f,.014f);
             }
         }
         Span(line[3]+new Vector3(0,5.43f,.33f),line[8]+new Vector3(0,5.43f,.33f),.87f,.023f);
