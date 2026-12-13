@@ -37,7 +37,9 @@ public partial class PainterlyBenchmark
                 int k=(j+1)%sides;
                 Quad(ring[i,j],ring[i+1,j],ring[i+1,k],ring[i,k],tint.Darkened((j%3)*.035f));
             }
+            HardFaces(true);
             for(int j=0;j<sides;j++){int k=(j+1)%sides;Tri(points[0],ring[0,j],ring[0,k],tint);Tri(points[^1],ring[points.Length-1,k],ring[points.Length-1,j],tint);}
+            HardFaces(false);
         }
         public void Leaf(Vector3 root,Vector3 tip,float width,Color tint)
         {
@@ -60,7 +62,9 @@ public partial class PainterlyBenchmark
                 for(int j=0;j<8;j++)r[i,j]=new Vector3(xs[i],profile[j].Y,profile[j].X);
             }
             for(int i=0;i<xs.Length-1;i++)for(int j=0;j<8;j++){int k=(j+1)%8;Quad(r[i,j],r[i+1,j],r[i+1,k],r[i,k],tint);}
+            HardFaces(true);
             for(int j=1;j<7;j++){Tri(r[0,0],r[0,j+1],r[0,j],tint);int n=xs.Length-1;Tri(r[n,0],r[n,j],r[n,j+1],tint);}
+            HardFaces(false);
         }
     }
     private MeshInstance3D Authored(Sculpt s,Vector3 p,string pigment,Node3D? parent=null,float wear=.5f,FinishKind kind=FinishKind.Paint)

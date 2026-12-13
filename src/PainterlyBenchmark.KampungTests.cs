@@ -5,6 +5,26 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private readonly System.Collections.Generic.List<Vector2[]> exteriorBlocks=new();
+    private void CheckJoinery()
+    {
+        var batch=new Joinery();
+        batch.Plank(0,0,0,2,3,.15f);
+        batch.Beam(new(4,0,0),new(4,1,0),.2f);
+        using var mesh=batch.Shape.Finish();
+        using var arrays=mesh.SurfaceGetArrays(0);
+        var vertices=arrays[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+        var normals=arrays[(int)Godot.Mesh.ArrayType.Normal].AsVector3Array();
+        bool flat=true, curved=false;
+        for(int i=0;i<vertices.Length;i+=3){
+            var face=(vertices[i+2]-vertices[i]).Cross(vertices[i+1]-vertices[i]).Normalized();
+            for(int j=i;j<i+3;j++){
+                float dot=face.Dot(normals[j]);
+                if(i<36 || Abs(face.Y)>.99f)flat &= dot>.999f;
+                else curved |= dot is >.5f and <.99f;
+            }
+        }
+        Expect(flat && curved,"hard plank and end faces with smooth beam sides");
+    }
 
     private static bool HasSeparatingEdge(Vector2[] a,Vector2[] b)
     {
@@ -50,6 +70,7 @@ public partial class PainterlyBenchmark
                 overlaps++;
             }
             Expect(overlaps==0,"separate building footprints");
+            CheckJoinery();
             int conflicts=0;
             for(int i=0;i<exteriorBlocks.Count;i++)for(int j=0;j<i;j++){
                 var a=exteriorBlocks[i]; var b=exteriorBlocks[j];
