@@ -31,7 +31,7 @@ try {
             }
             'p03-qa' {$count=11; $pattern='p03-*.png'}
             'p05-lab' {$count=8}
-            'p05-visit' {$count=180; $pattern='visit-*.jpg'}
+            'p05-visit' {& ./scripts/check-p05-visit.ps1 -Log $log; $count=180; $pattern='visit-*.jpg'}
         }
         $images=@(Get-ChildItem $data -Filter $pattern | Where-Object Length -gt 0)
         if($images.Count -ne $count){throw "Incomplete $mode capture"}
