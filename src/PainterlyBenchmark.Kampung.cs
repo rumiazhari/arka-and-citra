@@ -105,6 +105,7 @@ public partial class PainterlyBenchmark
 
         foreach(var lot in lots)Shelter(lot);
         BuildSkyField();
+        Quality(args);
         Explore(args);
     }
 
