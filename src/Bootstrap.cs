@@ -5,7 +5,7 @@ public partial class Bootstrap : Node3D
 {
     public override void _Ready()
     {
-        if (!OS.GetCmdlineUserArgs().Contains("--p00-smoke-test")) return;
+        if (!OS.GetCmdlineUserArgs().Contains("--p00-smoke-test")) { GetTree().CallDeferred("change_scene_to_file", "res://scenes/PainterlyBenchmark.tscn"); return; }
         int failures = 0;
         void Check(bool condition, string name)
         {

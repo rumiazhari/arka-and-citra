@@ -13,4 +13,8 @@ try {
     $code = $LASTEXITCODE
     $output | Write-Host
     if ($code -ne 0 -or ($output -join "`n") -notmatch 'P00_SMOKE_RESULT:PASS failures=0') { throw 'Engine smoke test failed' }
+    $p01 = & $Godot --headless --path $root --quit-after 300 -- --p01-smoke-test 2>&1
+    $code = $LASTEXITCODE
+    $p01 | Write-Host
+    if ($code -ne 0 -or ($p01 -join "`n") -notmatch 'P01_SMOKE_RESULT:PASS failures=0') { throw 'P01 engine smoke test failed' }
 } finally { Pop-Location }

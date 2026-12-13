@@ -69,6 +69,10 @@ jobs:
           $code = $LASTEXITCODE
           $out | Write-Host
           if ($code -ne 0 -or ($out -join "`n") -notmatch 'P00_SMOKE_RESULT:PASS failures=0') { throw 'Packaged smoke test failed' }
+          $p01 = & $console.FullName --headless --quit-after 300 -- --p01-smoke-test 2>&1
+          $code = $LASTEXITCODE
+          $p01 | Write-Host
+          if ($code -ne 0 -or ($p01 -join "`n") -notmatch 'P01_SMOKE_RESULT:PASS failures=0') { throw 'P01 packaged smoke test failed' }
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         with:
