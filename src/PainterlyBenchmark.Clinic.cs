@@ -10,22 +10,10 @@ public partial class PainterlyBenchmark
     }
     private void BuildTerrain()
     {
-        Box(new Vector3(0,-.22f,0),new Vector3(33,.4f,29),"#777d5e",wear:.85f);
-        Box(new Vector3(0,-.015f,4.8f),new Vector3(33,.055f,4.5f),"#565c59",wear:.8f);
-        Box(new Vector3(0,.023f,2.48f),new Vector3(33,.08f,.25f),"#9a9a83");
-        Box(new Vector3(0,.023f,7.12f),new Vector3(33,.08f,.25f),"#9a9a83");
-        for(int i=-10;i<=10;i++)Box(new Vector3(i*1.6f,.026f,4.8f),new Vector3(.88f,.012f,.065f),"#b7ad86",wear:.8f);
-        for(int i=0;i<35;i++){
-            float x=R(-15,15),z=R(2.65f,6.9f);
-            var crack=Box(new Vector3(x,.026f,z),new Vector3(R(.15f,.8f),.012f,R(.012f,.04f)),"#434a46");
-            crack.RotationDegrees=new Vector3(0,R(0,180),0);
-        }
-        for(int i=0;i<75;i++){
-            float x=R(-15,15),z=R(-12,12);
-            if((Math.Abs(x)<5.5f&&z>-5.5f&&z<2.5f)||(z>2.3f&&z<7.3f))continue;
-            var p=Ball(new Vector3(x,.025f,z),new Vector3(R(.15f,.65f),R(.03f,.1f),R(.15f,.5f)),"#a4997f");
-            p.RotationDegrees=new Vector3(0,R(0,360),0);
-        }
+        BuildVerge();
+        Box(new(0,-.015f,4.8f),new(38,.055f,4.5f),"#565c59",wear:.8f);
+        for(int i=-11;i<=11;i++)
+            Box(new(i*1.6f,.018f,4.8f),new(.88f,.008f,.065f),"#b7ad86",wear:.8f);
     }
     private void BuildClinic()
     {

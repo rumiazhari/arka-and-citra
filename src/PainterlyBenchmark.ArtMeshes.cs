@@ -78,7 +78,7 @@ public partial class PainterlyBenchmark
         // Hand-placed silhouettes frame the road and clinic, avoiding the walking area.
         Vector2[] locations={new(-8,-3),new(-10,0),new(-7,-7),new(7.8f,-4.8f),new(10,-6),new(11.0f,1.2f),new(-9,9),new(7.5f,9),new(12,8),new(-12,-7),new(3,-8),new(11,-1)};
         for(int i=0;i<locations.Length;i++){
-            float h=R(2.8f,4.9f); var root=new Vector3(locations[i].X,0,locations[i].Y);
+            float h=R(2.8f,4.9f); var root=new Vector3(locations[i].X,Grade(locations[i].X,locations[i].Y)-.045f,locations[i].Y);
             var tree=Group("Tree_"+i,root,plants);
             var trunk=new Sculpt();var leaves=new Sculpt();
             var bend=new Vector3(R(-.3f,.3f),0,R(-.3f,.3f));
@@ -103,6 +103,12 @@ public partial class PainterlyBenchmark
                     }
                 }
             }
+            for(int j=0;j<7;j++){
+                float a=j*2.4f;
+                var d=new Vector3(MathF.Cos(a),0,MathF.Sin(a));
+                trunk.Tube(new[]{Vector3.Up*.45f,d*.25f+Vector3.Up*.13f,d*.47f-Vector3.Up*.02f,d*(.6f+.2f* MathF.Sin(a))-Vector3.Up*.15f},
+                    new[]{.075f,.11f,.055f,.005f},new Color("#ac9674"),6,.23f);
+            }
             Authored(trunk,Vector3.Zero,"#78634b",tree,.8f);
             Authored(leaves,Vector3.Zero,"#a6b296",tree,.18f);
         }
@@ -111,7 +117,7 @@ public partial class PainterlyBenchmark
             float x=R(-15,15),z=R(-11,11);
             if((Math.Abs(x)<5.0f&&z>-5.15f&&z<2.2f)||(z>2.42f&&z<7.22f))continue;
             if(i%3!=0&&MathF.Sin(x*.8f+z*.6f)+MathF.Cos(z*1.6f)<-.3f)continue;
-            var p=new Vector3(x,.01f,z);
+            var p=new Vector3(x,Grade(x,z)-.012f,z);
             for(int j=0;j<7;j++){
                 float a=R(0,Mathf.Tau),h=R(.10f,.43f);
                 var tip=p+new Vector3(MathF.Cos(a)*h*.7f,h,MathF.Sin(a)*h*.7f);

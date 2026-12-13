@@ -6,14 +6,7 @@ public partial class PainterlyBenchmark
     private void BuildArtSetDressing()
     {
         var clinic=world.GetNode<Node3D>("Clinic");
-        var soil=new Sculpt(); var litter=new Sculpt(); var ivy=new Sculpt(); var vines=new Sculpt();
-        // Irregular soil boundaries with overlapping mottled edge pigment.
-        foreach(var center in new[]{new Vector2(-5.5f,1.4f),new Vector2(5.8f,-1.5f),new Vector2(-7.6f,-2.8f),new Vector2(6.3f,8.4f),new Vector2(-7.7f,8.3f)}){
-            for(int j=0;j<12;j++){
-                var p=new Vector3(center.X+R(-.95f,.95f),.006f,center.Y+R(-.75f,.75f));
-                JaggedPatch(soil,p,Vector3.Right,Vector3.Back,R(.16f,.68f),R(.13f,.51f),Shade("#9c9871"),10);
-            }
-        }
+        var litter=new Sculpt(); var ivy=new Sculpt(); var vines=new Sculpt();
         // Small leaf litter, paper scraps, gravel along roadside edge.
         for(int i=0;i<360;i++){
             float x=R(-12,12),z=(i%2==0?2.65f:6.98f)+R(-.1f,.22f);
@@ -21,7 +14,7 @@ public partial class PainterlyBenchmark
             var d=new Vector3(MathF.Cos(a),0,MathF.Sin(a));
             litter.Leaf(p,p+d*R(.055f,.15f),R(.025f,.055f),Shade(i%5==0?"#b5ac8e":"#9d8a59"));
         }
-        Authored(soil,Vector3.Zero,"#9f9a7c",world,.75f);
+
         Authored(litter,Vector3.Zero,"#b3a582",world,.6f);
         // Creepers along wall edges. Batched individually folded leaves and branching vines.
         foreach(float x in new[]{-4.36f,4.22f}){
