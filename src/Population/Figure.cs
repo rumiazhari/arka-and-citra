@@ -195,6 +195,15 @@ public partial class Figure : CharacterBody3D
         Loft(dye,12,R(-1,.01f),R(-.7f,.71f),R(0,1),R(.7f,.71f),R(1,.01f));
     }
 
+    internal static void ApplyCondition(ShaderMaterial material, Condition state)
+    {
+        material.SetShaderParameter("worn",state==Condition.Worn);
+        material.SetShaderParameter("bandage",state==Condition.Bandaged);
+        material.SetShaderParameter("bruised",state==Condition.Bruised);
+        material.SetShaderParameter("underfed",state==Condition.Underfed);
+        material.SetShaderParameter("detached",state==Condition.Detached);
+    }
+
     private MeshInstance3D Finish(string label, int pattern=0)
     {
         surface.GenerateNormals();
@@ -203,12 +212,11 @@ public partial class Figure : CharacterBody3D
         surface.Dispose();
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://assets/population/cloth.gdshader") };
         paint.SetShaderParameter("pattern",pattern);
-        paint.SetShaderParameter("worn",Health==Condition.Worn);
+        ApplyCondition(paint,Health);
         if (pattern==3)
         {
             paint.SetShaderParameter("sheet",GD.Load<Texture2D>(Person.Sheet));
             paint.SetShaderParameter("column", (float)(Person.Id%4));
-            paint.SetShaderParameter("bandage", Health==Condition.Bandaged);
             paints.Add(paint);
         }
         Vertices += mesh.SurfaceGetArrayLen(0);

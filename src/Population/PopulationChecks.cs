@@ -32,6 +32,22 @@ public partial class CharacterAtlas
         var people=Resident.All;
         Check(people.Length>=29 && people.Select(p=>p.Name).Distinct().Count()==people.Length,"unique roster");
         Check(people[1].Age==16 && people[2].Age==7,"lead ages");
+        Check(people.Take(4).All(p=>p.Home=="Family") && people[3].Top==Shirt.Jacket &&
+            people[4].Home=="On the road" && people[4].Role.Contains("Optional"),"opening family and road companion");
+        var conditions=Enum.GetValues<Condition>();
+        for(int i=0;i<conditions.Length;i++)
+        {
+            var expected=conditions[(i+1)%conditions.Length];
+            var face=(ShaderMaterial)actor.Rig.GetNode<MeshInstance3D>("Likeness").MaterialOverride;
+            Check(actor.Health==expected && health==expected,"condition selector cycle");
+            foreach(var state in conditions.Skip(1))
+            {
+                string parameter=state==Condition.Bandaged ? "bandage" : state.ToString().ToLowerInvariant();
+                Check(illustration.GetShaderParameter(parameter).AsBool()==(state==expected) &&
+                    face.GetShaderParameter(parameter).AsBool()==(state==expected),"portrait and face "+parameter);
+            }
+            settings[2].EmitSignal(BaseButton.SignalName.Pressed);
+        }
         var timer=System.Diagnostics.Stopwatch.StartNew();
         foreach(var p in people)
         {
@@ -40,7 +56,7 @@ public partial class CharacterAtlas
             Check(texture.GetWidth()*7==texture.GetHeight()*4,p.Sheet);
             foreach(var layer in Enum.GetValues<Kit>())
             {
-                var model=Figure.Create(p,layer,(Condition)((int)layer%3));
+                var model=Figure.Create(p,layer,(Condition)((p.Id+(int)layer)%conditions.Length));
                 AddChild(model);
                 builds++;
                 var rig=model.Rig;

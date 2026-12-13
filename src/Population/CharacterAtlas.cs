@@ -100,7 +100,7 @@ public partial class CharacterAtlas : Node3D
             elapsed=.71f;
             kit=(Kit)((int)activity%4);
             mood=(Mood)((int)activity%7);
-            health=(Condition)((int)activity%3);
+            health=(Condition)((int)activity%Enum.GetValues<Condition>().Length);
             elevated=activity==Activity.Fold;
             turntable.RotationDegrees=new Vector3(0,65,0);
             Select((int)activity);

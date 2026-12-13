@@ -5,8 +5,6 @@ uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float column;
 uniform float row;
 uniform int pattern;
-uniform bool worn;
-uniform bool bandage;
 
 void fragment() {
     if (!FRONT_FACING) { NORMAL = -NORMAL; }
@@ -15,7 +13,7 @@ void fragment() {
         vec2 uv = clamp(UV,.02,.98);
         vec3 face = texture(sheet,(uv+vec2(column,row))/vec2(4.,7.)).rgb;
         float front = smoothstep(.02,.055,UV2.x);
-        paint = mix(paint,condition_color(face,uv,worn,bandage),front);
+        paint = mix(paint,condition_color(face,uv),front);
     } else {
         vec2 q = UV * vec2(15.,7.);
         vec2 cell = fract(q)-.5;

@@ -115,6 +115,17 @@ public partial class Figure
         if (Person.Top==Shirt.Tee && !rain)
             Loft(cloth.Darkened(.35f),18,new(shoulder+.008f,.089f,.064f,chest),
                 new(shoulder+.021f,.064f,.053f,chest));
+        if (Person.Id==3 && !rain)
+        {
+            // Hendra's work jacket. Keep the faded twin bands visible from either side.
+            for (int i=0;i<2;i++)
+            {
+                float x=(i*2-1)*(armX+.014f);
+                foreach (float y in new[]{shoulder-.091f,shoulder-.108f})
+                    Loft(Thread.Darkened(.18f),16,new(y,.043f,.047f,arms[i],x),
+                        new(y+.007f,.044f,.048f,arms[i],x));
+            }
+        }
         Loft(SkinTone,14,new(shoulder,.039f,.04f,chest),new(shoulder+.08f,.034f,.038f,head));
         for(int i=0;i<2;i++)
         {

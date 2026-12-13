@@ -65,7 +65,8 @@ public partial class CharacterAtlas
         choices.AddThemeConstantOverride("separation",2);
         foreach(var p in Resident.All)
         {
-            if(p.Id is 0 or 5) Text(choices,new Label(),p.Id==0?"LEAD STUDIES":"NEIGHBOURHOOD",12,"91bcb0");
+            if(p.Id is 0 or 4 or 5)
+                Text(choices,new Label(),p.Id switch { 0=>"FAMILY", 4=>"ON THE ROAD", _=>"NEIGHBOURHOOD" },12,"91bcb0");
             rows[p.Id]=ActionButton(choices,$"{p.Id+1:00}     {p.Name}",()=>Select(p.Id));
         }
         var bar=new HBoxContainer();
@@ -88,7 +89,7 @@ public partial class CharacterAtlas
         note.SizeFlagsVertical=Control.SizeFlags.ExpandFill;
         settings[0]=ActionButton(card,"",()=>{ mood=(Mood)(((int)mood+1)%7);actor.Expression(mood);UpdateCard(); });
         settings[1]=ActionButton(card,"",()=>{ kit=(Kit)(((int)kit+1)%4);Select(index); });
-        settings[2]=ActionButton(card,"",()=>{ health=(Condition)(((int)health+1)%3);Select(index); });
+        settings[2]=ActionButton(card,"",()=>{ health=(Condition)(((int)health+1)%Enum.GetValues<Condition>().Length);Select(index); });
         settings[3]=ActionButton(card,"",()=>{ activity=(Activity)(((int)activity+1)%8);elapsed=0;UpdateCard(); });
         var play=new HBoxContainer();
         card.AddChild(play);
@@ -113,8 +114,7 @@ public partial class CharacterAtlas
         note.Text=p.Note;
         portrait.Texture=GD.Load<Texture2D>(p.Sheet);
         illustration.SetShaderParameter("tile",new Vector2(p.Id%4,(int)mood));
-        illustration.SetShaderParameter("worn",health==Condition.Worn);
-        illustration.SetShaderParameter("bandage",health==Condition.Bandaged);
+        Figure.ApplyCondition(illustration,health);
         illustration.SetShaderParameter("kit",(int)kit);
         settings[0].Text=$"Expression     /     {mood}    ›";
         settings[1].Text=$"Layer                /     {kit}    ›";
