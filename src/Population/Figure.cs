@@ -138,12 +138,12 @@ public partial class Figure : CharacterBody3D
             reach = Max(reach,stride*(Cos(thigh)+Cos(thigh+knee)));
             float upper = carry ? -.38f : fold ? -.45f+.15f*Sin(t) : sweep && i==0 ? -.52f+.29f*Sin(t)
                 : low ? -.88f : sit ? -.48f : swing;
-            if(study && sit) upper=-.36f;
+            if(study && sit) upper=-.45f;
             float inward=study && carry ? .13f : study && sit ? .17f : carry || fold ? .205f : -.012f;
             Turn(arms[i],upper,0,-s*inward);
             Turn(elbows[i], carry ? -1.16f : fold ? -1.1f-.34f*Cos(t) : run ? -1.22f :
-                sweep && i==0 ? -.36f : study && sit ? -.53f : sit || low ? -.79f : -.24f+s*rest*3);
-            Turn(hands[i],study && carry ? .89f : study && sit ? -.28f : carry || fold ? 1.43f : .12f);
+                sweep && i==0 ? -.36f : sit || low ? -.79f : -.24f+s*rest*3);
+            Turn(hands[i],study && carry ? .89f : study && sit ? -.37f : carry || fold ? 1.43f : .12f);
         }
         if (amplitude > 0) drop = 2*stride-reach;
         Rig.SetBonePosePosition(root, joints[root]-Vector3.Up*(drop*h));

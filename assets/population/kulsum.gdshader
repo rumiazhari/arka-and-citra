@@ -45,17 +45,18 @@ float age(vec2 p) {
 void fragment() {
     vec3 dye=pow(COLOR.rgb,vec3(2.15));
     vec2 p=UV;
-    float scale=mix(1.,3.8,COLOR.a);
-    vec2 lay=vec2(p.x-.41*p.y,p.y+.41*p.x)*scale;
+    float scale=1.65;
+    vec2 lay=vec2(p.x-.28*p.y,p.y+.24*p.x+.003*sin(64.*p.x+19.*p.y))*scale;
     float pixel=length(fwidth(p));
-    float paint=dab(lay*vec2(41.,145.))*.38*(1.-smoothstep(.001,.006,pixel*scale));
-    paint+=dab(vec2(lay.x+.56*lay.y,lay.y-.56*lay.x)*vec2(91.,340.))*.32*
+    float paint=dab(lay*vec2(48.,164.))*.23*(1.-smoothstep(.001,.006,pixel*scale));
+    paint+=dab(vec2(lay.x+.84*lay.y,lay.y-.84*lay.x)*vec2(121.,370.))*.29*
         (1.-smoothstep(.0005,.003,pixel*scale));
     if (COLOR.a>.01 && pixel<.002) {
         vec2 face=(UV-vec2(0.,.935))*1000.;
         float ink=age(face)*COLOR.a*(1.-smoothstep(.0006,.002,pixel));
         dye*=1.-ink;
     }
+    paint*=1.-.38*COLOR.a;
     ALBEDO=dye*(1.+paint*vec3(.86,1.,1.16));
     ROUGHNESS=.88;
     SPECULAR=.17;
