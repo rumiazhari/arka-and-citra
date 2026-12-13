@@ -23,9 +23,66 @@ public partial class PainterlyBenchmark
         GetTree().SetMeta("visit",true);
         GetTree().ReloadCurrentScene();
     }
+    private void Daylight()
+    {
+        var env=GetChildren().OfType<WorldEnvironment>().First().Environment;
+        env.AmbientLightEnergy=.235f;
+        env.AdjustmentSaturation=1.06f;
+        env.SsaoRadius=.74f;
+        env.SsaoIntensity=1.75f;
+        env.SsaoLightAffect=.23f;
+        env.FogLightColor=new Color("#ffe2af");
+        env.FogDensity=.12f;
+        env.VolumetricFogEnabled=true;
+        env.VolumetricFogDensity=.003f;
+        env.VolumetricFogLength=61;
+        env.VolumetricFogAlbedo=new Color("#ffdfad");
+        env.VolumetricFogAnisotropy=.55f;
+        var sun=GetChildren().OfType<DirectionalLight3D>().First();
+        sun.RotationDegrees=new(-56,28,0);
+        sun.LightEnergy=2.05f;
+        sun.LightColor=new Color("#ffebcb");
+        sun.LightVolumetricFogEnergy=1.35f;
+        sun.ShadowBlur=1.2f;
+        sun.LightAngularDistance=.7f;
+        sun.DirectionalShadowMaxDistance=96;
+        sun.DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel4Splits;
+        GetViewport().Msaa3D=Viewport.Msaa.Msaa4X;
+        GetViewport().ScreenSpaceAA=Viewport.ScreenSpaceAAEnum.Fxaa;
+    }
+
+    // Structural shadows must outlive the camera cutaway. Share the original
+    // meshes so that windows, doorways and stair voids still admit sunlight.
+    private void Shelter(Lot lot)
+    {
+        void Retain(Node3D group){
+            foreach(var part in group.GetChildren().OfType<MeshInstance3D>()){
+                if(part.CastShadow==GeometryInstance3D.ShadowCastingSetting.Off)continue;
+                part.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+                lot.Root.AddChild(new MeshInstance3D{
+                    Mesh=part.Mesh,Transform=lot.Root.GlobalTransform.AffineInverse()*part.GlobalTransform,
+                    CastShadow=GeometryInstance3D.ShadowCastingSetting.ShadowsOnly
+                });
+            }
+        }
+        Retain(lot.Cap);
+        foreach(var level in lot.Levels){
+            Retain(level.slab);Retain(level.walls);Retain(level.near);
+        }
+        if(lot.Id is not ("Kulsum" or "Warung" or "Bengkel" or "Mushola"))return;
+        var point=new Vector3(lot.W*.58f,2.59f,-lot.D*.49f);
+        var bulb=new StandardMaterial3D{EmissionEnabled=true,Emission=new Color("#ffe1a4"),EmissionEnergyMultiplier=4};
+        lot.Levels[0].fittings.AddChild(new MeshInstance3D{Name="Bulb",Position=point,Mesh=new SphereMesh{Radius=.085f,Height=.17f},
+            MaterialOverride=bulb,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+        Cylinder(point+Vector3.Up*.21f,.019f,.42f,"#443d32",lot.Levels[0].fittings);
+        lot.Root.AddChild(new OmniLight3D{Name="Pendant",Position=point,LightColor=new Color("#ffd199"),
+            LightEnergy=5.4f,OmniRange=5.6f,ShadowEnabled=true,LightVolumetricFogEnergy=.22f});
+    }
+
     private void StartKampung(string[] args)
     {
         kampung=true;
+        Daylight();
         GetTree().SetMeta("visit",false);
         var ground=Box(new(0,-.135f,0),new(146,.25f,115),"#988f79",world,.68f);
         ground.Name="LaneBase";
@@ -39,6 +96,7 @@ public partial class PainterlyBenchmark
         LivedIn();
         Courts();
         foreach(var finish in materials.Values)finish.SetShaderParameter("district_finish",1f);
+        foreach(var lot in lots)Shelter(lot);
         Explore(args);
     }
 

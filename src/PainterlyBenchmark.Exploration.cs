@@ -11,7 +11,7 @@ public partial class PainterlyBenchmark
     private int ticks,failures,shot=-1;
     private float viewSize=11;
     private Vector3 viewAxis;
-    private readonly string[] views={"overhead","street","interior","terrace","road","gate","district","aerial"};
+    private readonly string[] views={"overhead","street","interior","unlit","terrace","road","gate","district","aerial"};
     private void Explore(string[] args)
     {
         checking=args.Contains("--p03-test");
@@ -145,11 +145,19 @@ public partial class PainterlyBenchmark
             case "overhead": target=new(0,2,0);offset=new(13,30,14);camera.Size=34;break;
             case "street": target=new(1.3f,1.86f,-1);offset=new(3.26f,-.13f,2.62f);
                 camera.Projection=Camera3D.ProjectionType.Perspective;camera.Fov=63;break;
+            case "unlit":
+                var home=lots.First(l=>l.Id=="Kulsum");
+                home.Root.GetNode<OmniLight3D>("Pendant").Visible=false;
+                home.Levels[0].fittings.GetNode<MeshInstance3D>("Bulb").MaterialOverride=new StandardMaterial3D();
+                goto case "interior";
             case "interior": p=new(-4.65f,0,-4.6f);target=new(-3.8f,.7f,-5.1f);camera.Size=9;break;
-            case "terrace": p=new(-4.2f,6,-6);target=p;camera.Size=10;break;
+            case "terrace":
+                lots.First(l=>l.Id=="Kulsum").Root.GetNode<OmniLight3D>("Pendant").Visible=true;
+                p=new(-4.2f,6,-6);target=p;camera.Size=10;break;
             case "gate": target=new(28,1.5f,14);offset=new(-3.9f,1.3f,.4f);camera.Size=5.5f;camera.Near=.7f;break;
             case "district": target=new(0,2,0);offset=new(0,52,10);camera.Size=59;
                 GetChildren().OfType<WorldEnvironment>().First().Environment.FogEnabled=false;
+                GetChildren().OfType<WorldEnvironment>().First().Environment.VolumetricFogEnabled=false;
                 break;
             case "aerial": target=new(0,2,0);offset=new(22,33,39);camera.Size=51;break;
             case "road": target=new(6,1,12.85f);offset=new(1,6,4);camera.Size=16;camera.Near=.9f;break;
@@ -157,7 +165,7 @@ public partial class PainterlyBenchmark
         walker.Position=p;
         camera.Position=target+offset;
         camera.LookAt(target);
-        Cutaway(p,shot is 0 or 1 or 4 or 5 or 6 or 7);
+        Cutaway(p,views[shot] is not ("interior" or "unlit" or "terrace"));
     }
 
     private void KampungFrame()

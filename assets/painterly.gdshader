@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, world_vertex_coords, cull_disabled;
 
+uniform int substrate = 0;
 uniform float district_finish = 0.;
 uniform vec4 pigment : source_color;
 uniform vec4 weathered : source_color;
@@ -61,13 +62,50 @@ void fragment() {
     float stain = smoothstep(.34,.79,pool+.24*stroke+.24*damp);
     vec3 base = mix(pigment.rgb,weathered.rgb,wear*stain);
     if (district_finish > .5) {
-        vec2 grain_uv = p + .18*vec2(pool,stain);
-        float grit=wash(grain_uv*13.);
-        float fleck=smoothstep(.53,.76,grit+.21*stroke);
-        float streak=wash(grain_uv*vec2(6.,.48));
-        float age=flat_land ? .32+.36*wash(grain_uv*.77) : .13+.74*streak;
-        base*=mix(vec3(.64,.69,.63),vec3(1.23,1.15,1.04),smoothstep(.19,.82,age));
-        base=mix(base,vec3(.18,.14,.092),fleck*.21);
+        // Keep clean pigment between bristle marks. All dimensions are metres.
+        base=pigment.rgb*(1.04+.21*stroke);
+        vec2 uv=p/brush_scale;
+        float chip=wash(uv*9.)+.19*stroke;
+        float relief=0.;
+        if (substrate==1 && !flat_land) {
+            vec2 course=uv/vec2(.258,.087)+.045*vec2(stroke,chip);
+            course.x+=.5*mod(floor(course.y),2.);
+            vec2 edge=min(fract(course),1.-fract(course))*vec2(.258,.087);
+            float brick=smoothstep(.003,.009,min(edge.x,edge.y));
+            vec3 fired=mix(vec3(.29,.062,.029),vec3(.73,.244,.084),seed(floor(course)).x);
+            base=mix(vec3(.43,.355,.25),fired*(.82+.32*chip),brick);
+            relief=.004*brick;
+        } else if (substrate==2) {
+            // Sparse fracture edges of a warped cellular field.
+            vec2 q=uv*1.38+.11*vec2(wash(uv*5.),wash(uv*7.+8.))+.017*stroke;
+            float first=8.,second=8.;
+            for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++){
+                vec2 offset=vec2(float(i),float(j));
+                float d=length(offset+.15+.7*seed(floor(q)+offset)-fract(q));
+                second=min(second,max(first,d));
+                first=min(first,d);
+            }
+            float gap=second-first;
+            float crack=(1.-smoothstep(.003,.017+footprint*.35,gap))*smoothstep(.49,.74,pool+.1*chip);
+            base*=1.-.72*crack+.095*step(.66,chip);
+            relief=-.003*crack;
+        } else if (substrate>=3) {
+            float oxide=wash(uv*vec2(3.,1.8))+.31*(chip-.5)+.09*stroke;
+            float rust=smoothstep(.61,.66,oxide);
+            vec3 patina=mix(vec3(.55,.17,.035),vec3(.15,.033,.013),smoothstep(.66,.81,oxide));
+            if(substrate==4){
+                float rib=sin(uv.x*67.);
+                base*=1.+.155*rib*(1.-smoothstep(.02,.065,footprint));
+            }
+            base=mix(base,patina,rust);
+            METALLIC=.51*(1.-rust);
+            relief=.002*rust;
+        }
+        vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
+        vec3 r=cross(dy,NORMAL),s=cross(NORMAL,dx);
+        float det=dot(dx,r);
+        vec3 gradient=dFdx(relief)*r+dFdy(relief)*s;
+        NORMAL=normalize(NORMAL-sign(det)*gradient/max(abs(det),.0000001));
     }
     vec3 tint = mix(vec3(.79,.94,1.09),vec3(1.14,1.02,.83),smoothstep(.22,.76,pool+.32*stroke));
     vec3 paint = base * mix(vec3(1.),tint,load_amount*1.8);
