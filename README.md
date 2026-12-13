@@ -22,3 +22,7 @@ Press **F3** from the clinic to explore the [opening settlement](docs/P03.md). P
 ## P04 — Integrated kampung
 
 See [surface generation, rig integration, hardware comparisons and remaining issues](docs/P04.md).
+
+## P05 — Forward+ lighting
+
+See [profiles, AEROMI measurements, screenshots and gameplay recording](docs/P05.md).
