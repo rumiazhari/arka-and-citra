@@ -29,6 +29,11 @@ public partial class PainterlyBenchmark
             float door=l.W*(l.Style%3==1?.63f:.39f);
             if(l.Id is "Bengkel" or "Warung" or "Mushola" or "TukangKayu" or "Kios")door=l.W/2;
             g.Plank(door,.065f,.36f,1.42f,.058f,.68f);
+            var grate=new Joinery();
+            float drain=door<l.W/2?l.W-.92f:.87f;
+            for(int bar=-5;bar<=5;bar++)
+                grate.Beam(new(drain+bar*.074f,.083f,.18f),new(drain+bar*.074f,.083f,.51f),.016f);
+            Place(grate,"#485651",gutter,kind:FinishKind.Iron);
             Place(g,"#837e70",gutter,kind:FinishKind.Concrete);
             water.Shape.Quad(l.Point(0,.012f,.2f),l.Point(l.W,.012f,.2f),l.Point(l.W,.012f,.5f),l.Point(0,.012f,.5f),new Color("#73918a"));
             if(l.Style%3!=2){
@@ -91,6 +96,10 @@ public partial class PainterlyBenchmark
                 var pin=p+offset;
                 wires.Beam(pin-Vector3.Up*.19f,pin,.042f);
                 poles.Beam(pin-Vector3.Up*.08f,pin,.066f);
+                for(int disk=0;disk<3;disk++){
+                    var cap=pin-Vector3.Up*(.04f+disk*.05f);
+                    poles.Beam(cap,cap+Vector3.Up*.022f,.087f,"#bad7cc",10);
+                }
                 if(i>0)Span(line[i-1]+offset,pin,.43f+j*.12f,.014f);
             }
         }
@@ -101,13 +110,27 @@ public partial class PainterlyBenchmark
     private void Pot(Node3D n,Vector3 p,float scale){
         var pot=Group("Pot",p,n);
         Cylinder(Vector3.Up*.28f*scale,scale*.27f,scale*.54f,"#a76040",pot,scale*.39f);
+        Cylinder(Vector3.Up*.535f*scale,scale*.42f,scale*.062f,"#cd8354",pot);
+        Cylinder(Vector3.Up*.57f*scale,scale*.35f,scale*.018f,"#473327",pot);
         var leaves=new Sculpt();
         for(int j=0;j<22;j++){
             var d=new Vector3(Cos(j*2.4f),0,Sin(j*2.4f));
             var root=Vector3.Up*.54f*scale;
-            leaves.Leaf(root,root+(d*R(.36f,.92f)+Vector3.Up*R(.32f,1.52f))*scale,scale*.145f,Shade(j%3==0?"#b5ba58":"#749950"));
+            var tip=root+(d*R(.36f,.92f)+Vector3.Up*R(.32f,1.52f))*scale;
+            var tint=Shade(j%3==0?"#b5ba58":"#749950");
+            Vector3 Blade(float t,float edge){
+                float arch=Sin(t*Mathf.Pi);
+                return root.Lerp(tip,t)+scale*arch*(Vector3.Up*(.42f-.056f*Abs(edge))+d.Cross(Vector3.Up)*(.13f*edge));
+            }
+            for(int k=0;k<5;k++)foreach(float edge in new[]{-1f,1f}){
+                float a=k*.2f,b=(k+1)*.2f;
+                var color=edge<0?tint:tint.Darkened(.16f);
+                if(k==0)leaves.Tri(root,Blade(b,edge),Blade(b,0),color);
+                else if(k==4)leaves.Tri(Blade(a,0),Blade(a,edge),tip,color);
+                else leaves.Quad(Blade(a,0),Blade(a,edge),Blade(b,edge),Blade(b,0),color);
+            }
         }
-        Authored(leaves,Vector3.Zero,"#799054",pot);
+        Authored(leaves,Vector3.Zero,"#799054",pot,kind:FinishKind.Leaf);
         Solid(pot,Vector3.Up*.25f*scale,Vector3.One*.51f*scale);
     }
 

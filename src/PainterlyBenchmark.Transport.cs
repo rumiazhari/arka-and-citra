@@ -53,6 +53,15 @@ public partial class PainterlyBenchmark
             rubber.Plank(1.95f,1.54f,s*1.06f,.078f,.22f,.15f);
             lamps.Plank(2.234f,.96f,s*.61f,.069f,.18f,.33f);
         }
+        foreach(float z in new[]{-.38f,.38f}){
+            rubber.Beam(new(2.21f,1.16f,z-.18f),new(2.145f,1.36f,z),.017f);
+            rubber.Beam(new(2.145f,1.36f,z-.28f),new(2.145f,1.36f,z+.28f),.023f);
+        }
+        foreach(float side in new[]{-.914f,.914f}){
+            rubber.Beam(new(-2.04f,1.1f,side),new(1.81f,1.1f,side),.022f);
+            rubber.Beam(new(-2.04f,1.83f,side),new(1.78f,1.83f,side),.026f);
+            for(int i=0;i<4;i++)rubber.Plank(-2.015f+i*.965f,.755f,side,.012f,.68f,.013f);
+        }
         for(int i=0;i<5;i++)rubber.Plank(2.258f,.8f+i*.052f,0,.033f,.037f,.85f);
         rubber.Plank(2.25f,.56f,0,.139f,.17f,1.7f);
         Sign(van,"H.  SERVIS",new(-.43f,.95f,.93f),.16f);

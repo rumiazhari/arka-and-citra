@@ -123,12 +123,29 @@ public partial class PainterlyBenchmark
             iron.Plank(leaf+.4f,1.04f,-.268f,.12f,.05f,.17f);
             Solid(node,new(leaf,1.1f,-.208f),new(1.08f,2.2f,.07f));
             float span=right-left,mid=(left+right)*.5f;
+            // Mortised panels, runners and a rain sill with projecting drip edge.
+            foreach(float edge in new[]{-.47f,.47f})
+                trim.Plank(leaf+edge,1.12f,-.253f,.058f,2.18f,.04f);
+            foreach(float y in new[]{.72f,1.54f,2.16f})
+                trim.Beam(new(leaf-.45f,y,-.26f),new(leaf+.45f,y,-.26f),.028f);
+            lintel.Plank(mid,.803f,.092f,span+.21f,.077f,.31f);
+            trim.Beam(new(left-.08f,.805f,.25f),new(right+.08f,.805f,.25f),.024f);
+            if((level+l.Style)%3==1){
+                // Partially closed timber jalousies.
+                float bay=span*.25f;
+                for(int row=0;row<13;row++){
+                    float y=.94f+row*.097f;
+                    trim.Shape.Quad(new(left,y,-.09f),new(left+bay,y,-.09f),
+                        new(left+bay,y+.11f,-.136f),new(left,y+.11f,-.136f),
+                        new Color(row%2==0?"#dbd3b6":"#fff2da"));
+                }
+            }
             foreach(float y in new[]{.87f,2.24f})trim.Plank(mid,y,0,span+.16f,.096f,.23f);
             for(int i=0;i<=4;i++)trim.Plank(left+span*i/4,1.55f,-.06f,.046f,1.39f,.08f);
             for(int i=0;i<=(int)(span/.15f);i++){
                 float x=left+i*.15f;
                 iron.Beam(new(x,.89f,.061f),new(x,2.21f,.061f),.012f);
-                if(i%2==1){
+                if(i%2==1 && i*.15f+.15f<=span && l.Style%3!=2){
                     iron.Beam(new(x-.15f,1.48f,.06f),new(x,1.78f,.06f),.014f);
                     iron.Beam(new(x,1.78f,.06f),new(x+.15f,1.48f,.06f),.014f);
                 }
@@ -185,6 +202,6 @@ public partial class PainterlyBenchmark
             if(level==1 && l.Style%3!=0)Laundry(node,new(start+.08f,.06f,depth),new(end-.1f,.06f,depth));
         }
         Place(lintel,"#e2d8bc",node);
-        Place(iron,"#303f3e",node,kind:FinishKind.Iron); Place(trim,l.Style%2==1?"#724733":"#356760",node);
+        Place(iron,"#303f3e",node,kind:FinishKind.Iron); Place(trim,l.Style%2==1?"#724733":"#356760",node,kind:FinishKind.Wood);
     }
 }

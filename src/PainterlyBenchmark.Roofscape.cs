@@ -34,7 +34,7 @@ public partial class PainterlyBenchmark
             return;
         }
         bool metal=l.Roof=="seng";
-        float height=metal?.56f:Min(2.2f,d*.26f);
+        float height=metal?Min(.94f,d*.115f):Min(2.32f,d*(.232f+.018f*(l.Style%4)));
         float hip=l.Roof=="limas"?Min(w*.42f,d*.36f):0;
         var a0=new Vector3(.01f,.05f,turned?0:.49f);
         var a1=new Vector3(w-.01f,.05f,turned?0:.49f);
@@ -56,14 +56,21 @@ public partial class PainterlyBenchmark
                 for(int i=0;i<count;i++){
                     float bloom=Sin(i*.76f+j*.35f+l.Style)+Cos(i*.34f-j*.55f);
                     var color=Shade(metal?(i/6%4==0?"#c9af98":"#f1f0e7"):(bloom<-.92f?"#735d4e":bloom>1.25f?"#ffc680":"#d79c6b"),metal?.08f:.27f);
-                    for(int k=0;k<2;k++){
-                        float m=(i+k*.5f)/count,n=m+.5f/count;
-                        var off=Vector3.Up*(metal?.027f:.048f);
-                        var lip=Vector3.Up*(metal?.012f:.037f);
-                        var p=a.Lerp(b,m)+lip+(k==1?off:Vector3.Zero);
-                        var q=a.Lerp(b,n)+lip+(k==0?off:Vector3.Zero);
-                        var s=c.Lerp(e,m)+(k==1?off:Vector3.Zero);
-                        var v=c.Lerp(e,n)+(k==0?off:Vector3.Zero);
+                    // Rounded ridge and shallow pan, rolled seam on sheet metal.
+                    int slices=metal?3:5;
+                    float Crown(int index){
+                        float t=(float)index/slices;
+                        return metal?.028f*Sin(Mathf.Pi*t):.052f*Pow(Sin(Mathf.Pi*t*.999f),3)-.009f*Sin(Mathf.Tau*t);
+                    }
+                    for(int k=0;k<slices;k++){
+                        float m=(i+(float)k/slices)/count,n=(i+(k+1f)/slices)/count;
+                        var lip=Vector3.Up*(metal?.009f:.024f);
+                        var start=Vector3.Up*Crown(k);
+                        var end=Vector3.Up*Crown(k+1);
+                        var p=a.Lerp(b,m)+lip+start;
+                        var q=a.Lerp(b,n)+lip+end;
+                        var s=c.Lerp(e,m)+start;
+                        var v=c.Lerp(e,n)+end;
                         if(c==e)cover.Shape.Tri(p,q,c,color);
                         else cover.Shape.Quad(p,q,v,s,color);
                         cover.Shape.Quad(p-lip,q-lip,q,p,color.Darkened(.36f));

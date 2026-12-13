@@ -8,7 +8,15 @@ public partial class PainterlyBenchmark
         float w=l.W,d=l.D;
         var wood=new Joinery();var fabric=new Joinery();var dark=new Joinery();
         void Table(float x,float z,float width,float depth,float height){
-            wood.Plank(x,height-.04f,z,width,.08f,depth);
+            // Roundover and recessed apron within the existing table collider.
+            wood.Plank(x,height-.038f,z,width-.038f,.076f,depth-.038f);
+            foreach(float side in new[]{-1f,1f}){
+                float edge=z+side*(depth/2-.02f);
+                wood.Beam(new(x-width/2+.02f,height-.025f,edge),new(x+width/2-.02f,height-.025f,edge),.023f);
+                wood.Plank(x,height-.114f,edge-side*.047f,width-.13f,.093f,.029f);
+                float end=x+side*(width/2-.02f);
+                wood.Beam(new(end,height-.025f,z-depth/2+.02f),new(end,height-.025f,z+depth/2-.02f),.023f);
+            }
             foreach(float sx in new[]{-1,1})foreach(float sz in new[]{-1,1})
                 wood.Plank(x+sx*(width/2-.06f),height/2,z+sz*(depth/2-.06f),.065f,height,.065f);
             Solid(n,new(x,height/2,z),new(width,height,depth));
@@ -54,6 +62,11 @@ public partial class PainterlyBenchmark
                     fabric.Plank(w-2.33f+j*.205f,2.19f-i*.177f,-.4f,.155f,.16f,.039f,
                         new[]{"#da5340","#facc5d","#74ad77"}[j%3]);
                 for(int i=0;i<5;i++)fabric.Beam(new(w-2+i*.27f,.94f,-2f),new(w-2+i*.27f,1.29f,-2f),.12f,"#e8c279",12);
+                for(int i=0;i<5;i++){
+                    float x=w-2+i*.27f;
+                    dark.Beam(new(x,1.29f,-2),new(x,1.324f,-2),.124f,"#be5142",12);
+                    fabric.Beam(new(x,1.325f,-2),new(x,1.36f,-2),.035f);
+                }
                 if(l.Floors==1)Table(.69f,-2.3f,.5f,2.54f,.45f);
             }else{
                 Table(.77f,-3,.83f,3,.88f);
