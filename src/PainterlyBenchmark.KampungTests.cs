@@ -71,6 +71,14 @@ public partial class PainterlyBenchmark
             }
             Expect(overlaps==0,"separate building footprints");
             CheckJoinery();
+            Expect(lots.All(l=>{
+                var side=RenderPad((l.W+1.34f)/2,-l.D/2,l.W-1.34f,l.D,l.W,l.D);
+                var entry=RenderPad(.67f,-Start/2,1.34f,Start,l.W,l.D);
+                return side.x+side.width/2<l.W && side.depth<l.D &&
+                    Abs(side.x-side.width/2-1.34f)<.0001f &&
+                    Abs(entry.x+entry.width/2-1.34f)<.0001f &&
+                    Abs(entry.z-entry.depth/2+Start)<.0001f;
+            }),"inset upper pads preserve stair opening and shared seam");
             int conflicts=0;
             for(int i=0;i<exteriorBlocks.Count;i++)for(int j=0;j<i;j++){
                 var a=exteriorBlocks[i]; var b=exteriorBlocks[j];

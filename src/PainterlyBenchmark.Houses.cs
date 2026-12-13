@@ -62,12 +62,24 @@ public partial class PainterlyBenchmark
             Laundry(l.Cap,new(1.8f,0,-1),new(w-.5f,0,-1.6f));
         }else RoofProfile(l);
     }
+    // Move only exterior render edges inside the 140/150 mm wall envelope.
+    // Keep shared pad boundaries, stair voids, ground foundations and physics exact.
+    private static (float x,float z,float width,float depth) RenderPad(
+        float x,float z,float width,float depth,float w,float d)
+    {
+        const float inset=.035f;
+        float left=Max(inset,x-width/2),right=Min(w-inset,x+width/2);
+        float back=Max(-d+inset,z-depth/2),front=Min(-inset,z+depth/2);
+        return ((left+right)/2,(back+front)/2,right-left,front-back);
+    }
+
     private void Floor(Lot l,Node3D node,int level)
     {
         float w=l.W,d=l.D;
         var tile=new Joinery();
         void Pad(float x,float z,float width,float depth){
-            tile.Plank(x,-.085f,z,width,.17f,depth,"#9b9687");
+            var pad=level==0?(x,z,width,depth):RenderPad(x,z,width,depth,w,d);
+            tile.Plank(pad.x,-.085f,pad.z,pad.width,.17f,pad.depth,"#9b9687");
             if(level>0)Solid(node,new(x,-.085f,z),new(width,.17f,depth));
         }
         if(level==0)Pad(w/2,-d/2,w,d);
