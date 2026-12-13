@@ -112,7 +112,14 @@ public partial class PainterlyBenchmark
         BuildSkyField();
         Quality(args);
         Rain(args.Contains("--wet")?1f:args.Contains("--damp")?.45f:0);
+        var guard=lots.Find(l=>l.Id=="PosRonda")!;
+        Cylinder(new(.29f,1.98f,.66f),.021f,3.96f,"#786859",guard.Root);
+        Hanging(guard.Root,new(.29f,3.92f,.66f),true);
         Explore(args);
+        foreach(var m in materials.Values)if(m.Shader==shader)movingMaterials.Add(m);
+        WaterCan(world,new(9.36f,0,-.77f),true);
+        WaterCan(world,new(8.96f,0,-.68f),false);
+        WaterCan(world,new(-3.2f,0,.09f),false);
     }
 
     // Surveyed by hand in metres. Frontage origin is the left jamb-side corner

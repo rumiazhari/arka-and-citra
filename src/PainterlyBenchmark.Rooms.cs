@@ -14,6 +14,7 @@ public partial class PainterlyBenchmark
     {
         var bay=Group(wet?"KamarMandi":"KamarTidur",new(x,0,-lot.D+.16f),floor);
         var screen=Group("Privacy",Vector3.Zero,bay);
+        if(!wet && lot.Style%2==0) Hanging(screen,new(.135f,2.12f,depth-.09f),false);
         float gap=wet?.84f:1.02f;
         var plaster=new Joinery();
         void Panel(float cx,float cy,float cz,float w,float h,float d){

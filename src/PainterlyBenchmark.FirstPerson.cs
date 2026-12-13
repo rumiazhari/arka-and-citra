@@ -29,8 +29,8 @@ public partial class PainterlyBenchmark
     private void UpdateViewHelp()
     {
         if(cameraHelp!=null) cameraHelp.Text=firstPerson
-            ? "FIRST PERSON  |  WASD / arrows · Mouse look · Esc release · Click recapture · V isometric"
-            : "ISOMETRIC  |  WASD / arrows · Wheel zoom · V first person · F3 clinic";
+            ? "FIRST PERSON  |  WASD / arrows · Mouse look · Esc release · Click recapture · V isometric · E door · F nudge"
+            : "ISOMETRIC  |  WASD / arrows · Wheel zoom · V first person · F3 clinic · E door · F nudge";
     }
 
     private void SetFirstPerson(bool enabled)

@@ -38,6 +38,7 @@ public partial class PainterlyBenchmark
                     Solid(n,new(x,1,z),new(.07f,2,.07f));
                 }
                 var tarp=new Sculpt();
+                tarp.Flex=p=>.055f*Sin(Mathf.Pi*p.X/width)*Sin(Mathf.Pi*p.Z/2.07f);
                 Vector3 Sheet(int j,int k){
                     float u=j/14f,v=k/12f;
                     return new(width*u,2.44f-.31f*v-.18f*Sin(u*Mathf.Pi)+.032f*Cos(j*2+v),2.07f*v);

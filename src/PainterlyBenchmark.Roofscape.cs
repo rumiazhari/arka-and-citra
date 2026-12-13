@@ -110,6 +110,13 @@ public partial class PainterlyBenchmark
             var col=new Color(new[]{"#cf6452","#f0ebcb","#8597be","#e2b953","#66988d"}[j]);
             float length=R(.47f,.88f);
             Vector3 P(int i,int k)=>Line(.04f+j*.19f+i*.016f)+new Vector3(.03f*k,-length*k*.25f,.044f*Sin(i*1.7f+k*.38f)+k*.024f);
+            // Each row has a known vertical drop from the line.
+            cloth.Flex=p=>{
+                var span=b-a;
+                float t=Mathf.Clamp((p-a).Dot(span)/span.LengthSquared(),0,1);
+                float drop=Mathf.Clamp((Line(t).Y-p.Y)/length,0,1);
+                return drop*drop*.16f;
+            };
             for(int i=0;i<9;i++)for(int k=0;k<4;k++)
                 cloth.Quad(P(i,k),P(i+1,k),P(i+1,k+1),P(i,k+1),k==2&&j%2==0?Colors.White:col);
         }

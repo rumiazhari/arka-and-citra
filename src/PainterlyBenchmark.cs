@@ -114,7 +114,7 @@ public partial class PainterlyBenchmark : Node3D
     }
     public override void _Process(double delta)
     {
-        if (kampung) { KampungFrame(); return; }
+        if (kampung) { Breeze((float)delta); KampungFrame(); return; }
         UpdateFraming((float)delta);
         if(!capture)return; frames++;elapsed+=delta;if(frames>30)frameMs.Add(delta*1000);
         if(captureName=="kulsum-clinic")

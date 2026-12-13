@@ -85,7 +85,9 @@ public partial class PainterlyBenchmark
                 var envelope=new Aabb(new(-.1f,0,-lot.D-.2f),new(lot.W+.2f,14,lot.D+.69f));
                 if(envelope.IntersectsSegment(lot.Root.ToLocal(a),lot.Root.ToLocal(b)))cableConflicts++;
             }
+            wires.Shape.Flex=p=>.048f*Sin(Mathf.Pi*Mathf.Clamp((p-a).Dot(b-a)/(b-a).LengthSquared(),0,1));
             for(int j=0;j<15;j++)wires.Beam(P(j/15f),P((j+1)/15f),radius,"#ffffff",4);
+            wires.Shape.Flex=null;
         }
         for(int i=0;i<line.Length;i++){
             // Keep surveyed wire pins clear of overhangs. Offset the stem at the kerb.

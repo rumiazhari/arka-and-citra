@@ -74,6 +74,7 @@ public partial class PainterlyBenchmark
     {
         if(shot>=0||checking)return;
         if(ViewInput(ev))return;
+        if(ev is InputEventKey {Pressed:true,Echo:false,Keycode:Key.F}){Nudge();return;}
         if(ev is InputEventKey {Pressed:true,Echo:false,Keycode:Key.E}){SlideDoor();return;}
         if(ev is InputEventKey {Pressed:true,Echo:false,Keycode:Key.F3}){
             if(firstPerson)SetFirstPerson(false);

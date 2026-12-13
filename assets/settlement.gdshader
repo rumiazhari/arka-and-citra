@@ -12,6 +12,7 @@ uniform bool inspect_sky=false;
 uniform bool inspect_normal=false;
 uniform vec4 pigment : source_color;
 uniform float wear;
+uniform vec2 breeze=vec2(0.);
 uniform float rainfall : hint_range(0,1) = 0.;
 varying vec3 local_pos;
 varying vec3 axis;
@@ -20,6 +21,10 @@ void vertex(){
     local_pos=(inverse(MODEL_MATRIX)*vec4(VERTEX,1.)).xyz + masonry_origin;
     axis=abs(transpose(mat3(MODEL_MATRIX))*NORMAL);
     elevation=VERTEX.y;
+    float flex=UV2.x;
+    if(surface_id==11) flex+=.013*clamp(local_pos.y,0.,3.);
+    float gust=breeze.y*(.83+.17*sin(dot(VERTEX.xz,vec2(.47,.23))-breeze.x*2.));
+    VERTEX+=vec3(.86,.09*gust,.51)*flex*gust;
     site=VERTEX;
     // Authoring meshes lack UV tangents. Construct an orthonormal basis
     // along their local grain for the brushed metal lobe.

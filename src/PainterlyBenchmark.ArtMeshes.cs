@@ -14,9 +14,15 @@ public partial class PainterlyBenchmark
         public void HardFaces(bool enabled)=>st.SetSmoothGroup(enabled?uint.MaxValue:0);
         public int Triangles {get;private set;}
         public Sculpt(){st.Begin(Godot.Mesh.PrimitiveType.Triangles);}
+        public Func<Vector3,float>? Flex;
+        private void Vertex(Vector3 point,Color color){
+            st.SetColor(color);
+            st.SetUV2(new Vector2(Flex?.Invoke(point)??0,0));
+            st.AddVertex(point);
+        }
         public void Tri(Vector3 a,Vector3 b,Vector3 c,Color tint)
         {
-            st.SetColor(tint);st.AddVertex(a);st.SetColor(tint);st.AddVertex(b);st.SetColor(tint);st.AddVertex(c);Triangles++;
+            Vertex(a,tint);Vertex(b,tint);Vertex(c,tint);Triangles++;
         }
         public void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color tint){Tri(a,b,c,tint);Tri(a,c,d,tint);}
         public void FlatQuad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color tint)
