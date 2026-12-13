@@ -54,7 +54,8 @@ public partial class PainterlyBenchmark
                 var c=left.Lerp(topLeft,u);var e=right.Lerp(topRight,u);
                 int count=System.Math.Max(1,(int)(a.DistanceTo(b)/(metal?.145f:.245f)));
                 for(int i=0;i<count;i++){
-                    var color=Shade(metal?(i/6%4==0?"#c9af98":"#f1f0e7"):"#e5af86",metal?.08f:.27f);
+                    float bloom=Sin(i*.76f+j*.35f+l.Style)+Cos(i*.34f-j*.55f);
+                    var color=Shade(metal?(i/6%4==0?"#c9af98":"#f1f0e7"):(bloom<-.92f?"#735d4e":bloom>1.25f?"#ffc680":"#d79c6b"),metal?.08f:.27f);
                     for(int k=0;k<2;k++){
                         float m=(i+k*.5f)/count,n=m+.5f/count;
                         var off=Vector3.Up*(metal?.027f:.048f);

@@ -39,6 +39,7 @@ public partial class PainterlyBenchmark
         Neighbourhood();
         Additions();
         LivedIn();
+        Courts();
         Explore(args);
     }
 

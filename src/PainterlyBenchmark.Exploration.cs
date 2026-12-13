@@ -115,7 +115,8 @@ public partial class PainterlyBenchmark
                     break;
                 }
             }
-            if(indoors&&!inside&&q.X> -3&&q.X<lot.W+3&&q.Z> -lot.D-3&&q.Z<4){
+            if(indoors&&!inside&&q.X> -4.6f&&q.X<lot.W+4.6f&&q.Z> -lot.D-4.6f&&q.Z<4.6f&&
+                (lot.Point(lot.W/2,0,-lot.D/2)-p).Dot(new Vector3(1,0,1))>0){
                 visible=System.Math.Min(visible,Mathf.FloorToInt(p.Y/Rise+.03f));
             }
             lot.Cap.Visible=visible>=lot.Floors;
