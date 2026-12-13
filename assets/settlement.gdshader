@@ -6,6 +6,8 @@ render_mode diffuse_burley, specular_schlick_ggx, world_vertex_coords, cull_disa
 varying vec3 site;
 uniform sampler2D stock : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform int surface_id;
+// Shared material, separate coordinate origin per architectural batch.
+instance uniform vec3 masonry_origin = vec3(0.);
 uniform bool inspect_sky=false;
 uniform bool inspect_normal=false;
 uniform vec4 pigment : source_color;
@@ -15,7 +17,7 @@ varying vec3 local_pos;
 varying vec3 axis;
 varying float elevation;
 void vertex(){
-    local_pos=(inverse(MODEL_MATRIX)*vec4(VERTEX,1.)).xyz;
+    local_pos=(inverse(MODEL_MATRIX)*vec4(VERTEX,1.)).xyz + masonry_origin;
     axis=abs(transpose(mat3(MODEL_MATRIX))*NORMAL);
     elevation=VERTEX.y;
     site=VERTEX;

@@ -71,6 +71,14 @@ public partial class PainterlyBenchmark
             }
             Expect(overlaps==0,"separate building footprints");
             CheckJoinery();
+            Expect(!Atmosphere.GlowEnabled,"bloom disabled");
+            Expect(lots.All(l=>l.Levels.Select((level,i)=>
+                MasonryOrigin(l,level.walls).IsEqualApprox(MasonryOrigin(l,level.near)) &&
+                (MasonryOrigin(l,level.walls)-MasonryOrigin(l,l.Levels[0].walls)-Vector3.Up*(Rise*i)).Length()<.0001f
+            ).All(ok=>ok)),"continuous facade coordinates across cutaway halves and storeys");
+            Expect(lots.All(l=>l.Root.GetChildren().OfType<MeshInstance3D>().Any(m=>
+                m.CastShadow==GeometryInstance3D.ShadowCastingSetting.ShadowsOnly && m.Visible)),
+                "cutaway keeps structural shadow casters");
             Expect(lots.All(l=>{
                 var side=RenderPad((l.W+1.34f)/2,-l.D/2,l.W-1.34f,l.D,l.W,l.D);
                 var entry=RenderPad(.67f,-Start/2,1.34f,Start,l.W,l.D);

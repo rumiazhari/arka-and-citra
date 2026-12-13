@@ -48,10 +48,22 @@ public partial class PainterlyBenchmark
 
     // Structural shadows must outlive the camera cutaway. Share the original
     // meshes so that windows, doorways and stair voids still admit sunlight.
+    // House shell batches use lot axes. Preserve local grain under yaw and
+    // world elevation for dampness. Keep movable props in their own frame.
+    private static Vector3 MasonryOrigin(Lot lot, Node3D part)
+    {
+        var anchor=lot.Root.Position;
+        return lot.Root.ToLocal(part.GlobalPosition)+new Vector3(
+            .371f*anchor.X+.137f*anchor.Z,0,.271f*anchor.Z-.113f*anchor.X);
+    }
+
     private void Shelter(Lot lot)
     {
         void Retain(Node3D group){
             foreach(var part in group.GetChildren().OfType<MeshInstance3D>()){
+                if(part.MaterialOverride is ShaderMaterial mat && mat.Shader==shader &&
+                    mat.GetShaderParameter("surface_id").AsInt32()==(int)FinishKind.Limewash)
+                    part.SetInstanceShaderParameter("masonry_origin",MasonryOrigin(lot,part));
                 if(part.CastShadow==GeometryInstance3D.ShadowCastingSetting.Off)continue;
                 part.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
                 lot.Root.AddChild(new MeshInstance3D{
