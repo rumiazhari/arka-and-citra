@@ -140,7 +140,7 @@ public partial class PainterlyBenchmark
         Site("Teras",4.2f,2.36f,180,4.85f,7.1f,2,"genteng",white,8);
         Site("Melati",-.65f,2.95f,180,5.8f,6.8f,1,"seng",peach,9);
         Site("Kost",-6.45f,2.18f,180,5.15f,7.8f,3,"limas",indigo,10);
-        Site("Kebun",-13.7f,1.94f,193,5.6f,6.95f,2,"dak",lime,11);
+        Site("Kebun",-13.8462f,1.3065f,193,5.6f,7.6f,2,"dak",lime,11);
         Site("TukangKayu",-19.81f,.68f,193,6.45f,5.75f,1,"seng",stone,12);
         Site("Anggrek",12.4f,1.44f,176,5.3f,6.94f,2,"genteng",peach,13);
         Site("Bengkel",12.88f,10.78f,1,6.65f,7.85f,1,"seng",jade,14);
