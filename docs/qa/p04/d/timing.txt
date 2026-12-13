@@ -1,0 +1,10 @@
+P04_MS overhead 42.31
+P04_MS street 25.00
+P04_MS interior 20.17
+P04_MS unlit 20.03
+P04_MS terrace 23.88
+P04_MS road 25.94
+P04_MS gate 16.08
+P04_MS district 36.91
+P04_MS aerial 44.97
+P04_MS portrait 20.00
