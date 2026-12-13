@@ -18,4 +18,6 @@ try {
     $p01 | Write-Host
     if ($code -ne 0 -or ($p01 -join "`n") -notmatch 'P01_SMOKE_RESULT:PASS failures=0') { throw 'P01 engine smoke test failed' }
     if (($p01 -join "`n") -notmatch 'P02_SMOKE_RESULT:PASS failures=0') { throw 'P02 engine smoke test failed' }
+    if (($p01 -join "`n") -notmatch 'P02B_SMOKE_RESULT:PASS failures=0') { throw 'P02-B presentation smoke test failed' }
+    if (($p01 -join "`n") -notmatch 'ARTINT_SMOKE_RESULT:PASS failures=0') { throw 'Art integration terrain regression failed' }
 } finally { Pop-Location }

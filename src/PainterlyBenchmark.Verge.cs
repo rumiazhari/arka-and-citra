@@ -27,7 +27,7 @@ public partial class PainterlyBenchmark
             var c=new Color("#ae8554").Lerp(new Color("#c3b574").Lerp(new Color("#527456"),Mathf.SmoothStep(-1,1.3f,vein)),mud);
             ground.Quad(p,Sample(i+1,j),Sample(i+1,j+1),Sample(i,j+1),c.Darkened(R(0,.09f)));
         }
-        Authored(ground,Vector3.Zero,"#92936c",world,.65f);
+        Authored(ground,Vector3.Zero,"#92936c",world,.65f).Name = "TerrainSurface";
         var curb=new Sculpt();
         var weeds=new Sculpt();
         var stems=new Sculpt();

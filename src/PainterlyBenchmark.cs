@@ -11,9 +11,8 @@ public partial class PainterlyBenchmark : Node3D
     private Node3D world = null!, occluders = null!;
     private Camera3D camera = null!;
     private Shader shader = null!;
-    private Label caption = null!; private PanelContainer dialogue = null!;
     private int meshCount;
-    private bool smoke, capture, detail;
+    private bool smoke, capture, detail; private string captureName = "";
     private int frames;
     private double elapsed;
     private readonly List<double> frameMs = new();
@@ -22,6 +21,8 @@ public partial class PainterlyBenchmark : Node3D
         var args = OS.GetCmdlineUserArgs();
         smoke = args.Contains("--p01-smoke-test");
         capture = args.Contains("--p01-capture") || args.Contains("--p02-capture") || args.Contains("--p02-detail"); detail=args.Contains("--p02-detail");
+        captureName = args.FirstOrDefault(a => a.StartsWith("--integrated-capture="))?.Substring("--integrated-capture=".Length) ?? "";
+        if(captureName is "overview" or "detail" or "dialogue" or "roof"){capture=true;detail=captureName=="detail";} else captureName="";
         shader = GD.Load<Shader>("res://assets/painterly.gdshader");
         world = new Node3D { Name = "World" }; AddChild(world);
         occluders = new Node3D { Name = "RoofAndNearWalls" }; world.AddChild(occluders);
@@ -31,33 +32,12 @@ public partial class PainterlyBenchmark : Node3D
         BuildArtPerson("Arka",new Vector3(2.8f,0.04f,4.1f),1.76f,"#425c61");
         BuildArtPerson("Citra",new Vector3(3.8f,0.04f,4.5f),1.15f,"#b09855");
         occluders.Visible = false;
-        BuildUI(); if(detail){camera.Size=10.6f;camera.Position+=new Vector3(0,0,-2.2f);camera.LookAt(new Vector3(0,0,-1.95f));}
+        BuildUI();
+        if(captureName=="dialogue"){dialogue.Visible=true;Layout();UpdateFraming(2);}
+        if(captureName=="roof")occluders.Visible=true;
         if(smoke) RunChecks();
     }
-    private void SetLighting()
-    {
-        var env = new Godot.Environment { BackgroundMode=Godot.Environment.BGMode.Color, BackgroundColor=new Color("#46534d"),
-            AmbientLightSource=Godot.Environment.AmbientSource.Color, AmbientLightColor=new Color("#c6d0c5"), AmbientLightEnergy=0.59f,
-            TonemapMode=Godot.Environment.ToneMapper.Filmic, SsaoEnabled=true, SsaoRadius=1.3f, SsaoIntensity=1.5f,
-            SsilEnabled=true, SsilIntensity=0.45f, AdjustmentEnabled=true, AdjustmentSaturation=0.82f };
-        AddChild(new WorldEnvironment { Environment=env });
-        var sun = new DirectionalLight3D { RotationDegrees=new Vector3(-52,-37,0), LightColor=new Color("#e5d9bd"), LightEnergy=0.65f, ShadowEnabled=true, ShadowBlur=5.0f };
-        AddChild(sun);
-        camera = new Camera3D { Name="OrthographicCamera", Projection=Camera3D.ProjectionType.Orthogonal, Size=16.3f, Position=new Vector3(15.6f,31.8f,16.4f), Current=true, Far=100 };
-        AddChild(camera); camera.LookAt(new Vector3(0,0,0.25f));
-    }
     private float R(float a,float b) => a+(b-a)*(float)rng.NextDouble();
-    private ShaderMaterial Mat(string color, float wear=.48f)
-    {
-        string key=color+":"+wear;
-        if(materials.TryGetValue(key,out var m))return m;
-        var pigment=new Color(color);
-        m=new ShaderMaterial { Shader=shader };
-        m.SetShaderParameter("pigment",pigment);
-        m.SetShaderParameter("weathered",pigment.Lerp(new Color("#4a5141"),.65f));
-        m.SetShaderParameter("wear",wear);
-        materials.Add(key,m); return m;
-    }
     private MeshInstance3D Mesh(Mesh mesh,Vector3 pos,string color,Node3D? parent=null,float wear=.48f)
     {
         var n=new MeshInstance3D { Mesh=mesh, Position=pos, MaterialOverride=Mat(color,wear) };
@@ -86,15 +66,47 @@ public partial class PainterlyBenchmark : Node3D
         int p01Failed=failed; failed=0; phase="P02";
         Check(authoredMeshes>=30,"P02 authored mesh modules"); Check(leafCount>=25000,"P02 individually folded foliage"); Check(damageCount>=150,"P02 irregular damage geometry"); Check(world.GetNodeOrNull<Node3D>("AuthoredVegetation")!=null,"vegetation module"); var custom=world.FindChildren("*","MeshInstance3D",true,false).OfType<MeshInstance3D>().Select(n=>n.Mesh).OfType<ArrayMesh>().ToArray(); Check(custom.Length==authoredMeshes,"authored meshes instantiated in world"); Check(custom.All(m=>m.GetSurfaceCount()>0 && m.SurfaceGetArrayLen(0)>0),"authored mesh surfaces nonempty");
         GD.Print($"P02_SMOKE_RESULT:{(failed==0?"PASS":"FAIL")} failures={failed} authored_meshes={authoredMeshes} leaves={leafCount} damage={damageCount}");
-        GetTree().Quit(failed+p01Failed==0?0:1);
+        int p02Failed = failed;
+        phase = "P02B";
+        failed = 0;
+        Check(portraits.GetWidth() == 3 * portraits.GetHeight(), "three square portrait regions");
+        Check(Surface("#5b7174").Roughness < Surface("#777d5e").Roughness, "glass and ground finishes");
+        var start = camera.Position;
+        using var toggle = new InputEventKey { Keycode = Key.D, Pressed = true };
+        _UnhandledInput(toggle);
+        UpdateFraming(2);
+        Check(dialogue!.Visible && !hints.Visible && camera.Position.DistanceTo(start) > 1, "conversation framing");
+        _UnhandledInput(toggle);
+        UpdateFraming(2);
+        Check(!dialogue.Visible && camera.Position.IsEqualApprox(start), "exploration framing restored");
+        GD.Print($"P02B_SMOKE_RESULT:{(failed==0?"PASS":"FAIL")} failures={failed}");
+                int p02bFailed=failed; failed=0; phase="ARTINT";
+        var terrain=world.GetNodeOrNull<MeshInstance3D>("TerrainSurface");
+        Check(terrain?.Mesh is ArrayMesh,"explicit sculpted terrain, not road slab");
+        if(terrain!=null){
+            var footprint=TerrainFootprint(terrain);
+            var half=edge.GetShaderParameter("half_extent").AsVector2();
+            Check(footprint.Size.IsEqualApprox(new Vector2(38,38)),"terrain footprint 38 x 38 m");
+            Check(half.IsEqualApprox(footprint.Size/2) && groundCenter.IsEqualApprox(footprint.GetCenter()),"shader bounds match actual terrain");
+            Check(TerrainMargin(new Vector2(0,-1.8f))>3.2f && TerrainMargin(new Vector2(-2.6f,4.65f))>3.2f,"clinic and van outside fade band");
+            Check(TerrainMargin(new Vector2(0,20))<0 && TerrainMargin(new Vector2(18,0))<3.2f,"outside and boundary fade preserved");
+            var probe = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(2,1,4) }, Position = new Vector3(5,0,7), RotationDegrees = new Vector3(0,90,0) };
+            world.AddChild(probe);
+            var transformed=TerrainFootprint(probe);
+            Check(transformed.Size.IsEqualApprox(new Vector2(4,2)) && transformed.GetCenter().IsEqualApprox(new Vector2(5,7)),"transformed bounds rotation and offset");
+            probe.QueueFree();
+        }
+        GD.Print($"ARTINT_SMOKE_RESULT:{(failed==0?"PASS":"FAIL")} failures={failed}");
+        GetTree().Quit(failed+p01Failed+p02Failed+p02bFailed==0?0:1);
     }
     public override void _Process(double delta)
     {
+        UpdateFraming((float)delta);
         if(!capture)return; frames++;elapsed+=delta;if(frames>30)frameMs.Add(delta*1000);
         if(frames<150)return;
         SetProcess(false);
         var image=GetViewport().GetTexture().GetImage();
-        var path=ProjectSettings.GlobalizePath(detail?"user://p02-detail.png":"user://p02-benchmark.png");
+        var path=ProjectSettings.GlobalizePath(captureName!=""?$"user://integrated-{captureName}.png":detail?"user://p02-detail.png":"user://p02-benchmark.png");
         var error=image.SavePng(path);
         frameMs.Sort();
         GD.Print($"P02_GPU_CAPTURE:{error} {image.GetWidth()}x{image.GetHeight()} median_ms={frameMs[frameMs.Count/2]:F2} p95_ms={frameMs[(int)(frameMs.Count*.95)]:F2} path={path}");
