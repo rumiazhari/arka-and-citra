@@ -86,6 +86,8 @@ public partial class PainterlyBenchmark
                 Enumerable.Range(0,4).All(i=>Geometry2D.GetClosestPointToSegment(p,r[i],r[(i+1)%4]).DistanceTo(p)>.14f))),
                 "utility stems clear carriageway");
             Expect(!Atmosphere.GlowEnabled,"bloom disabled");
+            Expect(Atmosphere.Sky?.SkyMaterial==skyPaint && Sun.GlobalBasis.Z.IsNormalized(),"sky with authoritative directional light");
+            Expect(looseItems.Count==3 && looseItems.All(b=>b.CanSleep && b.GlobalPosition.Y>0),"loose containers above floor");
             Expect(lots.All(l=>l.Levels.Select((level,i)=>
                 MasonryOrigin(l,level.walls).IsEqualApprox(MasonryOrigin(l,level.near)) &&
                 (MasonryOrigin(l,level.walls)-MasonryOrigin(l,l.Levels[0].walls)-Vector3.Up*(Rise*i)).Length()<.0001f

@@ -111,6 +111,7 @@ public partial class PainterlyBenchmark
         foreach(var lot in lots)Shelter(lot);
         BuildSkyField();
         Quality(args);
+        Monsoon(args);
         Rain(args.Contains("--wet")?1f:args.Contains("--damp")?.45f:0);
         var guard=lots.Find(l=>l.Id=="PosRonda")!;
         Cylinder(new(.29f,1.98f,.66f),.021f,3.96f,"#786859",guard.Root);

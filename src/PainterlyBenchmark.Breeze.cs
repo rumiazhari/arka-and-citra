@@ -28,7 +28,7 @@ public partial class PainterlyBenchmark
     private void Breeze(float dt)
     {
         // Damped angular response of hanging cloth, integrated in bounded steps.
-        if(shot>=0 || checking)return;
+        if(shot>=0 || checking || stillWeather)return;
         float remaining=Min(dt,.1f);
         while(remaining>0){
             float step=Min(remaining,1/90f);
@@ -38,6 +38,7 @@ public partial class PainterlyBenchmark
             windBend+=windSpeed*step;
             remaining-=step;
         }
+        skyPaint.SetShaderParameter("drift",windClock*5f);
         foreach(var mat in movingMaterials)mat.SetShaderParameter("breeze",new Vector2(windClock,windBend));
     }
 
