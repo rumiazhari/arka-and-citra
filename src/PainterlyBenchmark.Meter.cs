@@ -23,7 +23,7 @@ public partial class PainterlyBenchmark
         if(visitTick==0||visitTick%3!=0)return;
         using var img=GetViewport().GetTexture().GetImage();
         int frame=visitTick/3;
-        if(img.SaveJpg($"user://visit-{frame:D3}.jpg",.94f)!=Error.Ok){GetTree().Quit(1);return;}
+        if(img.SaveJpg(ReviewFile($"visit-{frame:D3}.jpg"),.94f)!=Error.Ok){GetTree().Quit(1);return;}
         GD.Print($"P05 visit {frame} z={walker.Position.Z:F2} EV={stops:F3} roof={lots[0].Cap.Visible}");
         if(frame==180)GetTree().Quit(walker.Position.Z>0 && stops<.1f?0:1);
     }
@@ -128,7 +128,7 @@ public partial class PainterlyBenchmark
         var mem=RS.GetRenderingInfo(RS.RenderingInfo.VideoMemUsed)/1048576.0;
         GD.Print($"P05 {pass} n={sampleCount} seconds={interval.Sum()/1000:F2} wall50={Percent(interval,.5f):F2} wall95={Percent(interval,.95f):F2} gpu50={Percent(gpu,.5f):F2} gpu95={Percent(gpu,.95f):F2} renderCPU50={Percent(cpu,.5f):F2} renderCPU95={Percent(cpu,.95f):F2} videoMiB={mem:F1}");
         using var image=GetViewport().GetTexture().GetImage();
-        if(image.SaveJpg($"user://p05-{pass}.jpg",.94f)!=Error.Ok){GetTree().Quit(1);return;}
+        if(image.SaveJpg(ReviewFile($"p05-{pass}.jpg"),.94f)!=Error.Ok){GetTree().Quit(1);return;}
         gpu.Clear();cpu.Clear();interval.Clear();frames=0;
         if(++passIndex==passes.Length){shot=-1;GetTree().Quit();}
     }

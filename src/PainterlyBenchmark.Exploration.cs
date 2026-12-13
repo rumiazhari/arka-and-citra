@@ -223,7 +223,7 @@ public partial class PainterlyBenchmark
         GD.Print($"P04_MS {views[shot]} {(Time.GetTicksUsec()-sampleStart)/60000.0:F2}");
         frames=0;
         using var image=GetViewport().GetTexture().GetImage();
-        var file=$"user://p03-{views[shot]}.png";
+        var file=ReviewFile($"p03-{views[shot]}.png");
         var error=image.SavePng(file);
         GD.Print($"P03_CAPTURE {views[shot]} {error} {image.GetWidth()}x{image.GetHeight()}");
         if(error!=Error.Ok){GetTree().Quit(1);return;}
