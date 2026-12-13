@@ -24,6 +24,8 @@ public partial class PainterlyBenchmark
         // Ambient cast retain the original walk-through behaviour.
         if(id!=0)figure.CollisionLayer=figure.CollisionMask=0;
         world.AddChild(figure);
+        foreach(var mesh in figure.Rig.GetChildren().OfType<MeshInstance3D>())
+            if(mesh.MaterialOverride is ShaderMaterial m)m.SetShaderParameter("sky_access",skyMap);
         residents.Add(figure);
         figure.Pose(Activity.Stand,id*.37f);
         return figure;
@@ -63,6 +65,7 @@ public partial class PainterlyBenchmark
         ResidentAt(5,new(8.42f,0,10.32f),.34f);
         FrameWalk();
         if(shot>=0)Compose();
+        StartMeter(args);
     }
 
     private void KampungInput(InputEvent ev)
@@ -82,7 +85,8 @@ public partial class PainterlyBenchmark
     {
         if(!kampung||shot>=0)return;
         Vector3 dir=Vector3.Zero;
-        if(checking){
+        if(recordVisit)dir=VisitInput();
+        else if(checking){
             if(NavigationServer3D.RegionGetIterationId(region.GetRid())==0||NavigationServer3D.MapGetIterationId(GetWorld3D().NavigationMap)==0)return;
             if(ticks==0 && NavigationServer3D.MapGetClosestPoint(GetWorld3D().NavigationMap,walker.Position)==Vector3.Zero){
                 OS.DelayMsec(2);
@@ -105,6 +109,7 @@ public partial class PainterlyBenchmark
         walker.Velocity=dir.Normalized()*2.65f+Vector3.Up*(walker.IsOnFloor()?-.1f:walker.Velocity.Y-18*(float)delta);
         var before=walker.Position;
         walker.MoveAndSlide();
+        Adapt((float)delta);
         idleTime+=(float)delta;
         var motion=walker.Position-before;
         float distance=new Vector2(motion.X,motion.Z).Length();
@@ -200,6 +205,7 @@ public partial class PainterlyBenchmark
             case "road": target=new(6,1,12.85f);offset=new(1,6,4);camera.Size=16;camera.Near=.9f;break;
         }
         walker.Position=p;
+        Adapt(0,true);
         camera.Position=target+offset;
         camera.LookAt(target);
         Cutaway(p,views[shot] is not ("interior" or "unlit" or "terrace"));
@@ -207,7 +213,9 @@ public partial class PainterlyBenchmark
 
     private void KampungFrame()
     {
+        if(recordVisit){RecordVisit();return;}
         if(shot<0)return;
+        if(passes.Length>0){MeterFrame();return;}
         if(++frames==12) sampleStart=Time.GetTicksUsec();
         if(frames<72)return;
         GD.Print($"P04_MS {views[shot]} {(Time.GetTicksUsec()-sampleStart)/60000.0:F2}");

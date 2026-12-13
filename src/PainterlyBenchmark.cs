@@ -27,7 +27,7 @@ public partial class PainterlyBenchmark : Node3D
         world = new Node3D { Name = "World" }; AddChild(world);
         occluders = new Node3D { Name = "RoofAndNearWalls" }; world.AddChild(occluders);
         SetLighting();
-        if (GetTree().GetMeta("visit",args.Any(a=>a.StartsWith("--p03")) || args.Contains("--kampung")).AsBool()) { StartKampung(args); return; }
+        if (GetTree().GetMeta("visit",args.Any(a=>a.StartsWith("--p03")||a.StartsWith("--p05")) || args.Contains("--kampung")).AsBool()) { StartKampung(args); return; }
         BuildTerrain(); BuildClinic(); BuildArtVan(); BuildArtTrees(); BuildArtDamage(); BuildArtSetDressing();
         BuildArtPerson("Mother",new Vector3(-1.2f,0.18f,-1.1f),1.68f,"#81725c");
         BuildArtPerson("Arka",new Vector3(2.8f,0.04f,4.1f),1.76f,"#425c61");
@@ -42,6 +42,7 @@ public partial class PainterlyBenchmark : Node3D
     private MeshInstance3D Mesh(Mesh mesh,Vector3 pos,string color,Node3D? parent=null,float wear=.48f,FinishKind kind=FinishKind.Paint)
     {
         var n=new MeshInstance3D { Mesh=mesh, Position=pos, MaterialOverride=Mat(color,wear,kind) };
+        if(kind==FinishKind.Pane)n.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
         (parent??world).AddChild(n);meshCount++;return n;
     }
     private MeshInstance3D Box(Vector3 pos,Vector3 size,string color,Node3D? parent=null,float wear=.48f)

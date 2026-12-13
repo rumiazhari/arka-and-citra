@@ -155,7 +155,7 @@ public partial class PainterlyBenchmark
             if(l.Style%2==0){
                 var glass=new Joinery();
                 glass.Plank(mid,1.56f,-.119f,span,1.34f,.018f);
-                Place(glass,"#5b7174",node,.13f,kind:FinishKind.Glass);
+                Place(glass,"#5b7174",node,.13f,kind:FinishKind.Pane);
             }
         }
         // Roster band with deep shadow wells and cross-shaped ceramic fins.

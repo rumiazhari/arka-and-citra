@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+P05 tier=High
+P05 pair n=60 seconds=0.24 wall50=4.03 wall95=4.26 gpu50=3.92 gpu95=3.95 renderCPU50=1.21 renderCPU95=1.50 videoMiB=720.2
+P05 single n=60 seconds=0.23 wall50=3.79 wall95=3.92 gpu50=3.69 gpu95=3.74 renderCPU50=1.15 renderCPU95=1.52 videoMiB=720.2
+P05 blackout n=60 seconds=0.22 wall50=3.62 wall95=3.76 gpu50=3.52 gpu95=3.58 renderCPU50=1.00 renderCPU95=1.43 videoMiB=720.2
+P05 hard n=60 seconds=0.23 wall50=3.83 wall95=4.05 gpu50=3.70 gpu95=3.76 renderCPU50=1.14 renderCPU95=1.36 videoMiB=721.7
+P05 soft n=60 seconds=0.25 wall50=4.22 wall95=4.37 gpu50=4.11 gpu95=4.15 renderCPU50=0.93 renderCPU95=1.23 videoMiB=721.7
+P05 dry n=60 seconds=0.27 wall50=4.44 wall95=4.68 gpu50=4.34 gpu95=4.40 renderCPU50=1.48 renderCPU95=2.23 videoMiB=721.7
+P05 damp n=60 seconds=0.26 wall50=4.40 wall95=4.55 gpu50=4.31 gpu95=4.36 renderCPU50=1.52 renderCPU95=2.06 videoMiB=721.7
+P05 wet n=60 seconds=0.26 wall50=4.35 wall95=4.59 gpu50=4.26 gpu95=4.30 renderCPU50=1.47 renderCPU95=1.87 videoMiB=721.7

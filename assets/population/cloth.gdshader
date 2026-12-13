@@ -1,6 +1,9 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_burley;
+render_mode cull_disabled, diffuse_burley, sss_mode_skin;
 #include "res://assets/population/condition.gdshaderinc"
+#include "res://assets/sky_access.gdshaderinc"
+varying vec3 site;
+void vertex(){ site=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float column;
 uniform float row;
@@ -33,7 +36,11 @@ void fragment() {
         paint *= 1.+.045*thread*(1.-smoothstep(.2,.6,length(fwidth(weave))))+.08*seam;
         if(worn) { paint *= .77+.18*sin(11.*UV.x+UV.y*7.); }
     }
+    AO=sky_visibility(site);
     ALBEDO = paint;
-    ROUGHNESS = .91;
-    SPECULAR = .12;
+    SPECULAR = pattern==3?.31:.16;
+    SSS_STRENGTH=pattern==3?.16:0.;
+    ROUGHNESS=pattern==3?.59:.86;
+    RIM=pattern==3?0.:.075;
+    RIM_TINT=.85;
 }
