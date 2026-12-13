@@ -56,9 +56,11 @@ public partial class PainterlyBenchmark
         Park("Angkutan",-13.5f,13.73f,163,"#709397");
         Park("NeighbourCar",35,12.1f,9,"#cdbf91");
         Cables();
-        foreach(var p in new Vector3[]{new(-43,0,-11),new(-33,0,-6.75f),new(-28,0,23),new(-26,0,29),
-            new(9,0,35),new(35,0,24.5f),new(39,0,-2.12f),new(30,0,-7.4f),new(-8,0,-30.1f),new(3,0,-30.5f),
-            new(46,0,8.2f),new(-38,0,9.7f),new(-48,0,15.9f),new(28.6f,0,-19.5f)})ShadeTree(p);
+        foreach(var p in new Vector3[]{new(-43,0,-11),new(-33.25f,0,-6.5f),new(-28,0,23),new(-28,0,28.25f),
+            new(9,0,35),new(34.75f,0,24.5f),new(39,0,-.87f),new(30,0,-7.4f),new(-8,0,-30.1f),new(3,0,-30.5f),
+            new(-48,0,16.9f),new(28.35f,0,-19.5f),new(-39.25f,0,-28.5f),new(30.75f,0,1.5f),
+            new(14,0,26),new(-14,0,24),new(-10,0,25),new(23.25f,0,-22),new(19.75f,0,-22.75f),
+            new(41,0,23),new(45.5f,0,-12.75f),new(-56,0,-12.25f),new(-53,0,16.25f)})ShadeTree(p);
         foreach(var p in new Vector3[]{new(-12.52f,0,.12f),new(13.94f,0,-1.4f),new(-12.88f,0,7.95f),
             new(5.62f,0,-12.8f),new(-21,0,-1.6f),new(-4.65f,0,17.09f),new(25.4f,0,1.2f),
             new(24.8f,0,-10.5f),new(-24,0,-14),new(16.19f,0,17.51f)})ShadeTree(p);

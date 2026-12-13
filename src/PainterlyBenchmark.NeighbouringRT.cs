@@ -13,6 +13,7 @@ public partial class PainterlyBenchmark
         var clay=new Joinery();var zinc=new Joinery();var trim=new Joinery();
         int id=0;
         void Block(Vector2 a,Vector2 b,Vector2 c,Vector2 d,string types,params int[] widths){
+            exteriorBlocks.Add(new[]{a,b,d,c});
             int sum=0;foreach(int size in widths)sum+=size;
             int start=0;
             for(int k=0;k<widths.Length;k++){
@@ -41,12 +42,40 @@ public partial class PainterlyBenchmark
                 for(float top=h;top>2;top-=3){
                     Panel(trim,0,1,top-.18f,top,setback-.008f,paint);
                     Panel(trim,0,1,top-.18f,top,.99f,paint);
-                    int count=widths[k]>5?4:3;
+                    bool ground=top<4;
+                    int count=widths[k]>=6?3:2;
+                    int entry=(id%2)*(count-1);
+                    float sill=ground?.06f:top-2.96f;
+                    Panel(trim,0,1,ground?0:top-3,top-2.42f,setback-.002f,paint.Darkened(.22f));
                     for(int j=0;j<count;j++){
-                        float x=(j+.16f)/count,end=(j+.84f)/count;
-                        Panel(openings,x,end,top-(top<4&&j==0?2.95f:2.1f),top-.72f,setback-.005f,Colors.White);
-                        Panel(openings,x,end,top-1.65f,top-.83f,.992f,Colors.White);
-                        trim.Beam(P(x, setback-.021f,top-.64f),P(end,setback-.021f,top-.64f),.067f);
+                        float x=(j+.19f)/count,end=(j+.81f)/count;
+                        bool door=ground&&j==entry;
+                        float bottom=door?sill:top-1.98f;
+                        float mid=(x+end)/2;
+                        if(!door&&(id+j)%5==0){
+                            // High ventilation slots over the back kitchen.
+                            for(int v=0;v<3;v++)
+                                Panel(openings,x,end,top-.99f+v*.15f,top-.91f+v*.15f,setback-.005f,Colors.White);
+                            continue;
+                        }
+                        Panel(openings,x,end,bottom,top-.72f,setback-.005f,Colors.White);
+                        Panel(trim,mid-.008f,mid+.008f,bottom,top-.72f,setback-.009f,paint);
+                        Panel(trim,x,end,top-1.06f,top-.99f,setback-.009f,paint);
+                        if((j+id)%3!=0){
+                            Panel(openings,x,end,top-1.71f,top-.93f,.992f,Colors.White);
+                            Panel(trim,mid-.009f,mid+.009f,top-1.71f,top-.93f,.995f,paint);
+                        }
+                        trim.Beam(P(x,setback-.021f,top-.64f),P(end,setback-.021f,top-.64f),.057f);
+                    }
+                    if(!ground&&id%3==1){
+                        float z=setback-.085f;
+                        trim.Shape.Quad(P(.04f,z,sill),P(.96f,z,sill),P(.96f,setback,sill),P(.04f,setback,sill),paint);
+                        Panel(trim,.04f,.96f,sill,sill+.44f,z,paint);
+                        openings.Beam(P(.04f,z,sill+.88f),P(.96f,z,sill+.88f),.037f);
+                        for(int bar=0;bar<=8;bar++){
+                            float u=.04f+.115f*bar;
+                            openings.Beam(P(u,z,sill+.44f),P(u,z,sill+.88f),.023f);
+                        }
                     }
                 }
                 void Sheet(float from,float to,float y0,float y1){
@@ -57,7 +86,7 @@ public partial class PainterlyBenchmark
                     }
                     seams.Beam(P(0,from,y0),P(1,from,y0),.049f);
                 }
-                Sheet(setback-.093f,setback,2.23f,2.61f);
+                if(id%4!=0)Sheet(setback-(id%2==0?.073f:.041f),setback,2.28f,2.61f);
                 float front=id%3==0?.26f:setback;
                 if(front>setback)Sheet(setback,front,h,h+.43f);
                 char kind=char.ToLowerInvariant(type);
@@ -70,7 +99,13 @@ public partial class PainterlyBenchmark
                         trim.Beam(point,point+Vector3.Up*1.22f,.54f,"#f17323",12);
                         openings.Beam(point+Vector3.Up*1.22f,point+Vector3.Up*1.34f,.28f);
                     }
-                    if(id%2==0)Sheet(front,.55f,h+.64f,h+1.11f);
+                    if(id%2==0){
+                        Sheet(front,.55f,h+.64f,h+1.11f);
+                        foreach(float u in new[]{.03f,.97f}){
+                            seams.Beam(P(u,front,h),P(u,front,h+.64f),.04f);
+                            seams.Beam(P(u,.55f,h),P(u,.55f,h+1.11f),.04f);
+                        }
+                    }
                 }else if(kind=='s'){
                     Sheet(front,.63f,h,h+.81f);Sheet(.63f,rear,h+.81f,h);
                     foreach(float x in new[]{0f,1f})plaster.Shape.Tri(P(x,front,h),P(x,.63f,h+.81f),P(x,rear,h),paint);
@@ -129,12 +164,12 @@ public partial class PainterlyBenchmark
         Block(new(12,33),new(25,35),new(12,26.9f),new(25,26.4f),"pDL",5,4,4);
         for(int j=0;j<3;j++){
             float z=-36-11*j;
-            Block(new(-66,z),new(-25,z+4),new(-66,z-9),new(-26,z-5),"lgDsPGpl",5,6,4,5,4,6,5,5);
-            Block(new(-25,z+4),new(13,z),new(-26,z-5),new(14,z-9),"pSlgTDgs",5,4,6,4,5,4,6,5);
-            Block(new(14,z),new(66,z+6),new(15,z-9),new(66,z-3),"sDLpsgPdLg",5,6,5,4,5,6,5,5,6,4);
+            Block(new(-66,z),new(-25,z+4),new(-66,z-9),new(-26,z-5),j switch{0=>"lgDsPGpl",1=>"SLgpgDls",_=>"pgSGdlLd"},5,6,4,5,4,6,5,5);
+            Block(new(-25,z+4),new(13,z),new(-26,z-5),new(14,z-9),j switch{0=>"pSlgTDgs",1=>"gGlDSgpl",_=>"DsplgSPd"},5,4,6,4,5,4,6,5);
+            Block(new(14,z),new(66,z+6),new(15,z-9),new(66,z-3),j switch{0=>"sDLpsgPdLg",1=>"gdsTlpSLpg",_=>"lpSdlDgpGs"},5,6,5,4,5,6,5,5,6,4);
             float south=38+11*j;
-            Block(new(-66,south-7),new(-9,south),new(-66,south+2),new(-9,south+9),"pDsGlgpSdLp",5,5,4,6,5,4,5,5,6,4,6);
-            Block(new(-9,south),new(66,south-2),new(-9,south+9),new(66,south+7),"lPDglgSdPsDgpL",5,6,5,6,6,4,5,5,6,4,5,5,6,5);
+            Block(new(-66,south-7),new(-9,south),new(-66,south+2),new(-9,south+9),j switch{0=>"pDsGlgpSdLp",1=>"GslPdgDplgs",_=>"dlPSgglsGdp"},5,5,4,6,5,4,5,5,6,4,6);
+            Block(new(-9,south),new(66,south-2),new(-9,south+9),new(66,south+7),j switch{0=>"lPDglgSdPsDgpL",1=>"gpDssLglSpGdPl",_=>"sGdlpDgPslDgpl"},5,6,5,6,6,4,5,5,6,4,5,5,6,5);
         }
         Place(plaster,"#c9c2b5",rt);Place(clay,"#cc704a",rt);Place(zinc,"#aaa999",rt);
         Place(seams,"#755545",rt);Place(openings,"#394745",rt);Place(trim,"#d2c6aa",rt);

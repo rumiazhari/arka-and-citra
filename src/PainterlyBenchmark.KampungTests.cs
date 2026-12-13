@@ -3,6 +3,24 @@ using static System.MathF;
 namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
+    private readonly System.Collections.Generic.List<Vector2[]> exteriorBlocks=new();
+
+    private static bool HasSeparatingEdge(Vector2[] a,Vector2[] b)
+    {
+        for(int i=0;i<a.Length;i++){
+            var axis=(a[(i+1)%a.Length]-a[i]).Orthogonal().Normalized();
+            float low=float.PositiveInfinity,high=float.NegativeInfinity;
+            foreach(var point in a) low=Min(low,axis.Dot(point));
+            foreach(var point in b) high=Max(high,axis.Dot(point));
+            if(high<=low+.01f)return true;
+            low=float.PositiveInfinity;high=float.NegativeInfinity;
+            foreach(var point in b) low=Min(low,axis.Dot(point));
+            foreach(var point in a) high=Max(high,axis.Dot(point));
+            if(high<=low+.01f)return true;
+        }
+        return false;
+    }
+
     private void Expect(bool pass,string label){
         if(!pass)failures++;
         GD.Print($"P03 {(pass?"PASS":"FAIL")} {label}");
@@ -31,6 +49,14 @@ public partial class PainterlyBenchmark
                 overlaps++;
             }
             Expect(overlaps==0,"separate building footprints");
+            int conflicts=0;
+            for(int i=0;i<exteriorBlocks.Count;i++)for(int j=0;j<i;j++){
+                var a=exteriorBlocks[i]; var b=exteriorBlocks[j];
+                if(HasSeparatingEdge(a,b)||HasSeparatingEdge(b,a))continue;
+                GD.Print($"Exterior overlap {i} and {j}");
+                conflicts++;
+            }
+            Expect(exteriorBlocks.Count>0&&conflicts==0,$"separate exterior strips {exteriorBlocks.Count}");
             Expect(cableConflicts==0,"overhead spans clear all core building envelopes");
             var map=GetWorld3D().NavigationMap;
             GD.Print("Nav polygons ",region.NavigationMesh.GetPolygonCount());
