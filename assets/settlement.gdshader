@@ -117,7 +117,7 @@ void fragment(){
                 relief+=.003*rib;
             }
             base=mix(base,patina,rust);
-            metal_fraction=.76*(1.-rust);
+            metal_fraction=.64*(1.-rust);
             relief+=.001*rust;
         }
         // Broken cool and warm planes, no screen-space marks.
@@ -134,7 +134,7 @@ void fragment(){
         NORMAL=normalize(NORMAL-sign(det)*gradient/max(abs(det),.0000001));
     ALBEDO=base*mix(vec3(1.),COLOR.rgb,.8);
     METALLIC=metal_fraction;
-    float matte=surface_id==9?.23:(surface_id==4?.39:(metal_fraction>.2?.52:.84));
+    float matte=surface_id==9?.23:(surface_id==4?.39:(metal_fraction>.2?.63:.84));
     ROUGHNESS=clamp(matte+.25*(field.b-.5),.19,.98);
-    SPECULAR=surface_id==9?.42:.24;
+    SPECULAR=surface_id==9?.38:.19;
 }
