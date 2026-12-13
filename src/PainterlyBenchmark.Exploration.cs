@@ -1,0 +1,152 @@
+using Godot;
+using System;
+using System.Linq;
+using static System.MathF;
+namespace ArkaAndCitra;
+
+public partial class PainterlyBenchmark
+{
+    private NavigationRegion3D region=null!;
+    private bool checking;
+    private int ticks,failures,shot=-1;
+    private float viewSize=11;
+    private Vector3 viewAxis;
+    private readonly string[] views={"overhead","street","interior","terrace","road"};
+    private void Explore(string[] args)
+    {
+        checking=args.Contains("--p03-test");
+        if(args.Contains("--p03-qa"))shot=0;
+        viewAxis=camera.Position.Normalized();
+        region=new NavigationRegion3D{
+            NavigationMesh=new NavigationMesh{
+                GeometryParsedGeometryType=NavigationMesh.ParsedGeometryType.StaticColliders,
+                CellSize=.1f,CellHeight=.05f,AgentHeight=1.7f,AgentRadius=.3f,
+                AgentMaxClimb=.2f,AgentMaxSlope=44,RegionMinSize=2,
+                FilterWalkableLowHeightSpans=true,FilterLedgeSpans=true
+            }
+        };
+        AddChild(region);
+        world.Reparent(region);
+        NavigationServer3D.MapSetCellSize(GetWorld3D().NavigationMap,.1f);
+        NavigationServer3D.MapSetCellHeight(GetWorld3D().NavigationMap,.05f);
+        region.BakeNavigationMesh(false);
+        walker=new CharacterBody3D{Name="Kulsum",Position=new(-4.48f,.02f,.35f),FloorSnapLength=.28f,FloorMaxAngle=.79f,FloorConstantSpeed=true};
+        world.AddChild(walker);
+        walker.AddChild(new CollisionShape3D{Position=Vector3.Up*.86f,Shape=new CapsuleShape3D{Radius=.265f,Height=1.72f}});
+        BuildArtPerson("Mother",Vector3.Zero,1.68f,"#936548");
+        world.GetNode<Node3D>("Mother").Reparent(walker,false);
+        BuildArtPerson("Arka",new(-2.47f,0,-5.7f),1.76f,"#425c61");
+        BuildArtPerson("Citra",new(-4.39f,0,-5.24f),1.15f,"#b09855");
+        BuildArtPerson("Hendra",new(.32f,0,11.53f),1.74f,"#966c4b");
+        FrameWalk();
+        if(shot>=0)Compose();
+    }
+
+    private void KampungInput(InputEvent ev)
+    {
+        if(shot>=0||checking)return;
+        if(ev is InputEventKey {Pressed:true,Echo:false,Keycode:Key.F3})GetTree().ReloadCurrentScene();
+        if(ev is InputEventMouseButton {Pressed:true} mouse){
+            if(mouse.ButtonIndex==MouseButton.WheelUp)viewSize=Max(6,viewSize-1);
+            if(mouse.ButtonIndex==MouseButton.WheelDown)viewSize=Min(30,viewSize+1);
+        }
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if(!kampung||shot>=0)return;
+        Vector3 dir=Vector3.Zero;
+        if(checking){
+            if(NavigationServer3D.RegionGetIterationId(region.GetRid())==0||NavigationServer3D.MapGetIterationId(GetWorld3D().NavigationMap)==0)return;
+            if(ticks==0 && NavigationServer3D.MapGetClosestPoint(GetWorld3D().NavigationMap,walker.Position)==Vector3.Zero){
+                OS.DelayMsec(2);
+                return;
+            }
+            ticks++;
+            if(ticks<6)return;
+            dir=CheckWalk();
+        }else{
+            if(Input.IsKeyPressed(Key.W))dir-=camera.Basis.Z;
+            if(Input.IsKeyPressed(Key.S))dir+=camera.Basis.Z;
+            dir.Y=0;
+            dir=dir.Normalized();
+            if(Input.IsKeyPressed(Key.A))dir-=camera.Basis.X;
+            if(Input.IsKeyPressed(Key.D))dir+=camera.Basis.X;
+            dir.X+= (Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.Left)?1:0);
+            dir.Z+= (Input.IsKeyPressed(Key.Down)?1:0)-(Input.IsKeyPressed(Key.Up)?1:0);
+        }
+        if(dir.LengthSquared()>.01f)walker.Rotation=new(0,Atan2(dir.X,dir.Z)+.61f,0);
+        walker.Velocity=dir.Normalized()*2.65f+Vector3.Up*(walker.IsOnFloor()?-.1f:walker.Velocity.Y-18*(float)delta);
+        walker.MoveAndSlide();
+        FrameWalk();
+    }
+
+    private void FrameWalk()
+    {
+        var p=walker.Position;
+        camera.Size=viewSize;
+        camera.Position=p+viewAxis*34;
+        camera.LookAt(p);
+        Cutaway(p);
+    }
+
+    private void Cutaway(Vector3 p,bool overview=false)
+    {
+        foreach(var lot in lots){
+            var q=lot.Root.ToLocal(p);
+            bool inside=q.X>0&&q.X<lot.W&&q.Z<0&&q.Z>-lot.D;
+            // Trace from head and shoulders toward the orthographic eye.
+            // Only remove the obstructing storeys. Keep the collision active.
+            int visible=lot.Floors;
+            if(!overview && inside)visible=Mathf.Clamp((int)((q.Y+.09f)/Rise),0,lot.Floors);
+            else if(!overview){
+                var dir=lot.Root.Basis.Inverse()*viewAxis;
+                for(float t=.25f;t<13;t+=.25f){
+                    var r=q+dir*t;
+                    if(r.X<-.28f||r.X>lot.W+.28f||r.Z>1.04f||r.Z<-lot.D-.25f)continue;
+                    if(r.Y<lot.Floors*Rise+1.5f)visible=Mathf.Clamp((int)(r.Y/Rise)-1,-1,lot.Floors-1);
+                    break;
+                }
+            }
+            lot.Cap.Visible=visible>=lot.Floors;
+            for(int i=0;i<lot.Floors;i++){
+                var (slab,walls,near,items)=lot.Levels[i];
+                slab.Visible=i<=Max(visible,0);
+                walls.Visible=i<visible||inside&&i==visible;
+                items.Visible=walls.Visible;
+                near.Visible=i<visible;
+            }
+        }
+    }
+
+    private void Compose()
+    {
+        var p=new Vector3(-4.48f,0,.35f);
+        var target=p;var offset=viewAxis*34;
+        camera.Size=11;
+        switch(views[shot]){
+            case "overhead": target=new(0,2,0);offset=new(13,30,14);camera.Size=38;break;
+            case "street": target=new(2,1.9f,-.8f);offset=new(6,3.4f,14);camera.Size=7.6f;break;
+            case "interior": p=new(-4.65f,0,-4.6f);target=new(-3.8f,.7f,-5.1f);camera.Size=9;break;
+            case "terrace": p=new(-4.2f,6,-6);target=p;camera.Size=10;break;
+            case "road": target=new(1,1,11.5f);offset=new(6,9,16);camera.Size=10;break;
+        }
+        walker.Position=p;
+        camera.Position=target+offset;
+        camera.LookAt(target);
+        Cutaway(p,shot==0);
+    }
+
+    private void KampungFrame()
+    {
+        if(shot<0||++frames<8)return;
+        frames=0;
+        using var image=GetViewport().GetTexture().GetImage();
+        var file=$"user://p03-{views[shot]}.png";
+        var error=image.SavePng(file);
+        GD.Print($"P03_CAPTURE {views[shot]} {error} {image.GetWidth()}x{image.GetHeight()}");
+        if(error!=Error.Ok){GetTree().Quit(1);return;}
+        if(++shot==views.Length){shot=-1;GetTree().Quit();return;}
+        Compose();
+    }
+}
