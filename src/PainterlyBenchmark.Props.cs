@@ -75,40 +75,4 @@ public partial class PainterlyBenchmark
         if(name=="Mother")Ball(new Vector3(0,.86f*h,-.07f*h),new Vector3(.15f*h,.22f*h,.09f*h),"#493e34",p);
         if(name=="Citra")Ball(new Vector3(0,.87f*h,-.07f*h),new Vector3(.16f*h,.25f*h,.10f*h),"#594538",p);
     }
-    private void BuildUI()
-    {
-        var ui=new CanvasLayer();AddChild(ui);
-        var panel=new ColorRect{Color=new Color("#202a26e8"),MouseFilter=Control.MouseFilterEnum.Ignore};
-        ui.AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);panel.OffsetBottom=48;
-        var title=new Label{Text="ARKA AND CITRA    /    KLINIK  —  DAY 01   •   OVERCAST"};
-        panel.AddChild(title);title.Position=new Vector2(22,13);title.AddThemeColorOverride("font_color",new Color("#e3d6b7"));title.AddThemeFontSizeOverride("font_size",19);
-        var bottom=new ColorRect{Color=new Color("#202a26ed"),MouseFilter=Control.MouseFilterEnum.Ignore};
-        ui.AddChild(bottom);bottom.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);bottom.OffsetTop=-64;
-        var status=new Label{Text="MOTHER  ·  Tired       ARKA  ·  On watch       CITRA  ·  Uneasy"};
-        bottom.AddChild(status);status.Position=new Vector2(22,9);status.AddThemeFontSizeOverride("font_size",18);status.AddThemeColorOverride("font_color",new Color("#ddd2b7"));
-        caption=new Label{Text="P02  |  Artistic environment   •   R: roof   •   D: dialogue preview   •   Wheel: zoom"};
-        bottom.AddChild(caption);caption.Position=new Vector2(22,36);caption.AddThemeFontSizeOverride("font_size",14);caption.AddThemeColorOverride("font_color",new Color("#aeb9ab"));
-        dialogue=new PanelContainer{Visible=false};
-        ui.AddChild(dialogue);
-        dialogue.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.RightWide);
-        dialogue.OffsetLeft=-355; dialogue.OffsetTop=65; dialogue.OffsetRight=-16; dialogue.OffsetBottom=-82;
-        var bg=new StyleBoxFlat{BgColor=new Color("#202a26f2"),ContentMarginLeft=20,ContentMarginRight=20,ContentMarginTop=18,ContentMarginBottom=18,BorderColor=new Color("#817b65"),BorderWidthLeft=1,BorderWidthRight=1,BorderWidthTop=1,BorderWidthBottom=1};
-        dialogue.AddThemeStyleboxOverride("panel",bg);
-        var column=new VBoxContainer();column.AddThemeConstantOverride("separation",14);dialogue.AddChild(column);
-        var speaker=new Label{Text="ARKA  /  16"};speaker.AddThemeFontSizeOverride("font_size",22);speaker.AddThemeColorOverride("font_color",new Color("#e2c69b"));column.AddChild(speaker);
-        var words=new Label{Text="Bu... tempat ini terlalu sepi. Apa kita harus tetap di sini?",AutowrapMode=TextServer.AutowrapMode.WordSmart};words.AddThemeFontSizeOverride("font_size",19);column.AddChild(words);
-        foreach(var line in new[]{"1. We need medicine.","2. You are right. We should leave.","3. What are you afraid of?"}){
-            var label=new Label{Text=line,AutowrapMode=TextServer.AutowrapMode.WordSmart};label.AddThemeColorOverride("font_color",new Color("#ddd2b7"));column.AddChild(label);
-        }
-        var note=new Label{Text="Layout study only — D to close",AutowrapMode=TextServer.AutowrapMode.WordSmart};note.AddThemeFontSizeOverride("font_size",13);column.AddChild(note);
-    }
-    public override void _UnhandledInput(InputEvent ev)
-    {
-        if(ev is InputEventKey key && key.Pressed && !key.Echo && key.Keycode==Key.R)occluders.Visible=!occluders.Visible;
-        if(ev is InputEventKey dialogueKey && dialogueKey.Pressed && !dialogueKey.Echo && dialogueKey.Keycode==Key.D)dialogue.Visible=!dialogue.Visible;
-        if(ev is InputEventMouseButton mb && mb.Pressed){
-            if(mb.ButtonIndex==MouseButton.WheelUp)camera.Size=Mathf.Clamp(camera.Size-1,10,23);
-            if(mb.ButtonIndex==MouseButton.WheelDown)camera.Size=Mathf.Clamp(camera.Size+1,10,23);
-        }
-    }
 }

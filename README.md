@@ -9,3 +9,6 @@ Run the project normally for the painterly benchmark. R toggles roof, D opens th
 
 ## P02
 The artistic environment is now the default benchmark. See [P02 implementation and actual GPU evidence](docs/P02.md).
+
+## P02-B
+See [presentation, controls and visual QA](docs/P02-B.md).

@@ -11,7 +11,6 @@ public partial class PainterlyBenchmark : Node3D
     private Node3D world = null!, occluders = null!;
     private Camera3D camera = null!;
     private Shader shader = null!;
-    private Label caption = null!; private PanelContainer dialogue = null!;
     private int meshCount;
     private bool smoke, capture, detail;
     private int frames;
@@ -31,7 +30,7 @@ public partial class PainterlyBenchmark : Node3D
         BuildArtPerson("Arka",new Vector3(2.8f,0.04f,4.1f),1.76f,"#425c61");
         BuildArtPerson("Citra",new Vector3(3.8f,0.04f,4.5f),1.15f,"#b09855");
         occluders.Visible = false;
-        BuildUI(); if(detail){camera.Size=10.6f;camera.Position+=new Vector3(0,0,-2.2f);camera.LookAt(new Vector3(0,0,-1.95f));}
+        BuildUI();
         if(smoke) RunChecks();
     }
     private float R(float a,float b) => a+(b-a)*(float)rng.NextDouble();
@@ -63,10 +62,25 @@ public partial class PainterlyBenchmark : Node3D
         int p01Failed=failed; failed=0; phase="P02";
         Check(authoredMeshes>=30,"P02 authored mesh modules"); Check(leafCount>=25000,"P02 individually folded foliage"); Check(damageCount>=150,"P02 irregular damage geometry"); Check(world.GetNodeOrNull<Node3D>("AuthoredVegetation")!=null,"vegetation module"); var custom=world.FindChildren("*","MeshInstance3D",true,false).OfType<MeshInstance3D>().Select(n=>n.Mesh).OfType<ArrayMesh>().ToArray(); Check(custom.Length==authoredMeshes,"authored meshes instantiated in world"); Check(custom.All(m=>m.GetSurfaceCount()>0 && m.SurfaceGetArrayLen(0)>0),"authored mesh surfaces nonempty");
         GD.Print($"P02_SMOKE_RESULT:{(failed==0?"PASS":"FAIL")} failures={failed} authored_meshes={authoredMeshes} leaves={leafCount} damage={damageCount}");
-        GetTree().Quit(failed+p01Failed==0?0:1);
+        int p02Failed = failed;
+        phase = "P02B";
+        failed = 0;
+        Check(portraits.GetWidth() == 3 * portraits.GetHeight(), "three square portrait regions");
+        Check(Surface("#5b7174").Roughness < Surface("#777d5e").Roughness, "glass and ground finishes");
+        var start = camera.Position;
+        using var toggle = new InputEventKey { Keycode = Key.D, Pressed = true };
+        _UnhandledInput(toggle);
+        UpdateFraming(2);
+        Check(dialogue!.Visible && !hints.Visible && camera.Position.DistanceTo(start) > 1, "conversation framing");
+        _UnhandledInput(toggle);
+        UpdateFraming(2);
+        Check(!dialogue.Visible && camera.Position.IsEqualApprox(start), "exploration framing restored");
+        GD.Print($"P02B_SMOKE_RESULT:{(failed==0?"PASS":"FAIL")} failures={failed}");
+        GetTree().Quit(failed+p01Failed+p02Failed==0?0:1);
     }
     public override void _Process(double delta)
     {
+        UpdateFraming((float)delta);
         if(!capture)return; frames++;elapsed+=delta;if(frames>30)frameMs.Add(delta*1000);
         if(frames<150)return;
         SetProcess(false);
