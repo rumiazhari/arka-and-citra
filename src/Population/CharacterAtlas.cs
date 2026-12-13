@@ -35,7 +35,17 @@ public partial class CharacterAtlas : Node3D
         AddChild(camera);
         BuildPanel();
         if (args.Contains("--population-test")) { TestPopulation(); return; }
+        benchmark=args.Contains("--kulsum-review");
+        if(benchmark && args.Contains("--poses-only")) shot=System.Array.FindIndex(Views,v=>v.Clip==Activity.Walk);
+        if (benchmark && DisplayServer.GetName()=="headless") { GetTree().Quit(1); return; }
+        inspect=!benchmark && !motion && !capture && args.Contains("--kulsum-study");
+        if(inspect)
+        {
+            left.Hide();
+            for(int i=0;i<3;i++) settings[i].Hide();
+        }
         Select(0);
+        if(benchmark) SetupStudy();
         GetViewport().SizeChanged += Frame;
         GD.Print($"ATLAS_RENDERER {RenderingServer.GetVideoAdapterName()}");
     }
@@ -59,7 +69,7 @@ public partial class CharacterAtlas : Node3D
     {
         index = (next+Resident.All.Length)%Resident.All.Length;
         if(actor!=null) { turntable.RemoveChild(actor); actor.QueueFree(); }
-        actor=Figure.Create(Resident.All[index],kit,health);
+        actor=(benchmark && shot>0 || inspect && !original) ? Figure.KulsumStudy() : Figure.Create(Resident.All[index],kit,health);
         turntable.AddChild(actor);
         actor.Pose(activity,elapsed);
         actor.Expression(mood);
@@ -73,7 +83,7 @@ public partial class CharacterAtlas : Node3D
         if(size.Y<=0) return;
         float h=actor.Person.Height;
         camera.Size=h*1.29f*zoom;
-        float shift = (right.Size.X-left.Size.X)*camera.Size/(2*size.Y);
+        float shift = (right.Size.X-(left.Visible?left.Size.X:0))*camera.Size/(2*size.Y);
         Vector3 target=new(0,h*(.5f+Mathf.Clamp((1-zoom)*.64f,0,.37f)),0);
         camera.Position=target+(elevated ? new Vector3(15.2f,30.2f,17.9f) : new Vector3(0,2,10));
         camera.LookAt(target);
@@ -83,6 +93,7 @@ public partial class CharacterAtlas : Node3D
     public override void _Process(double delta)
     {
         if(actor==null) return;
+        if(benchmark) { CaptureStudy(); return; }
         if(!paused && !capture && !motion) elapsed+=(float)delta;
         actor.Pose(activity,elapsed);
         if(!capture && !motion) return;
