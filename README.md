@@ -26,3 +26,6 @@ See [surface generation, rig integration, hardware comparisons and remaining iss
 ## P05 — Forward+ lighting
 
 See [profiles, AEROMI measurements, screenshots and gameplay recording](docs/P05.md).
+
+## First-person exploration
+Press **V** in the kampung to switch between isometric and first-person cameras. Mouse look, WASD/arrows to move, Esc releases the pointer, left-click recaptures. Launch directly with -- --kampung --first-person. The clinic benchmark remains unchanged.
