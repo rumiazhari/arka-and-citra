@@ -90,7 +90,10 @@ public partial class PainterlyBenchmark
             Expect(home.Cap.Visible,"street roof intact");
             var darkPoint=home.Point(2,0,-6);
             Expect(MeterTarget(darkPoint)>.42f && MeterTarget(walker.Position)<.05f,"local exposure responds to shelter");
-            Expect(Sun.ShadowEnabled && Sun.LightAngularDistance>0 || tier<Tier.High,"directional shadow profile");
+            float first=IntegrateStops(0,1,.5f);
+            Expect(1-IntegrateStops(1,0,.5f)>first && first>0,"asymmetric adaptation");
+            Expect(Abs(IntegrateStops(first,1,.5f)-IntegrateStops(0,1,1))<.0001f,"frame-rate independent exposure");
+            Expect(Sun.ShadowEnabled && (Sun.LightAngularDistance>0 || tier<Tier.High),"directional shadow profile");
             foreach(int side in new[]{-1,1}){
                 float z=side==1?14:8.3f;
                 var ray=PhysicsRayQueryParameters3D.Create(new(side*26,1,z),new(side*29,1,z));

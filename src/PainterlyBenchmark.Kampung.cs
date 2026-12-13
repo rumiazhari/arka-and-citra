@@ -29,31 +29,20 @@ public partial class PainterlyBenchmark
         env.BackgroundColor=new Color("#c5d5e5");
         env.AmbientLightColor=new Color("#c4d8f2");
         env.AmbientLightEnergy=.32f;
-        env.AdjustmentSaturation=.94f;
-        env.TonemapExposure=.97f;
-        env.AdjustmentContrast=1.018f;
         env.SsilIntensity=.83f;
         env.SsaoRadius=.52f;
         env.SsaoIntensity=1.42f;
         env.SsaoLightAffect=.09f;
         env.FogLightColor=new Color("#d6e2ec");
-        env.FogDensity=.12f;
-        env.VolumetricFogEnabled=true;
-        env.VolumetricFogDensity=.0025f;
         env.VolumetricFogLength=61;
         env.VolumetricFogAlbedo=new Color("#e2eafb");
-        env.VolumetricFogAnisotropy=.55f;
         var sun=GetChildren().OfType<DirectionalLight3D>().First();
         sun.RotationDegrees=new(-53,34,0);
         sun.ShadowEnabled=true;
         sun.LightEnergy=1.36f;
         sun.LightColor=SunTint;
         sun.LightVolumetricFogEnergy=1.35f;
-        sun.ShadowBlur=1.55f;
-        sun.LightAngularDistance=1.15f;
-        sun.DirectionalShadowMaxDistance=96;
         sun.DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel4Splits;
-        GetViewport().Msaa3D=Viewport.Msaa.Msaa4X;
         GetViewport().ScreenSpaceAA=Viewport.ScreenSpaceAAEnum.Fxaa;
     }
 

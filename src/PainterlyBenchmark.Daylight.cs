@@ -11,6 +11,7 @@ public partial class PainterlyBenchmark
     private ImageTexture skyMap=null!;
     private CameraAttributesPractical eye=null!;
     private float stops;
+    private readonly System.Collections.Generic.List<(Lot lot,OmniLight3D lamp)> pendants=new();
     private static readonly Color SunTint=new(1,.972f,.935f); // ~6000 K, sRGB
     private static readonly Color LampTint=new("#ffce99"); // warm household LED
 
@@ -20,6 +21,7 @@ public partial class PainterlyBenchmark
         var bytes=new byte[FieldSize*FieldSize*4];
         System.Array.Fill(bytes,(byte)255);
         foreach(var lot in lots){
+            if(lot.Root.GetNodeOrNull<OmniLight3D>("Pendant") is {} source)pendants.Add((lot,source));
             var inverse=lot.Root.GlobalTransform.AffineInverse();
             var center=lot.Point(lot.W/2,0,-lot.D/2);
             int radius=(int)(new Vector2(lot.W,lot.D).Length()*FieldSize/Extent*.5f)+2;
@@ -59,19 +61,22 @@ public partial class PainterlyBenchmark
             sky+=zones[Mathf.Clamp((int)((p.Y+.1f)/Rise),0,3)]/9;
         }
         float incident=sky;
-        foreach(var lot in lots){
-            var lamp=lot.Root.GetNodeOrNull<OmniLight3D>("Pendant");
-            if(lamp==null||!lamp.Visible)continue;
+        foreach(var (lot,lamp) in pendants){
+            if(!lamp.Visible)continue;
             var q=lot.Root.ToLocal(p);
             if(q.X<0||q.X>lot.W||q.Z>0||q.Z< -lot.D||q.Y>Rise-.1f)continue;
             incident+=lamp.LightEnergy*.105f/Max(1,(q+Vector3.Up*1.4f).DistanceSquaredTo(lamp.Position));
         }
         return Mathf.Clamp(-.47f*Log2(Max(.1f,incident)),0,1.18f);
     }
+    private static float IntegrateStops(float current,float goal,float dt){
+        float tau=goal>current?1.58f:.36f;
+        return Mathf.Lerp(current,goal,1-Exp(-dt/tau));
+    }
+
     private void Adapt(float dt,bool settle=false){
         float goal=MeterTarget(walker.Position);
-        float tau=goal>stops?1.58f:.36f;
-        stops=settle?goal:Mathf.Lerp(stops,goal,1-Exp(-dt/tau));
+        stops=settle?goal:IntegrateStops(stops,goal,dt);
         eye.ExposureMultiplier=Pow(2,stops);
     }
 }
