@@ -57,6 +57,7 @@ public partial class PainterlyBenchmark
         }else if(level==0 && l.Id is "Warung" or "Kios" or "Bengkel" or "TukangKayu" or "TambalBan"){
             Shelf(w-1.3f,-d+.46f); Shelf(1.16f,-d+.46f);
             Table(w-1.45f,-2.02f,2.13f,.74f,.94f);
+            CounterKit(l,n);
             if(l.Id is "Warung" or "Kios"){
                 for(int j=0;j<9;j++)for(int i=0;i<5;i++)
                     fabric.Plank(w-2.33f+j*.205f,2.19f-i*.177f,-.4f,.155f,.16f,.039f,

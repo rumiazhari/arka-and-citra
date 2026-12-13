@@ -62,6 +62,7 @@ public partial class PainterlyBenchmark
         var home=lots[0];
         if(ticks==6){
             CheckFirstPerson();
+            Expect(placedKits==2*bays.Count(b=>b.Wet) && placedKits>0,"wet fixtures clear door reservations");
             Expect(bays.Count>20 && bays.Any(b=>b.Wet) && bays.All(b=>b.Open.X-b.Shut.X>.8f),"privacy doors and service bays");
             int reached=0,goals=0;
             int overlaps=0;

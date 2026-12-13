@@ -37,6 +37,7 @@ public partial class PainterlyBenchmark
         Place(slats,wet?"#486b60":"#91623e",leaf,kind:FinishKind.Wood);
         Solid(leaf,new(0,1.055f,0),new(gap,2.08f,.05f));
         bays.Add(new(bay,screen,leaf,shut,open,wet,width,depth,lot));
+        DressBay(bays[^1]);
     }
 
     private void SlideDoor()
