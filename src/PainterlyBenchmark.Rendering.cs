@@ -46,6 +46,8 @@ public partial class PainterlyBenchmark
         m.SetShaderParameter("wear",wear);
         if(kampung){
             m.SetShaderParameter("surface_id",(int)kind);
+            if(kind!=FinishKind.Paint)
+                m.SetShaderParameter("stock",GD.Load<Texture2D>($"res://assets/surfaces/{kind}.webp"));
         }else{
             m.SetShaderParameter("weathered",pigment.Lerp(new Color("#394e50"),.53f));
             var finish = Surface(color);
