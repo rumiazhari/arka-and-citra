@@ -1,0 +1,16 @@
+param([Parameter(Mandatory=$true)][string]$Godot)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+Push-Location $root
+try {
+    $version = & $Godot --version
+    if ($LASTEXITCODE -ne 0 -or "$version" -notmatch '4\.8\.stable\.mono') { throw "Expected Godot 4.8 stable .NET; found $version" }
+    dotnet build ArkaAndCitra.csproj --configuration Debug
+    if ($LASTEXITCODE -ne 0) { throw 'C# compilation failed' }
+    & $Godot --headless --path $root --editor --import
+    if ($LASTEXITCODE -ne 0) { throw 'Asset import failed' }
+    $output = & $Godot --headless --path $root --quit-after 120 -- --p00-smoke-test 2>&1
+    $code = $LASTEXITCODE
+    $output | Write-Host
+    if ($code -ne 0 -or ($output -join "`n") -notmatch 'P00_SMOKE_RESULT:PASS failures=0') { throw 'Engine smoke test failed' }
+} finally { Pop-Location }

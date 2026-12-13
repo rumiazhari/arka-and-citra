@@ -1,0 +1,5 @@
+# Arka and Citra
+Narrative-driven family survival RPG, with painterly 2.5D presentation in a fully 3D world.
+
+## P00
+Godot 4.8 stable .NET, SDK 10.0.404, C#, Forward+, Windows x64. Open project.godot with the .NET editor. Validate using `pwsh -File scripts/verify.ps1 -Godot <console-executable>`. GitHub Actions validates compilation, imports and smoke tests. See [foundation](docs/FOUNDATION.md) and [agent contract](AGENTS.md). Bootstrap scene is a technical placeholder, not the P01 visual prototype.

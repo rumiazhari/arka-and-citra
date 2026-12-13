@@ -1,3 +1,13 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+/build/
+/bin/
+/obj/
+/.vs/
+/.idea/
+*.user
+.env
+.env.*
+*.log

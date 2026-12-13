@@ -1,0 +1,78 @@
+name: P00 validation and Windows build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      GODOT_TAG: 4.8-stable
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Download verified Godot .NET
+        shell: pwsh
+        run: |
+          $asset = "Godot_v$env:GODOT_TAG`_mono_win64.zip"
+          $release = gh api "repos/godotengine/godot-builds/releases/tags/$env:GODOT_TAG" | ConvertFrom-Json
+          $meta = $release.assets | Where-Object name -eq $asset
+          if (!$meta -or !$meta.digest) { throw 'Missing release digest' }
+          gh release download $env:GODOT_TAG --repo godotengine/godot-builds --pattern $asset --dir "$env:RUNNER_TEMP"
+          if ($LASTEXITCODE) { throw 'Download failed' }
+          $zip = Join-Path $env:RUNNER_TEMP $asset
+          if (('sha256:' + (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()) -ne $meta.digest) { throw 'Digest mismatch' }
+          Expand-Archive $zip "$env:RUNNER_TEMP/godot"
+          $exe = Get-ChildItem "$env:RUNNER_TEMP/godot" -Recurse -Filter '*console.exe' | Select-Object -First 1
+          if (!$exe) { throw 'Godot console missing' }
+          "GODOT_EXE=$($exe.FullName)" >> $env:GITHUB_ENV
+      - name: Compile, import, and run smoke tests
+        shell: pwsh
+        run: ./scripts/verify.ps1 -Godot $env:GODOT_EXE
+      - name: Install matching .NET export templates
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          $asset = "Godot_v$env:GODOT_TAG`_mono_export_templates.tpz"
+          $release = gh api "repos/godotengine/godot-builds/releases/tags/$env:GODOT_TAG" | ConvertFrom-Json
+          $meta = $release.assets | Where-Object name -eq $asset
+          if (!$meta -or !$meta.digest) { throw 'Missing template digest' }
+          gh release download $env:GODOT_TAG --repo godotengine/godot-builds --pattern $asset --dir "$env:RUNNER_TEMP"
+          if ($LASTEXITCODE) { throw 'Template download failed' }
+          $archive = Join-Path $env:RUNNER_TEMP $asset
+          if (('sha256:' + (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()) -ne $meta.digest) { throw 'Template digest mismatch' }
+          $dest = Join-Path $env:RUNNER_TEMP 'templates'
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          tar -xf $archive -C $dest
+          if ($LASTEXITCODE) { throw 'Template extraction failed' }
+          $folder = Join-Path $env:APPDATA 'Godot/export_templates/4.8.stable.mono'
+          New-Item -ItemType Directory -Force $folder | Out-Null
+          Copy-Item "$dest/templates/*" $folder -Recurse -Force
+      - name: Export Windows x64 and smoke test package
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/windows | Out-Null
+          & $env:GODOT_EXE --headless --path . --export-debug 'Windows Desktop' 'build/windows/ArkaAndCitra.exe'
+          if ($LASTEXITCODE -or !(Test-Path build/windows/ArkaAndCitra.exe)) { throw 'Export failed' }
+          $console = Get-ChildItem build/windows -Filter '*.console.exe' | Select-Object -First 1
+          if (!$console) { throw 'Exported console wrapper missing' }
+          $out = & $console.FullName --headless --quit-after 120 -- --p00-smoke-test 2>&1
+          $code = $LASTEXITCODE
+          $out | Write-Host
+          if ($code -ne 0 -or ($out -join "`n") -notmatch 'P00_SMOKE_RESULT:PASS failures=0') { throw 'Packaged smoke test failed' }
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        with:
+          name: Arka-and-Citra-Windows-x64
+          path: build/windows/
+          if-no-files-found: error
+          retention-days: 7
