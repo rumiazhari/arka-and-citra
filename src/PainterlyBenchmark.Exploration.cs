@@ -124,7 +124,7 @@ public partial class PainterlyBenchmark
                 var (slab,walls,near,items)=lot.Levels[i];
                 slab.Visible=i<=Max(visible,0);
                 walls.Visible=i<visible||inside&&i==visible;
-                items.Visible=walls.Visible;
+                items.Visible=walls.Visible || (indoors&&i==visible);
                 near.Visible=i<visible;
             }
         }

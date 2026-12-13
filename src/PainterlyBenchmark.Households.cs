@@ -83,15 +83,24 @@ public partial class PainterlyBenchmark
                 for(int i=0;i<16;i++)fabric.Plank(3.25f,.039f,-3.22f+i*.09f,1.97f,.009f,.025f,"#f4d2a3");
                 Table(3.32f,-2.6f,1.01f,.65f,.33f);
                 fabric.Plank(3.34f,.346f,-2.6f,.52f,.02f,.39f);
+                var portraits=new Joinery();
                 for(int j=0;j<3;j++){
-                    wood.Plank(w-.18f,1.65f,-1.46f-j*.63f,.06f,.55f,.44f);
-                    fabric.Plank(w-.22f,1.65f,-1.46f-j*.63f,.03f,.45f,.34f,j==1?"#9a714e":"#6f9282");
+                    portraits.Plank(w-.18f,1.65f,-1.46f-j*.63f,.06f,.55f,.44f);
+                    portraits.Plank(w-.22f,1.65f,-1.46f-j*.63f,.03f,.45f,.34f,j==1?"#9a714e":"#6f9282");
+                }
+                Place(portraits,"#b28856",l.Levels[level].near);
+                if(level==0){
+                    for(int i=0;i<3;i++){
+                        float cx=w-1.73f+i*.39f;
+                        fabric.Beam(new(cx,.76f,-d+2.07f),new(cx,.793f,-d+2.07f),.147f,"#d9ddd2",14);
+                        dark.Beam(new(cx,.76f,-d+1.84f),new(cx,.89f,-d+1.84f),.053f);
+                    }
                 }
             }
         }
         Place(fabric,"#e4d4b3",n);Place(wood,"#936242",n);Place(dark,"#485852",n);
         if(level==0 && l.Id is "Warung" or "Bengkel" or "PosRonda" or "Mushola" or "Jahit" or "TambalBan"){
-            var sign=Group("Fascia",new(w/2,2.63f,.16f),l.Levels[level].Item3);
+            var sign=Group("Fascia",new(w/2,2.63f,.16f),l.Root.Basis.Z.Dot(new Vector3(1,0,1))>0?l.Levels[level].near:l.Levels[level].walls);
             string text=l.Id switch{"PosRonda"=>"POS RONDA","TambalBan"=>"TAMBAL BAN","Jahit"=>"JAHIT",_=>l.Id.ToUpperInvariant()};
             Box(Vector3.Zero,new(Min(w-.35f,3.15f),.46f,.11f),l.Id=="Warung"?"#ad4e32":"#27635d",sign);
             Sign(sign,text,new(0,0,.065f),.28f);
