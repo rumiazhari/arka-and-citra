@@ -48,6 +48,50 @@ public partial class CharacterAtlas
             }
             settings[2].EmitSignal(BaseButton.SignalName.Pressed);
         }
+        var study=Figure.KulsumStudy();
+        AddChild(study);
+        var asset=study.Rig.GetNode<MeshInstance3D>("KulsumStudy");
+        var surface=asset.Mesh.SurfaceGetArrays(0);
+        var indices=surface[(int)Mesh.ArrayType.Bones].AsInt32Array();
+        var influence=surface[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+        var positions=surface[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var uv=surface[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+        var triangles=surface[(int)Mesh.ArrayType.Index].AsInt32Array();
+        Check(uv.Length==positions.Length && uv.All(p=>p.IsFinite()) &&
+            triangles.Length>0 && triangles.Length%3==0 && triangles.All(i=>i>=0 && i<positions.Length),
+            "Kulsum pigment coordinates and triangle references");
+        Check(indices.Length==influence.Length && influence.All(w=>w is >=0 and <=1) &&
+            asset.Skin.GetBindCount()==15 && indices.All(b=>b>=0 && b<15) &&
+            positions.Length*4==influence.Length && positions.All(p=>p.IsFinite()),"Kulsum study topology and bindings");
+        for(int i=0;i<influence.Length;i+=4)
+            weightError=Math.Max(weightError,Math.Abs(influence[i]+influence[i+1]-1));
+        var palette=new Transform3D[15];
+        float floor=float.MaxValue;
+        foreach(var clip in Enum.GetValues<Activity>())
+            for(int i=0;i<30;i++)
+            {
+                study.Pose(clip,i/30f);
+                for(int j=0;j<15;j++)
+                {
+                    palette[j]=study.Rig.GetBoneGlobalPose(asset.Skin.GetBindBone(j))*asset.Skin.GetBindPose(j);
+                    Check(palette[j].IsFinite(),"Kulsum joint pose");
+                }
+                // Exercise both packed influences in posed space, including the soles.
+                if(i%5!=0) continue;
+                float sole=float.MaxValue;
+                for(int v=0;v<positions.Length;v++)
+                {
+                    int k=4*v;
+                    var point=(palette[indices[k]]*positions[v])*influence[k]+
+                        (palette[indices[k+1]]*positions[v])*influence[k+1];
+                    sole=Math.Min(sole,point.Y);
+                }
+                floor=Math.Min(floor,sole);
+                Check(float.IsFinite(sole) && Math.Abs(sole)<.025f,$"Kulsum {clip} sole {sole}");
+
+            }
+        GD.Print($"KULSUM_STUDY vertices={positions.Length} triangles={triangles.Length/3} lowest_m={floor:F4}");
+        study.Free();
         var timer=System.Diagnostics.Stopwatch.StartNew();
         foreach(var p in people)
         {
@@ -111,6 +155,9 @@ public partial class CharacterAtlas
         Array.Sort(samples);
         GD.Print($"P03B_CPU_POSE actors={crowd.Length} samples=120 median_ms={samples[59]:F3} p95_ms={samples[113]:F3}");
         foreach(var person in crowd) person.Free();
+        // Release temporary resource wrappers before Godot tears down the test renderer.
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
         GD.Print($"Max packed weight deviation {weightError}");
         Check(weightError<=1.01f/65535,"16-bit pair rounding limit");
         GD.Print($"P03B_RESULT:{(failures==0?"PASS":"FAIL")} failures={failures} builds={builds} poses={poses} max_vertices={maxVertices} test_ms={timer.ElapsedMilliseconds}");

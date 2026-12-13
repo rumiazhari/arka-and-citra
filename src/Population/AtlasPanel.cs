@@ -108,6 +108,7 @@ public partial class CharacterAtlas
         var p=actor.Person;
         foreach(var row in rows) row.AddThemeStyleboxOverride("normal",Paper(row==rows[index]?"884830":"213331",10,6));
         count.Text=$"N° {index+1:D2}    /    {p.Home.ToUpperInvariant()}";
+        if(inspect) count.Text=original?"ORIGINAL   /   B to compare":"STUDY   /   B to compare";
         nameplate.Text=p.Name+(p.Age==0?"":$"   ·   {p.Age}");
         role.Text=p.Role;
         details.Text=$"{p.Cm} cm    /    {p.Top}   ·   {p.Bottom}   ·   {(p.Sandals?"Sandals":"Shoes")}";
@@ -124,9 +125,14 @@ public partial class CharacterAtlas
 
     public override void _UnhandledInput(InputEvent ev)
     {
-        if(capture || motion) return;
+        if(capture || motion || benchmark) return;
         if(ev is InputEventKey { Pressed:true } key)
         {
+            if(inspect)
+            {
+                if(key.Keycode==Key.B && !key.Echo) { original=!original; Select(0); }
+                return;
+            }
             if(key.Keycode==Key.Left) Step(-1);
             if(key.Keycode==Key.Right) Step(1);
         }

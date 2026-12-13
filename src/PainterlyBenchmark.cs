@@ -33,6 +33,17 @@ public partial class PainterlyBenchmark : Node3D
         BuildArtPerson("Citra",new Vector3(3.8f,0.04f,4.5f),1.15f,"#b09855");
         occluders.Visible = false;
         BuildUI();
+        if (args.Contains("--kulsum-clinic"))
+        {
+            var previous=world.GetNode<Node3D>("Mother");
+            previous.Hide();
+            var study=Population.Figure.KulsumStudy();
+            world.AddChild(study);
+            study.Position=previous.Position;
+            study.RotationDegrees=new Vector3(0,25,0);
+            captureName="kulsum-clinic";
+            capture=true;
+        }
         if(captureName=="dialogue"){dialogue.Visible=true;Layout();UpdateFraming(2);}
         if(captureName=="roof")occluders.Visible=true;
         if(smoke) RunChecks();
@@ -103,6 +114,14 @@ public partial class PainterlyBenchmark : Node3D
     {
         UpdateFraming((float)delta);
         if(!capture)return; frames++;elapsed+=delta;if(frames>30)frameMs.Add(delta*1000);
+        if(captureName=="kulsum-clinic")
+        {
+            if(frames<8)return;
+            using var still=GetViewport().GetTexture().GetImage();
+            GetTree().Quit(still.SavePng("user://kulsum-clinic.png")==Error.Ok?0:1);
+            SetProcess(false);
+            return;
+        }
         if(frames<150)return;
         SetProcess(false);
         var image=GetViewport().GetTexture().GetImage();

@@ -21,11 +21,19 @@ public partial class Figure : CharacterBody3D
     private readonly int[] thighs = new int[2], shins = new int[2], feet = new int[2],
         arms = new int[2], elbows = new int[2], hands = new int[2];
     private float h, hip, shoulder, breadth, stride, armX, legX;
+    private bool study;
     private bool child, followHips;
 
     public static Figure Create(Resident person, Kit kit = Kit.Everyday, Condition condition = Condition.Well)
     {
         var actor = new Figure { Person = person, Name = person.Name, Outfit = kit, Health = condition };
+        actor.Construct();
+        return actor;
+    }
+
+    public static Figure KulsumStudy()
+    {
+        var actor = new Figure { Person=Resident.All[0], Name="Kulsum", study=true };
         actor.Construct();
         return actor;
     }
@@ -73,8 +81,19 @@ public partial class Figure : CharacterBody3D
             hands[i] = Joint(side+"Hand",elbows[i],s*(armX+.02f),shoulder-.328f);
         }
         Rig.ResetBonePoses();
-        Dress();
-        SculptHead();
+        if(study)
+        {
+            var mesh=GD.Load<ArrayMesh>("res://assets/population/kulsum.res");
+            Rig.AddChild(new MeshInstance3D { Name="KulsumStudy", Mesh=mesh,
+                MaterialOverride=new ShaderMaterial { Shader=GD.Load<Shader>("res://assets/population/kulsum.gdshader") },
+                Skeleton="..", Skin=Rig.CreateSkinFromRestTransforms(), ExtraCullMargin=h });
+            Vertices=mesh.SurfaceGetArrayLen(0);
+        }
+        else
+        {
+            Dress();
+            SculptHead();
+        }
         Equipment();
         Expression(Mood.Neutral);
         Pose(Activity.Stand,0);
@@ -119,10 +138,12 @@ public partial class Figure : CharacterBody3D
             reach = Max(reach,stride*(Cos(thigh)+Cos(thigh+knee)));
             float upper = carry ? -.38f : fold ? -.45f+.15f*Sin(t) : sweep && i==0 ? -.52f+.29f*Sin(t)
                 : low ? -.88f : sit ? -.48f : swing;
-            Turn(arms[i],upper,0,-s*(carry || fold ? .205f : -.012f));
+            if(study && sit) upper=-.36f;
+            float inward=study && carry ? .13f : study && sit ? .17f : carry || fold ? .205f : -.012f;
+            Turn(arms[i],upper,0,-s*inward);
             Turn(elbows[i], carry ? -1.16f : fold ? -1.1f-.34f*Cos(t) : run ? -1.22f :
-                sweep && i==0 ? -.36f : sit || low ? -.79f : -.24f+s*rest*3);
-            Turn(hands[i],carry || fold ? 1.43f : .12f);
+                sweep && i==0 ? -.36f : study && sit ? -.53f : sit || low ? -.79f : -.24f+s*rest*3);
+            Turn(hands[i],study && carry ? .89f : study && sit ? -.28f : carry || fold ? 1.43f : .12f);
         }
         if (amplitude > 0) drop = 2*stride-reach;
         Rig.SetBonePosePosition(root, joints[root]-Vector3.Up*(drop*h));
