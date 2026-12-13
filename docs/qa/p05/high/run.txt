@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+P05 tier=High
+P05 play n=7200 seconds=51.41 wall50=7.05 wall95=8.03 gpu50=6.78 gpu95=6.97 renderCPU50=4.37 renderCPU95=5.26 videoMiB=727.1
