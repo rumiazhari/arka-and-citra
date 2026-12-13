@@ -29,25 +29,15 @@ public partial class PainterlyBenchmark
             Box(new Vector3(.99f,1.12f,z),new Vector3(.16f,.045f,.05f),dark,van);
             Box(new Vector3(1.28f,1.48f,s*1.02f),new Vector3(.17f,.25f,.12f),"#46514e",van);
             foreach(float x in new[]{-1.51f,1.35f}){
-                var t=Cylinder(new Vector3(x,.38f,s*.89f),.39f,.27f,"#303632",van);t.RotationDegrees=new Vector3(90,0,0);
-                var hub=Cylinder(new Vector3(x,.38f,s*1.04f),.22f,.04f,"#98998a",van);hub.RotationDegrees=new Vector3(90,0,0);
-                for(int k=0;k<6;k++){
-                    float a=k*Mathf.Tau/6;var lug=Ball(new Vector3(x+.12f*MathF.Cos(a),.38f+.12f*MathF.Sin(a),s*1.065f),new Vector3(.04f,.04f,.02f),"#4c5049",van);
-                }
+                RoadWheel(van,x,s);
             }
         }
         Box(new Vector3(2.25f,.72f,0),new Vector3(.14f,.21f,1.56f),dark,van);
-        Box(new Vector3(2.20f,.96f,0),new Vector3(.04f,.18f,.77f),"#414741",van);
-        foreach(float z in new[]{-.61f,.61f})Box(new Vector3(2.20f,1.0f,z),new Vector3(.04f,.20f,.32f),"#c9c2a5",van);
+        Box(new Vector3(2.247f,.96f,0),new Vector3(.04f,.18f,.77f),"#414741",van);
+        foreach(float z in new[]{-.61f,.61f})Box(new Vector3(2.244f,1.0f,z),new Vector3(.04f,.20f,.32f),"#c9c2a5",van);
         foreach(float z in new[]{-.69f,.69f})Box(new Vector3(-.63f,2.13f,z),new Vector3(3.05f,.07f,.07f),dark,van);
         for(int j=0;j<7;j++)Box(new Vector3(-1.98f+j*.46f,2.13f,0),new Vector3(.065f,.07f,1.41f),dark,van);
-        // Irregular soft bundles with straps rather than rectangular crates.
-        for(int b=0;b<3;b++){
-            float x=-1.65f+b*.78f;var bag=new Sculpt();
-            bag.LoftX(new[]{x-.35f,x-.25f,x+.16f,x+.32f},new[]{2.18f,2.16f,2.16f,2.18f},new[]{2.34f,2.53f,2.49f,2.32f},new[]{.34f,.44f,.41f,.28f},Colors.White);
-            Authored(bag,Vector3.Zero,new[]{"#7d7961","#938067","#777e62"}[b],van,.7f);
-            Box(new Vector3(x,2.48f,0),new Vector3(.045f,.028f,.88f),"#444941",van);
-        }
+        ExpeditionKit(van);
         var logo=new Label3D{Text="S E R V I S",FontSize=44,PixelSize=.004f,Modulate=new Color("#536e62"),OutlineSize=0,Position=new Vector3(-.88f,1.07f,.951f)};van.AddChild(logo);
         // irregular paint chips on visible side, each with hand-shaped perimeter.
         var rust=new Sculpt();
