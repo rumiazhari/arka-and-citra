@@ -67,9 +67,5 @@ public partial class PainterlyBenchmark
         Place(stand,"#9c8974",court);
         for(int j=0;j<4;j++)Pot(court,new(.39f,.32f,.86f+j*.56f),.57f);
         // Static scale references in occupied spaces. No routines or dialogue.
-        BuildArtPerson("Shopkeeper",new(2.56f,0,-4.1f),1.61f,"#997260");
-        BuildArtPerson("Neighbour",new(8.1f,0,-.9f),1.63f,"#6c8983");
-        BuildArtPerson("Mechanic",new(16.42f,0,8.63f),1.74f,"#486274");
-        BuildArtPerson("Watch",new(8.42f,0,10.32f),1.72f,"#655848");
     }
 }

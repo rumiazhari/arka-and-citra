@@ -24,4 +24,5 @@ try {
     $code = $LASTEXITCODE
     $p03 | Write-Host
     if ($code -ne 0 -or ($p03 -join "`n") -notmatch 'P03_SMOKE_RESULT:PASS failures=0') { throw 'Kampung traversal failed' }
+    & ./scripts/verify-population.ps1 -Godot $Godot
 } finally { Pop-Location }

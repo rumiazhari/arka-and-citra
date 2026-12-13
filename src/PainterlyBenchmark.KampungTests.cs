@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using static System.MathF;
 namespace ArkaAndCitra;
@@ -70,6 +71,9 @@ public partial class PainterlyBenchmark
                 }
             }
             Expect(reached==goals&&goals>40,$"floor and terrace routes {reached}/{goals}");
+            Expect(residents.Count==8 && residents[0]==walker &&
+                residents.All(actor=>actor.Rig.GetBoneCount()==15 && actor.Vertices>1000 &&
+                    actor.Person.Id!=4 && actor.Agent.IsInsideTree()),"eight rigged opening residents");
             Expect(home.Cap.Visible,"street roof intact");
             foreach(int side in new[]{-1,1}){
                 float z=side==1?14:8.3f;
@@ -79,6 +83,7 @@ public partial class PainterlyBenchmark
             walker.Position=home.Point(.72f,.02f,-.83f);
         }
         if(ticks==11)Expect(!home.Cap.Visible&&!home.Levels[0].near.Visible&&home.Levels[0].walls.Visible,"inside cutaway");
+        if(ticks==151)Expect(walkPhase>0 && walker.IsOnFloor(),"rig traversal and landing contact");
         if(ticks==151)Expect(Abs(walker.Position.Y-3)<.08f,$"ascend {walker.Position}");
         if(ticks==320){
             Expect(Abs(walker.Position.Y)<.08f,$"descend {walker.Position}");

@@ -1,3 +1,4 @@
+using ArkaAndCitra.Population;
 using Godot;
 using System;
 using System.Linq;
@@ -13,6 +14,21 @@ public partial class PainterlyBenchmark
     private float viewSize=11;
     private Vector3 viewAxis;
     private readonly string[] views={"overhead","street","interior","unlit","terrace","road","gate","district","aerial","portrait"};
+    private readonly System.Collections.Generic.List<Figure> residents=new();
+    private float idleTime,walkPhase;
+
+    private Figure ResidentAt(int id,Vector3 position,float yaw=0){
+        var figure=Figure.Create(Resident.All[id]);
+        figure.Position=position;
+        figure.Rotation=new(0,yaw,0);
+        // Ambient cast retain the original walk-through behaviour.
+        if(id!=0)figure.CollisionLayer=figure.CollisionMask=0;
+        world.AddChild(figure);
+        residents.Add(figure);
+        figure.Pose(Activity.Stand,id*.37f);
+        return figure;
+    }
+
     private void Explore(string[] args)
     {
         checking=args.Contains("--p03-test");
@@ -31,14 +47,20 @@ public partial class PainterlyBenchmark
         NavigationServer3D.MapSetCellSize(GetWorld3D().NavigationMap,.1f);
         NavigationServer3D.MapSetCellHeight(GetWorld3D().NavigationMap,.05f);
         region.BakeNavigationMesh(false);
-        walker=new CharacterBody3D{Name="Kulsum",Position=new(-4.48f,.02f,.35f),FloorSnapLength=.28f,FloorMaxAngle=.79f,FloorConstantSpeed=true};
-        world.AddChild(walker);
-        walker.AddChild(new CollisionShape3D{Position=Vector3.Up*.86f,Shape=new CapsuleShape3D{Radius=.265f,Height=1.72f}});
-        BuildArtPerson("Mother",Vector3.Zero,1.68f,"#936548");
-        world.GetNode<Node3D>("Mother").Reparent(walker,false);
-        BuildArtPerson("Arka",new(-2.47f,0,-5.7f),1.76f,"#425c61");
-        BuildArtPerson("Citra",new(-4.39f,0,-5.24f),1.15f,"#b09855");
-        BuildArtPerson("Hendra",new(.32f,0,11.53f),1.74f,"#966c4b");
+        walker=ResidentAt(0,new(-4.48f,.02f,.35f));
+        walker.FloorSnapLength=.28f;
+        walker.FloorMaxAngle=.79f;
+        walker.FloorConstantSpeed=true;
+        var capsule=walker.GetChildren().OfType<CollisionShape3D>().Single();
+        capsule.Position=Vector3.Up*.86f;
+        capsule.Shape=new CapsuleShape3D{Radius=.265f,Height=1.72f};
+        ResidentAt(1,new(-2.47f,.01f,-5.7f),-1.13f);
+        ResidentAt(2,new(-4.39f,.01f,-5.24f),1.72f);
+        ResidentAt(3,new(.32f,0,11.53f),-1.15f);
+        ResidentAt(6,new(2.56f,.01f,-4.1f));
+        ResidentAt(9,new(8.1f,0,-.9f),-.58f);
+        ResidentAt(14,new(16.42f,.01f,8.63f),.64f);
+        ResidentAt(5,new(8.42f,0,10.32f),.34f);
         FrameWalk();
         if(shot>=0)Compose();
     }
@@ -79,9 +101,18 @@ public partial class PainterlyBenchmark
             dir.X+= (Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.Left)?1:0);
             dir.Z+= (Input.IsKeyPressed(Key.Down)?1:0)-(Input.IsKeyPressed(Key.Up)?1:0);
         }
-        if(dir.LengthSquared()>.01f)walker.Rotation=new(0,Atan2(dir.X,dir.Z)+.61f,0);
+        if(dir.LengthSquared()>.01f)walker.Rotation=new(0,Atan2(dir.X,dir.Z),0);
         walker.Velocity=dir.Normalized()*2.65f+Vector3.Up*(walker.IsOnFloor()?-.1f:walker.Velocity.Y-18*(float)delta);
+        var before=walker.Position;
         walker.MoveAndSlide();
+        idleTime+=(float)delta;
+        var motion=walker.Position-before;
+        float distance=new Vector2(motion.X,motion.Z).Length();
+        walkPhase+=distance*.72f;
+        foreach(var actor in residents){
+            if(actor==walker && distance>.0001f)actor.Pose(Activity.Walk,walkPhase);
+            else actor.Pose(Activity.Stand,idleTime+actor.Person.Id*.37f);
+        }
         FrameWalk();
     }
 
