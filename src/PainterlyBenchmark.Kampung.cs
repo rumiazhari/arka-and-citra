@@ -14,6 +14,10 @@ public partial class PainterlyBenchmark
     {
         public readonly List<(Node3D slab, Node3D walls, Node3D near, Node3D fittings)> Levels = new();
         public Node3D Cap = null!;
+        public bool Shop => Id is "Warung" or "Bengkel" or "TukangKayu" or "PosRonda" or "Mushola" or "TambalBan" or "Kios";
+        public float Entry(int level)=>level==0&&Shop?W*.5f:W*(Style%3==1?.63f:.39f);
+        public Vector2[] Plot=>new[]{Point(0,0,0),Point(W,0,0),Point(W,0,-D),Point(0,0,-D)}
+            .Select(p=>new Vector2(p.X,p.Z)).ToArray();
         public bool Terrace => Roof=="dak";
         public Vector3 Point(float x,float y,float z)=>Root.ToGlobal(new(x,y,z));
     }
@@ -136,8 +140,8 @@ public partial class PainterlyBenchmark
         Site("Teras",4.2f,2.36f,180,4.85f,7.1f,2,"genteng",white,8);
         Site("Melati",-.65f,2.95f,180,5.8f,6.8f,1,"seng",peach,9);
         Site("Kost",-6.45f,2.18f,180,5.15f,7.8f,3,"limas",indigo,10);
-        Site("Kebun",-13.7f,1.94f,193,5.6f,7.6f,2,"dak",lime,11);
-        Site("TukangKayu",-19.81f,.68f,193,6.45f,6.4f,1,"seng",stone,12);
+        Site("Kebun",-13.7f,1.94f,193,5.6f,6.95f,2,"dak",lime,11);
+        Site("TukangKayu",-19.81f,.68f,193,6.45f,5.75f,1,"seng",stone,12);
         Site("Anggrek",12.4f,1.44f,176,5.3f,6.94f,2,"genteng",peach,13);
         Site("Bengkel",12.88f,10.78f,1,6.65f,7.85f,1,"seng",jade,14);
         Site("KosTimur",19.54f,10.664f,1,5,7.9f,3,"genteng",pink,15);

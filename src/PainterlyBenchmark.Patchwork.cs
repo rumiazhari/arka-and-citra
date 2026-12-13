@@ -88,6 +88,11 @@ public partial class PainterlyBenchmark
                     var u=(b-a).Normalized()*.024f;
                     var v=across*.171f;
                     var c=Shade(edge?"#b47f57":Sin(t*1.7f+row)>.56f?"#d8cfb2":"#adae9d",.19f);
+                    // Cull whole pavers crossing a surveyed wall or drain.
+                    if(lots.Exists(l=>{
+                        var local=l.Root.ToLocal((a+b+v)*.5f);
+                        return local.X>-.21f && local.X<l.W+.21f && local.Z> -l.D-.21f && local.Z<.76f;
+                    }))continue;
                     lane.Shape.Quad(a+u,b-u,b+v-u,a+v+u,c);
                     lane.Shape.Quad(a+v*.13f,a+u,a+v+u,a+v*.87f,c.Darkened(.13f));
                     lane.Shape.Quad(b-u,b+v*.13f,b+v*.87f,b+v-u,c.Darkened(.09f));

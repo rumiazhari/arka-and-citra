@@ -4,15 +4,19 @@ namespace ArkaAndCitra;
 
 public partial class PainterlyBenchmark
 {
+    private readonly System.Collections.Generic.List<Vector2[]> roadSurvey=new();
+    private readonly System.Collections.Generic.List<Vector2> poleBases=new();
     private void Neighbourhood()
     {
         var street=Group("Jalan",Vector3.Zero);
         var asphalt=new Joinery();var lip=new Joinery(); var water=new Joinery();
-        Vector3[] bends={new(-76,0,-2),new(-48,0,5),new(-29,0,8),new(-19,0,10.4f),new(-11,0,13.17f),new(0,0,14.3f),new(11,0,14.25f),new(28,0,14),new(48,0,11),new(75,0,2)};
+        Vector3[] bends={new(-76,0,-2),new(-48,0,5),new(-29,0,9.6f),new(-19,0,12.1f),new(-11,0,13.4f),new(0,0,14.3f),new(11,0,14.25f),new(28,0,14),new(48,0,11),new(75,0,2)};
         Vector3 Normal(int i)=>(bends[System.Math.Min(i+1,bends.Length-1)]-
             bends[System.Math.Max(i-1,0)]).Normalized().Cross(Vector3.Up);
         for(int i=1;i<bends.Length;i++){
             var p=bends[i-1];var q=bends[i];var cross=Normal(i-1);var next=Normal(i);
+            Vector2 Plan(Vector3 a)=>new(a.X,a.Z);
+            roadSurvey.Add([Plan(p-cross*2.12f),Plan(q-next*2.12f),Plan(q+next*2.12f),Plan(p+cross*2.12f)]);
             asphalt.Shape.Quad(p-cross*2.12f,q-next*2.12f,q+next*2.12f,p+cross*2.12f,Colors.White);
             foreach(float s in new[]{-1,1}){
                 var a=p+cross*s*2.19f;var b=q+next*s*2.19f;
@@ -26,8 +30,7 @@ public partial class PainterlyBenchmark
             var gutter=Group("Drain",Vector3.Zero,l.Root);
             var g=new Joinery();
             foreach(float z in new[]{.18f,.51f})g.Plank(l.W/2,.038f,z,l.W,.09f,.083f);
-            float door=l.W*(l.Style%3==1?.63f:.39f);
-            if(l.Id is "Bengkel" or "Warung" or "Mushola" or "TukangKayu" or "Kios")door=l.W/2;
+            float door=l.Entry(0);
             g.Plank(door,.065f,.36f,1.42f,.058f,.68f);
             var grate=new Joinery();
             float drain=door<l.W/2?l.W-.92f:.87f;
@@ -58,7 +61,7 @@ public partial class PainterlyBenchmark
         Bike(world,new(11.5f,0,-2),.95f);
         Minibus();
         Park("Hatchback",19.4f,15.57f,1,"#a04d39");
-        Park("Angkutan",-13.5f,13.73f,163,"#709397");
+        Park("Angkutan",-13.5f,14.25f,171,"#709397");
         Park("NeighbourCar",35,12.1f,9,"#cdbf91");
         Cables();
         foreach(var p in new Vector3[]{new(-43,0,-11),new(-33.25f,0,-6.5f),new(-28,0,23),new(-28,0,28.25f),
@@ -85,15 +88,20 @@ public partial class PainterlyBenchmark
             for(int j=0;j<15;j++)wires.Beam(P(j/15f),P((j+1)/15f),radius,"#ffffff",4);
         }
         for(int i=0;i<line.Length;i++){
+            // Keep surveyed wire pins clear of overhangs. Offset the stem at the kerb.
             var p=line[i];
+            p.Z=i switch{6=>11.53f,7=>11.67f,8=>11.78f,9=>11.05f,10=>14.98f,_=>p.Z};
+            poleBases.Add(new(p.X,p.Z));
+            if(p!=line[i])foreach(float h in new[]{6f,5.23f})
+                poles.Beam(p+Vector3.Up*h,line[i]+Vector3.Up*h,.055f);
             poles.Beam(p,p+Vector3.Up*6.4f,.092f);
             Solid(world,p+Vector3.Up*3,new(.2f,6,.2f));
-            poles.Plank(p.X,6,p.Z,.11f,.088f,1.22f);
+            poles.Plank(p.X,6,line[i].Z,.11f,.088f,1.22f);
             wires.Plank(p.X,2.34f,p.Z,.28f,.51f,.32f);
-            poles.Plank(p.X,5.23f,p.Z,.09f,.088f,.86f);
+            poles.Plank(p.X,5.23f,line[i].Z,.09f,.088f,.86f);
             for(int j=0;j<4;j++){
                 var offset=new Vector3(0,j==3?5.43f:6.2f,j==3?.33f:(j-1)*.48f);
-                var pin=p+offset;
+                var pin=line[i]+offset;
                 wires.Beam(pin-Vector3.Up*.19f,pin,.042f);
                 poles.Beam(pin-Vector3.Up*.08f,pin,.066f);
                 for(int disk=0;disk<3;disk++){

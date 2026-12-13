@@ -26,8 +26,8 @@ public partial class PainterlyBenchmark
             Wall(back,w/2,1.5f,-d+.075f,w,3,.15f);
             Wall(facing?far:near,.07f,1.5f,-d/2,.14f,3,d-.3f);
             Wall(facing?near:far,w-.07f,1.5f,-d/2,.14f,3,d-.3f);
-            bool shop=level==0 && l.Id is "Warung" or "Bengkel" or "TukangKayu" or "PosRonda" or "Mushola" or "TambalBan" or "Kios";
-            float door=shop?w*.5f:w*(l.Style%3==1?.63f:.39f);
+            bool shop=level==0 && l.Shop;
+            float door=l.Entry(level);
             float half=shop?w*.37f:.63f;
             float a=door-half,b=door+half;
             float left=door>w*.5f?.42f:b+.28f, right=door>w*.5f?a-.28f:w-.42f;
