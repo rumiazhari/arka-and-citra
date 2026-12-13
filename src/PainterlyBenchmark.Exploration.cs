@@ -45,7 +45,10 @@ public partial class PainterlyBenchmark
     private void KampungInput(InputEvent ev)
     {
         if(shot>=0||checking)return;
-        if(ev is InputEventKey {Pressed:true,Echo:false,Keycode:Key.F3})GetTree().ReloadCurrentScene();
+        if(ev is InputEventKey {Pressed:true,Echo:false,Keycode:Key.F3}){
+            GetTree().SetMeta("visit",false);
+            GetTree().ReloadCurrentScene();
+        }
         if(ev is InputEventMouseButton {Pressed:true} mouse){
             if(mouse.ButtonIndex==MouseButton.WheelUp)viewSize=Max(6,viewSize-1);
             if(mouse.ButtonIndex==MouseButton.WheelDown)viewSize=Min(30,viewSize+1);
@@ -92,6 +95,10 @@ public partial class PainterlyBenchmark
 
     private void Cutaway(Vector3 p,bool overview=false)
     {
+        bool indoors=!overview && lots.Any(l=>{
+            var pos=l.Root.ToLocal(p);
+            return pos.X>0&&pos.X<l.W&&pos.Z<0&&pos.Z>-l.D&&pos.Y<l.Floors*Rise-.1f;
+        });
         foreach(var lot in lots){
             var q=lot.Root.ToLocal(p);
             bool inside=q.X>0&&q.X<lot.W&&q.Z<0&&q.Z>-lot.D;
@@ -107,6 +114,9 @@ public partial class PainterlyBenchmark
                     if(r.Y<lot.Floors*Rise+1.5f)visible=Mathf.Clamp((int)(r.Y/Rise)-1,-1,lot.Floors-1);
                     break;
                 }
+            }
+            if(indoors&&!inside&&q.X> -3&&q.X<lot.W+3&&q.Z> -lot.D-3&&q.Z<4){
+                visible=System.Math.Min(visible,Mathf.FloorToInt(p.Y/Rise+.03f));
             }
             lot.Cap.Visible=visible>=lot.Floors;
             for(int i=0;i<lot.Floors;i++){
@@ -128,7 +138,7 @@ public partial class PainterlyBenchmark
         camera.Projection=Camera3D.ProjectionType.Orthogonal;
         switch(views[shot]){
             case "overhead": target=new(0,2,0);offset=new(13,30,14);camera.Size=34;break;
-            case "street": target=new(1.3f,1.86f,-1);offset=new(4.66f,-.13f,2.42f);
+            case "street": target=new(1.3f,1.86f,-1);offset=new(3.26f,-.13f,2.62f);
                 camera.Projection=Camera3D.ProjectionType.Perspective;camera.Fov=63;break;
             case "interior": p=new(-4.65f,0,-4.6f);target=new(-3.8f,.7f,-5.1f);camera.Size=9;break;
             case "terrace": p=new(-4.2f,6,-6);target=p;camera.Size=10;break;

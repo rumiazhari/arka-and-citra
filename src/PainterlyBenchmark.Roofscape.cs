@@ -3,7 +3,7 @@ using static System.MathF;
 namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
-    private void Roof(Lot l)
+    private void Roof(Lot l,bool turned=false)
     {
         float w=l.W,d=l.D;
         var cover=new Joinery();
@@ -36,10 +36,10 @@ public partial class PainterlyBenchmark
         bool metal=l.Roof=="seng";
         float height=metal?.56f:Min(2.2f,d*.26f);
         float hip=l.Roof=="limas"?Min(w*.42f,d*.36f):0;
-        var a0=new Vector3(.01f,.05f,.49f);
-        var a1=new Vector3(w-.01f,.05f,.49f);
-        var b0=new Vector3(.01f,.05f,-d-.18f);
-        var b1=new Vector3(w-.01f,.05f,-d-.18f);
+        var a0=new Vector3(.01f,.05f,turned?0:.49f);
+        var a1=new Vector3(w-.01f,.05f,turned?0:.49f);
+        var b0=new Vector3(.01f,.05f,turned?-d:-d-.18f);
+        var b1=new Vector3(w-.01f,.05f,turned?-d:-d-.18f);
         var r0=new Vector3(.01f+hip,height,-d*(l.Style%2==0?.56f:.39f));
         var r1=new Vector3(w-.01f-hip,height,r0.Z);
         // Taper successive overlapping courses into the hip. Raised pans

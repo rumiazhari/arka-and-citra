@@ -9,11 +9,13 @@ public partial class PainterlyBenchmark
         var street=Group("Jalan",Vector3.Zero);
         var asphalt=new Joinery();var lip=new Joinery(); var water=new Joinery();
         Vector3[] bends={new(-48,0,5),new(-29,0,8),new(-19,0,10.4f),new(-11,0,13.17f),new(0,0,14.3f),new(11,0,14.25f),new(28,0,14),new(48,0,11)};
+        Vector3 Normal(int i)=>(bends[System.Math.Min(i+1,bends.Length-1)]-
+            bends[System.Math.Max(i-1,0)]).Normalized().Cross(Vector3.Up);
         for(int i=1;i<bends.Length;i++){
-            var p=bends[i-1];var q=bends[i];var cross=(q-p).Normalized().Cross(Vector3.Up);
-            asphalt.Shape.Quad(p-cross*2.12f,q-cross*2.12f,q+cross*2.12f,p+cross*2.12f,Colors.White);
+            var p=bends[i-1];var q=bends[i];var cross=Normal(i-1);var next=Normal(i);
+            asphalt.Shape.Quad(p-cross*2.12f,q-next*2.12f,q+next*2.12f,p+cross*2.12f,Colors.White);
             foreach(float s in new[]{-1,1}){
-                var a=p+cross*s*2.19f;var b=q+cross*s*2.19f;
+                var a=p+cross*s*2.19f;var b=q+next*s*2.19f;
                 lip.Beam(a,b,.075f,"#c8bc99",4);
             }
         }

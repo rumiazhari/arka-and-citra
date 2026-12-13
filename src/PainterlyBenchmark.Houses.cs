@@ -60,7 +60,7 @@ public partial class PainterlyBenchmark
             Place(rim,l.Paint,l.Cap);
             Tank(l.Cap,w-1,-d+1);
             Laundry(l.Cap,new(1.8f,0,-1),new(w-.5f,0,-1.6f));
-        }else Roof(l);
+        }else RoofProfile(l);
     }
     private void Floor(Lot l,Node3D node,int level)
     {
@@ -85,7 +85,7 @@ public partial class PainterlyBenchmark
         for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){
             if(level>0 && i*w/nx<1.34f && (j+1)*d/nz>Start && j*d/nz<Start+Run)continue;
             var p=new Vector3(i*w/nx,.008f,-j*d/nz);
-            var u=Vector3.Right*(w/nx-.009f); var v=Vector3.Forward*(d/nz-.009f);
+            var u=Vector3.Right*(w/nx-.018f); var v=Vector3.Forward*(d/nz-.018f);
             bool band=(i==1||i==nx-2||j==1||j==nz-2)&&l.Style%3!=2;
             tile.Shape.Quad(p,p+u,p+u+v,p+v,Shade(band?"#527571":"#f2ead8",.08f));
         }
@@ -117,6 +117,11 @@ public partial class PainterlyBenchmark
             trim.Plank(x,1.14f,.018f,.085f,2.28f,.145f);
         trim.Plank(door,2.27f,.025f,half*2+.1f,.11f,.15f);
         if(!shop){
+            float leaf=door+(door>w*.5f?1:-1)*(half+.55f);
+            trim.Plank(leaf,1.11f,-.208f,1.08f,2.22f,.068f);
+            foreach(float y in new[]{.39f,1.21f,1.83f})trim.Plank(leaf,y,-.208f,.89f,.49f,.09f,"#c8b98e");
+            iron.Plank(leaf+.4f,1.04f,-.268f,.12f,.05f,.17f);
+            Solid(node,new(leaf,1.1f,-.208f),new(1.08f,2.2f,.07f));
             float span=right-left,mid=(left+right)*.5f;
             foreach(float y in new[]{.87f,2.24f})trim.Plank(mid,y,0,span+.16f,.096f,.23f);
             for(int i=0;i<=4;i++)trim.Plank(left+span*i/4,1.55f,-.06f,.046f,1.39f,.08f);
@@ -154,6 +159,13 @@ public partial class PainterlyBenchmark
                 float x=i*w/20;
                 shade.Shape.Quad(new(x,2.47f,.07f),new(x+w/20,2.47f,.07f),new(x+w/20,2.21f,over),new(x,2.21f,over),
                     new Color(shop&&i%4<2?"#f6e3b2":"#7cab99"));
+            }
+            if(shop){
+                for(int i=0;i<20;i++){
+                    float x=i*w/20;
+                    shade.Plank(x+w/40,2.128f,over,w/20,.17f,.025f,i%4<2?"#ffe6ac":"#a65941");
+                }
+                iron.Plank(w/2,2.21f,over,w,.052f,.044f);
             }
             Place(shade,shop?"#c5784e":"#738c89",node);
             foreach(float x in new[]{.22f,w-.22f})iron.Beam(new(x,1.99f,.06f),new(x,2.22f,over),.028f);
