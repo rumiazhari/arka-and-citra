@@ -27,7 +27,7 @@ public partial class PainterlyBenchmark
     {
         kampung=true;
         GetTree().SetMeta("visit",false);
-        var ground=Box(new(0,-.135f,0),new(105,.25f,95),"#988f79",world,.68f);
+        var ground=Box(new(0,-.135f,0),new(146,.25f,115),"#988f79",world,.68f);
         ground.Name="LaneBase";
         Solid(world,new(0,-.1f,0),new(62,.2f,54));
         Boundary();

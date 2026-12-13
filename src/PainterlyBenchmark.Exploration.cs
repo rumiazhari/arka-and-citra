@@ -147,8 +147,8 @@ public partial class PainterlyBenchmark
                 camera.Projection=Camera3D.ProjectionType.Perspective;camera.Fov=63;break;
             case "interior": p=new(-4.65f,0,-4.6f);target=new(-3.8f,.7f,-5.1f);camera.Size=9;break;
             case "terrace": p=new(-4.2f,6,-6);target=p;camera.Size=10;break;
-            case "gate": target=new(28,1.5f,14);offset=new(-5,3,1);camera.Size=8;break;
-            case "district": target=new(0,2,0);offset=new(13,49,16);camera.Size=76;
+            case "gate": target=new(28,1.5f,14);offset=new(-3.9f,1.3f,.4f);camera.Size=5.5f;camera.Near=.7f;break;
+            case "district": target=new(0,2,0);offset=new(0,52,10);camera.Size=59;
                 GetChildren().OfType<WorldEnvironment>().First().Environment.FogEnabled=false;
                 break;
             case "road": target=new(1,1,11.5f);offset=new(1,4,4);camera.Size=9;camera.Near=.9f;break;
