@@ -6,3 +6,6 @@ Godot 4.8 stable .NET, SDK 10.0.404, C#, Forward+, Windows x64. Open project.god
 
 ## P01
 Run the project normally for the painterly benchmark. R toggles roof, D opens the dialogue layout, mouse wheel zooms. See [P01 benchmark and evidence](docs/P01.md).
+
+## P02
+The artistic environment is now the default benchmark. See [P02 implementation and actual GPU evidence](docs/P02.md).

@@ -1,0 +1,132 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+namespace ArkaAndCitra;
+
+// Source-authored mesh primitives. Each triangle has authored geometry and pigment.
+// All geometry is deterministic and original; no external models or textures.
+public partial class PainterlyBenchmark
+{
+    private int authoredMeshes, leafCount, damageCount;
+    private sealed class Sculpt
+    {
+        private readonly SurfaceTool st = new();
+        public int Triangles {get;private set;}
+        public Sculpt(){st.Begin(Godot.Mesh.PrimitiveType.Triangles);}
+        public void Tri(Vector3 a,Vector3 b,Vector3 c,Color tint)
+        {
+            st.SetColor(tint);st.AddVertex(a);st.SetColor(tint);st.AddVertex(b);st.SetColor(tint);st.AddVertex(c);Triangles++;
+        }
+        public void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color tint){Tri(a,b,c,tint);Tri(a,c,d,tint);}
+        public ArrayMesh Finish(){st.GenerateNormals();return st.Commit();}
+        // Tapered curved tube along a sequence of centers, with a local orthonormal frame.
+        public void Tube(Vector3[] points,float[] radii,Color tint,int sides=8,float irregularity=.08f)
+        {
+            Vector3[,] ring=new Vector3[points.Length,sides];
+            for(int i=0;i<points.Length;i++){
+                Vector3 t=(points[Math.Min(i+1,points.Length-1)]-points[Math.Max(i-1,0)]).Normalized();
+                Vector3 u=t.Cross(MathF.Abs(t.Y)>.92f?Vector3.Right:Vector3.Up).Normalized(),v=t.Cross(u).Normalized();
+                for(int j=0;j<sides;j++){
+                    float a=j*Mathf.Tau/sides;
+                    float r=radii[i]*(1+irregularity*MathF.Sin(j*4.7f+i*1.8f));
+                    ring[i,j]=points[i]+r*(MathF.Cos(a)*u+MathF.Sin(a)*v);
+                }
+            }
+            for(int i=0;i<points.Length-1;i++)for(int j=0;j<sides;j++){
+                int k=(j+1)%sides;
+                Quad(ring[i,j],ring[i+1,j],ring[i+1,k],ring[i,k],tint.Darkened((j%3)*.035f));
+            }
+            for(int j=0;j<sides;j++){int k=(j+1)%sides;Tri(points[0],ring[0,j],ring[0,k],tint);Tri(points[^1],ring[points.Length-1,k],ring[points.Length-1,j],tint);}
+        }
+        public void Leaf(Vector3 root,Vector3 tip,float width,Color tint)
+        {
+            Vector3 axis=tip-root;
+            Vector3 side=axis.Cross(Vector3.Up).Normalized();
+            if(side.LengthSquared()<.01f)side=Vector3.Right;
+            Vector3 mid=root+axis*.49f;
+            Vector3 ridge=mid+Vector3.Up*width*.30f;
+            Vector3 l=mid+side*width, r=mid-side*width;
+            Tri(root,l,ridge,tint);Tri(l,tip,ridge,tint);
+            Tri(root,ridge,r,tint.Darkened(.13f));Tri(ridge,tip,r,tint.Darkened(.08f));
+        }
+        // Lofts are eight-sided rounded profiles, not stacked primitive boxes.
+        public void LoftX(float[] xs,float[] bottoms,float[] tops,float[] widths,Color tint)
+        {
+            Vector3[,] r=new Vector3[xs.Length,8];
+            for(int i=0;i<xs.Length;i++){
+                float y0=bottoms[i],y1=tops[i],w=widths[i],b=MathF.Min(.19f,(y1-y0)*.18f);
+                Vector2[] profile={new(-w+b,y0),new(w-b,y0),new(w,y0+b),new(w,y1-b),new(w-b,y1),new(-w+b,y1),new(-w,y1-b),new(-w,y0+b)};
+                for(int j=0;j<8;j++)r[i,j]=new Vector3(xs[i],profile[j].Y,profile[j].X);
+            }
+            for(int i=0;i<xs.Length-1;i++)for(int j=0;j<8;j++){int k=(j+1)%8;Quad(r[i,j],r[i+1,j],r[i+1,k],r[i,k],tint);}
+            for(int j=1;j<7;j++){Tri(r[0,0],r[0,j+1],r[0,j],tint);int n=xs.Length-1;Tri(r[n,0],r[n,j],r[n,j+1],tint);}
+        }
+    }
+    private MeshInstance3D Authored(Sculpt s,Vector3 p,string pigment,Node3D? parent=null,float wear=.5f)
+    {
+        authoredMeshes++;
+        return Mesh(s.Finish(),p,pigment,parent,wear);
+    }
+    private Color Shade(string hex,float variation=.16f)
+    {
+        var c=new Color(hex);return c.Lerp(R(0,1)>.55f?Colors.White:Colors.Black,R(0,variation));
+    }
+    private void BuildArtTrees()
+    {
+        var plants=Group("AuthoredVegetation",Vector3.Zero);
+        var undergrowth=new Sculpt();
+        // Hand-placed silhouettes frame the road and clinic, avoiding the walking area.
+        Vector2[] locations={new(-8,-3),new(-10,0),new(-7,-7),new(7.8f,-4.8f),new(10,-6),new(11.0f,1.2f),new(-9,9),new(7.5f,9),new(12,8),new(-12,-7),new(3,-8),new(11,-1)};
+        for(int i=0;i<locations.Length;i++){
+            float h=R(2.8f,4.9f); var root=new Vector3(locations[i].X,0,locations[i].Y);
+            var tree=Group("Tree_"+i,root,plants);
+            var trunk=new Sculpt();var leaves=new Sculpt();
+            var bend=new Vector3(R(-.3f,.3f),0,R(-.3f,.3f));
+            var fork=new Vector3(bend.X,h*.57f,bend.Z);
+            trunk.Tube(new[]{Vector3.Zero,new Vector3(-bend.X*.3f,h*.22f,0),fork,new Vector3(bend.X*1.5f,h*.83f,bend.Z)},new[]{h*.047f,h*.034f,h*.023f,h*.006f},new Color("#a8a197"),10,.20f);
+            for(int b=0;b<9;b++){
+                float a=b*2.39996f+R(-.22f,.22f);
+                var radial=new Vector3(MathF.Cos(a),0,MathF.Sin(a));
+                var start=fork+Vector3.Up*R(-.38f,.54f);
+                var end=radial*h*R(.20f,.38f)+new Vector3(bend.X,h*R(.72f,.98f),bend.Z);
+                var mid=start.Lerp(end,.55f)+Vector3.Up*.12f;
+                trunk.Tube(new[]{start,mid,end},new[]{h*.018f,h*.011f,h*.003f},new Color("#b2a492"),6,.17f);
+                for(int k=0;k<5;k++){
+                    var twig=end+new Vector3(R(-.55f,.55f),R(-.15f,.36f),R(-.55f,.55f));
+                    trunk.Tube(new[]{mid,twig},new[]{.025f,.004f},new Color("#bcb2a0"),5);
+                    // Broadleaf clusters made of individually folded polygons, not spheres.
+                    for(int l=0;l<60;l++){
+                        float ang=R(0,Mathf.Tau),dist=MathF.Sqrt(R(0,1))*h*.105f;
+                        var p=twig+new Vector3(MathF.Cos(ang)*dist,R(-.24f,.28f),MathF.Sin(ang)*dist);
+                        var tip=p+new Vector3(MathF.Cos(ang)*R(.13f,.28f),R(-.06f,.10f),MathF.Sin(ang)*R(.13f,.28f));
+                        leaves.Leaf(p,tip,R(.055f,.115f),Shade(new[]{"#839365","#b1ac75","#637a50","#9eaa76"}[(l+b)%4],.15f));leafCount++;
+                    }
+                }
+            }
+            Authored(trunk,Vector3.Zero,"#78634b",tree,.8f);
+            Authored(leaves,Vector3.Zero,"#a6b296",tree,.18f);
+        }
+        // Dense but localized grasses and ferns, batched into one mesh.
+        for(int i=0;i<1250;i++){
+            float x=R(-15,15),z=R(-11,11);
+            if((Math.Abs(x)<5.0f&&z>-5.15f&&z<2.2f)||(z>2.42f&&z<7.22f))continue;
+            if(i%3!=0&&MathF.Sin(x*.8f+z*.6f)+MathF.Cos(z*1.6f)<-.3f)continue;
+            var p=new Vector3(x,.01f,z);
+            for(int j=0;j<7;j++){
+                float a=R(0,Mathf.Tau),h=R(.10f,.43f);
+                var tip=p+new Vector3(MathF.Cos(a)*h*.7f,h,MathF.Sin(a)*h*.7f);
+                undergrowth.Leaf(p,tip,R(.016f,.04f),Shade(new[]{"#77894b","#a3a16c","#65794c"}[j%3]));leafCount++;
+            }
+            if(i%15==0)for(int j=0;j<6;j++){
+                float a=j*Mathf.Tau/6;var dir=new Vector3(MathF.Cos(a),0,MathF.Sin(a));
+                for(int k=1;k<=6;k++){
+                    var q=p+dir*k*.055f+Vector3.Up*(.17f*MathF.Sin(k*.37f));
+                    var side=new Vector3(-dir.Z,0,dir.X);
+                    undergrowth.Leaf(q,q+side*(.15f-k*.015f)+dir*.05f,.025f,new Color("#8e9b67"));
+                    undergrowth.Leaf(q,q-side*(.15f-k*.015f)+dir*.05f,.025f,new Color("#778c5d"));leafCount+=2;
+                }
+            }
+        }
+        Authored(undergrowth,Vector3.Zero,"#a2af83",plants,.12f);
+    }
+}

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode diffuse_burley, specular_schlick_ggx, world_vertex_coords;
+render_mode diffuse_burley, specular_schlick_ggx, world_vertex_coords, cull_disabled;
 uniform vec4 pigment : source_color = vec4(0.6,0.57,0.47,1.0);
 uniform vec4 weathered : source_color = vec4(0.27,0.30,0.25,1.0);
 uniform float wear : hint_range(0.0,1.0) = 0.35;
@@ -25,7 +25,7 @@ void fragment(){
  float patch=smoothstep(.27,.76,broad*.70+strokes*.30);
  vec3 col=mix(pigment.rgb,weathered.rgb,patch*wear);
  col*=.78+strokes*.28+flecks*.10+grain*.07;
- ALBEDO=col;
+ ALBEDO=col*mix(vec3(1.0),COLOR.rgb,0.75); if(!FRONT_FACING){NORMAL=-NORMAL;}
  ROUGHNESS=roughness_value;
  SPECULAR=.13;
 }

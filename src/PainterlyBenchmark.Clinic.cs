@@ -15,7 +15,7 @@ public partial class PainterlyBenchmark
         Box(new Vector3(0,.023f,2.48f),new Vector3(33,.08f,.25f),"#9a9a83");
         Box(new Vector3(0,.023f,7.12f),new Vector3(33,.08f,.25f),"#9a9a83");
         for(int i=-10;i<=10;i++)Box(new Vector3(i*1.6f,.026f,4.8f),new Vector3(.88f,.012f,.065f),"#b7ad86",wear:.8f);
-        for(int i=0;i<125;i++){
+        for(int i=0;i<35;i++){
             float x=R(-15,15),z=R(2.65f,6.9f);
             var crack=Box(new Vector3(x,.026f,z),new Vector3(R(.15f,.8f),.012f,R(.012f,.04f)),"#434a46");
             crack.RotationDegrees=new Vector3(0,R(0,180),0);
@@ -49,7 +49,7 @@ public partial class PainterlyBenchmark
         foreach(float x in new[]{-2.25f,1.0f}){
             Wall(x,-3.15f,1.6f,.22f,.9f,clinic);
             Box(new Vector3(x,2.83f,-3.15f),new Vector3(1.65f,.52f,.22f),plaster,clinic);
-            Box(new Vector3(x,1.85f,-3.15f),new Vector3(1.54f,1.28f,.065f),"#607b80",clinic,.2f);
+            if(x<0)Box(new Vector3(x,1.85f,-3.15f),new Vector3(1.54f,1.28f,.065f),"#607b80",clinic,.2f);
             for(int j=-1;j<=1;j++)Box(new Vector3(x+j*.77f,1.85f,-2.99f),new Vector3(.045f,1.35f,.07f),trim,clinic);
             Box(new Vector3(x,1.85f,-2.99f),new Vector3(1.6f,.055f,.07f),trim,clinic);
             Box(new Vector3(x,1.14f,-2.95f),new Vector3(1.75f,.1f,.3f),"#a6a28e",clinic);

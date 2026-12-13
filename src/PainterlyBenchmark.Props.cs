@@ -86,7 +86,7 @@ public partial class PainterlyBenchmark
         ui.AddChild(bottom);bottom.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);bottom.OffsetTop=-64;
         var status=new Label{Text="MOTHER  ·  Tired       ARKA  ·  On watch       CITRA  ·  Uneasy"};
         bottom.AddChild(status);status.Position=new Vector2(22,9);status.AddThemeFontSizeOverride("font_size",18);status.AddThemeColorOverride("font_color",new Color("#ddd2b7"));
-        caption=new Label{Text="P01  |  Original art study   •   R: roof   •   D: dialogue preview   •   Wheel: zoom"};
+        caption=new Label{Text="P02  |  Artistic environment   •   R: roof   •   D: dialogue preview   •   Wheel: zoom"};
         bottom.AddChild(caption);caption.Position=new Vector2(22,36);caption.AddThemeFontSizeOverride("font_size",14);caption.AddThemeColorOverride("font_color",new Color("#aeb9ab"));
         dialogue=new PanelContainer{Visible=false};
         ui.AddChild(dialogue);
