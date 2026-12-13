@@ -31,12 +31,14 @@ public partial class PainterlyBenchmark
         ground.Name="LaneBase";
         Solid(world,new(0,-.1f,0),new(62,.2f,54));
         Boundary();
+        Ink();
         Survey();
         foreach(var lot in lots) House(lot);
         Neighbourhood();
         Additions();
         LivedIn();
         Courts();
+        foreach(var finish in materials.Values)finish.SetShaderParameter("district_finish",1f);
         Explore(args);
     }
 
@@ -68,9 +70,10 @@ public partial class PainterlyBenchmark
         Site("Kebun",-13.7f,1.94f,193,5.6f,7.6f,2,"dak",lime,11);
         Site("TukangKayu",-19.81f,.68f,193,6.45f,6.4f,1,"seng",stone,12);
         Site("Anggrek",12.4f,1.44f,176,5.3f,6.94f,2,"genteng",peach,13);
-        Site("Bengkel",12.88f,10.3f,-4,6.65f,7.85f,1,"seng",jade,14);
-        Site("KosTimur",19.54f,10.76f,-4,5,7.9f,3,"genteng",pink,15);
+        Site("Bengkel",12.88f,10.78f,1,6.65f,7.85f,1,"seng",jade,14);
+        Site("KosTimur",19.54f,10.664f,1,5,7.9f,3,"genteng",pink,15);
         Site("PosRonda",6.95f,11.22f,0,3.85f,2.72f,1,"limas",cream,16);
+        Site("DapurBarat",-19.12f,-17.35f,180,4.2f,6.28f,1,"seng",cream,31);
         // Back lane compresses into blind courts against the north boundary.
         Site("Utara",3.9f,-17.52f,180,4.6f,7.1f,2,"genteng",peach,17);
         Site("Paviliun",-.7f,-18,180,6.7f,7.8f,1,"limas",white,18);
@@ -80,9 +83,9 @@ public partial class PainterlyBenchmark
         Site("Atelier",14.36f,-12.53f,-6,5.2f,7.1f,1,"seng",stone,22);
         Site("Ujung",19.54f,-11.99f,-6,5.4f,8.2f,2,"genteng",cream,23);
         // Shophouses across the only through road.
-        Site("TambalBan",-17.72f,16,188,6.8f,7.8f,1,"seng",peach,24);
-        Site("Apotek",-12.1f,17,188,5.3f,7.5f,2,"dak",white,25);
-        Site("Lurik",-5.4f,17.65f,185,6.15f,7,2,"limas",pink,26);
+        Site("TambalBan",-17.88f,15.04f,166,6.8f,7.8f,1,"seng",peach,24);
+        Site("Apotek",-12.42f,16.75f,163,5.3f,7.5f,2,"dak",white,25);
+        Site("Lurik",-5.52f,17.7f,174,6.15f,7,2,"limas",pink,26);
         Site("Pagar",2.6f,18.4f,180,5.2f,7,1,"genteng",lime,27);
         Site("Tiga",8.6f,18,180,6,7.4f,3,"seng",stone,28);
         Site("Jambu",15.6f,17.8f,180,7,7.5f,1,"limas",indigo,29);

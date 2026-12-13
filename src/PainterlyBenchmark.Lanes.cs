@@ -52,6 +52,9 @@ public partial class PainterlyBenchmark
         Bike(world,new(15,0,11.2f),1.41f);
         Bike(world,new(11.5f,0,-2),.95f);
         Minibus();
+        Park("Hatchback",19.4f,15.57f,1,"#a04d39");
+        Park("Angkutan",-13.5f,13.73f,163,"#709397");
+        Park("NeighbourCar",35,12.1f,9,"#cdbf91");
         Cables();
         foreach(var p in new Vector3[]{new(-12.52f,0,.12f),new(13.94f,0,-1.4f),new(-12.88f,0,7.95f),
             new(5.62f,0,-12.8f),new(-21,0,-1.6f),new(-3.86f,0,17.63f),new(25.4f,0,1.2f),

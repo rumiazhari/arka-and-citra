@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, world_vertex_coords, cull_disabled;
 
+uniform float district_finish = 0.;
 uniform vec4 pigment : source_color;
 uniform vec4 weathered : source_color;
 uniform float wear : hint_range(0.0, 1.0);
@@ -59,6 +60,15 @@ void fragment() {
     float damp = flat_land ? 0. : 1.-smoothstep(.0,.72,world_pos.y+.29*stroke);
     float stain = smoothstep(.34,.79,pool+.24*stroke+.24*damp);
     vec3 base = mix(pigment.rgb,weathered.rgb,wear*stain);
+    if (district_finish > .5) {
+        vec2 grain_uv = p + .18*vec2(pool,stain);
+        float grit=wash(grain_uv*13.);
+        float fleck=smoothstep(.53,.76,grit+.21*stroke);
+        float streak=wash(grain_uv*vec2(6.,.48));
+        float age=flat_land ? wash(grain_uv*1.9) : streak;
+        base*=mix(vec3(.64,.69,.63),vec3(1.23,1.15,1.04),smoothstep(.19,.82,age));
+        base=mix(base,vec3(.18,.14,.092),fleck*.34);
+    }
     vec3 tint = mix(vec3(.79,.94,1.09),vec3(1.14,1.02,.83),smoothstep(.22,.76,pool+.32*stroke));
     vec3 paint = base * mix(vec3(1.),tint,load_amount*1.8);
     paint *= 1.+load_amount*(stroke+.54*(pool-.5));

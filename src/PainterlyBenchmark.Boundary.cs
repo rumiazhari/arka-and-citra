@@ -28,13 +28,23 @@ public partial class PainterlyBenchmark
                 Place(stone,"#677368",n,.72f);
             }
         }
+        // Follow the back boundaries of the plots, breaking at both portals.
+        Vector2[] trace={new(-28,5.98f),new(-27.5f,1),new(-25,-5),new(-25,-12),
+            new(-24.4f,-19.7f),new(3,-20.2f),new(8,-24.8f),new(22,-23.1f),
+            new(27.6f,-20.4f),new(26.8f,-6),new(26.2f,4),new(28,11.68f),
+            new(28,16.32f),new(25,25.6f),new(13,26.2f),new(-6,26.5f),
+            new(-16,25.5f),new(-26.9f,21.7f),new(-28,10.62f)};
+        for(int i=1;i<trace.Length;i++){
+            if(i==12)continue;
+            var a=trace[i-1];var delta=trace[i]-a;
+            var segment=Group("Boundary",new(a.X,0,a.Y));
+            segment.RotateY(-delta.Angle());
+            Wall(segment,-.04f,delta.Length()+.08f);
+        }
         foreach(int side in new[]{-1,1}){
-            Wall(Group("Boundary",new(0,0,26.5f*side)),-28,56);
             var n=Group("RoadEnd",new(28*side,0,0));
             n.RotateY(-Mathf.Pi/2);
             float z=side==1?14:8.3f;
-            Wall(n,-26.5f,26.5f+z-2.32f);
-            Wall(n,z+2.32f,26.5f-z-2.32f);
             var gate=Group("Portal",new(z,0,0),n);
             perimeter.Add(gate);
             Solid(gate,new(0,1.6f,0),new(4.64f,3.2f,.38f));
