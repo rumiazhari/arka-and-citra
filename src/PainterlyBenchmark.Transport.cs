@@ -21,7 +21,7 @@ public partial class PainterlyBenchmark
         fairing.Tube(new Vector3[]{new(0,.71f,-.8f),new(0,.67f,-.35f),new(0,.43f,.12f),new(0,.89f,.43f),new(0,1.06f,.4f)},
             new[]{.078f,.19f,.11f,.15f,.104f},Colors.White,10,0);
         metal.Plank(0,1.04f,.53f,.21f,.104f,.045f);
-        Place(metal,"#bebca9",bike);Place(tyre,"#272e32",bike);
+        Place(metal,"#bebca9",bike,kind:FinishKind.Iron);Place(tyre,"#272e32",bike);
         Authored(fairing,Vector3.Zero,yaw>1?"#923833":"#375a71",bike);
         Solid(bike,new(0,.52f,0),new(.52f,1.04f,1.82f));
     }
@@ -56,7 +56,7 @@ public partial class PainterlyBenchmark
         for(int i=0;i<5;i++)rubber.Plank(2.258f,.8f+i*.052f,0,.033f,.037f,.85f);
         rubber.Plank(2.25f,.56f,0,.139f,.17f,1.7f);
         Sign(van,"H.  SERVIS",new(-.43f,.95f,.93f),.16f);
-        Authored(glass,Vector3.Zero,"#405960",van,.14f);
+        Authored(glass,Vector3.Zero,"#405960",van,.14f,kind:FinishKind.Glass);
         Place(enamel,"#347774",van);Place(rubber,"#2c3534",van);Place(lamps,"#f5d992",van);
     }
 }

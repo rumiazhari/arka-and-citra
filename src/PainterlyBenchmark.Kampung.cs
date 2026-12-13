@@ -86,6 +86,7 @@ public partial class PainterlyBenchmark
     private void StartKampung(string[] args)
     {
         kampung=true;
+        shader=GD.Load<Shader>("res://assets/settlement.gdshader");
         Daylight();
         GetTree().SetMeta("visit",false);
         var ground=Box(new(0,-.135f,0),new(146,.25f,115),"#988f79",world,.68f);
@@ -99,7 +100,7 @@ public partial class PainterlyBenchmark
         Additions();
         LivedIn();
         Courts();
-        foreach(var finish in materials.Values)finish.SetShaderParameter("district_finish",1f);
+
         foreach(var lot in lots)Shelter(lot);
         Explore(args);
     }
@@ -179,7 +180,7 @@ public partial class PainterlyBenchmark
             Pair(u,v,t); Pair(v,t,u); Pair(t,u,v);
         }
     }
-    private void Place(Joinery batch,string color,Node3D parent,float wear=.36f){
-        if(batch.Shape.Triangles>0)Authored(batch.Shape,Vector3.Zero,color,parent,wear);
+    private void Place(Joinery batch,string color,Node3D parent,float wear=.36f,FinishKind kind=FinishKind.Paint){
+        if(batch.Shape.Triangles>0)Authored(batch.Shape,Vector3.Zero,color,parent,wear,kind);
     }
 }

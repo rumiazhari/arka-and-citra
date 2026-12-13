@@ -54,7 +54,7 @@ public partial class PainterlyBenchmark
             kitchen.Plank(.221f,1.57f,-2.27f-k*.37f,.032f,.59f,.33f);
             trim.Plank(.245f,1.82f,-2.27f-k*.37f,.015f,.04f,.04f);
         }
-        Place(cabinet,"#a46f45",home);
+        Place(cabinet,"#a46f45",home,kind:FinishKind.Wood);
         Place(trim,"#3e4443",home);
         Place(kitchen,"#e4d8ba",home);
 
@@ -71,7 +71,7 @@ public partial class PainterlyBenchmark
             }
         }
         Solid(shop,new(1.58f,.43f,-.48f),new(1.55f,.86f,.54f));
-        Place(racks,"#855938",shop);
+        Place(racks,"#855938",shop,kind:FinishKind.Wood);
         Place(produce,"#f9d290",shop);
         var lane=new Joinery();
         // Running bond with brick shoulders and clipped corners. Sample both
@@ -104,6 +104,6 @@ public partial class PainterlyBenchmark
         Path(1.53f,11.72f,z=>new(5.59f+.18f*Sin(z*.7f),.007f,z),Vector3.Right,7);
         Path(1.62f,10,z=>new(-12.55f+.12f*Cos(z),.007f,z),Vector3.Right,6);
         Authored(moss,Vector3.Zero,"#78864f",world);
-        Place(lane,"#999887",world,.52f);
+        Place(lane,"#999887",world,.52f,kind:FinishKind.Concrete);
     }
 }

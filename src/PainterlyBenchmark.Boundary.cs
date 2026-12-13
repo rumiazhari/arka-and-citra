@@ -24,8 +24,8 @@ public partial class PainterlyBenchmark
                     float x=width*(j-2.5f)/6;
                     stone.Plank(x,.75f+.06f*Sin(i+j),0,width/6-.014f,.22f,.362f);
                 }
-                Place(stucco,i%5==2?"#aea185":"#bcb49f",n,.88f);
-                Place(stone,"#677368",n,.72f);
+                Place(stucco,i%5==2?"#aea185":"#bcb49f",n,.88f,kind:i%5==2?FinishKind.Brick:FinishKind.Limewash);
+                Place(stone,"#677368",n,.72f,kind:FinishKind.Concrete);
             }
         }
         // Follow the back boundaries of the plots, breaking at both portals.
@@ -70,7 +70,7 @@ public partial class PainterlyBenchmark
                     paint.Shape.Quad(new(x,3.97f,0),new(x+.17f,3.97f,0),new(x+.17f,3.58f,s*.94f),new(x,3.58f,s*.94f),
                         new Color(k%2==0?"#b36544":"#894327"));
             }
-            Place(steel,"#313b39",gate);Place(tin,"#44746d",gate,.6f);Place(paint,"#d0ab71",gate);
+            Place(steel,"#313b39",gate,kind:FinishKind.Iron);Place(tin,"#44746d",gate,.6f,kind:FinishKind.Iron);Place(paint,"#d0ab71",gate);
             var label=Group("Board",new(0,3.32f,.222f*side),gate);
             if(side<0)label.RotateY(Mathf.Pi);
             Sign(label,"PORTAL  •  RT 04",Vector3.Zero,.26f);

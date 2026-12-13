@@ -171,7 +171,7 @@ public partial class PainterlyBenchmark
             Block(new(-66,south-7),new(-9,south),new(-66,south+2),new(-9,south+9),j switch{0=>"pDsGlgpSdLp",1=>"GslPdgDplgs",_=>"dlPSgglsGdp"},5,5,4,6,5,4,5,5,6,4,6);
             Block(new(-9,south),new(66,south-2),new(-9,south+9),new(66,south+7),j switch{0=>"lPDglgSdPsDgpL",1=>"gpDssLglSpGdPl",_=>"sGdlpDgPslDgpl"},5,6,5,6,6,4,5,5,6,4,5,5,6,5);
         }
-        Place(plaster,"#c9c2b5",rt);Place(clay,"#cc704a",rt);Place(zinc,"#aaa999",rt);
-        Place(seams,"#755545",rt);Place(openings,"#394745",rt);Place(trim,"#d2c6aa",rt);
+        Place(plaster,"#c9c2b5",rt,kind:FinishKind.Limewash);Place(clay,"#cc704a",rt,kind:FinishKind.Clay);Place(zinc,"#aaa999",rt,kind:FinishKind.Zinc);
+        Place(seams,"#755545",rt);Place(openings,"#394745",rt,kind:FinishKind.Glass);Place(trim,"#d2c6aa",rt);
     }
 }

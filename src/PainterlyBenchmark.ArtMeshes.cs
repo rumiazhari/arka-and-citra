@@ -62,10 +62,10 @@ public partial class PainterlyBenchmark
             for(int j=1;j<7;j++){Tri(r[0,0],r[0,j+1],r[0,j],tint);int n=xs.Length-1;Tri(r[n,0],r[n,j],r[n,j+1],tint);}
         }
     }
-    private MeshInstance3D Authored(Sculpt s,Vector3 p,string pigment,Node3D? parent=null,float wear=.5f)
+    private MeshInstance3D Authored(Sculpt s,Vector3 p,string pigment,Node3D? parent=null,float wear=.5f,FinishKind kind=FinishKind.Paint)
     {
         authoredMeshes++;
-        return Mesh(s.Finish(),p,pigment,parent,wear);
+        return Mesh(s.Finish(),p,pigment,parent,wear,kind);
     }
     private Color Shade(string hex,float variation=.16f)
     {

@@ -19,7 +19,7 @@ public partial class PainterlyBenchmark
                 lip.Beam(a,b,.075f,"#c8bc99",4);
             }
         }
-        Place(asphalt,"#464f51",street,.48f);
+        Place(asphalt,"#464f51",street,.48f,kind:FinishKind.Asphalt);
         // Twin concrete lips enclose a silt-dark channel; doorways get footbridges.
         foreach(var l in lots){
             if(l.Id=="PosRonda")continue;
@@ -29,7 +29,7 @@ public partial class PainterlyBenchmark
             float door=l.W*(l.Style%3==1?.63f:.39f);
             if(l.Id is "Bengkel" or "Warung" or "Mushola" or "TukangKayu" or "Kios")door=l.W/2;
             g.Plank(door,.065f,.36f,1.42f,.058f,.68f);
-            Place(g,"#837e70",gutter);
+            Place(g,"#837e70",gutter,kind:FinishKind.Concrete);
             water.Shape.Quad(l.Point(0,.012f,.2f),l.Point(l.W,.012f,.2f),l.Point(l.W,.012f,.5f),l.Point(0,.012f,.5f),new Color("#73918a"));
             if(l.Style%3!=2){
                 Pot(l.Root,new(l.W-.47f,0,.76f),.6f);
@@ -37,7 +37,7 @@ public partial class PainterlyBenchmark
             }
         }
         Place(water,"#304846",world);
-        Place(lip,"#a09a89",world);
+        Place(lip,"#a09a89",world,kind:FinishKind.Concrete);
         var pump=Group("WaterPoint",new(10,0,-1.52f));
         Tank(pump,0,0);
         var pipe=new Joinery();
@@ -45,7 +45,7 @@ public partial class PainterlyBenchmark
         pipe.Beam(new(-1.1f,.3f,0),new(-1.1f,1.1f,0),.055f);
         pipe.Beam(new(-1.1f,1,0),new(-1.1f,1,.48f),.044f);
         pipe.Beam(new(-1.1f,1,.48f),new(-1.1f,.91f,.48f),.042f);
-        Place(pipe,"#728c83",pump);
+        Place(pipe,"#728c83",pump,kind:FinishKind.Iron);
         Cylinder(new(-1.1f,.19f,.48f),.21f,.37f,"#4c898e",pump,.26f);
         Solid(pump,new(-1,.46f,.18f),new(.57f,.95f,.77f));
         Bike(world,new(-2,0,-.22f),1.57f);
@@ -95,7 +95,7 @@ public partial class PainterlyBenchmark
             }
         }
         Span(line[3]+new Vector3(0,5.43f,.33f),line[8]+new Vector3(0,5.43f,.33f),.87f,.023f);
-        Place(wires,"#242c2d",world);Place(poles,"#70685c",world);
+        Place(wires,"#242c2d",world);Place(poles,"#70685c",world,kind:FinishKind.Concrete);
     }
 
     private void Pot(Node3D n,Vector3 p,float scale){
@@ -125,6 +125,6 @@ public partial class PainterlyBenchmark
             }
         }
         Solid(tree,Vector3.Up,new(.31f,2,.31f));
-        Authored(bark,Vector3.Zero,"#674b39",tree); Authored(foliage,Vector3.Zero,"#738956",tree);
+        Authored(bark,Vector3.Zero,"#674b39",tree,kind:FinishKind.Wood); Authored(foliage,Vector3.Zero,"#738956",tree,kind:FinishKind.Leaf);
     }
 }

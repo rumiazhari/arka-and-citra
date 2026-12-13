@@ -98,7 +98,7 @@ public partial class PainterlyBenchmark
                 }
             }
         }
-        Place(fabric,"#e4d4b3",n);Place(wood,"#936242",n);Place(dark,"#485852",n);
+        Place(fabric,"#e4d4b3",n,kind:FinishKind.Fabric);Place(wood,"#936242",n,kind:FinishKind.Wood);Place(dark,"#485852",n);
         if(level==0 && l.Id is "Warung" or "Bengkel" or "PosRonda" or "Mushola" or "Jahit" or "TambalBan"){
             var sign=Group("Fascia",new(w/2,2.63f,.16f),l.Root.Basis.Z.Dot(new Vector3(1,0,1))>0?l.Levels[level].near:l.Levels[level].walls);
             string text=l.Id switch{"PosRonda"=>"POS RONDA","TambalBan"=>"TAMBAL BAN","Jahit"=>"JAHIT",_=>l.Id.ToUpperInvariant()};

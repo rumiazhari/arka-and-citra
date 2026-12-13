@@ -78,14 +78,14 @@ public partial class PainterlyBenchmark
         }else{
             var gables=new Sculpt();
             gables.Tri(a0,b0,r0,Colors.White);gables.Tri(b1,a1,r1,Colors.White);
-            Authored(gables,Vector3.Zero,l.Paint,l.Cap);
+            Authored(gables,Vector3.Zero,l.Paint,l.Cap,kind:FinishKind.Limewash);
         }
         ridge.Beam(r0,r1,.13f);
         ridge.Beam(a0,r0,.084f);ridge.Beam(b0,r0,.084f);
         ridge.Beam(a1,r1,.084f);ridge.Beam(b1,r1,.084f);
-        Place(ridge,metal?"#656960":"#9e4e34",l.Cap);
+        Place(ridge,metal?"#656960":"#9e4e34",l.Cap,kind:metal?FinishKind.Zinc:FinishKind.Clay);
         Place(cover,metal?(l.Style%3==0?"#788f9b":"#94948b"):
-            new[]{"#dc784a","#c37357","#b66746","#e58a55"}[l.Style%4],l.Cap,.54f);
+            new[]{"#dc784a","#c37357","#b66746","#e58a55"}[l.Style%4],l.Cap,.54f,kind:metal?FinishKind.Zinc:FinishKind.Clay);
     }
 
     private void Laundry(Node3D n,Vector3 a,Vector3 b)
@@ -102,7 +102,7 @@ public partial class PainterlyBenchmark
             for(int i=0;i<9;i++)for(int k=0;k<4;k++)
                 cloth.Quad(P(i,k),P(i+1,k),P(i+1,k+1),P(i,k+1),k==2&&j%2==0?Colors.White:col);
         }
-        Place(posts,"#514938",n);Authored(cloth,Vector3.Zero,"#d4d4c9",n);
+        Place(posts,"#514938",n);Authored(cloth,Vector3.Zero,"#d4d4c9",n,kind:FinishKind.Fabric);
     }
     private void Tank(Node3D n,float x,float z)
     {

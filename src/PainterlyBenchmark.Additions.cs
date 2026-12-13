@@ -25,9 +25,9 @@ public partial class PainterlyBenchmark
         sill.Plank(w/2,2.907f,-d-.024f,w,.187f,.1f);
         wood.Plank(w/2,.24f,-d-.02f,w,.48f,.06f);
         vent.Beam(new(.22f,0,-d-.09f),new(.22f,3,-d-.09f),.047f);
-        Place(sill,"#cdc3a7",back);
+        Place(sill,"#cdc3a7",back,kind:FinishKind.Concrete);
         Place(vent,"#354746",back);
-        Place(wood,l.Style%2==1?"#446c69":"#77513c",back);
+        Place(wood,l.Style%2==1?"#446c69":"#77513c",back,kind:FinishKind.Wood);
         if(l.Id is not ("Warung" or "Anggrek" or "Biru" or "TukangKayu" or "Teras" or "KosTimur" or "Kios" or "Jambu" or "Kenanga" or "Pagar" or "Mushola"))return;
         var end=new Joinery();
         var shutters=new Joinery();
@@ -67,7 +67,7 @@ public partial class PainterlyBenchmark
         posts.Plank(.58f,.844f,-depth*.52f,.67f,.04f,depth*.47f);
         posts.Beam(new(.4f,.84f,-.34f),new(.4f,1.17f,-.34f),.028f);
         posts.Beam(new(.4f,1.17f,-.34f),new(.4f,1.17f,-.56f),.028f);
-        Place(wall,l.Paint,n);Place(posts,"#525044",n);Place(sheet,"#858a85",n);
+        Place(wall,l.Paint,n,kind:FinishKind.Limewash);Place(posts,"#525044",n);Place(sheet,"#858a85",n,kind:FinishKind.Zinc);
     }
 
     private void Additions()
@@ -94,7 +94,7 @@ public partial class PainterlyBenchmark
                     aerial.Beam(c-Vector3.Back*(.48f-j*.046f),c+Vector3.Back*(.48f-j*.046f),.018f);
                 }
                 aerial.Beam(stem+Vector3.Up*3.23f,stem+new Vector3(1.11f,3.23f,0),.023f);
-                Place(aerial,"#4b514e",l.Cap);
+                Place(aerial,"#4b514e",l.Cap,kind:FinishKind.Iron);
             }
         }
         NeighbouringRT();

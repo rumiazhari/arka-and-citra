@@ -41,7 +41,7 @@ public partial class PainterlyBenchmark
                 else{Panel(0,a);Panel(b,left);Panel(right,w);}
                 Panel(left,right,0,.84f);
             }
-            Place(distant,l.Paint,far); Place(close,l.Paint,near);
+            Place(distant,l.Paint,far,kind:FinishKind.Limewash); Place(close,l.Paint,near,kind:FinishKind.Limewash);
             Facade(l,front,door,half,left,right,shop,level);
             ServiceSide(l,back,facing?near:far,level);
             if(stair)Stairs(room);
@@ -57,7 +57,7 @@ public partial class PainterlyBenchmark
             }
             Edge(w/2,-.07f,w,.14f);Edge(w/2,-d+.07f,w,.14f);
             Edge(.07f,-d/2,.14f,d);Edge(w-.07f,-d/2,.14f,d);
-            Place(rim,l.Paint,l.Cap);
+            Place(rim,l.Paint,l.Cap,kind:FinishKind.Limewash);
             Tank(l.Cap,w-1,-d+1);
             Laundry(l.Cap,new(1.8f,0,-1),new(w-.5f,0,-1.6f));
         }else RoofProfile(l);
@@ -78,7 +78,7 @@ public partial class PainterlyBenchmark
             var rail=new Joinery();
             for(int j=0;j<=7;j++)rail.Plank(1.34f,.45f,-Start-j*.6f,.034f,.9f,.034f);
             rail.Plank(1.34f,.9f,-Start-Run/2,.05f,.06f,Run+.08f);
-            Place(rail,"#594834",node);
+            Place(rail,"#594834",node,kind:FinishKind.Wood);
             Solid(node,new(1.34f,.46f,-Start-Run/2),new(.06f,.92f,Run));
         }
         int nx=(int)(w/.46f),nz=(int)(d/.46f);
@@ -89,7 +89,7 @@ public partial class PainterlyBenchmark
             bool band=(i==1||i==nx-2||j==1||j==nz-2)&&l.Style%3!=2;
             tile.Shape.Quad(p,p+u,p+u+v,p+v,Shade(band?"#527571":"#f2ead8",.08f));
         }
-        Place(tile,level==l.Floors?"#938f85":l.Style%2==0?"#cfc6b0":"#b9bbab",node,.22f);
+        Place(tile,level==l.Floors?"#938f85":l.Style%2==0?"#cfc6b0":"#b9bbab",node,.22f,kind:level==l.Floors?FinishKind.Concrete:FinishKind.Ceramic);
     }
 
     private void Stairs(Node3D room)
@@ -99,14 +99,14 @@ public partial class PainterlyBenchmark
             float z=-Start-(j+.5f)*Run/18;
             steps.Plank(.73f,(j+1)*Rise/18-.09f,z,1.16f,.18f,Run/18+.012f,j%2==0?"#eee5ce":"#d4c6ae");
         }
-        Place(steps,"#98765c",room);
+        Place(steps,"#98765c",room,kind:FinishKind.Wood);
         float angle=Atan(Rise/Run);
         Solid(room,new(.73f,Rise/2-.05f,-Start-Run/2),new(1.16f,.08f,Sqrt(Run*Run+Rise*Rise)),angle);
         var rail=new Joinery();
         for(int i=0;i<=6;i++)rail.Plank(1.28f,.48f+i*.5f,-Start-i*.7f,.04f,.93f,.04f);
         rail.Beam(new(1.28f,.92f,-Start),new(1.28f,3.92f,-Start-Run),.045f);
         Solid(room,new(1.28f,1.92f,-Start-Run/2),new(.065f,.72f,5.16f),angle);
-        Place(rail,"#55463b",room);
+        Place(rail,"#55463b",room,kind:FinishKind.Wood);
     }
 
     private void Facade(Lot l,Node3D node,float door,float half,float left,float right,bool shop,int level)
@@ -138,7 +138,7 @@ public partial class PainterlyBenchmark
             if(l.Style%2==0){
                 var glass=new Joinery();
                 glass.Plank(mid,1.56f,-.119f,span,1.34f,.018f);
-                Place(glass,"#5b7174",node,.13f);
+                Place(glass,"#5b7174",node,.13f,kind:FinishKind.Glass);
             }
         }
         // Roster band with deep shadow wells and cross-shaped ceramic fins.
@@ -185,6 +185,6 @@ public partial class PainterlyBenchmark
             if(level==1 && l.Style%3!=0)Laundry(node,new(start+.08f,.06f,depth),new(end-.1f,.06f,depth));
         }
         Place(lintel,"#e2d8bc",node);
-        Place(iron,"#303f3e",node); Place(trim,l.Style%2==1?"#724733":"#356760",node);
+        Place(iron,"#303f3e",node,kind:FinishKind.Iron); Place(trim,l.Style%2==1?"#724733":"#356760",node);
     }
 }

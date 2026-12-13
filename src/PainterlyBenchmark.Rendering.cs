@@ -3,6 +3,8 @@ namespace ArkaAndCitra;
 
 public partial class PainterlyBenchmark
 {
+    private enum FinishKind { Paint, Limewash, Brick, Concrete, Ceramic, Clay, Zinc, Asphalt, Wood, Glass, Fabric, Leaf, Iron }
+
     private void SetLighting()
     {
         var env = new Godot.Environment { BackgroundMode=Godot.Environment.BGMode.Color, BackgroundColor=new Color("#627577"),
@@ -34,29 +36,23 @@ public partial class PainterlyBenchmark
         _ => new(1.15f, .39f, .91f)
     };
 
-    private ShaderMaterial Mat(string color, float wear=.48f)
+    private ShaderMaterial Mat(string color, float wear=.48f,FinishKind kind=FinishKind.Paint)
     {
-        string key=color+":"+wear;
+        string key=$"{kind}:{color}:{wear}";
         if(materials.TryGetValue(key,out var m))return m;
         var pigment=new Color(color);
         m=new ShaderMaterial { Shader=shader };
         m.SetShaderParameter("pigment",pigment);
-        m.SetShaderParameter("weathered",pigment.Lerp(new Color("#394e50"),.53f));
         m.SetShaderParameter("wear",wear);
-        var finish = Surface(color);
-        m.SetShaderParameter("brush_scale", finish.Scale);
-        m.SetShaderParameter("load_amount", finish.Load);
-        m.SetShaderParameter("roughness_value", finish.Roughness);
-        m.SetShaderParameter("glaze", finish.Glaze);
         if(kampung){
-            int substrate=color switch{
-                "#aea185" or "#aa9f8f" => 1,
-                "#bcb49f" or "#8198ab" or "#cf906c" or "#bcca8a" or "#c29492" or "#dbc69e" or "#80aea0" or "#dbd8c2" or "#c9c2b5" or "#b8ac8e" => 2,
-                "#303f3e" or "#313b39" or "#728c83" or "#44746d" => 3,
-                "#788f9b" or "#94948b" or "#aaa999" or "#858a85" or "#738c89" => 4,
-                _ => 0
-            };
-            m.SetShaderParameter("substrate",substrate);
+            m.SetShaderParameter("surface_id",(int)kind);
+        }else{
+            m.SetShaderParameter("weathered",pigment.Lerp(new Color("#394e50"),.53f));
+            var finish = Surface(color);
+            m.SetShaderParameter("brush_scale", finish.Scale);
+            m.SetShaderParameter("load_amount", finish.Load);
+            m.SetShaderParameter("roughness_value", finish.Roughness);
+            m.SetShaderParameter("glaze", finish.Glaze);
         }
         materials.Add(key,m); return m;
     }
