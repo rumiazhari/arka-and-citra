@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+P05 direct n=360 seconds=0.89 wall50=2.38 wall95=2.91 gpu50=2.26 gpu95=2.77 renderCPU50=0.68 renderCPU95=1.11 videoMiB=670.3
+P05 ssil n=360 seconds=0.94 wall50=2.58 wall95=2.92 gpu50=2.48 gpu95=2.80 renderCPU50=0.72 renderCPU95=1.16 videoMiB=670.3
+P05 unshadowed n=360 seconds=0.78 wall50=2.17 wall95=2.41 gpu50=2.05 gpu95=2.16 renderCPU50=0.69 renderCPU95=0.92 videoMiB=670.3
+P05 ssr n=360 seconds=1.01 wall50=2.80 wall95=3.05 gpu50=2.71 gpu95=2.94 renderCPU50=0.78 renderCPU95=1.30 videoMiB=682.9
+P05 probe n=360 seconds=0.98 wall50=2.63 wall95=3.21 gpu50=2.49 gpu95=3.10 renderCPU50=0.87 renderCPU95=1.29 videoMiB=1204.2
+P05 sdfgi n=360 seconds=1.22 wall50=3.31 wall95=3.97 gpu50=3.19 gpu95=3.89 renderCPU50=0.93 renderCPU95=1.35 videoMiB=1700.9
+P05 bake_ms=2889 data=True
+P05 voxel n=360 seconds=1.03 wall50=2.81 wall95=3.32 gpu50=2.71 gpu95=3.22 renderCPU50=0.73 renderCPU95=1.20 videoMiB=1386.5
