@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 #include "res://assets/population/condition.gdshaderinc"
+#include "res://assets/sky_access.gdshaderinc"
+varying vec3 site;
+void vertex(){ site=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float column;
 uniform float row;
@@ -33,6 +36,7 @@ void fragment() {
         paint *= 1.+.045*thread*(1.-smoothstep(.2,.6,length(fwidth(weave))))+.08*seam;
         if(worn) { paint *= .77+.18*sin(11.*UV.x+UV.y*7.); }
     }
+    AO=sky_visibility(site);
     ALBEDO = paint;
     ROUGHNESS = .91;
     SPECULAR = .12;

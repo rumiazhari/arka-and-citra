@@ -24,6 +24,8 @@ public partial class PainterlyBenchmark
         // Ambient cast retain the original walk-through behaviour.
         if(id!=0)figure.CollisionLayer=figure.CollisionMask=0;
         world.AddChild(figure);
+        foreach(var mesh in figure.Rig.GetChildren().OfType<MeshInstance3D>())
+            if(mesh.MaterialOverride is ShaderMaterial m)m.SetShaderParameter("sky_access",skyMap);
         residents.Add(figure);
         figure.Pose(Activity.Stand,id*.37f);
         return figure;
@@ -106,6 +108,7 @@ public partial class PainterlyBenchmark
         walker.Velocity=dir.Normalized()*2.65f+Vector3.Up*(walker.IsOnFloor()?-.1f:walker.Velocity.Y-18*(float)delta);
         var before=walker.Position;
         walker.MoveAndSlide();
+        Adapt((float)delta);
         idleTime+=(float)delta;
         var motion=walker.Position-before;
         float distance=new Vector2(motion.X,motion.Z).Length();
@@ -201,6 +204,7 @@ public partial class PainterlyBenchmark
             case "road": target=new(6,1,12.85f);offset=new(1,6,4);camera.Size=16;camera.Near=.9f;break;
         }
         walker.Position=p;
+        Adapt(0,true);
         camera.Position=target+offset;
         camera.LookAt(target);
         Cutaway(p,views[shot] is not ("interior" or "unlit" or "terrace"));
