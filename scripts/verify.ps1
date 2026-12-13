@@ -20,4 +20,9 @@ try {
     if (($p01 -join "`n") -notmatch 'P02_SMOKE_RESULT:PASS failures=0') { throw 'P02 engine smoke test failed' }
     if (($p01 -join "`n") -notmatch 'P02B_SMOKE_RESULT:PASS failures=0') { throw 'P02-B presentation smoke test failed' }
     if (($p01 -join "`n") -notmatch 'ARTINT_SMOKE_RESULT:PASS failures=0') { throw 'Art integration terrain regression failed' }
+    $p03 = & $Godot --headless --path $root --fixed-fps 60 --quit-after 2400 -- --p03-test 2>&1
+    $code = $LASTEXITCODE
+    $p03 | Write-Host
+    if ($code -ne 0 -or ($p03 -join "`n") -notmatch 'P03_SMOKE_RESULT:PASS failures=0') { throw 'Kampung traversal failed' }
+    & ./scripts/verify-population.ps1 -Godot $Godot
 } finally { Pop-Location }

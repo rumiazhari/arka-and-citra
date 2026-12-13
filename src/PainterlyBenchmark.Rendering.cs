@@ -3,6 +3,8 @@ namespace ArkaAndCitra;
 
 public partial class PainterlyBenchmark
 {
+    private enum FinishKind { Paint, Limewash, Brick, Concrete, Ceramic, Clay, Zinc, Asphalt, Wood, Glass, Fabric, Leaf, Iron }
+
     private void SetLighting()
     {
         var env = new Godot.Environment { BackgroundMode=Godot.Environment.BGMode.Color, BackgroundColor=new Color("#627577"),
@@ -34,20 +36,26 @@ public partial class PainterlyBenchmark
         _ => new(1.15f, .39f, .91f)
     };
 
-    private ShaderMaterial Mat(string color, float wear=.48f)
+    private ShaderMaterial Mat(string color, float wear=.48f,FinishKind kind=FinishKind.Paint)
     {
-        string key=color+":"+wear;
+        string key=$"{kind}:{color}:{wear}";
         if(materials.TryGetValue(key,out var m))return m;
         var pigment=new Color(color);
         m=new ShaderMaterial { Shader=shader };
         m.SetShaderParameter("pigment",pigment);
-        m.SetShaderParameter("weathered",pigment.Lerp(new Color("#394e50"),.53f));
         m.SetShaderParameter("wear",wear);
-        var finish = Surface(color);
-        m.SetShaderParameter("brush_scale", finish.Scale);
-        m.SetShaderParameter("load_amount", finish.Load);
-        m.SetShaderParameter("roughness_value", finish.Roughness);
-        m.SetShaderParameter("glaze", finish.Glaze);
+        if(kampung){
+            m.SetShaderParameter("surface_id",(int)kind);
+            if(kind!=FinishKind.Paint)
+                m.SetShaderParameter("stock",GD.Load<Texture2D>($"res://assets/surfaces/{kind}.webp"));
+        }else{
+            m.SetShaderParameter("weathered",pigment.Lerp(new Color("#394e50"),.53f));
+            var finish = Surface(color);
+            m.SetShaderParameter("brush_scale", finish.Scale);
+            m.SetShaderParameter("load_amount", finish.Load);
+            m.SetShaderParameter("roughness_value", finish.Roughness);
+            m.SetShaderParameter("glaze", finish.Glaze);
+        }
         materials.Add(key,m); return m;
     }
 }

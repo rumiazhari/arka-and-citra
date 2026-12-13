@@ -198,6 +198,8 @@ public partial class PainterlyBenchmark
 
     public override void _UnhandledInput(InputEvent ev)
     {
+        if (kampung) { KampungInput(ev); return; }
+        if (ev is InputEventKey { Pressed:true, Keycode:Key.F3 }) { OpenKampung(); return; }
         if (ev is InputEventKey { Pressed: true, Echo: false } key)
         {
             if (key.Keycode == Key.R) occluders.Visible = !occluders.Visible;

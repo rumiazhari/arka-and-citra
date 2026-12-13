@@ -1,0 +1,113 @@
+using System.Linq;
+using Godot;
+using static System.MathF;
+namespace ArkaAndCitra;
+public partial class PainterlyBenchmark
+{
+    private readonly System.Collections.Generic.List<Vector2[]> exteriorBlocks=new();
+
+    private static bool HasSeparatingEdge(Vector2[] a,Vector2[] b)
+    {
+        for(int i=0;i<a.Length;i++){
+            var axis=(a[(i+1)%a.Length]-a[i]).Orthogonal().Normalized();
+            float low=float.PositiveInfinity,high=float.NegativeInfinity;
+            foreach(var point in a) low=Min(low,axis.Dot(point));
+            foreach(var point in b) high=Max(high,axis.Dot(point));
+            if(high<=low+.01f)return true;
+            low=float.PositiveInfinity;high=float.NegativeInfinity;
+            foreach(var point in b) low=Min(low,axis.Dot(point));
+            foreach(var point in a) high=Max(high,axis.Dot(point));
+            if(high<=low+.01f)return true;
+        }
+        return false;
+    }
+
+    private void Expect(bool pass,string label){
+        if(!pass)failures++;
+        GD.Print($"P03 {(pass?"PASS":"FAIL")} {label}");
+    }
+    // Separating axes of the two oriented foundations, allowing party walls.
+    private static bool Separated(Lot a,Lot b)
+    {
+        var offset=b.Point(b.W/2,0,-b.D/2)-a.Point(a.W/2,0,-a.D/2);
+        bool Gap(Vector3 axis,float size){
+            float projected=Abs(b.Root.Basis.X.Dot(axis))*b.W+Abs(b.Root.Basis.Z.Dot(axis))*b.D;
+            return Abs(offset.Dot(axis))*2+.002f>=size+projected;
+        }
+        return Gap(a.Root.Basis.X,a.W)||Gap(a.Root.Basis.Z,a.D);
+    }
+
+    private Vector3 CheckWalk()
+    {
+        var home=lots[0];
+        if(ticks==6){
+            int reached=0,goals=0;
+            int overlaps=0;
+            for(int i=0;i<lots.Count;i++)for(int j=0;j<i;j++){
+                var a=lots[i]; var b=lots[j];
+                if(Separated(a,b)||Separated(b,a))continue;
+                GD.Print($"Overlap {a.Id} and {b.Id}");
+                overlaps++;
+            }
+            Expect(overlaps==0,"separate building footprints");
+            int conflicts=0;
+            for(int i=0;i<exteriorBlocks.Count;i++)for(int j=0;j<i;j++){
+                var a=exteriorBlocks[i]; var b=exteriorBlocks[j];
+                if(HasSeparatingEdge(a,b)||HasSeparatingEdge(b,a))continue;
+                GD.Print($"Exterior overlap {i} and {j}");
+                conflicts++;
+            }
+            Expect(exteriorBlocks.Count>0&&conflicts==0,$"separate exterior strips {exteriorBlocks.Count}");
+            Expect(cableConflicts==0,"overhead spans clear all core building envelopes");
+            var map=GetWorld3D().NavigationMap;
+            GD.Print("Nav polygons ",region.NavigationMesh.GetPolygonCount());
+            foreach(var lot in lots){
+                for(int level=0;level<lot.Floors+(lot.Terrace?1:0);level++){
+                    var target=lot.Point(lot.W*.52f,level*Rise,-1.06f);
+                    var path=NavigationServer3D.MapGetPath(map,walker.Position,target,true);
+                    goals++;
+                    if(path.Length>0&&target.DistanceTo(path[^1])<.42f)reached++;
+                    else GD.Print($"Unreachable {lot.Id} {level} target={target} end={(path.Length==0?Vector3.Zero:path[^1])}");
+                }
+            }
+            Expect(reached==goals&&goals>40,$"floor and terrace routes {reached}/{goals}");
+            Expect(residents.Count==8 && residents[0]==walker &&
+                residents.All(actor=>actor.Rig.GetBoneCount()==15 && actor.Vertices>1000 &&
+                    actor.Person.Id!=4 && actor.Agent.IsInsideTree()),"eight rigged opening residents");
+            // The footwear soles are .043 stature units below the ankle.
+            float maxGap=0;
+            foreach(var actor in residents){
+                var rig=actor.Rig;
+                int left=rig.FindBone("LeftFoot"),right=rig.FindBone("RightFoot");
+                for(int sample=0;sample<32;sample++){
+                    actor.Pose(Population.Activity.Walk,sample*.033f);
+                    var ankle=Min(rig.GetBoneGlobalPose(left).Origin.Y,rig.GetBoneGlobalPose(right).Origin.Y);
+                    maxGap=Max(maxGap,Abs(ankle-.043f*actor.Person.Height));
+                }
+                actor.Pose(Population.Activity.Stand,0);
+            }
+            Expect(maxGap<.008f,$"stance foot near flat ground {maxGap:F4}m");
+            Expect(home.Cap.Visible,"street roof intact");
+            foreach(int side in new[]{-1,1}){
+                float z=side==1?14:8.3f;
+                var ray=PhysicsRayQueryParameters3D.Create(new(side*26,1,z),new(side*29,1,z));
+                Expect(GetWorld3D().DirectSpaceState.IntersectRay(ray).Count>0,"closed portal "+side);
+            }
+            walker.Position=home.Point(.72f,.02f,-.83f);
+        }
+        if(ticks==11)Expect(!home.Cap.Visible&&!home.Levels[0].near.Visible&&home.Levels[0].walls.Visible,"inside cutaway");
+        if(ticks==151)Expect(walkPhase>0 && walker.IsOnFloor(),"rig traversal and landing contact");
+        if(ticks==151)Expect(Abs(walker.Position.Y-3)<.08f,$"ascend {walker.Position}");
+        if(ticks==320){
+            Expect(Abs(walker.Position.Y)<.08f,$"descend {walker.Position}");
+            Expect(home.Root.ToLocal(walker.Position).Z<-.38f&&walker.IsOnWall(),"front wall blocks motion");
+            walker.Position=home.Point(.72f,3.02f,-.83f);
+        }
+        if(ticks==470){
+            Expect(Abs(walker.Position.Y-6)<.08f&&home.Cap.Visible,$"terrace {walker.Position}");
+            GD.Print($"P03_SMOKE_RESULT:{(failures==0?"PASS":"FAIL")} failures={failures}");
+            GetTree().Quit(failures==0?0:1);
+        }
+        return ticks<151||ticks>=320?Vector3.Forward:Vector3.Back;
+    }
+}

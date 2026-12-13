@@ -76,6 +76,11 @@ jobs:
           if (($p01 -join "`n") -notmatch 'P02_SMOKE_RESULT:PASS failures=0') { throw 'P02 packaged smoke test failed' }
           if (($p01 -join "`n") -notmatch 'P02B_SMOKE_RESULT:PASS failures=0') { throw 'P02-B packaged smoke test failed' }
           if (($p01 -join "`n") -notmatch 'ARTINT_SMOKE_RESULT:PASS failures=0') { throw 'Art integration packaged smoke test failed' }
+          $p03 = & $console.FullName --headless --fixed-fps 60 --quit-after 2400 -- --p03-test 2>&1
+          $code = $LASTEXITCODE
+          $p03 | Write-Host
+          if ($code -ne 0 -or ($p03 -join "`n") -notmatch 'P03_SMOKE_RESULT:PASS failures=0') { throw 'Kampung traversal failed' }
+          & ./scripts/verify-population.ps1 -Godot $console.FullName
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         with:
