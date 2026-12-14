@@ -112,6 +112,7 @@ public partial class PainterlyBenchmark
         Courts();
         Gardens();
         Outfall();
+        sanitation=Scenario(0,args.Contains("--wet"));
 
         foreach(var lot in lots)Shelter(lot);
         BuildSkyField();

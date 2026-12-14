@@ -145,6 +145,7 @@ public partial class PainterlyBenchmark
             CheckCatchment();
             CheckGardens();
             CheckOutfall();
+            CheckSanitation();
             CheckStock();
             var painted=materials.Values.Where(m=>m.Shader==shader).ToList();
             Expect(painted.Count>0 && painted.All(m=>{
