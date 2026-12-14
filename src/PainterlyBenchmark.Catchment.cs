@@ -125,7 +125,7 @@ public partial class PainterlyBenchmark
 
     // The crossing plates bridge a graded open drain. Its low end drops to
     // a buried lateral and then to the eastbound collector beneath Jalan.
-    private void FrontDrain(Lot lot,Joinery water,Joinery frame)
+    private void FrontDrain(Lot lot)
     {
         var a=lot.Point(0,0,.35f);var b=lot.Point(lot.W,0,.35f);
         bool left=BasinGrade(a.X,a.Z)<BasinGrade(b.X,b.Z);
@@ -136,11 +136,6 @@ public partial class PainterlyBenchmark
         drains.Add((high,low));
         var tie=new Vector3(low.X,-.84f-low.X*.008f,Jalan(low.X));
         drains.Add((low,tie));
-        float y0=left?.004f:top,y1=left?top:.004f;
-        water.Shape.Quad(lot.Point(0,y0,.2f),lot.Point(lot.W,y1,.2f),
-            lot.Point(lot.W,y1,.5f),lot.Point(0,y0,.5f),new Color("#73918a"));
-        float pit=left?.18f:lot.W-.18f;
-        for(int i=-3;i<=3;i++)frame.Plank(pit+i*.041f,.021f,.35f,.021f,.028f,.286f,"#4c504a");
     }
 
     private void CheckCatchment()

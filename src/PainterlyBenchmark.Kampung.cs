@@ -112,7 +112,10 @@ public partial class PainterlyBenchmark
         Courts();
         Gardens();
         Outfall();
-        sanitation=Scenario(0,args.Contains("--wet"));
+        UtilitiesBelow();
+        int.TryParse(args.FirstOrDefault(a=>a.StartsWith("--day="))?[6..],out int day);
+        sanitation=Scenario(Math.Clamp(day,0,365),args.Contains("--wet"));
+        RefreshSurface();
 
         foreach(var lot in lots)Shelter(lot);
         BuildSkyField();

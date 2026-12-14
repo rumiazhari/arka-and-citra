@@ -12,7 +12,7 @@ public partial class PainterlyBenchmark
     private void Neighbourhood()
     {
         var street=Group("Jalan",Vector3.Zero);
-        var asphalt=new Joinery();var lip=new Joinery(); var water=new Joinery();
+        var asphalt=new Joinery();var lip=new Joinery();
         Vector3[] bends={new(-76,0,-2),new(-48,0,5),new(-29,0,9.6f),new(-19,0,12.1f),new(-11,0,13.4f),new(0,0,14.3f),new(11,0,14.25f),new(28,0,14),new(48,0,11),new(75,0,2)};
         carriageway=bends;
         Vector3 Normal(int i)=>(bends[System.Math.Min(i+1,bends.Length-1)]-
@@ -57,7 +57,7 @@ public partial class PainterlyBenchmark
             if(l.Shop)drain=l.W-.55f;
             for(int bar=-5;bar<=5;bar++)
                 grate.Beam(new(drain+bar*.074f,.083f,.18f),new(drain+bar*.074f,.083f,.51f),.016f);
-            FrontDrain(l,water,grate);
+            FrontDrain(l);
             Place(grate,"#485651",gutter,kind:FinishKind.Iron);
             Place(g,"#837e70",gutter,kind:FinishKind.Concrete);
 
@@ -67,7 +67,7 @@ public partial class PainterlyBenchmark
                 Pot(l.Root,new(swap?.98f:l.W-1,0,.74f),.38f);
             }
         }
-        Place(water,"#304846",world);
+
         Place(lip,"#a09a89",world,kind:FinishKind.Concrete);
         var pump=Group("WaterPoint",new(10,0,-1.52f));
         Tank(pump,0,0);
