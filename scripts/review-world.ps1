@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Godot,[switch]$AllWeather,[switch]$RequireRTX,[switch]$Interiors)
+param([Parameter(Mandatory)][string]$Godot,[switch]$AllWeather,[switch]$RequireRTX,[switch]$Interiors,[switch]$Exteriors)
 $ErrorActionPreference='Stop'
 $Godot=(Resolve-Path $Godot).Path
 $old=$env:ARKA_REVIEW_DIR
@@ -15,6 +15,12 @@ try {
         $modeArg='--interior-review'
         $views=@('wash','tamu','kerja','dapur','keluarga','bed','bunks','kos','landing','cuci')
     }
+    if($Interiors -and $Exteriors){throw 'Select one review mode per invocation'}
+    $extra=@()
+    if($Exteriors){
+        $extra=@('--exteriors')
+        $views=@('jamb','awning','court','parapet','eaves','strip')
+    }
     $cases=@('day-humid')
     if($AllWeather){$cases+=@('sunrise-clear','day-overcast','sunset-humid','twilight-clear')}
     foreach($case in $cases){
@@ -22,7 +28,7 @@ try {
         New-Item -ItemType Directory $env:ARKA_REVIEW_DIR|Out-Null
         $sun,$weather=$case.Split('-')
         $log=Join-Path $env:ARKA_REVIEW_DIR 'run.txt'
-        & $Godot --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --disable-vsync -- --kampung $modeArg --still "--sun=$sun" "--weather=$weather" --quality=high *> $log
+        & $Godot --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --disable-vsync -- --kampung $modeArg --still "--sun=$sun" "--weather=$weather" --quality=high @extra *> $log
         if($LASTEXITCODE -or (Select-String 'ERROR:' $log)){throw "Render failed in $log"}
         if($RequireRTX -and !(Select-String 'Forward\+.*NVIDIA.*RTX 5060' $log)){throw "Wrong adapter in $log"}
         foreach($view in $views){

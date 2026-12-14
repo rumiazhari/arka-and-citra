@@ -6,6 +6,7 @@ public partial class PainterlyBenchmark
     private void Bike(Node3D n,Vector3 p,float yaw)
     {
         var bike=Group("Bebek",p,n);bike.RotateY(yaw);
+        if(n==world)streetBikes.Add(bike);
         var metal=new Joinery();var tyre=new Joinery();var fairing=new Sculpt();
         foreach(float z in new[]{-.61f,.61f}){
             Vector3 P(int k)=>new(0,.31f+.263f*Sin(k*Mathf.Tau/20),z+.263f*Cos(k*Mathf.Tau/20));

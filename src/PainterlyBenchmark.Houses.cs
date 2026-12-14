@@ -31,10 +31,13 @@ public partial class PainterlyBenchmark
             float half=shop?w*.37f:.63f;
             float a=door-half,b=door+half;
             float left=door>w*.5f?.42f:b+.28f, right=door>w*.5f?a-.28f:w-.42f;
+            openings.Add((l,level,a,b,left,right));
             void Panel(float x,float end,float y=0,float top=2.27f){
                 if(end-x>.01f)Wall(front,(x+end)/2,(top+y)/2,-.075f,end-x,top-y,.15f);
             }
-            Panel(0,w,2.27f,3);
+            var vents=new Joinery();
+            Roster(l,front==far?distant:close,vents,front,level);
+            Place(vents,l.Style%2==0?"#ded4b6":"#bb906d",front,kind:FinishKind.Concrete);
             if(shop){Panel(0,a);Panel(b,w);}
             else{
                 if(door>w*.5f){Panel(0,left);Panel(right,a);Panel(b,w);}
@@ -43,10 +46,12 @@ public partial class PainterlyBenchmark
             }
             Place(distant,l.Paint,far,kind:FinishKind.Limewash); Place(close,l.Paint,near,kind:FinishKind.Limewash);
             Facade(l,front,door,half,left,right,shop,level);
+            Leader(l,front,level);
             ServiceSide(l,back,facing?near:far,level);
             if(stair)Stairs(room);
             if(stair && level==0)StairCupboard(room);
             Furnish(l,room,level);
+            if(level==0)MountBoard(l,front);
         }
         l.Cap=Group("Cover",Vector3.Up*(l.Floors*Rise),l.Root);
         if(!l.Terrace){
@@ -64,7 +69,8 @@ public partial class PainterlyBenchmark
             Edge(w/2,-.07f,w,.14f);Edge(w/2,-d+.07f,w,.14f);
             Edge(.07f,-d/2,.14f,d);Edge(w-.07f,-d/2,.14f,d);
             Place(rim,l.Paint,l.Cap,kind:FinishKind.Limewash);
-            Tank(l.Cap,w-1,-d+1);
+            Dak(l);
+            Tank(l.Cap,w-1,-d+1,.093f);
             RoofUtilities(l);
             WashTrough(l,l.Cap,new(w-.15f,0,-2.63f),true);
             Laundry(l.Cap,new(1.8f,0,-1),new(w-.5f,0,-1.6f));
@@ -144,7 +150,11 @@ public partial class PainterlyBenchmark
         float w=l.W;
         var iron=new Joinery();var trim=new Joinery();var lintel=new Joinery();
         foreach(float x in new[]{door-half,door+half})
-            trim.Plank(x,1.14f,.018f,.085f,2.28f,.145f);
+        {
+            trim.Plank(x,1.12f,-.058f,.084f,2.24f,.19f);
+            trim.Plank(x,1.108f,.06f,.123f,2.216f,.054f);
+            iron.Plank(x, .125f,.095f,.129f,.25f,.02f);
+        }
         trim.Plank(door,2.27f,.025f,half*2+.1f,.11f,.15f);
         if(!shop){
             float leaf=door+(door>w*.5f?1:-1)*(half+.55f);
@@ -158,6 +168,11 @@ public partial class PainterlyBenchmark
                 trim.Plank(leaf+edge,1.12f,-.253f,.058f,2.18f,.04f);
             foreach(float y in new[]{.72f,1.54f,2.16f})
                 trim.Beam(new(leaf-.45f,y,-.26f),new(leaf+.45f,y,-.26f),.028f);
+            foreach(float edge in new[]{left,right}){
+                trim.Plank(edge,1.55f,-.05f,.086f,1.42f,.216f);
+                lintel.Plank(edge,1.55f,.082f,.104f,1.42f,.064f);
+            }
+            lintel.Plank(mid,2.288f,.078f,span+.18f,.082f,.21f);
             lintel.Plank(mid,.803f,.092f,span+.21f,.077f,.31f);
             trim.Beam(new(left-.08f,.805f,.25f),new(right+.08f,.805f,.25f),.024f);
             if((level+l.Style)%3==1){
@@ -194,38 +209,19 @@ public partial class PainterlyBenchmark
                 Place(glass,"#5b7174",node,.13f,kind:FinishKind.Pane);
             }
         }
-        // Roster band with deep shadow wells and cross-shaped ceramic fins.
-        for(float x=.32f;x<w-.25f;x+=.33f){
-            iron.Plank(x,2.63f,.014f,.24f,.195f,.04f);
-            lintel.Plank(x,2.63f,.05f,.28f,.033f,.085f);
-            if(l.Style%3!=0)lintel.Plank(x,2.63f,.05f,.036f,.23f,.085f);
-        }
         lintel.Plank(w/2,2.88f,.044f,w,.14f,.16f);
         foreach(float x in new[]{.116f,w-.116f}){
             lintel.Plank(x,1.42f,.044f,.19f,2.84f,.13f);
             trim.Plank(x,.33f,.086f,.21f,.66f,.14f);
         }
         if(level==0){
-            float over=shop?1.1f:l.Style%2==0?.62f:.35f;
-            var shade=new Joinery();
-            for(int i=0;i<20;i++){
-                float x=i*w/20;
-                shade.Shape.Quad(new(x,2.47f,.07f),new(x+w/20,2.47f,.07f),new(x+w/20,2.21f,over),new(x,2.21f,over),
-                    new Color(shop&&i%4<2?"#f6e3b2":"#7cab99"));
-            }
-            if(shop){
-                for(int i=0;i<20;i++){
-                    float x=i*w/20;
-                    shade.Plank(x+w/40,2.128f,over,w/20,.17f,.025f,i%4<2?"#ffe6ac":"#a65941");
-                }
-                iron.Plank(w/2,2.21f,over,w,.052f,.044f);
-            }
-            Place(shade,shop?"#c5784e":"#738c89",node);
-            foreach(float x in new[]{.22f,w-.22f})iron.Beam(new(x,1.99f,.06f),new(x,2.22f,over),.028f);
+            Canopy(l,node,iron);
         }else{
             float depth=l.Style%2==0?.88f:.58f;
             float start=Max(.04f,door-1.65f),end=Min(w-.04f,door+2.45f);
             float span=end-start,mid=(end+start)/2;
+            Balcony(start,end,depth,iron,lintel);
+            RecordProjection(l,"balcony",start,end,0,depth+.03f);
             lintel.Plank(mid,-.08f,depth/2,span,.16f,depth);
             Solid(node,new(mid,-.08f,depth/2),new(span,.16f,depth));
             for(float x=start;x<end;x+=.14f)iron.Plank(x,.46f,depth,.025f,.92f,.025f);

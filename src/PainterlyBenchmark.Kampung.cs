@@ -77,6 +77,10 @@ public partial class PainterlyBenchmark
             }
         }
         Retain(lot.Cap);
+        // Sub-roofs are authored in rotated bay space. Keep them casting on cutaway.
+        foreach(var child in lot.Cap.GetChildren())
+            if(child is Node3D bay && child is not MeshInstance3D && child is not StaticBody3D)
+                Retain(bay);
         foreach(var level in lot.Levels){
             Retain(level.slab);Retain(level.walls);Retain(level.near);
         }

@@ -3,7 +3,7 @@ using static System.MathF;
 namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
-    private void Roof(Lot l,bool turned=false)
+    private void Roof(Lot l,bool turned=false,float lift=0)
     {
         float w=l.W,d=l.D;
         var cover=new Joinery();
@@ -36,10 +36,10 @@ public partial class PainterlyBenchmark
         bool metal=l.Roof=="seng";
         float height=metal?Min(.94f,d*.115f):Min(2.32f,d*(.232f+.018f*(l.Style%4)));
         float hip=l.Roof=="limas"?Min(w*.42f,d*.36f):0;
-        var a0=new Vector3(.01f,.05f,turned?0:.49f);
-        var a1=new Vector3(w-.01f,.05f,turned?0:.49f);
-        var b0=new Vector3(.01f,.05f,turned?-d:-d-.18f);
-        var b1=new Vector3(w-.01f,.05f,turned?-d:-d-.18f);
+        var a0=new Vector3(.01f,.05f,turned?-.158f:.49f);
+        var a1=new Vector3(w-.01f,.05f,turned?-.158f:.49f);
+        var b0=new Vector3(.01f,.05f,turned?-d+.158f:-d-.18f);
+        var b1=new Vector3(w-.01f,.05f,turned?-d+.158f:-d-.18f);
         var r0=new Vector3(.01f+hip,height,-d*(l.Style%2==0?.56f:.39f));
         var r1=new Vector3(w-.01f-hip,height,r0.Z);
         // Taper successive overlapping courses into the hip. Raised pans
@@ -91,6 +91,7 @@ public partial class PainterlyBenchmark
             gables.Tri(a0,b0,r0,Colors.White);gables.Tri(b1,a1,r1,Colors.White);
             Authored(gables,Vector3.Zero,l.Paint,l.Cap,kind:FinishKind.Limewash);
         }
+        EaveStructure(l,turned,lift,a0,a1,b0,b1,r0,r1);
         ridge.Beam(r0,r1,.13f);
         ridge.Beam(a0,r0,.084f);ridge.Beam(b0,r0,.084f);
         ridge.Beam(a1,r1,.084f);ridge.Beam(b1,r1,.084f);
@@ -122,10 +123,10 @@ public partial class PainterlyBenchmark
         }
         Place(posts,"#514938",n);Authored(cloth,Vector3.Zero,"#d4d4c9",n,kind:FinishKind.Fabric);
     }
-    private void Tank(Node3D n,float x,float z)
+    private void Tank(Node3D n,float x,float z,float lift=0)
     {
         var tank=new Joinery();
-        Vector3 P(float h)=>new(x,h,z);
+        Vector3 P(float h)=>new(x,h+lift,z);
         tank.Shape.Tube(new[]{P(0),P(.14f),P(1.4f),P(1.58f),P(1.68f)},new[]{.54f,.67f,.67f,.53f,.25f},Colors.White,24,0);
         for(int j=0;j<5;j++)tank.Beam(P(.23f+j*.24f),P(.29f+j*.24f),.69f,"#e4b785",24);
         Place(tank,"#d77c39",n);

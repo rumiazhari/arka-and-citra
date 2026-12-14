@@ -141,6 +141,7 @@ public partial class PainterlyBenchmark
             Expect(overlaps==0,"separate building footprints");
             CheckJoinery();
             CheckCarriageway();
+            CheckEnvelope();
             float intrusion=0;
             var plots=lots.Select(l=>l.Plot).Concat(exteriorBlocks).ToArray();
             foreach(var road in roadSurvey)foreach(var plot in plots)
@@ -233,6 +234,12 @@ public partial class PainterlyBenchmark
         }
         if(ticks is >=7 and <=9)CheckDoorMotion(ticks-7);
         if(ticks==11)Expect(!home.Cap.Visible&&!home.Levels[0].near.Visible&&home.Levels[0].walls.Visible,"inside cutaway");
+        if(ticks==12){SetFirstPerson(true);lookYaw=0;}
+        if(ticks==151){
+            Expect(firstPerson && home.Cap.Visible && home.Levels.All(s=>s.walls.Visible&&s.near.Visible)
+                && camera.Position.Y>walker.Position.Y+1.2f,"first-person stair climb retains envelope");
+            SetFirstPerson(false);
+        }
         if(ticks==151)Expect(walkPhase>0 && walker.IsOnFloor(),"rig traversal and landing contact");
         if(ticks==151)Expect(Abs(walker.Position.Y-3)<.08f,$"ascend {walker.Position}");
         if(ticks==320){

@@ -7,6 +7,7 @@ public partial class PainterlyBenchmark
     private readonly System.Collections.Generic.List<Vector2[]> roadSurvey=new();
     private readonly System.Collections.Generic.List<Vector2> poleBases=new();
     private readonly System.Collections.Generic.List<(Node3D body,Vector2 radius)> parked=new();
+    private readonly System.Collections.Generic.List<Node3D> streetBikes=new();
     private Vector3[] carriageway=null!;
     private void Neighbourhood()
     {
@@ -32,19 +33,37 @@ public partial class PainterlyBenchmark
             if(l.Id=="PosRonda")continue;
             var gutter=Group("Drain",Vector3.Zero,l.Root);
             var g=new Joinery();
-            foreach(float z in new[]{.18f,.51f})g.Plank(l.W/2,.038f,z,l.W,.09f,.083f);
+
             float door=l.Entry(0);
-            g.Plank(door,.065f,.36f,1.42f,.058f,.68f);
+            float half=l.Shop?1.05f:.71f;
+            float a=door-half,b=door+half;
+            // Recess the beam seats at the crossing. Split covers lift out for desilting.
+            foreach(float z in new[]{.18f,.51f}){
+                g.Plank(a/2,.038f,z,a,.09f,.083f);
+                g.Plank((b+l.W)/2,.038f,z,l.W-b,.09f,.083f);
+                g.Plank(door,-.063f,z,half*2,.061f,.12f);
+            }
+            int covers=l.Shop?6:4;
+            float step=half*2/covers;
+            for(int i=0;i<covers;i++){
+                float x=a+step*(i+.5f);
+                g.Plank(x,-.004f,.35f,step-.006f,.057f,.702f,i==1&&l.Style%3==0?"#c3b1a1":"#eceae2");
+                foreach(float z in new[]{.133f,.56f})
+                    g.Plank(x,.025f,z,.079f,.003f,.02f,"#554f47");
+            }
+            bridges.Add((l,a,b));
             var grate=new Joinery();
             float drain=door<l.W/2?l.W-.92f:.87f;
+            if(l.Shop)drain=l.W-.55f;
             for(int bar=-5;bar<=5;bar++)
                 grate.Beam(new(drain+bar*.074f,.083f,.18f),new(drain+bar*.074f,.083f,.51f),.016f);
             Place(grate,"#485651",gutter,kind:FinishKind.Iron);
             Place(g,"#837e70",gutter,kind:FinishKind.Concrete);
             water.Shape.Quad(l.Point(0,.012f,.2f),l.Point(l.W,.012f,.2f),l.Point(l.W,.012f,.5f),l.Point(0,.012f,.5f),new Color("#73918a"));
             if(l.Style%3!=2){
-                Pot(l.Root,new(l.W-.47f,0,.76f),.6f);
-                Pot(l.Root,new(l.W-1,0,.71f),.38f);
+                bool swap=l.W-1.2f<b || l.Id is "Kulsum" or "Apotek" or "Kios";
+                Pot(l.Root,new(swap?.49f:l.W-.47f,0,.83f),.6f);
+                Pot(l.Root,new(swap?.98f:l.W-1,0,.74f),.38f);
             }
         }
         Place(water,"#304846",world);
@@ -60,11 +79,11 @@ public partial class PainterlyBenchmark
         Cylinder(new(-1.1f,.19f,.48f),.21f,.37f,"#4c898e",pump,.26f);
         Solid(pump,new(-1,.46f,.18f),new(.57f,.95f,.77f));
         Bike(world,new(-2,0,-.22f),1.57f);
-        Bike(world,new(15,0,11.2f),1.41f);
-        Bike(world,new(11.5f,0,-2),.95f);
+        Bike(world,new(14.4f,0,11.66f),1.57f);
+        Bike(world,new(12.51f,0,-1.24f),1.46f);
         Minibus();
-        Park("Hatchback",19.4f,15.57f,1,"#a04d39");
-        Park("Angkutan",-13.5f,14.25f,171,"#709397");
+        Park("Hatchback",17.2f,15.29f,1,"#a04d39");
+        Park("Angkutan",-18.38f,13.41f,169,"#709397");
         Park("NeighbourCar",35,14.09f,9,"#cdbf91");
         Cables();
         foreach(var p in new Vector3[]{new(-43,0,-11),new(-33.25f,0,-6.5f),new(-28,0,23),new(-28,0,28.25f),
@@ -78,6 +97,7 @@ public partial class PainterlyBenchmark
     }
 
     private int cableConflicts;
+    private readonly System.Collections.Generic.List<(Vector3 a,Vector3 b)> wireSegments=new();
     private void Cables(){
         var wires=new Joinery();var poles=new Joinery();
         Vector3[] line={new(-27,0,-2.08f),new(-14,0,.32f),new(-7.3f,0,.55f),new(5.43f,0,.04f),new(14.6f,0,-.41f),new(26,0,-.13f),
@@ -89,7 +109,11 @@ public partial class PainterlyBenchmark
                 if(envelope.IntersectsSegment(lot.Root.ToLocal(a),lot.Root.ToLocal(b)))cableConflicts++;
             }
             wires.Shape.Flex=p=>.048f*Sin(Mathf.Pi*Mathf.Clamp((p-a).Dot(b-a)/(b-a).LengthSquared(),0,1));
-            for(int j=0;j<15;j++)wires.Beam(P(j/15f),P((j+1)/15f),radius,"#ffffff",4);
+            for(int j=0;j<15;j++){
+                var start=P(j/15f);var end=P((j+1)/15f);
+                wireSegments.Add((start,end));
+                wires.Beam(start,end,radius,"#ffffff",4);
+            }
             wires.Shape.Flex=null;
         }
         for(int i=0;i<line.Length;i++){
@@ -99,6 +123,11 @@ public partial class PainterlyBenchmark
             poleBases.Add(new(p.X,p.Z));
             if(p!=line[i])foreach(float h in new[]{6f,5.23f})
                 poles.Beam(p+Vector3.Up*h,line[i]+Vector3.Up*h,.055f);
+            // Offset crossarms are triangulated back to the shaft above pedestrians.
+            if(p!=line[i])poles.Beam(p+Vector3.Up*4.64f,line[i]+Vector3.Up*5.23f,.036f);
+            poles.Plank(p.X,.18f,p.Z,.256f,.36f,.256f,"#aa9986");
+            foreach(float y in new[]{2.13f,2.58f,5.21f,5.96f})
+                poles.Beam(p+Vector3.Up*y,p+Vector3.Up*(y+.058f),.111f,"#585651",10);
             poles.Beam(p,p+Vector3.Up*6.4f,.092f);
             Solid(world,p+Vector3.Up*3,new(.2f,6,.2f));
             poles.Plank(p.X,6,line[i].Z,.11f,.088f,1.22f);
@@ -106,7 +135,11 @@ public partial class PainterlyBenchmark
             poles.Plank(p.X,5.23f,line[i].Z,.09f,.088f,.86f);
             for(int j=0;j<4;j++){
                 var offset=new Vector3(0,j==3?5.43f:6.2f,j==3?.33f:(j-1)*.48f);
-                Vector3 Arm(int index)=>index==1?new Vector3(0,offset.Y,offset.Z*.36f):offset;
+                Vector3 Arm(int index)=>index switch {
+                    1 or 2=>new(0,offset.Y,offset.Z*.42f+.17f),
+                    3=>new(0,offset.Y,offset.Z*.67f),
+                    _=>offset
+                };
                 var pin=line[i]+Arm(i);
                 wires.Beam(pin-Vector3.Up*.19f,pin,.042f);
                 poles.Beam(pin-Vector3.Up*.08f,pin,.066f);
@@ -117,7 +150,7 @@ public partial class PainterlyBenchmark
                 if(i>0)Span(line[i-1]+Arm(i-1),pin,.43f+j*.12f,.014f);
             }
         }
-        Span(line[3]+new Vector3(0,5.43f,.33f),line[8]+new Vector3(0,5.43f,.33f),.87f,.023f);
+        Span(line[3]+new Vector3(0,5.43f,.33f*.67f),line[8]+new Vector3(0,5.43f,.33f),.87f,.023f);
         Place(wires,"#242c2d",world);Place(poles,"#70685c",world,kind:FinishKind.Concrete);
     }
 
@@ -148,7 +181,17 @@ public partial class PainterlyBenchmark
         Solid(pot,Vector3.Up*.25f*scale,Vector3.One*.51f*scale);
     }
 
+    private readonly System.Collections.Generic.List<Vector2> trunks=new();
     private void ShadeTree(Vector3 p){
+        // Keep planted pits out of the crossing, including on rotated frontages.
+        foreach(var lot in lots){
+            var q=lot.Root.ToLocal(p);
+            if(q.Z<0 || q.Z>1.24f || Abs(q.X-lot.Entry(0))>.84f)continue;
+            float side=lot.Entry(0)>lot.W*.5f?.19f:.81f;
+            p=lot.Point(side*lot.W,0,1.04f);
+            break;
+        }
+        trunks.Add(new(p.X,p.Z));
         var tree=Group("FruitTree",p);
         var bark=new Sculpt();var foliage=new Sculpt();
         float h=R(3.4f,5.9f);

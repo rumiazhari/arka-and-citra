@@ -8,12 +8,24 @@ public partial class PainterlyBenchmark
     {
         var roof=lot.Cap;
         float x=lot.W-1, z=1-lot.D;
+        // Full bearing under the tank with two straps anchored to the plinth.
+        var seat=new Joinery();
+        seat.Plank(x,.047f,z,1.43f,.092f,1.43f);
+        foreach(float side in new[]{-1f,1f}){
+            float u=x+side*.692f;
+            seat.Plank(u,.75f,z,.033f,1.34f,.091f,"#505757");
+            seat.Plank(u,.109f,z,.11f,.037f,.19f,"#545c57");
+            seat.Beam(new(u,1.41f,z),new(x+side*.5f,1.69f,z),.021f);
+        }
+        Place(seat,"#a89e86",roof,kind:FinishKind.Concrete);
         bool solar=lot.Id is "Kulsum" or "Apotek";
         if(solar){
             var frame=Group("PanelSurya",lot.W<6?new(x,0,z+1.85f):new(x-1.68f,0,z),roof);
             if(lot.W<6)frame.RotateY(Mathf.Pi/2);
             var rails=new Joinery();
             foreach(float dx in new[]{-.59f,.59f}){
+                foreach(float dz in new[]{-.38f,.38f})
+                    rails.Plank(dx,.038f,dz,.134f,.063f,.14f);
                 rails.Beam(new(dx,.014f,-.38f),new(dx,.72f,-.38f),.022f);
                 rails.Beam(new(dx,.014f,.38f),new(dx,.54f,.38f),.022f);
                 rails.Beam(new(dx,.01f,.38f),new(dx,.69f,-.38f),.018f);
