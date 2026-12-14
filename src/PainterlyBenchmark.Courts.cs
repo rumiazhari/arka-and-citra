@@ -10,8 +10,10 @@ public partial class PainterlyBenchmark
         // in lightweight timber. The cutaway follows the supporting storey.
         foreach(var l in lots){
             if(l.Id is "Kost" or "Anggrek" or "Kenanga"){
-                var n=Group("DryingPorch",new(l.W,0,-l.D+.48f),l.Levels[1].walls);
-                float span=l.Id=="Kost"?3.75f:2.81f;
+                float offset=l.Id=="Kost"?3.39f:.48f;
+                var n=Group("DryingPorch",new(l.W,0,-l.D+offset),l.Levels[1].walls);
+                float span=2.81f;
+                RecordProjection(l,"porch",l.W,l.W+.95f,-l.D+offset,-l.D+offset+span);
                 var walls=new Joinery();var glass=new Joinery();var shade=new Joinery();
                 walls.Plank(.38f,-.079f,span/2,.76f,.158f,span);
                 walls.Plank(.73f,.46f,span/2,.075f,.92f,span);
@@ -31,7 +33,8 @@ public partial class PainterlyBenchmark
             }
             if(l.Id is "Kulsum" or "Kenanga" or "Kebun"){
                 var n=Group("RainShelter",new(1.88f,0,-l.D+.49f),l.Cap);
-                float width=l.W-3.86f;
+                // The photovoltaic array must remain outside the tarp and its posts.
+                float width=l.Id=="Kulsum"?1.05f:l.W-3.86f;
                 var pipes=new Joinery();
                 foreach(float x in new[]{0,width})foreach(float z in new[]{0,2.07f}){
                     pipes.Beam(new(x,0,z),new(x,2.4f-.15f*z,z),.031f);

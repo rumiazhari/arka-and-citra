@@ -17,18 +17,21 @@ public partial class PainterlyBenchmark
             sill.Plank(x,1.037f,-d-.089f,span+.13f,.091f,.21f);
             sill.Plank(x,2.31f,-d-.131f,span+.2f,.087f,.31f);
         }
-        if(l.Id!="PosRonda"){
+        bool gap=l.Id is "PosRonda" or "Anggrek";
+        if(level==0)RecordProjection(l,"rear",0,w,-d,gap?-d-.08f:-d-.29f);
+        if(!gap){
             if(l.Style%3!=1||level>0)Shutter(w*.32f,1.37f);
             if(l.Style%2==0)Shutter(w*.73f,1.2f);
             for(int j=0;j<6;j++)vent.Plank(w-.57f-j*.225f,2.63f,-d-.013f,.156f,.113f,.048f);
         }
         sill.Plank(w/2,2.907f,-d-.024f,w,.187f,.1f);
         wood.Plank(w/2,.24f,-d-.02f,w,.48f,.06f);
-        vent.Beam(new(.22f,0,-d-.09f),new(.22f,3,-d-.09f),.047f);
+        if(!gap)vent.Beam(new(.22f,0,-d-.09f),new(.22f,3,-d-.09f),.047f);
         Place(sill,"#cdc3a7",back,kind:FinishKind.Concrete);
         Place(vent,"#354746",back);
         Place(wood,l.Style%2==1?"#446c69":"#77513c",back,kind:FinishKind.Wood);
-        if(l.Id is not ("Warung" or "Anggrek" or "Biru" or "TukangKayu" or "Teras" or "KosTimur" or "Kios" or "Jambu" or "Kenanga" or "Pagar" or "Mushola"))return;
+        if(l.Id is not ("Warung" or "Anggrek" or "Biru" or "TukangKayu" or "KosTimur" or "Kios" or "Kenanga" or "Pagar"))return;
+        if(level==0)RecordProjection(l,"side",w,w+.37f,-d,-.15f);
         var end=new Joinery();
         var shutters=new Joinery();
         end.Plank(w+.022f,.31f,-d/2,.06f,.62f,d);
@@ -48,6 +51,7 @@ public partial class PainterlyBenchmark
     // the road or wash court. Each has its own roof pitch and return wall.
     private void LeanTo(Lot l,Node3D parent,float start,float width,float depth)
     {
+        RecordProjection(l,"wash court",start,start+width,-l.D,-l.D-depth);
         var n=Group("WashCourt",new(start,0,-l.D),parent);
         var sheet=new Joinery();var wall=new Joinery();var posts=new Joinery();
         for(int i=0;i<30;i++){
@@ -77,7 +81,7 @@ public partial class PainterlyBenchmark
             switch(l.Id){
                 case "Teras": LeanTo(l,back,.12f,3.62f,1.85f);break;
                 case "Melati": LeanTo(l,back,3.1f,2.57f,.98f);break;
-                case "Kost": LeanTo(l,back,2.64f,2.41f,1.24f);break;
+                case "Kost": LeanTo(l,back,2.64f,2.41f,1.14f);break;
                 case "Bengkel": LeanTo(l,back,.36f,4.75f,1.23f);break;
                 case "Warung": LeanTo(l,back,2.49f,2.36f,.94f);break;
                 case "Serambi": LeanTo(l,back,.1f,3.46f,.92f);break;

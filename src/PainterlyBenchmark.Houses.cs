@@ -195,6 +195,7 @@ public partial class PainterlyBenchmark
         }
         if(level==0){
             float over=shop?1.1f:l.Style%2==0?.62f:.35f;
+            RecordProjection(l,"canopy",0,w,0,over);
             var shade=new Joinery();
             for(int i=0;i<20;i++){
                 float x=i*w/20;
@@ -214,6 +215,7 @@ public partial class PainterlyBenchmark
             float depth=l.Style%2==0?.88f:.58f;
             float start=Max(.04f,door-1.65f),end=Min(w-.04f,door+2.45f);
             float span=end-start,mid=(end+start)/2;
+            RecordProjection(l,"balcony",start,end,0,depth+.03f);
             lintel.Plank(mid,-.08f,depth/2,span,.16f,depth);
             Solid(node,new(mid,-.08f,depth/2),new(span,.16f,depth));
             for(float x=start;x<end;x+=.14f)iron.Plank(x,.46f,depth,.025f,.92f,.025f);

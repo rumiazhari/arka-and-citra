@@ -140,6 +140,7 @@ public partial class PainterlyBenchmark
             Expect(overlaps==0,"separate building footprints");
             CheckJoinery();
             CheckCarriageway();
+            CheckEnvelope();
             float intrusion=0;
             var plots=lots.Select(l=>l.Plot).Concat(exteriorBlocks).ToArray();
             foreach(var road in roadSurvey)foreach(var plot in plots)

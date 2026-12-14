@@ -61,10 +61,10 @@ public partial class PainterlyBenchmark
         Solid(pump,new(-1,.46f,.18f),new(.57f,.95f,.77f));
         Bike(world,new(-2,0,-.22f),1.57f);
         Bike(world,new(15,0,11.2f),1.41f);
-        Bike(world,new(11.5f,0,-2),.95f);
+        Bike(world,new(12.94f,0,-1.74f),1.46f);
         Minibus();
-        Park("Hatchback",19.4f,15.57f,1,"#a04d39");
-        Park("Angkutan",-13.5f,14.25f,171,"#709397");
+        Park("Hatchback",17.2f,15.29f,1,"#a04d39");
+        Park("Angkutan",-18.38f,13.41f,169,"#709397");
         Park("NeighbourCar",35,14.09f,9,"#cdbf91");
         Cables();
         foreach(var p in new Vector3[]{new(-43,0,-11),new(-33.25f,0,-6.5f),new(-28,0,23),new(-28,0,28.25f),
@@ -73,7 +73,7 @@ public partial class PainterlyBenchmark
             new(14,0,26),new(-14,0,24),new(-10,0,25),new(23.25f,0,-22),new(19.75f,0,-22.75f),
             new(41,0,23),new(45.5f,0,-12.75f),new(-56,0,-12.25f),new(-53,0,16.25f)})ShadeTree(p);
         foreach(var p in new Vector3[]{new(-12.52f,0,.12f),new(13.94f,0,-1.4f),new(-12.88f,0,7.95f),
-            new(5.62f,0,-12.8f),new(-21,0,-1.6f),new(-4.65f,0,17.09f),new(25.4f,0,1.2f),
+            new(5.62f,0,-12.8f),new(-22.75f,0,-2.06f),new(-4.65f,0,17.09f),new(25.4f,0,1.2f),
             new(24.8f,0,-10.5f),new(-24,0,-14),new(16.19f,0,17.51f)})ShadeTree(p);
     }
 
