@@ -32,3 +32,7 @@ Press **V** in the kampung to switch between isometric and first-person cameras.
 
 ## P06–P10 integration
 [Enter the kampung and review the world changes](docs/P06-P10.md). Launch with `-- --kampung --first-person --sun=day --weather=humid`. Press V to switch views, E for a nearby sliding door, R for a sliding window and F to nudge a loose container.
+
+## Kampung interiors
+
+See the [household plans, traversal checks and review frames](docs/INTERIORS.md). In the kampung use **V** to switch cameras and **E** to slide a nearby privacy door. Run `scripts/review-world.ps1 -Godot <console-executable> -Interiors` in PowerShell for the paired interior views.
