@@ -1,0 +1,33 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+RIVER ridge-west eye=False ms=4.33 draws=1052 rss_mib=701.4
+WORLD_CAPTURE world-ridge-west-iso.jpg
+RIVER ridge-west eye=True ms=8.13 draws=10300 rss_mib=712.9
+WORLD_CAPTURE world-ridge-west-eye.jpg
+RIVER ridge-east eye=False ms=3.78 draws=1210 rss_mib=714.1
+WORLD_CAPTURE world-ridge-east-iso.jpg
+RIVER ridge-east eye=True ms=7.87 draws=9484 rss_mib=716.6
+WORLD_CAPTURE world-ridge-east-eye.jpg
+RIVER mid-west eye=False ms=4.08 draws=900 rss_mib=718.8
+WORLD_CAPTURE world-mid-west-iso.jpg
+RIVER mid-west eye=True ms=8.48 draws=10272 rss_mib=721.6
+WORLD_CAPTURE world-mid-west-eye.jpg
+RIVER mid-east eye=False ms=3.85 draws=770 rss_mib=712.0
+WORLD_CAPTURE world-mid-east-iso.jpg
+RIVER mid-east eye=True ms=8.36 draws=10057 rss_mib=712.8
+WORLD_CAPTURE world-mid-east-eye.jpg
+RIVER bank-east eye=False ms=3.53 draws=427 rss_mib=712.9
+WORLD_CAPTURE world-bank-east-iso.jpg
+RIVER bank-east eye=True ms=8.80 draws=9142 rss_mib=713.0
+WORLD_CAPTURE world-bank-east-eye.jpg
+RIVER bank-west eye=False ms=3.80 draws=702 rss_mib=713.3
+WORLD_CAPTURE world-bank-west-iso.jpg
+RIVER bank-west eye=True ms=10.26 draws=9632 rss_mib=716.2
+WORLD_CAPTURE world-bank-west-eye.jpg
+RIVER dense-river eye=False ms=5.52 draws=2617 rss_mib=718.2
+WORLD_CAPTURE world-dense-river-iso.jpg
+RIVER dense-river eye=True ms=9.74 draws=9752 rss_mib=720.4
+WORLD_CAPTURE world-dense-river-eye.jpg
+RIVER dense-stair eye=False ms=4.50 draws=917 rss_mib=721.6
+WORLD_CAPTURE world-dense-stair-iso.jpg
+RIVER dense-stair eye=True ms=3.90 draws=547 rss_mib=726.0
+WORLD_CAPTURE world-dense-stair-eye.jpg

@@ -151,7 +151,17 @@ public partial class PainterlyBenchmark
             float x=(z<76?63:90)*side;
             float baseY=z<41?0:z<60?Mid:Low-2;
             blocks.Plank(x,baseY+h/2,z,7.4f,h,4.42f,k%2==0?"#9c9283":"#8a9792");
-            blocks.Plank(x,baseY+h,z,7.94f,.3f,4.67f,"#704837");
+            blocks.Plank(x,baseY+h,z,7.94f,.3f,4.67f,k%4==0?"#667c79":"#704837");
+            for(float y=baseY+1.45f;y<baseY+h-.6f;y+=2.75f){
+                float edge=x-side*3.74f;
+                for(int j=0;j<2;j++){
+                    float zz=z+(j-.5f)*1.95f;
+                    blocks.Plank(edge,y,zz,.055f,.96f,1.05f,"#4b5857");
+                    blocks.Plank(edge-side*.04f,y-.52f,zz,.12f,.10f,1.20f,"#b6a68e");
+                    blocks.Plank(edge-side*.04f,y,zz,.08f,.92f,.037f,"#969286");
+                }
+                blocks.Plank(edge,y+1.23f,z,.08f,.12f,4.32f,"#958a78");
+            }
         }
         Place(blocks,"#9a9a93",districtRoot);
     }

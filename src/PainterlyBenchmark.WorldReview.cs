@@ -130,6 +130,17 @@ public partial class PainterlyBenchmark
                 ("service",new(-31,Low+.02f,76),3.14f,-.1f),
                 ("skyline",new(-12,Low+.02f,97),-.51f,.015f)
             ];
+            if(options.Contains("--dense-review"))
+                stopsAt=[
+                    ("ridge-west",new(-47,.02f,39.5f),0,-.12f),
+                    ("ridge-east",new(46,.02f,39.5f),0,-.12f),
+                    ("mid-west",new(-50,Mid+.02f,58.9f),0,-.12f),
+                    ("mid-east",new(47,Mid+.02f,58.8f),0,-.12f),
+                    ("bank-east",new(46,Low+.02f,75.6f),0,-.12f),
+                    ("bank-west",new(-50,Low+.02f,75.6f),0,-.12f),
+                    ("dense-river",new(13,Low+.02f,85),0,-.10f),
+                    ("dense-stair",new(31,Mid+.02f,59.45f),3.14f,-.22f)
+                ];
             if(options.Contains("--river-interiors"))
                 stopsAt=RiverCatalogue.Modules.Where(p=>p.Open).Select(p=>{
                     var l=riverLots.Single(l=>l.Id==p.Id);
@@ -140,7 +151,7 @@ public partial class PainterlyBenchmark
             if(stopsAt.Length==0){EndWorldRun(1);return;}
         }
         var pose=stopsAt[worldShot/2];
-        if(river)viewSize=pose.name switch{"bend"=>40,"skyline"=>32,"crossing" or "service"=>21,"ridge"=>27,_=>13};
+        if(river)viewSize=pose.name switch{"dense-river"=>52,"ridge-west" or "ridge-east" or "mid-west" or "mid-east" or "bank-west" or "bank-east"=>23,"bend"=>40,"skyline"=>32,"crossing" or "service"=>21,"ridge"=>27,_=>13};
         if(jakarta)viewSize=pose.name switch{"roofs"=>30,"home" or "warung"=>8,_=>13};
         if(++frames==1){
             if(art){

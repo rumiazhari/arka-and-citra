@@ -48,6 +48,7 @@ public partial class PainterlyBenchmark
             var grade=new Transform3D(new Basis(Vector3.Up,Mathf.DegToRad(plot.Yaw)),new Vector3(o.X,plot.Ground,o.Y));
             InstallRiverPlot(model,production,grade);
         }
+        DenseDistrict();
         RiverReach();
         RiverDrainage();
         RiverGardens();

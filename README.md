@@ -60,3 +60,7 @@ Follow the three south-side passages from Jalan to the terraces and river. See t
 ## Act I riverside production district
 
 See [integration, navigation and RTX validation](docs/ACT1-RIVERBANK-INTEGRATED.md).
+
+## Act I dense art experiment
+
+See [infill catalogue and RTX QA](docs/ACT1-DENSE-ART.md).
