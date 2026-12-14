@@ -9,34 +9,59 @@ public partial class PainterlyBenchmark
         Vector3 Open,bool Wet,float Width,float Depth,Lot Owner);
     private readonly List<RoomBay> bays=new();
 
-    // Local +Z faces the reception area. Keep the west stair and its landing clear.
-    private void Enclose(Lot lot,Node3D floor,bool wet,float x,float width,float depth)
+    // The panel slides against the public face. Leave the full opening
+    // between the jambs and keep the runner within the return wall.
+    private void Enclose(FloorPlan plan,Node3D floor,bool wet,BayPlan bounds)
     {
-        var bay=Group(wet?"KamarMandi":"KamarTidur",new(x,0,-lot.D+.16f),floor);
+        var lot=plan.Lot;
+        float width=bounds.Width,depth=bounds.Depth;
+        var bay=Group(wet?"KamarMandi":"KamarTidur",new(bounds.Left,0,plan.Rear),floor);
         var screen=Group("Privacy",Vector3.Zero,bay);
-        if(!wet && lot.Style%2==0) Hanging(screen,new(.135f,2.12f,depth-.09f),false);
-        float gap=wet?.84f:1.02f;
+        float thickness=wet?.10f:.08f;
+        float gap=wet?.86f:Mathf.Min(.98f,(width-.22f)/2);
+        const float jamb=.16f,head=2.12f,height=2.81f;
+        float edge=jamb+gap;
         var plaster=new Joinery();
         void Panel(float cx,float cy,float cz,float w,float h,float d){
             plaster.Plank(cx,cy,cz,w,h,d);
             Solid(screen,new(cx,cy,cz),new(w,h,d));
         }
-        Panel(.045f,1.36f,depth/2,.09f,2.72f,depth);
-        if(wet)Panel(width-.045f,1.36f,depth/2,.09f,2.72f,depth);
-        float edge=.1f+gap;
-        Panel((edge+width)/2,1.36f,depth,width-edge,2.72f,.09f);
-        Panel(edge/2,2.19f,depth,edge,.14f,.09f);
-        for(int i=0;i<6;i++)plaster.Plank(.06f+i*(edge-.12f)/5,2.49f,depth,.043f,.46f,.09f);
-        Place(plaster,wet?"#759f97":lot.Paint,screen,.46f,wet?FinishKind.Ceramic:FinishKind.Limewash);
-        var shut=new Vector3(.1f+gap/2,0,depth+.093f);
-        var open=shut+Vector3.Right*(gap+.025f);
+        Panel(thickness/2,height/2,depth/2,thickness,height,depth);
+        if(wet)Panel(width-thickness/2,height/2,depth/2,thickness,height,depth);
+        Panel((edge+width)/2,height/2,depth,width-edge,height,thickness);
+        Panel(jamb/2,head/2,depth,jamb,head,thickness);
+        Panel(edge/2,head+.07f,depth,edge,.14f,thickness);
+        Panel(edge/2,height-.088f,depth,edge,.176f,thickness);
+        Place(plaster,lot.Paint,screen,.46f,FinishKind.Limewash);
+
+        var frame=new Joinery();
+        foreach(float x in new[]{jamb-.032f,edge+.032f})
+            frame.Plank(x,head/2,depth,.064f,head,thickness+.044f);
+        frame.Plank(jamb+gap/2,head+.032f,depth,gap+.19f,.064f,thickness+.05f);
+        frame.Plank(jamb+gap,2.157f,depth+.104f,2*gap+.10f,.067f,.071f);
+        // Above-door jalusi, angled to maintain privacy from the landing.
+        for(int i=0;i<5;i++){
+            float y=2.26f+i*.074f;
+            var a=new Vector3(jamb,y,depth-.052f);
+            var u=Vector3.Right*gap;var v=new Vector3(0,.072f,.104f);
+            frame.Shape.Quad(a,a+u,a+u+v,a+v,new Color("#cab388"));
+            frame.Shape.Quad(a+v,a+u+v,a+u,a,new Color("#987652"));
+        }
+        foreach(float x in new[]{jamb/2,edge-.018f})
+            frame.Plank(x,2.445f,depth,x<jamb?jamb:.036f,.38f,.11f);
+        Place(frame,"#8e6847",screen,kind:FinishKind.Wood);
+        if(!wet && lot.Style%2==0)Hanging(screen,new(edge+.08f,2.12f,depth-.09f),false);
+
+        var shut=new Vector3(jamb+gap/2,0,depth+.099f);
+        var open=shut+Vector3.Right*(gap+.035f);
         var leaf=Group("PintuGeser",open,screen);
         var slats=new Joinery();
-        for(int i=0;i<8;i++)slats.Plank(((i+.5f)/8-.5f)*gap,1.055f,0,gap/8-.002f,2.08f,.043f);
+        for(int i=0;i<8;i++)slats.Plank(((i+.5f)/8-.5f)*gap,1.07f,0,gap/8-.002f,2.09f,.043f);
         foreach(float y in new[]{.15f,1.15f,1.96f})slats.Plank(0,y,.031f,gap,.075f,.023f);
-        slats.Beam(new(-gap*.39f,.83f,.061f),new(-gap*.39f,1.08f,.061f),.023f);
+        foreach(float z in new[]{-.036f,.061f})
+            slats.Beam(new(-gap*.39f,.83f,z),new(-gap*.39f,1.08f,z),.016f);
         Place(slats,wet?"#486b60":"#91623e",leaf,kind:FinishKind.Wood);
-        Solid(leaf,new(0,1.055f,0),new(gap,2.08f,.05f));
+        Solid(leaf,new(0,1.07f,0),new(gap,2.09f,.05f));
         bays.Add(new(bay,screen,leaf,shut,open,wet,width,depth,lot));
         DressBay(bays[^1]);
     }
@@ -62,7 +87,10 @@ public partial class PainterlyBenchmark
             b.Screen.ToGlobal(b.Shut).DistanceSquaredTo(walker.Position)).FirstOrDefault();
         if(door==null)return;
         var p=door.Screen.ToLocal(walker.Position)-door.Shut;
-        if(p.Length()>1.55f || Mathf.Abs(p.Z)<.45f)return;
+        if(p.Length()>1.55f || Mathf.Abs(p.X)>.76f || Mathf.Abs(p.Y)>.3f)return;
+        // A walker pressed against the closed leaf must still be able to
+        // reopen it. Neither direction may sweep through the capsule.
+        if(Mathf.Abs(p.Z)<.30f)return;
         door.Leaf.Position=door.Leaf.Position==door.Open?door.Shut:door.Open;
     }
 

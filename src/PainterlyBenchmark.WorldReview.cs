@@ -7,7 +7,7 @@ public partial class PainterlyBenchmark
     private int worldShot=-1;
     private void WorldReview()
     {
-        var bath=bays.First(b=>b.Wet);
+        var bath=bays.First(b=>b.Wet && b.Owner.Id=="Serambi");
         var bed=bays.First(b=>!b.Wet);
         (string name, Vector3 point,float yaw,float pitch)[] stopsAt={
             ("lane",new(-4.48f,.02f,.35f),-1.56f,0),

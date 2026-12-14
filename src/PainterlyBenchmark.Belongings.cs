@@ -83,17 +83,18 @@ public partial class PainterlyBenchmark
         if(!bay.Wet){
             // Existing family bed occupies the right side. Hang the rack above its head.
             var rack=new Joinery();
+            var headwall=Group("Ambalan",new(bay.Width-2.39f,0,0),floor);
             rack.Plank(1.38f,1.32f,.145f,1.53f,.06f,.29f);
             foreach(float x in new[]{.76f,2f})rack.Beam(new(x,1.04f,.02f),new(x,1.29f,.24f),.021f);
             if(seed%3!=2){
                 for(int i=0;i<3;i++)rack.Plank(.95f,1.395f+.085f*i,.15f,.47f,.082f,.25f,
                     i==1?"#a66144":"#719588");
-                Radio(floor,new(1.64f,1.35f,.15f));
+                Radio(headwall,new(1.64f,1.35f,.15f));
             }else{
                 for(int j=0;j<5;j++)rack.Plank(.75f+j*.083f,1.49f,.14f,.078f,.28f,.16f,j%2==0?"#ba4532":"#708276");
-                Sign(floor,"CATATAN RT",new(1.67f,1.65f,.04f),.073f);
+                Sign(headwall,"CATATAN RT",new(1.67f,1.65f,.04f),.073f);
             }
-            Place(rack,"#c9b48a",floor,kind:FinishKind.Wood);
+            Place(rack,"#c9b48a",headwall,kind:FinishKind.Wood);
             return;
         }
         var porcelain=new Joinery();

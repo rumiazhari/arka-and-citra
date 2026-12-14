@@ -55,7 +55,14 @@ public partial class PainterlyBenchmark
             Sign(n,"JADWAL RONDA",new(w/2,1.82f,-d+.23f),.105f);
             for(int i=0;i<5;i++)fabric.Plank(w/2,1.67f-i*.13f,-d+.226f,1.65f,.011f,.01f);
         }else if(level==0 && l.Id is "Warung" or "Kios" or "Bengkel" or "TukangKayu" or "TambalBan"){
-            Shelf(w-1.3f,-d+.46f); Shelf(1.16f,-d+.46f);
+            if(l.Id=="Kios"){
+                var flat=PlanHome(l,level);
+                homes.Add(flat);
+                Enclose(flat,n,true,flat.Bath!);
+                Shelf(w-1.12f,-3.39f);
+            }else{
+                Shelf(w-1.3f,-d+.46f); Shelf(1.16f,-d+.46f);
+            }
             Table(w-1.45f,-2.02f,2.13f,.74f,.94f);
             CounterKit(l,n);
             if(l.Id is "Warung" or "Kios"){
@@ -75,20 +82,21 @@ public partial class PainterlyBenchmark
                 Bike(n,new(2.52f,0,-2.7f),.48f);
             }
         }else{
-            bool sleeping=level>0||l.Floors==1;
-            if(level==0 && l.Id!="Kulsum" && (l.Floors==1 || w>=6.1f))
-                Enclose(l,n,true,l.Floors==1?.16f:1.52f,1.94f,l.Style%2==0?1.85f:1.66f);
-            float x=w-1.16f;
-            if(sleeping){
-                Table(x,-d+1.5f,1.71f,2.15f,.33f);
-                fabric.Plank(x,.425f,-d+1.5f,1.68f,.19f,2.08f);
-                foreach(float side in new[]{-.39f,.39f})fabric.Plank(x+side,.58f,-d+.8f,.68f,.14f,.44f);
-                for(int i=0;i<22;i++)fabric.Plank(x,.537f,-d+1.44f+i*.052f,1.69f,.032f,.052f,i%4==0?"#ddab66":"#597685");
-                Enclose(l,n,false,w-2.54f,2.39f,Min(3.34f,d-3.36f));
-            }else{
-                Shelf(w-1.1f,-d+.5f);
-                Table(w-1.28f,-d+2.06f,1.44f,.78f,.75f);
-                foreach(int s in new[]{-1,1})Table(w-1.26f,-d+2.06f+s*.76f,.46f,.46f,.44f);
+            var plan=PlanHome(l,level);
+            homes.Add(plan);
+            if(plan.Bath is {} bath)Enclose(plan,n,true,bath);
+            if(plan.Bedroom is {} bed){
+                Enclose(plan,n,false,bed);
+                // Leave a full aisle on the latch side and a cross aisle at the foot.
+                float width=plan.BedWidth,x=w-.20f-width/2,z=plan.Rear+1.29f;
+                float height=plan.Finish==FitOut.Simple?.19f:.33f;
+                Table(x,z,width,1.98f,height);
+                fabric.Plank(x,height+.095f,z,width-.02f,.19f,1.96f);
+                int pillows=width<1.3f?1:2;
+                for(int i=0;i<pillows;i++)
+                    fabric.Plank(x+(i-(pillows-1)*.5f)*.69f,height+.26f,z-.69f,.62f,.14f,.42f);
+                for(int i=0;i<18;i++)
+                    fabric.Plank(x,height+.207f,z+.015f+i*.052f,width,.032f,.052f,i%4==0?"#ddab66":"#597685");
             }
             Table(w-.55f,-2.07f,.74f,1.78f,.36f);
             fabric.Plank(w-.55f,.44f,-2.07f,.71f,.16f,1.74f,"#71a393");
@@ -105,10 +113,11 @@ public partial class PainterlyBenchmark
                 }
                 Place(portraits,"#b28856",l.Levels[level].near);
                 if(level==0){
+                    Table(w-.62f,-4.03f,.78f,1.44f,.75f);
                     for(int i=0;i<3;i++){
-                        float cx=w-1.73f+i*.39f;
-                        fabric.Beam(new(cx,.76f,-d+2.07f),new(cx,.793f,-d+2.07f),.147f,"#d9ddd2",14);
-                        dark.Beam(new(cx,.76f,-d+1.84f),new(cx,.89f,-d+1.84f),.053f);
+                        float cz=-4.42f+i*.39f;
+                        fabric.Beam(new(w-.72f,.76f,cz),new(w-.72f,.793f,cz),.147f,"#d9ddd2",14);
+                        dark.Beam(new(w-.48f,.76f,cz),new(w-.48f,.89f,cz),.053f);
                     }
                 }
             }
