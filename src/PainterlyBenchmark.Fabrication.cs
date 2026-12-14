@@ -55,6 +55,10 @@ public partial class PainterlyBenchmark
                             tone==0?"#8f5943":tone==2?"#ca8356":h.Glaze;
                         skin.Plank((x+end)/2,y,.03f,end-x-.006f,height/rows-(tile?.005f:.009f),.022f,color);
                         if(tile && j==2 && tone%2==0){
+                            if(lot.Style%2==1){
+                                skin.Plank((x+end)/2,y,.044f,end-x-.015f,.041f,.008f,h.Trim);
+                                continue;
+                            }
                             var c=new Vector3((x+end)/2,y,.043f);
                             var u=Vector3.Right*Min(.059f,(end-x)*.39f);
                             var v=Vector3.Up*.068f;
@@ -67,7 +71,7 @@ public partial class PainterlyBenchmark
         Place(bed,"#998f7c",face,kind:FinishKind.Concrete);
         Place(skin,"#f7e8d4",face,h.Exposure,h.Base switch{
             BaseCourse.Tegel=>FinishKind.Ceramic, BaseCourse.Board=>FinishKind.Wood,
-            BaseCourse.Repointed=>FinishKind.Brick,_=>FinishKind.Concrete});
+            BaseCourse.Repointed=>FinishKind.Clay,_=>FinishKind.Concrete});
     }
 
     // Give stitched kapok cushions a rolled crown and a bound perimeter.

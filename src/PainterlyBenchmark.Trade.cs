@@ -47,9 +47,9 @@ public partial class PainterlyBenchmark
         }
         Supported("Kompor",run,pan,new(0,0,width,.64f),origin.Y,FinishKind.Iron);
         var tools=new Joinery();
-        tools.Plank(.401f,1.456f,.049f,.486f,.042f,.033f,"#554236");
+        tools.Plank(.615f,1.456f,.049f,.486f,.042f,.033f,"#554236");
         for(int i=0;i<2+plan.Lot.Style%2;i++){
-            float x=.242f+i*.127f;
+            float x=.486f+i*.127f;
             tools.Beam(new(x,1.456f,.059f),new(x,1.456f,.11f),.009f,"#716659");
             tools.Beam(new(x,1.456f,.102f),new(x,1.297f,.102f),.014f,"#ab7242");
             tools.Plank(x,1.273f,.103f,i==0?.079f:.057f,.069f,.012f,"#949994");
@@ -57,22 +57,25 @@ public partial class PainterlyBenchmark
         Place(tools,"#f5e2c0",run,kind:FinishKind.Wood);
     }
 
+    private readonly List<(Lot owner,Aabb bounds)> hangingStock=new();
     private void Merchandise(Lot lot,Node3D room)
     {
         var packets=new Joinery();var jars=new Joinery();
         float w=lot.W;
-        packets.Plank(w-1.51f,2.304f,-.397f,1.92f,.034f,.035f,"#614d39");
-        foreach(float x in new[]{w-2.34f,w-.68f})
-            packets.Beam(new(x,2.3f,-.397f),new(x,2.3f,-.12f),.015f);
-        for(int i=0;i<9;i++){
-            float x=w-2.33f+i*.205f;
+        // Two ceiling hangers keep even the longest strip over the counter.
+        const float rail=-1.82f;
+        packets.Plank(w-1.45f,2.304f,rail,1.72f,.034f,.035f,"#614d39");
+        foreach(float x in new[]{w-2.24f,w-.66f})
+            packets.Beam(new(x,2.3f,rail),new(x,2.969f,rail),.012f,"#635243");
+        for(int i=0;i<8;i++){
+            float x=w-2.16f+i*.205f;
             string label=((i+lot.Style)%4) switch{0=>"#a5402e",1=>"#c69b48",2=>"#4e8073",_=>"#ab6242"};
             for(int j=0;j<2+(lot.Style+i*3)%4;j++){
-                float y=2.209f-j*.173f;
-                packets.Plank(x,y,-.4f,.149f,.162f,.035f,label);
-                packets.Plank(x,y+.082f,-.4f,.154f,.015f,.022f,"#cfc099");
-                packets.Plank(x,y+.027f,-.38f,.126f,.028f,.007f,"#e6c783");
-                packets.Plank(x,y-.037f,-.38f,.064f,.05f,.007f,"#724533");
+                float y=2.209f-j*.168f;
+                packets.Plank(x,y,rail,.149f,.162f,.035f,label);
+                packets.Plank(x,y+.082f,rail,.154f,.015f,.022f,"#cfc099");
+                packets.Plank(x,y+.027f,rail+.02f,.126f,.028f,.007f,"#e6c783");
+                packets.Plank(x,y-.037f,rail+.02f,.064f,.05f,.007f,"#724533");
             }
         }
         for(int i=0;i<(lot.Id=="Kios"?3:5);i++){
@@ -83,7 +86,8 @@ public partial class PainterlyBenchmark
             jars.Plank(x,1.06f,-1.877f,.122f,.071f,.011f,"#efe5be");
         }
         Supported("Toples",room,jars,new(w-2.515f,-2.39f,2.13f,.74f),.94f,FinishKind.Ceramic);
-        Place(packets,"#f7eddb",room,kind:FinishKind.Fabric);
+        var stock=Authored(packets.Shape,Vector3.Zero,"#f7eddb",room,.36f,FinishKind.Fabric);
+        hangingStock.Add((lot,stock.Mesh.GetAabb()));
     }
 
     private void BenchWork(FloorPlan plan,Node3D room,float x,float y,float length)
@@ -132,8 +136,36 @@ public partial class PainterlyBenchmark
         Place(kit,"#f2e5c9",wash,kind:FinishKind.Ceramic);
     }
 
+    private void NightWatch(Node3D room,float centre)
+    {
+        Radio(room,new(centre+.79f,.45f,-2.06f));
+        var shift=new Joinery();
+        // Ledger under a pencil, enamel mugs beside the radio.
+        shift.Plank(centre,.464f,-1.85f,.45f,.028f,.31f,"#29464b");
+        foreach(float s in new[]{-1,1}){
+            float x=centre+.108f*s;
+            shift.Plank(x,.481f,-1.85f,.209f,.006f,.297f,"#d9bc83");
+            for(int j=0;j<6;j++)shift.Plank(x,.485f,-1.94f+j*.034f,.174f,.002f,.002f,"#89715b");
+            var a=new Vector3(centre-.8f+s*.117f,.45f,-1.91f+s*.053f);
+            Spin(shift,a,s>0?"#70a5a2":"#e2d6b3",(0,0),(.043f,0),(.052f,.11f),(.046f,.11f),(.04f,.01f),(0,.01f));
+            var edge=a+Vector3.Right*.045f;
+            for(int j=0;j<8;j++){
+                Vector3 Handle(int k)=>edge+new Vector3(.039f*Sin(k*Mathf.Pi/8),.064f+.032f*Cos(k*Mathf.Pi/8),0);
+                shift.Beam(Handle(j),Handle(j+1),.005f,"#a58c66");
+            }
+        }
+        shift.Beam(new(centre-.18f,.493f,-1.93f),new(centre-.08f,.493f,-1.79f),.007f,"#bc6742");
+        Supported("Jadwal",room,shift,new(centre-1.6f,-2.30f,3.2f,.74f),.45f,FinishKind.Paint);
+    }
+
     private void CheckStock()
     {
+        Expect(hangingStock.Count==2 && hangingStock.TrueForAll(entry=>{
+            var (lot,b)=entry;
+            return b.Position.X>lot.W-2.49f && b.End.X<lot.W-.41f &&
+                b.Position.Z>-2.37f && b.End.Z< -1.67f &&
+                b.Position.Y>1.4f && b.End.Y>2.95f && b.End.Y<=Rise;
+        }),"pendant strips confined to counters above jars");
         int misses=0;
         foreach(var (label,box,top,y) in stockChecks){
             var footprint=new Rect2(box.Position.X,box.Position.Z,box.Size.X,box.Size.Z);

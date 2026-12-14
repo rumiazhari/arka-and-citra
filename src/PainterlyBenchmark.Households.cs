@@ -50,6 +50,7 @@ public partial class PainterlyBenchmark
             for(int i=0;i<4;i++)Table(w-1,-d+1.2f-i*.21f,.95f,.22f,.21f*(i+1));
         }else if(l.Id=="PosRonda"){
             Table(w/2,-1.93f,w-.6f,.8f,.45f);
+            NightWatch(n,w/2);
             dark.Beam(new(.57f,1.13f,-.35f),new(.57f,1.97f,-.35f),.11f);
             dark.Plank(w/2,1.51f,-d+.18f,1.84f,1.02f,.07f);
             Sign(n,"JADWAL RONDA",new(w/2,1.82f,-d+.23f),.105f);

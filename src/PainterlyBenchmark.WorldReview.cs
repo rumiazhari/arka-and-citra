@@ -74,7 +74,7 @@ public partial class PainterlyBenchmark
         if(++frames==1){
             if(art){
                 viewSize=pose.name=="aerial"?29f:worldShot/2 is >=2 and <=6 or 11?7.5f:14f;
-                if(worldShot is 16 or 18 or 20)Monsoon(["--sun="+pose.name]);
+                if(worldShot is 16 or 18 or 20)Monsoon(["--sun="+pose.name,"--still"]);
             }
             walker.Position=pose.point;
             SetFirstPerson(worldShot%2==1);

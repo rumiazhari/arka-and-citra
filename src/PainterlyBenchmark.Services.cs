@@ -43,6 +43,7 @@ public partial class PainterlyBenchmark
         masonry.Plank(.08f,.815f,.32f,.16f,.09f,.64f);
         masonry.Plank((width+.72f)/2,.815f,.32f,width-.72f,.09f,.64f);
         Basin(masonry,metal,.44f,top);
+        masonry.Plank(width/2,1.16f,.008f,width,.6f,.016f,"#aaa289");
         int tiles=(int)(width/.19f);
         for(int i=0;i<tiles;i++)for(int j=0;j<3;j++)
             masonry.Plank((i+.5f)*width/tiles,.96f+j*.2f,.017f,width/tiles-.005f,.195f,.032f,
@@ -99,9 +100,9 @@ public partial class PainterlyBenchmark
             MaterialOverride=new StandardMaterial3D{EmissionEnabled=true,Emission=new Color("#ffeac3")}
         });
         lamp.AddChild(new SpotLight3D{
-            Position=new(0,-.064f,.044f),Rotation=new(-1.93f,0,0),
+            Position=new(0,-.064f,.044f),Rotation=new(sideWall?-1.93f:-1.54f,0,0),
             LightColor=new Color("#ffedcf"),LightEnergy=sideWall?1.25f:.44f,SpotRange=1.77f,
-            SpotAngle=73,SpotAttenuation=1.23f,ShadowEnabled=true,LightVolumetricFogEnergy=0
+            SpotAngle=sideWall?73:82,SpotAttenuation=1.23f,ShadowEnabled=true,LightVolumetricFogEnergy=0
         });
     }
 
