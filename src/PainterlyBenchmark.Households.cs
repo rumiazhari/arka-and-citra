@@ -50,6 +50,7 @@ public partial class PainterlyBenchmark
             for(int i=0;i<4;i++)Table(w-1,-d+1.2f-i*.21f,.95f,.22f,.21f*(i+1));
         }else if(l.Id=="PosRonda"){
             Table(w/2,-1.93f,w-.6f,.8f,.45f);
+            NightWatch(n,w/2);
             dark.Beam(new(.57f,1.13f,-.35f),new(.57f,1.97f,-.35f),.11f);
             dark.Plank(w/2,1.51f,-d+.18f,1.84f,1.02f,.07f);
             Sign(n,"JADWAL RONDA",new(w/2,1.82f,-d+.23f),.105f);
@@ -68,15 +69,7 @@ public partial class PainterlyBenchmark
             Table(w-1.45f,-2.02f,2.13f,.74f,.94f);
             CounterKit(l,n);
             if(l.Id is "Warung" or "Kios"){
-                for(int j=0;j<9;j++)for(int i=0;i<5;i++)
-                    fabric.Plank(w-2.33f+j*.205f,2.19f-i*.177f,-.4f,.155f,.16f,.039f,
-                        new[]{"#da5340","#facc5d","#74ad77"}[j%3]);
-                for(int i=0;i<5;i++)fabric.Beam(new(w-2+i*.27f,.94f,-2f),new(w-2+i*.27f,1.29f,-2f),.12f,"#e8c279",12);
-                for(int i=0;i<5;i++){
-                    float x=w-2+i*.27f;
-                    dark.Beam(new(x,1.29f,-2),new(x,1.324f,-2),.124f,"#be5142",12);
-                    fabric.Beam(new(x,1.325f,-2),new(x,1.36f,-2),.035f);
-                }
+                Merchandise(l,n);
                 if(l.Floors==1)Table(.69f,-2.3f,.5f,2.54f,.45f);
             }else{
                 Table(.77f,-3,.83f,3,.88f);

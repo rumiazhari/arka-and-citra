@@ -1,0 +1,49 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+ART world-gang-iso.jpg objects=3939 draws=3939 primitives=3057031
+WORLD_CAPTURE world-gang-iso.jpg
+ART world-gang-eye.jpg objects=5756 draws=5756 primitives=5606541
+WORLD_CAPTURE world-gang-eye.jpg
+ART world-fascia-iso.jpg objects=3648 draws=3648 primitives=4628304
+WORLD_CAPTURE world-fascia-iso.jpg
+ART world-fascia-eye.jpg objects=4238 draws=4238 primitives=5132273
+WORLD_CAPTURE world-fascia-eye.jpg
+ART world-toko-iso.jpg objects=2122 draws=2122 primitives=4133314
+WORLD_CAPTURE world-toko-iso.jpg
+ART world-toko-eye.jpg objects=4246 draws=4246 primitives=5239343
+WORLD_CAPTURE world-toko-eye.jpg
+ART world-dapur-iso.jpg objects=1459 draws=1459 primitives=2087048
+WORLD_CAPTURE world-dapur-iso.jpg
+ART world-dapur-eye.jpg objects=4502 draws=4502 primitives=3386016
+WORLD_CAPTURE world-dapur-eye.jpg
+ART world-tamu-iso.jpg objects=1629 draws=1629 primitives=2237497
+WORLD_CAPTURE world-tamu-iso.jpg
+ART world-tamu-eye.jpg objects=4594 draws=4594 primitives=3632800
+WORLD_CAPTURE world-tamu-eye.jpg
+ART world-bunks-iso.jpg objects=1457 draws=1457 primitives=1973804
+WORLD_CAPTURE world-bunks-iso.jpg
+ART world-bunks-eye.jpg objects=4055 draws=4055 primitives=2936763
+WORLD_CAPTURE world-bunks-eye.jpg
+ART world-wash-iso.jpg objects=1776 draws=1776 primitives=2137665
+WORLD_CAPTURE world-wash-iso.jpg
+ART world-wash-eye.jpg objects=11125 draws=11125 primitives=5482568
+WORLD_CAPTURE world-wash-eye.jpg
+ART world-aerial-iso.jpg objects=9778 draws=9778 primitives=5128468
+WORLD_CAPTURE world-aerial-iso.jpg
+ART world-aerial-eye.jpg objects=11633 draws=11633 primitives=5975075
+WORLD_CAPTURE world-aerial-eye.jpg
+ART world-sunrise-iso.jpg objects=4682 draws=4682 primitives=3502945
+WORLD_CAPTURE world-sunrise-iso.jpg
+ART world-sunrise-eye.jpg objects=5709 draws=5709 primitives=4055330
+WORLD_CAPTURE world-sunrise-eye.jpg
+ART world-sunset-iso.jpg objects=4884 draws=4884 primitives=5153182
+WORLD_CAPTURE world-sunset-iso.jpg
+ART world-sunset-eye.jpg objects=14158 draws=14158 primitives=6908787
+WORLD_CAPTURE world-sunset-eye.jpg
+ART world-night-iso.jpg objects=5142 draws=5142 primitives=3344962
+WORLD_CAPTURE world-night-iso.jpg
+ART world-night-eye.jpg objects=13540 draws=13540 primitives=6622303
+WORLD_CAPTURE world-night-eye.jpg
+ART world-night-shop-iso.jpg objects=2929 draws=2929 primitives=2555803
+WORLD_CAPTURE world-night-shop-iso.jpg
+ART world-night-shop-eye.jpg objects=3175 draws=3175 primitives=3149486
+WORLD_CAPTURE world-night-shop-eye.jpg

@@ -1,0 +1,5 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+ECO_MS outfall eye=False 2.27 draws=115
+WORLD_CAPTURE world-outfall-iso.jpg
+ECO_MS outfall eye=True 2.31 draws=131
+WORLD_CAPTURE world-outfall-eye.jpg

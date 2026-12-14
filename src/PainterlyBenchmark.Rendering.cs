@@ -9,8 +9,8 @@ public partial class PainterlyBenchmark
     {
         var env = new Godot.Environment { BackgroundMode=Godot.Environment.BGMode.Color, BackgroundColor=new Color("#627577"),
             AmbientLightSource=Godot.Environment.AmbientSource.Color, AmbientLightColor=new Color("#bfd3e4"), AmbientLightEnergy=0.69f,
-            TonemapMode=Godot.Environment.ToneMapper.Filmic, SsaoEnabled=true, SsaoRadius=0.92f, SsaoIntensity=1.24f,
-            SsilEnabled=true, SsilIntensity=0.45f, AdjustmentEnabled=true, AdjustmentSaturation=0.92f,
+            TonemapMode=Godot.Environment.ToneMapper.Filmic, SsaoEnabled=RenderingServer.GetCurrentRenderingMethod()=="forward_plus", SsaoRadius=0.92f, SsaoIntensity=1.24f,
+            SsilEnabled=RenderingServer.GetCurrentRenderingMethod()=="forward_plus", SsilIntensity=0.45f, AdjustmentEnabled=true, AdjustmentSaturation=0.92f,
             AdjustmentContrast=1.055f, TonemapExposure=1.12f,
             FogEnabled=true, FogMode=Godot.Environment.FogModeEnum.Depth,
             FogDepthBegin=38, FogDepthEnd=51, FogDepthCurve=1.55f,
@@ -52,6 +52,7 @@ public partial class PainterlyBenchmark
         m.SetShaderParameter("wear",wear);
         if(kampung){
             m.SetShaderParameter("surface_id",(int)kind);
+            m.SetShaderParameter("mobile_budget",mobileBudget);
             if(kind!=FinishKind.Paint)
                 m.SetShaderParameter("stock",GD.Load<Texture2D>($"res://assets/surfaces/{kind}.webp"));
         }else{

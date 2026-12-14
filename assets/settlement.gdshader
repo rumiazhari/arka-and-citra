@@ -8,6 +8,7 @@ uniform sampler2D stock : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform int surface_id;
 // Shared material, separate coordinate origin per architectural batch.
 instance uniform vec3 masonry_origin = vec3(0.);
+uniform bool mobile_budget=false;
 uniform bool inspect_sky=false;
 uniform bool inspect_normal=false;
 uniform vec4 pigment : source_color;
@@ -59,6 +60,11 @@ float mineral(vec2 p) {
     float value=0.;
     float weight=.46;
     for(int i=0;i<6;i++){
+        if(mobile_budget && i==3){
+            // Replace the omitted bands with their mean, preserving the wet edge.
+            value+=.5*weight*(1.+.56+.56*.56);
+            break;
+        }
         value+=weight*wash(p);
         p=turn*p+13.7;
         weight*=.56;
@@ -103,7 +109,7 @@ void fragment(){
             vec3 w=pow(n,vec3(6.));
             w/=dot(w,vec3(1.));
             vec3 q=local_pos/(surface_id==11?.38:(surface_id==10?.64:1.65));
-            field=w.x*texture(stock,q.zy).rgb+w.y*texture(stock,q.xz).rgb+w.z*texture(stock,q.xy).rgb;
+            field=mobile_budget?texture(stock,flat_land?q.xz:(n.x>n.z?q.zy:q.xy)).rgb:w.x*texture(stock,q.zy).rgb+w.y*texture(stock,q.xz).rgb+w.z*texture(stock,q.xy).rgb;
         }
         float grain=field.r;
         float grit=field.g;
@@ -116,26 +122,26 @@ void fragment(){
             float deposit=mineral(uv*1.19)+.38*(grain-.5)+.22*(seep-.5)+.092*(grit-.5);
             float erosion=deposit+.103*damp_zone+.12*(wear-.36);
             vec4 brick=masonry(uv,grain,grit,aa);
-            float loss=smoothstep(.68,.74,erosion);
-            float breach=smoothstep(.83,.89,erosion);
-            vec3 cement=mix(vec3(.123,.128,.131),vec3(.48,.471,.455),grain);
-            vec3 coat=mix(pigment.rgb,vec3(.74,.738,.725),.19);
-            coat*=.79+.38*seep+.17*(grain-.5);
+            float loss=smoothstep(.68,.79,erosion);
+            float breach=smoothstep(.83,.93,erosion);
+            vec3 cement=mix(vec3(.185,.178,.152),vec3(.53,.506,.47),grain);
+            vec3 coat=mix(pigment.rgb,vec3(.65,.608,.526),.14);
+            coat*=.86+.25*seep+.12*(grain-.5);
             if(substrate==1){
                 coat=vec3(.735,.73,.702);
                 loss=smoothstep(.27,.37,deposit);
                 breach=smoothstep(.36,.415,deposit);
             }
             base=mix(mix(coat,cement,loss),brick.rgb,breach);
-            base*=1.-.32*damp_zone-.22*smoothstep(.62,.86,seep);
-            base*=1.-.31*4.*loss*(1.-loss);
-            relief+=-.002*loss+breach*(brick.a-.012);
+            base*=1.-.24*damp_zone-.15*smoothstep(.62,.86,seep);
+            base*=1.-.12*4.*loss*(1.-loss);
+            relief+=-.0015*loss+breach*(brick.a-.009);
         } else if(substrate==3 || substrate==4){
             float sheet=floor(uv.x/.78);
             float runoff=mineral(uv*vec2(18.,1.6));
             float oxide=.54*mineral(uv*2.6)+.46*runoff+.21*(grain-.5)+.12*(grit-.5);
             oxide+=.21*(seed(vec2(sheet,9.)).x-.5);
-            float rust=smoothstep(.594,.632,oxide);
+            float rust=smoothstep(.64,.74,oxide+.16*(wear-.43));
             vec3 patina=mix(vec3(.45,.142,.047),vec3(.09,.026,.016),smoothstep(.61,.775,oxide));
             if(substrate==4){
                 float rib=sin(uv.x*67.)*(1.-smoothstep(.02,.065,aa));
@@ -145,6 +151,18 @@ void fragment(){
             base=mix(base,patina,rust);
             metal_fraction=.64*(1.-rust);
             relief+=.001*rust;
+        }
+        // Drag packed pigment with the joinery or across a trowelled face.
+        // Work in metres so turning the camera cannot rotate the strokes.
+        bool timber=surface_id==8;
+        if(timber || substrate==1 || substrate==2 || surface_id==3 || surface_id==5){
+            vec2 stroke=timber?uv.yx:uv;
+            stroke.y+=stroke.x*(timber?.024:.21)+.082*(grain-.5);
+            vec2 drag=texture(stock,stroke*vec2(.57,timber?4.5:2.15)).rg;
+            float pickup=smoothstep(.27,.73,.7*drag.x+.3*drag.y)-.5;
+            float edge=1.-smoothstep(.014,.093,aa);
+            base*=1.+pickup*edge*(timber?vec3(.19,.25,.28):vec3(.14,.10,.042));
+            relief+=.00032*edge*pickup;
         }
         // Broken cool and warm planes, no screen-space marks.
         float plane=smoothstep(.32,.68,grain);
@@ -157,23 +175,29 @@ void fragment(){
         vec3 r=cross(dy,NORMAL),s=cross(NORMAL,dx);
         float det=dot(dx,r);
         vec3 gradient=dFdx(relief)*r+dFdy(relief)*s;
-        if(!inspect_normal) NORMAL=normalize(NORMAL-sign(det)*gradient/max(abs(det),.0000001));
-    AO=inspect_sky?1.:sky_visibility(site);
+        // Limit implausibly steep slopes at chipped boundaries in grazing light.
+        vec3 slope=sign(det)*gradient/max(abs(det),.0000001);
+        if(!inspect_normal) NORMAL=normalize(NORMAL-slope*inversesqrt(1.+dot(slope,slope)));
+    float access=sky_visibility(site);
+    // Approximate a diffuse return in sheltered courts. Keep contact and open sky endpoints.
+    AO=inspect_sky?1.:mix(access,sqrt(access),.43);
     AO_LIGHT_AFFECT=0.;
     bool metal=surface_id==6 || surface_id==12;
     bool leaf=surface_id==11;
     bool porous=surface_id==1 || surface_id==2 || surface_id==3 || surface_id==5 || surface_id==7;
-    float film=rainfall*AO*smoothstep(.13,.64,field.r+.27*n.y);
+    float film=rainfall*access*smoothstep(.13,.64,field.r+.27*n.y);
     if(!porous && !metal && !leaf) film=0.;
     if(leaf) film*=.24;
     if(metal) film*=.48;
     float matte=surface_id==9?.21:(surface_id==4?.51:(metal?.48:leaf?.58:.83));
+    if(timber) matte=.68+.13*wear;
+    if(surface_id==10) matte=.94;
     if(metal)matte+=.34*(1.-metal_fraction);
     ALBEDO=base*mix(vec3(1.),COLOR.rgb,.8)*(1.-(porous?.29:.055)*film);
     METALLIC=metal_fraction;
     ROUGHNESS=clamp(mix(matte+.22*(field.b-.5),.32,.58*film),.16,.98);
     SPECULAR=surface_id==9?.5:(porous?.26:.29);
-    ANISOTROPY=metal?.36*metal_fraction:0.;
+    ANISOTROPY=metal && !mobile_budget?.36*metal_fraction:0.;
     ANISOTROPY_FLOW=vec2(1.,0.);
     BACKLIGHT=leaf?ALBEDO*vec3(.35,.52,.22):vec3(0.);
 }

@@ -19,6 +19,11 @@ public partial class PainterlyBenchmark
     private readonly List<(Lot lot,int floor,float a,float b,float left,float right)> openings=new();
     private void CheckShells()
     {
+        Expect(skirts.Count==lots.Count*2 && skirts.All(s=>{
+            float door=s.owner.Entry(0), half=s.owner.Shop?s.owner.W*.37f:.63f;
+            return s.left>=.2f && s.right<=s.owner.W-.2f &&
+                (s.right<=door-half-.08f || s.left>=door+half+.08f);
+        }),"dado returns clear all door reveals");
         int levels=lots.Sum(l=>l.Floors);
         int failures=0;
         using var ray=new PhysicsRayQueryParameters3D{Exclude=[walker.GetRid()]};

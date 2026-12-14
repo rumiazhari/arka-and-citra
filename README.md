@@ -40,3 +40,7 @@ See the [household plans, traversal checks and review frames](docs/INTERIORS.md)
 ## P11, P12 and P17
 
 [Terrain, planting, district plan and matched camera evidence](docs/ECOLOGY.md). Run the settlement with `-- --kampung`. Use `python scripts/check_ecology.py` to compare the recorded captures.
+
+## Integrated environment
+
+See [environment integration and RTX review](docs/ENVIRONMENT-INTEGRATED.md).

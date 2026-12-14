@@ -78,6 +78,7 @@ public partial class PainterlyBenchmark
             // return. Boarding rooms get a shallower desk and books above it.
             float height=lot.Id=="Apotek"?.94f:.76f;
             float length=boarder?1.14f:1.57f;
+            BenchWork(plan,area,x,height,length);
             wood.Plank(x,height-.035f,-1.88f,.72f,.07f,length);
             foreach(int side in new[]{-1,1})wood.Plank(x,height/2,-1.88f+side*(length/2-.054f),.62f,height,.052f);
             Solid(area,new(x,height/2,-1.88f),new(.72f,height,length));
@@ -101,7 +102,8 @@ public partial class PainterlyBenchmark
             wood.Plank(x,height-.05f,-1.84f,.72f,.1f,1.49f);
             foreach(float z in new[]{-2.48f,-1.2f})wood.Plank(x,height/2,z,.64f,height,.072f);
             Solid(area,new(x,(height+.12f)/2,-1.84f),new(.72f,height+.12f,1.49f));
-            cloth.Plank(x,height+.072f,-1.84f,.71f,.144f,1.48f,low?"#c3a665":"#71a393");
+            foreach(float dz in new[]{-.368f,.368f})
+                Cushion(cloth,new(x,height+.072f,-1.84f+dz),.71f,.732f,.144f,low?"#c3a665":History(lot).Glaze);
             if(!low)cloth.Plank(w-.25f,height+.34f,-1.84f,.15f,.54f,1.49f,"#59877a");
             if(lot.Id!="Kulsum"){
                 var mat=Group("Tikar",new(w-1.63f,0,-1.83f),area);
@@ -206,9 +208,9 @@ public partial class PainterlyBenchmark
             cloth.Plank(x,height+.095f,1.32f,b-.02f,.19f,1.89f);
             int pillows=b<1.3f?1:2;
             for(int j=0;j<pillows;j++)
-                cloth.Plank(x+(j-(pillows-1)*.5f)*.69f,height+.26f,.63f,.62f,.14f,.42f);
+                Cushion(cloth,new(x+(j-(pillows-1)*.5f)*.69f,height+.26f,.63f),.62f,.42f,.14f,"#eee3c7");
             for(int j=0;j<18;j++)
-                cloth.Plank(x,height+.207f,1.305f+j*.052f,b,.032f,.052f,j%4==0?"#ddab66":i==0?"#597685":"#a6665b");
+                cloth.Plank(x,height+.207f,1.305f+j*.052f,b,.032f,.052f,j%4==0?"#ddab66":i==0?History(plan.Lot).Glaze:"#a6665b");
         }
         if(plan.Bunks){
             wood.Plank(x-b/2,1.86f,1.29f,.054f,.083f,1.94f);

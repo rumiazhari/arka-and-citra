@@ -145,6 +145,25 @@ public partial class PainterlyBenchmark
             CheckCatchment();
             CheckGardens();
             CheckOutfall();
+            CheckStock();
+            var painted=materials.Values.Where(m=>m.Shader==shader).ToList();
+            Expect(painted.Count>0 && painted.All(m=>{
+                int id=m.GetShaderParameter("surface_id").AsInt32();
+                return m.GetShaderParameter("mobile_budget").AsBool()==mobileBudget &&
+                    id>=0 && id<=(int)FinishKind.Iron && (id==0 ||
+                    m.GetShaderParameter("stock").AsGodotObject() is Texture2D t &&
+                    t.ResourcePath==$"res://assets/surfaces/{(FinishKind)id}.webp");
+            }),$"packed surface bindings and budget {painted.Count}");
+            Expect(!mobileBudget || (tier<=Tier.Medium && !Atmosphere.SsilEnabled &&
+                !Atmosphere.SsaoEnabled && !Atmosphere.SsrEnabled && !Atmosphere.VolumetricFogEnabled),
+                "mobile omits desktop effects");
+            var options=OS.GetCmdlineUserArgs();
+            Monsoon(["--sun=night","--still"]);
+            float nightFill=Atmosphere.AmbientLightEnergy;
+            Expect(Sun.LightEnergy==0 && Sun.GlobalBasis.Z.Y<0 && nightFill>0,"night sky without direct sun");
+            Monsoon(["--sun=day","--still"]);
+            Expect(Sun.LightEnergy>0 && Atmosphere.AmbientLightEnergy>nightFill,"daylight return");
+            Monsoon(options);
             float intrusion=0;
             var plots=lots.Select(l=>l.Plot).Concat(exteriorBlocks).ToArray();
             foreach(var road in roadSurvey)foreach(var plot in plots)
@@ -242,6 +261,8 @@ public partial class PainterlyBenchmark
             Expect(firstPerson && home.Cap.Visible && home.Levels.All(s=>s.walls.Visible&&s.near.Visible)
                 && camera.Position.Y>walker.Position.Y+1.2f,"first-person stair climb retains envelope");
             SetFirstPerson(false);
+            Expect(camera.Projection==Camera3D.ProjectionType.Orthogonal && selfShadows.Count==0 &&
+                Mathf.IsEqualApprox(camera.Near,isoNear),"return restores projection, near plane and actor visibility");
         }
         if(ticks==151)Expect(walkPhase>0 && walker.IsOnFloor(),"rig traversal and landing contact");
         if(ticks==151)Expect(Abs(walker.Position.Y-3)<.08f,$"ascend {walker.Position}");

@@ -43,6 +43,7 @@ public partial class PainterlyBenchmark
         masonry.Plank(.08f,.815f,.32f,.16f,.09f,.64f);
         masonry.Plank((width+.72f)/2,.815f,.32f,width-.72f,.09f,.64f);
         Basin(masonry,metal,.44f,top);
+        masonry.Plank(width/2,1.16f,.008f,width,.6f,.016f,"#aaa289");
         int tiles=(int)(width/.19f);
         for(int i=0;i<tiles;i++)for(int j=0;j<3;j++)
             masonry.Plank((i+.5f)*width/tiles,.96f+j*.2f,.017f,width/tiles-.005f,.195f,.032f,
@@ -78,6 +79,7 @@ public partial class PainterlyBenchmark
             metal.Beam(new(x,.919f,.55f),new(x,.919f,.58f),.035f);
             foreach(int side in new[]{-1,1})metal.Plank(x+side*.117f,1.017f,.34f,.018f,.041f,.31f);
         }
+        Cookware(plan,run,width,hob);
         Solid(run,new(width/2,.43f,.32f),new(width,.86f,.64f));
         Place(masonry,"#e0d7bb",run,.26f,FinishKind.Ceramic);
         Place(timber,simple?"#976241":"#976f54",run,kind:FinishKind.Wood);
@@ -98,9 +100,9 @@ public partial class PainterlyBenchmark
             MaterialOverride=new StandardMaterial3D{EmissionEnabled=true,Emission=new Color("#ffeac3")}
         });
         lamp.AddChild(new SpotLight3D{
-            Position=new(0,-.064f,.044f),Rotation=new(-1.93f,0,0),
+            Position=new(0,-.064f,.044f),Rotation=new(sideWall?-1.93f:-1.54f,0,0),
             LightColor=new Color("#ffedcf"),LightEnergy=sideWall?1.25f:.44f,SpotRange=1.77f,
-            SpotAngle=73,SpotAttenuation=1.23f,ShadowEnabled=true,LightVolumetricFogEnergy=0
+            SpotAngle=sideWall?73:82,SpotAttenuation=1.23f,ShadowEnabled=true,LightVolumetricFogEnergy=0
         });
     }
 
@@ -124,6 +126,7 @@ public partial class PainterlyBenchmark
         var concrete=new Joinery();var pipes=new Joinery();
         foreach(float side in new[]{-1,1})concrete.Plank(side*.336f,.29f,.32f,.112f,.58f,.64f);
         concrete.Plank(0,.586f,.038f,.79f,1.15f,.072f,"#86aca5");
+        WashKit(lot,wash);
         Basin(concrete,pipes,0,.58f);
         for(int i=0;i<9;i++)concrete.Plank(.341f,.591f,.14f+i*.053f,.093f,.021f,.024f);
         concrete.Plank(0,.35f,.32f,.56f,.104f,.62f);

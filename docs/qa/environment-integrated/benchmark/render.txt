@@ -1,0 +1,17 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+ECO_MS garden eye=False 5.73 draws=3318
+WORLD_CAPTURE world-garden-iso.jpg
+ECO_MS garden eye=True 4.65 draws=4691
+WORLD_CAPTURE world-garden-eye.jpg
+ECO_MS lane eye=False 5.93 draws=4248
+WORLD_CAPTURE world-lane-iso.jpg
+ECO_MS lane eye=True 6.89 draws=6358
+WORLD_CAPTURE world-lane-eye.jpg
+ECO_MS bend eye=False 4.10 draws=2167
+WORLD_CAPTURE world-bend-iso.jpg
+ECO_MS bend eye=True 5.90 draws=9866
+WORLD_CAPTURE world-bend-eye.jpg
+ECO_MS bank eye=False 4.34 draws=1683
+WORLD_CAPTURE world-bank-iso.jpg
+ECO_MS bank eye=True 4.06 draws=3332
+WORLD_CAPTURE world-bank-eye.jpg
