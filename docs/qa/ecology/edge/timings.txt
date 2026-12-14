@@ -1,0 +1,5 @@
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ECO_MS outfall eye=False 231.28 draws=114
+WORLD_CAPTURE world-outfall-iso.jpg
+ECO_MS outfall eye=True 311.76 draws=130
+WORLD_CAPTURE world-outfall-eye.jpg

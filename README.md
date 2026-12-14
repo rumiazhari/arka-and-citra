@@ -36,3 +36,7 @@ Press **V** in the kampung to switch between isometric and first-person cameras.
 ## Kampung interiors
 
 See the [household plans, traversal checks and review frames](docs/INTERIORS.md). In the kampung use **V** to switch cameras and **E** to slide a nearby privacy door. Run `scripts/review-world.ps1 -Godot <console-executable> -Interiors` in PowerShell for the paired interior views.
+
+## P11, P12 and P17
+
+[Terrain, planting, district plan and matched camera evidence](docs/ECOLOGY.md). Run the settlement with `-- --kampung`. Use `python scripts/check_ecology.py` to compare the recorded captures.

@@ -1,0 +1,17 @@
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ECO_MS garden eye=False 1468.28 draws=6085
+WORLD_CAPTURE world-garden-iso.jpg
+ECO_MS garden eye=True 1084.60 draws=4864
+WORLD_CAPTURE world-garden-eye.jpg
+ECO_MS lane eye=False 1283.09 draws=4786
+WORLD_CAPTURE world-lane-iso.jpg
+ECO_MS lane eye=True 1964.48 draws=6636
+WORLD_CAPTURE world-lane-eye.jpg
+ECO_MS bend eye=False 490.30 draws=2163
+WORLD_CAPTURE world-bend-iso.jpg
+ECO_MS bend eye=True 2693.03 draws=12172
+WORLD_CAPTURE world-bend-eye.jpg
+ECO_MS bank eye=False 683.46 draws=1951
+WORLD_CAPTURE world-bank-iso.jpg
+ECO_MS bank eye=True 657.16 draws=3439
+WORLD_CAPTURE world-bank-eye.jpg
