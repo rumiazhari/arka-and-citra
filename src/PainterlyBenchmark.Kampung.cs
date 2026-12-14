@@ -109,6 +109,7 @@ public partial class PainterlyBenchmark
         Additions();
         LivedIn();
         Courts();
+        Gardens();
 
         foreach(var lot in lots)Shelter(lot);
         BuildSkyField();

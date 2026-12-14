@@ -93,8 +93,8 @@ public partial class PainterlyBenchmark
             new(-48,0,16.9f),new(28.35f,0,-19.5f),new(-39.25f,0,-28.5f),new(30.75f,0,1.5f),
             new(14,0,26),new(-14,0,24),new(-10,0,25),new(23.25f,0,-22),new(19.75f,0,-22.75f),
             new(41,0,23),new(45.5f,0,-12.75f),new(-56,0,-12.25f),new(-53,0,16.25f)})ShadeTree(p);
-        foreach(var p in new Vector3[]{new(-12.52f,0,.12f),new(13.94f,0,-1.4f),new(-13.2f,0,9.93f), // Clear Kebun's sink and landing.
-            new(5.62f,0,-12.8f),new(-21,0,-1.6f),new(-4.65f,0,17.09f),new(25.4f,0,1.2f),
+        foreach(var p in new Vector3[]{new(13.94f,0,-1.4f),new(-13.78f,0,10f), // Clear Kebun's sink and landing.
+            new(4.73f,0,-10f),new(-21,0,-.43f),new(-4.65f,0,17.09f),new(25.4f,0,1.2f),
             new(24.8f,0,-10.5f),new(-24,0,-14),new(16.19f,0,17.51f)})ShadeTree(p);
     }
 
@@ -195,19 +195,5 @@ public partial class PainterlyBenchmark
         }
         p.Y=GroundY(p.X,p.Z);
         trunks.Add(new(p.X,p.Z));
-        var tree=Group("FruitTree",p);
-        var bark=new Sculpt();var foliage=new Sculpt();
-        float h=R(3.4f,5.9f);
-        bark.Tube(new[]{Vector3.Zero,new Vector3(.12f,1,0),Vector3.Up*h*.74f},new[]{.18f,.12f,.073f},Colors.White);
-        for(int j=0;j<14;j++){
-            var tip=new Vector3(Cos(j*2.4f)*R(.53f,1.61f),h+R(-.94f,.12f),Sin(j*2.4f)*R(.63f,1.34f));
-            bark.Tube(new[]{Vector3.Up*(h*.56f),tip},new[]{.072f,.012f},Colors.White,6);
-            for(int k=0;k<126;k++){
-                var a=tip+new Vector3(R(-.69f,.69f),R(-.46f,.43f),R(-.68f,.68f));
-                foliage.Leaf(a,a+new Vector3(Cos(k)*.46f,R(-.31f,.21f),Sin(k)*.46f),.134f,Shade(k%2==0?"#c3be72":"#699454"));
-            }
-        }
-        Solid(tree,Vector3.Up,new(.31f,2,.31f));
-        Authored(bark,Vector3.Zero,"#674b39",tree,kind:FinishKind.Wood); Authored(foliage,Vector3.Zero,"#738956",tree,kind:FinishKind.Leaf);
     }
 }

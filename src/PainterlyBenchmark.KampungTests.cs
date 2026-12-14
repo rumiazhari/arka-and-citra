@@ -143,6 +143,7 @@ public partial class PainterlyBenchmark
             CheckCarriageway();
             CheckEnvelope();
             CheckCatchment();
+            CheckGardens();
             float intrusion=0;
             var plots=lots.Select(l=>l.Plot).Concat(exteriorBlocks).ToArray();
             foreach(var road in roadSurvey)foreach(var plot in plots)

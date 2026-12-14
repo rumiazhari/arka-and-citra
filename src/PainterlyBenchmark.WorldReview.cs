@@ -60,7 +60,7 @@ public partial class PainterlyBenchmark
                 ("garden",new(6.05f,.02f,-8.7f),.2f,-.18f),
                 ("lane",new(-4.48f,.02f,.35f),-1.56f,-.12f),
                 ("bend",new(-15,.02f,12.48f),-.62f,-.13f),
-                ("bank",new(24.65f,.02f,-8.1f),.06f,-.24f)
+                ("bank",new(25.67f,.02f,-4.25f),-.04f,-.24f)
             ];
         }
         var pose=stopsAt[worldShot/2];
