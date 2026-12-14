@@ -1,0 +1,117 @@
+using Godot;
+using System.Linq;
+using System.Collections.Generic;
+using static System.MathF;
+namespace ArkaAndCitra;
+
+public partial class PainterlyBenchmark
+{
+    private readonly List<Plant> riparian=new();
+    private void RiverGardens(){
+        var rng=new System.Random(271);
+        float Next()=>rng.NextSingle();
+        void PlantAt(Species kind,Vector3 p,float size,float? yaw=null)=>
+            riparian.Add(new(kind,p,size,yaw??Next()*Mathf.Tau));
+        var pots=new Joinery();
+        foreach(var l in District.Plots.Skip(32)){
+            var p=l.Footprint;
+            var side=l.Front.Cross(Vector3.Up);
+            var anchor=new Vector3(p[0].X,l.Ground,p[0].Y)+l.Front*.31f;
+            for(int i=0;i<3;i++){
+                float h=.19f+.16f*Next();
+                var foot=anchor-side*(.36f+i*.39f);
+                var top=foot+Vector3.Up*h;
+                pots.Shape.Tube([foot,top-Vector3.Up*.036f,top],[.108f,.15f,.173f],
+                    new(i==0?"#9e5735":i==1?"#5a7367":"#be884e"),10,0);
+                pots.Beam(top,top+Vector3.Up*.006f,.145f,"#372d23",10);
+                PlantAt(i==1?Species.Grass:Species.Shrub,top,.42f+Next()*.39f);
+            }
+            var end=new Vector3(p[1].X,l.Ground,p[1].Y);
+            if(Next()<.71f)PlantAt(Species.Vine,end+side*.72f+l.Front*.094f,.94f,Mathf.DegToRad(l.Yaw));
+            PlantAt(Species.Shrub,end+side*.5f+l.Front*.37f,.84f);
+        }
+        Place(pots,"#b69b75",districtRoot);
+        for(int i=-54;i<55;i++){
+            // Colonies follow the bank and damp joints, away from bridges and stair mouths.
+            foreach(int side in new[]{1,2}){
+                if(District.Bridges.Any(b=>Abs(b.X-i)<2.7f))continue;
+                float sign=side==1?-1:1;
+                for(int j=0;j<7;j++){
+                    float x=i+Next();
+                    float z=District.Bank(x,side)+sign*(.24f+Next()*.41f);
+                    PlantAt(j==0&&i%3==0?Species.Shrub:Species.Grass,new(x,Low,z),.65f+.7f*Next());
+                }
+                if(i%7==0){
+                    var p=new Vector3(i,Low,District.Bank(i,side)+sign*.62f);
+                    if(side==2||p.Z>77.68f)PlantAt(i%2==0?Species.Bambu:Species.Pisang,p,.69f+.22f*Next());
+                }
+            }
+            foreach(int z in new[]{41,60}){
+                if(i>38 || District.Stairs.Any(f=>f.Top[2]==z&&Abs(f.Top[0]-i)<2.4f))continue;
+                float y=z==41?Mid:Low;
+                for(int j=0;j<5;j++){
+                    float x=i+Next();
+                    PlantAt(j==0?Species.Grass:Species.Moss,new(x,y,z+.19f+Next()*.13f),.68f+Next()*.48f);
+                }
+                if(i%3==0)PlantAt(Species.Vine,new(i,y,z+.113f),.71f+Next(),0);
+                if(i%9==0)PlantAt(Species.Pisang,new(i,y,z+.98f),.72f);
+            }
+        }
+        var mat=Mat("#c4c492",.4f,FinishKind.Leaf);
+        movingMaterials.Add(mat);
+        foreach(var kind in riparian.GroupBy(p=>p.Kind)){
+            var mesh=Specimen(kind.Key,mobileBudget);
+            foreach(var tile in kind.GroupBy(p=>new Vector2I(Mathf.FloorToInt(p.Root.X/18),Mathf.FloorToInt(p.Root.Z/18)))){
+                var m=new MultiMesh{Mesh=mesh,TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,InstanceCount=tile.Count()};
+                int index=0;
+                foreach(var plant in tile)m.SetInstanceTransform(index++,new Transform3D(
+                    new Basis(Vector3.Up,plant.Yaw).Scaled(Vector3.One*plant.Size),plant.Root));
+                districtRoot.AddChild(new MultiMeshInstance3D{Multimesh=m,MaterialOverride=mat,
+                    VisibilityRangeEnd=kind.Key<=Species.Bambu?70:44,
+                    CastShadow=kind.Key<=Species.Bambu?GeometryInstance3D.ShadowCastingSetting.On:
+                        GeometryInstance3D.ShadowCastingSetting.Off});
+            }
+        }
+        for(int k=0;k<6;k++)Lane(-55,55,75.52f+k*.28f,Low,k);
+        // Open rest stops with timber benches inside the towpath rail.
+        foreach(float x in new[]{-44f,-5,19,45}){
+            var seat=new Vector3(x,Low,District.Bank(x)-1.16f);
+            if(seat.Z<77.53f)continue;
+            foreach(float off in new[]{-.92f,.92f})revetment.Plank(x+off,Low+.21f,seat.Z,.18f,.42f,.44f,"#7e735d");
+            for(int k=-2;k<=2;k++)riverPaving.Plank(x,Low+.45f,seat.Z+k*.098f,2.55f,.083f,.092f,"#945d38");
+            Solid(districtRoot,seat+Vector3.Up*.24f,new(2.55f,.48f,.5f));
+        }
+        CityEdge();
+    }
+    private void CityEdge(){
+        var distant=new Joinery();var walls=new Joinery();
+        // Set back the commercial skyline behind the opposite neighbourhood.
+        for(int i=-10;i<=10;i++){
+            float x=i*8.35f,z=124+Sin(i*1.5f)*8;
+            float h=12+Abs(Sin(i*5.44f))*21;
+            distant.Plank(x,Low+h/2,z,7.35f,h,7,i%2==0?"#989e9c":"#848c8e");
+            distant.Plank(x,Low+h,z,4,2.16f,4,"#777d7c");
+            for(float y=2.65f;y<h;y+=2.8f)
+                distant.Plank(x,Low+y,z-3.54f,6.99f,1.17f,.12f,"#505f67");
+        }
+        for(int i=-9;i<=9;i++){
+            float x=i*7.31f;
+            if(Abs(x-13)<4)continue;
+            float z=104+Cos(i*5)*.64f,h=i%3==0?5.79f:3.05f;
+            walls.Plank(x,Low+h/2,z,6.75f,h,5.19f,i%2==0?"#ae9877":"#859a91");
+            walls.Plank(x,Low+h,z,7.12f,.17f,6.46f,i%3==0?"#914e35":"#49585d");
+            for(int k=-2;k<3;k++)
+                walls.Plank(x+k*1.38f,Low+1.46f,z-2.63f,.95f,1.74f,.084f,"#394749");
+        }
+        // Protect the non-playable edges with visible masonry.
+        for(int sign=-1;sign<=1;sign+=2){
+            foreach(var (start,end,y) in new[]{(27,41,0f),(41,60,Mid),(60,76,Low)})
+                walls.Plank(56*sign,y+1.1f,(start+end)/2f,.22f,2.2f,end-start,"#84796a");
+            walls.Plank(43.5f*sign,1.24f,27,25,2.48f,.21f,"#9a8a76");
+        }
+        Place(walls,"#a9a595",districtRoot,.76f,FinishKind.Concrete);
+        var towers=Authored(distant.Shape,Vector3.Zero,"#9b9992",districtRoot,.46f,FinishKind.Concrete);
+        towers.VisibilityRangeEnd=125;
+        towers.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+    }
+}

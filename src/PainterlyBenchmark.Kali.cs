@@ -67,7 +67,7 @@ public partial class PainterlyBenchmark
         Authored(bank,Vector3.Zero,"#b2a486",districtRoot,.77f,FinishKind.Concrete);
         var waterMesh=Authored(river,Vector3.Zero,"#786542",districtRoot);
         waterMesh.MaterialOverride=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/kali.gdshader")};
-        Box(new(0,Low-1,133),new(176,2,64),"#907556",districtRoot);
+        Mesh(new BoxMesh{Size=new(176,2,64)},new(0,Low-1,133),"#766753",districtRoot,.73f,FinishKind.Concrete);
         foreach(var h in District.Bridges)Footbridge(h);
         foreach(int s in new[]{-1,1}){
             Rail(new(s*56,Low,76),new(s*56,Low,District.Bank(s*56)));

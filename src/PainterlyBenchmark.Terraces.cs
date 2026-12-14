@@ -24,7 +24,7 @@ public partial class PainterlyBenchmark
             float h=y+9;
             var p=new Vector3(0,y-h/2,(end+z)/2);
             var size=new Vector3(width,h,end-z);
-            Box(p,size,"#968974",districtRoot,.76f);
+            Mesh(new BoxMesh{Size=size},p,"#796f5b",districtRoot,.77f,FinishKind.Concrete);
             Solid(districtRoot,p,size);
         }
         Terrace(27,41,0,156);
@@ -45,6 +45,7 @@ public partial class PainterlyBenchmark
         foreach(var plot in District.Plots.Skip(32))ReviewBlock(plot,review);
         RiverReach();
         RiverDrainage();
+        RiverGardens();
         Place(handrails,"#988671",districtRoot,.65f,FinishKind.Iron);
         Place(revetment,"#b7ad97",districtRoot,.79f,FinishKind.Concrete);
         Place(riverPaving,"#c3b79b",districtRoot,.65f,FinishKind.Concrete);

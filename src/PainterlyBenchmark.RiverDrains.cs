@@ -37,9 +37,13 @@ public partial class PainterlyBenchmark
                     if(k%4==0)for(int j=0;j<7;j++)handrails.Plank(at-.15f+j*.05f,h+.019f,z,.022f,.02f,.228f,"#5f5948");
                 }
                 var start=new Vector3(line,y+.015f,z);
-                var end=level==2?new Vector3(line,Low-.64f,District.Bank(line)+.75f):
-                    new Vector3(line,y+Mid-.13f,level==0?57.52f:75);
-                handrails.Beam(start,end,.078f,"#817964",9);
+                // An inspection drop each side of the wall, then a buried
+                // run. A direct diagonal would cut through the row below.
+                float wall=level==0?41.21f:level==1?60.21f:District.Bank(line)+.3f;
+                var elbow=new Vector3(line,y-.19f,wall);
+                var basePipe=new Vector3(line,level==2?Low-.57f:y+Mid-.17f,wall);
+                var end=new Vector3(line,basePipe.Y-.07f,level==0?57.52f:level==1?75:wall+.45f);
+                handrails.Shape.Tube([start,elbow,basePipe,end],[.078f,.078f,.078f,.078f],new("#817964"),9,0);
                 if(level!=2)continue;
                 var lip=end+Vector3.Back*.36f;
                 handrails.Beam(end-Vector3.Back*1.2f,lip,.16f,"#877d66",12);
