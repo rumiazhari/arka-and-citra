@@ -5,6 +5,38 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private readonly System.Collections.Generic.List<Vector2[]> exteriorBlocks=new();
+    // Sample a compact car with clearance allowance. No dependence on the pedestrian navmesh.
+    private void CheckCarriageway()
+    {
+        var boundary=roadSurvey.Select(r=>r[0]).Append(roadSurvey[^1][1])
+            .Concat(roadSurvey.AsEnumerable().Reverse().Select(r=>r[2])).Append(roadSurvey[0][3]).ToArray();
+        float Centre(float x){
+            var i=1;
+            while(carriageway[i].X<x)i++;
+            var a=carriageway[i-1];var b=carriageway[i];
+            float z=Mathf.Lerp(a.Z,b.Z,(x-a.X)/(b.X-a.X));
+            // Cross to the opposite kerb to clear Hendra's minibus.
+            return z-.84f+1.58f*(Mathf.SmoothStep(-10.4f,-3.6f,x)-Mathf.SmoothStep(1,15,x));
+        }
+        Vector2[] Envelope(Vector2 p,Vector2 axis,Vector2 size){
+            var width=axis.Orthogonal()*size.Y;
+            var length=axis*size.X;
+            return [p-length-width,p+length-width,p+length+width,p-length+width];
+        }
+        Vector2 Plan(Vector3 p)=>new(p.X,p.Z);
+        var obstacles=parked.Select(v=>Envelope(Plan(v.body.GlobalPosition),Plan(v.body.GlobalBasis.X),v.radius)).ToArray();
+        int clear=0;
+        for(int i=0;i<=710;i++){
+            float x=-71+i*.2f;
+            var axis=new Vector2(3.2f,Centre(x+1.6f)-Centre(x-1.6f)).Normalized();
+            var car=Envelope(new(x,Centre(x)),axis,new(2.02f,.93f));
+            if(Geometry2D.ClipPolygons(car,boundary).Count==0 &&
+                obstacles.All(o=>Geometry2D.IntersectPolygons(car,o).Count==0))clear++;
+            else GD.Print($"Jalan obstruction at {x}");
+        }
+        Expect(clear==711 && obstacles.Length==4,$"compact vehicle envelopes {clear}/711");
+    }
+
     private void CheckJoinery()
     {
         var batch=new Joinery();
@@ -88,6 +120,7 @@ public partial class PainterlyBenchmark
             }
             Expect(overlaps==0,"separate building footprints");
             CheckJoinery();
+            CheckCarriageway();
             float intrusion=0;
             var plots=lots.Select(l=>l.Plot).Concat(exteriorBlocks).ToArray();
             foreach(var road in roadSurvey)foreach(var plot in plots)

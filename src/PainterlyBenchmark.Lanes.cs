@@ -6,11 +6,14 @@ public partial class PainterlyBenchmark
 {
     private readonly System.Collections.Generic.List<Vector2[]> roadSurvey=new();
     private readonly System.Collections.Generic.List<Vector2> poleBases=new();
+    private readonly System.Collections.Generic.List<(Node3D body,Vector2 radius)> parked=new();
+    private Vector3[] carriageway=null!;
     private void Neighbourhood()
     {
         var street=Group("Jalan",Vector3.Zero);
         var asphalt=new Joinery();var lip=new Joinery(); var water=new Joinery();
         Vector3[] bends={new(-76,0,-2),new(-48,0,5),new(-29,0,9.6f),new(-19,0,12.1f),new(-11,0,13.4f),new(0,0,14.3f),new(11,0,14.25f),new(28,0,14),new(48,0,11),new(75,0,2)};
+        carriageway=bends;
         Vector3 Normal(int i)=>(bends[System.Math.Min(i+1,bends.Length-1)]-
             bends[System.Math.Max(i-1,0)]).Normalized().Cross(Vector3.Up);
         for(int i=1;i<bends.Length;i++){
@@ -62,7 +65,7 @@ public partial class PainterlyBenchmark
         Minibus();
         Park("Hatchback",19.4f,15.57f,1,"#a04d39");
         Park("Angkutan",-13.5f,14.25f,171,"#709397");
-        Park("NeighbourCar",35,12.1f,9,"#cdbf91");
+        Park("NeighbourCar",35,14.09f,9,"#cdbf91");
         Cables();
         foreach(var p in new Vector3[]{new(-43,0,-11),new(-33.25f,0,-6.5f),new(-28,0,23),new(-28,0,28.25f),
             new(9,0,35),new(34.75f,0,24.5f),new(39,0,-.87f),new(30,0,-7.4f),new(-8,0,-30.1f),new(3,0,-30.5f),

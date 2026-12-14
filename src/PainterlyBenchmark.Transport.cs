@@ -44,6 +44,7 @@ public partial class PainterlyBenchmark
     {
         var van=Group("Hendra_L300",new(-2.4f,0,12.03f));
         van.RotateY(-.097f);
+        parked.Add((van,new(2.28f,1.14f)));
         Solid(van,new(0,1,0),new(4.4f,2,1.82f));
         var body=new Sculpt();
         body.LoftX(new[]{-2.23f,-2.12f,-1.9f,1.6f,1.91f,2.18f,2.25f},

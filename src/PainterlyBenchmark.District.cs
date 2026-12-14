@@ -11,6 +11,7 @@ public partial class PainterlyBenchmark
     private void Park(string name,float x,float z,float angle,string color){
         var body=Group(name,new(x,.01f,z));
         body.RotateY(Mathf.DegToRad(angle));
+        parked.Add((body,new(1.96f,.92f)));
         var shell=new Sculpt();var glass=new Sculpt();
         shell.LoftX(new[]{-1.93f,-1.8f,1.47f,1.89f},new[]{.46f,.31f,.31f,.43f},new[]{.86f,1.05f,.97f,.79f},new[]{.72f,.83f,.83f,.7f},Colors.White);
         glass.LoftX(new[]{-1.73f,-1.36f,.39f,1.12f},new[]{.89f,.87f,.87f,.87f},new[]{1.07f,1.57f,1.57f,1.01f},new[]{.75f,.736f,.71f,.75f},Colors.White);
