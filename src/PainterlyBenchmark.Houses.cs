@@ -45,6 +45,7 @@ public partial class PainterlyBenchmark
             }
             Place(distant,l.Paint,far,kind:FinishKind.Limewash); Place(close,l.Paint,near,kind:FinishKind.Limewash);
             Facade(l,front,door,half,left,right,shop,level);
+            Leader(l,front,level);
             ServiceSide(l,back,facing?near:far,level);
             if(stair)Stairs(room);
             Furnish(l,room,level);
@@ -68,6 +69,7 @@ public partial class PainterlyBenchmark
             Place(rim,l.Paint,l.Cap,kind:FinishKind.Limewash);
             Tank(l.Cap,w-1,-d+1);
             RoofUtilities(l);
+            Dak(l);
             Laundry(l.Cap,new(1.8f,0,-1),new(w-.5f,0,-1.6f));
         }else RoofProfile(l);
     }

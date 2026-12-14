@@ -17,6 +17,13 @@ public partial class PainterlyBenchmark
         }
         switch(lot.Id){
             case "Warung": case "TukangKayu": case "Paviliun": case "Teras": case "Jambu":
+                // A lined box valley closes the gap beneath the old pitch and rear extension.
+                var flashing=new Joinery();
+                float joint=-lot.D*.61f;
+                flashing.Plank(lot.W/2,.04f,joint-.131f,lot.W-.02f,.065f,.276f);
+                flashing.Plank(lot.W/2,.141f,joint-.021f,lot.W-.02f,.185f,.039f);
+                flashing.Plank(lot.W/2,.109f,joint-.235f,lot.W-.02f,.104f,.028f);
+                Place(flashing,"#818786",lot.Cap,kind:FinishKind.Zinc);
                 Bay(0,lot.D*.61f,lot.Roof,false,.22f);
                 Bay(lot.D*.61f+.24f,lot.D*.39f-.24f,"seng",true,0);
                 break;
