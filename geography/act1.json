@@ -1086,7 +1086,7 @@
         0.16,
         37.0
       ],
-      "floors": 3,
+      "floors": 2,
       "function": "boarding",
       "capacity": 10,
       "access": "ridge"
@@ -1182,7 +1182,7 @@
         0.32,
         37.0
       ],
-      "floors": 4,
+      "floors": 2,
       "function": "boarding",
       "capacity": 12,
       "access": "ridge"
@@ -1470,7 +1470,7 @@
         -2.48,
         57.0
       ],
-      "floors": 4,
+      "floors": 2,
       "function": "boarding",
       "capacity": 11,
       "access": "terrace"
@@ -1726,7 +1726,7 @@
         -5.119999999999999,
         73.4
       ],
-      "floors": 3,
+      "floors": 2,
       "function": "boarding",
       "capacity": 8,
       "access": "towpath"

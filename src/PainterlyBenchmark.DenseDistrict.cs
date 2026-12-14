@@ -10,10 +10,10 @@ public partial class PainterlyBenchmark
         new("DI-01","BENGKEL LAS",-54.1f,36.3f,0,4.6f,6.4f,1,1,"#8b9b88"),
         new("DI-02","",-48.3f,35.8f,0,4.4f,5.8f,2,0,"#ba906f"),
         new("DI-03","TOKO KELONTONG",39.7f,35.6f,0,6.0f,6.5f,2,2,"#8baca2"),
-        new("DI-04","",47.4f,36.0f,0,6.2f,7.4f,3,3,"#b6a17a"),
+        new("DI-04","",47.4f,36.0f,0,6.2f,7.4f,2,3,"#b6a17a"),
         new("DI-05","",28.6f,35.4f,0,2.6f,4.5f,1,1,"#936c51"),
         new("DI-06","CUCI MOTOR",-54.1f,55.5f,Mid,5.2f,5.4f,1,3,"#91a3a1"),
-        new("DI-07","",41.5f,55.4f,Mid,5.9f,6.1f,3,0,"#bcaa91"),
+        new("DI-07","",41.5f,55.4f,Mid,5.9f,6.1f,2,0,"#bcaa91"),
         new("DI-08","PANGKAS RAMBUT",49.0f,56.1f,Mid,5.4f,6.7f,2,2,"#819e96"),
         new("DI-09","",-22.0f,54.5f,Mid,2.3f,3.7f,2,1,"#af8361"),
         new("DI-10","GUDANG",-54.2f,72.5f,Low,5.7f,5.2f,1,1,"#8b7861"),
@@ -23,19 +23,19 @@ public partial class PainterlyBenchmark
         new("DI-13","", -54.4f,46.1f,Mid,6.2f,4.7f,2,1,"#b19b82"),
         new("DI-14","JAHIT", -43.7f,46.5f,Mid,7.3f,4.9f,2,0,"#869d91"),
         new("DI-15","", -35.5f,46.1f,Mid,7.1f,4.6f,1,3,"#ad886b"),
-        new("DI-16","", -23.7f,46.4f,Mid,7.4f,4.9f,3,2,"#a3a58e"),
+        new("DI-16","", -23.7f,46.4f,Mid,7.4f,4.9f,2,2,"#a3a58e"),
         new("DI-17","KIOS", -15.4f,46.2f,Mid,8.1f,4.6f,1,1,"#7c9693"),
         new("DI-18","", -2.8f,46.5f,Mid,7.1f,5.0f,2,3,"#c1a17f"),
         new("DI-19","", 5.2f,46.1f,Mid,7.6f,4.6f,2,0,"#a78677"),
         new("DI-20","WARUNG",17.4f,46.4f,Mid,6.8f,4.9f,2,2,"#839e9a"),
-        new("DI-21","",25.1f,46.1f,Mid,6.8f,4.6f,3,1,"#b29c78"),
+        new("DI-21","",25.1f,46.1f,Mid,6.8f,4.6f,2,1,"#b29c78"),
         new("DI-22","",36.3f,46.3f,Mid,3.1f,4.7f,1,3,"#9c876e"),
         new("DI-23","", -54.4f,64.0f,Low,6.4f,3.5f,2,3,"#a9987b"),
         new("DI-24","", -47.2f,63.7f,Low,5.9f,3.2f,1,1,"#7e9990"),
         new("DI-25","", -36.7f,64.0f,Low,6.5f,3.5f,2,0,"#a47e66"),
         new("DI-26","LAUNDRY", -29.4f,63.6f,Low,6.1f,3.1f,1,2,"#8ca2a2"),
         new("DI-27","", -22.5f,63.35f,Low,7.1f,2.85f,2,1,"#b39c85"),
-        new("DI-28","", -10.7f,63.8f,Low,7.7f,3.3f,3,3,"#8e9a80"),
+        new("DI-28","", -10.7f,63.8f,Low,7.7f,3.3f,2,3,"#8e9a80"),
         new("DI-29","", -2.1f,63.6f,Low,7.9f,3.1f,2,0,"#bb9777"),
         new("DI-30","KIOS",10.4f,63.8f,Low,5.6f,3.3f,1,1,"#a68b6e"),
         new("DI-31","",16.8f,63.8f,Low,5.8f,3.3f,2,2,"#90a199"),
@@ -44,7 +44,7 @@ public partial class PainterlyBenchmark
     ];
     private readonly List<(DenseSite site,Node3D root)> denseBuildings=new();
     private Vector2[] DenseFoot(DenseSite p)=>[new(p.X,p.Z),new(p.X+p.W,p.Z),new(p.X+p.W,p.Z-p.D),new(p.X,p.Z-p.D)];
-    private void DenseDistrict(){
+    private void LegacyDenseDistrict(){
         var parent=Group("AuthoredInfill",Vector3.Zero,districtRoot);
         for(int k=0;k<DenseSites.Length;k++){
             var p=DenseSites[k];float w=p.W,d=p.D,h=p.Floors*2.72f;
@@ -239,6 +239,7 @@ public partial class PainterlyBenchmark
         Expect(paths==DenseSites.Length,$"dense infill approach routes {paths}/{DenseSites.Length}");
         Expect(solid==DenseSites.Length,$"dense infill solid front walls {solid}/{DenseSites.Length}");
         Expect(DenseSites.Select(p=>p.Roof).Distinct().Count()==4,"four authored infill roof profiles");
+        Expect(builtShackPlans.Count==18,"18 distinct authored massing/material combinations");
         var (site,root)=denseBuildings[0];
         var point=root.GlobalPosition+new Vector3(site.W/2,0,-site.D/2)-Vector3.Up*.05f;
         DenseCutaway(point,false);

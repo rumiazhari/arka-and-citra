@@ -34,7 +34,7 @@ public partial class PainterlyBenchmark
             if(!p.Open && i==0)Solid(slab,new(p.W/2,p.Storeys*1.5f,-p.D/2),new(p.W,p.Storeys*3,p.D));
             RiverFace(l,p,near,i);
             RiverBack(l,p,far,i);
-            SalvageSkin(far,p.W,p.D,3,p.Number+i*31,false);
+            if(i==0 && (p.District==Zone.Bank || !p.Open))SalvageSkin(far,p.W,p.D,3,p.Number+i*31,false);
             if(i==0)SalvageTarp(near,p.W,2.68f,p.Number);
             if(p.Open){
                 if(i<p.Storeys-1)Stairs(room,.092f);
