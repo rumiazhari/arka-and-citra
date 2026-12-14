@@ -119,6 +119,7 @@ public partial class PainterlyBenchmark
         Outfall();
 
         foreach(var lot in lots)Shelter(lot);
+        StreetLoss();
         AgeDistrict();
         BuildSkyField();
         Quality(args);

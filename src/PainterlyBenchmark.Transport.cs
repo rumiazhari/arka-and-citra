@@ -11,7 +11,9 @@ public partial class PainterlyBenchmark
         foreach(float z in new[]{-.61f,.61f}){
             Vector3 P(int k)=>new(0,.31f+.263f*Sin(k*Mathf.Tau/20),z+.263f*Cos(k*Mathf.Tau/20));
             for(int k=0;k<20;k++){
-                tyre.Beam(P(k),P(k+1),.052f);
+                if(n==world && yaw<1.5f && z<0 && elapsedDays>=90)
+                    metal.Beam(P(k),P(k+1),.016f,"#886751");
+                else tyre.Beam(P(k),P(k+1),.052f);
                 if(k%2==0)metal.Beam(new(0,.31f,z),P(k),.009f);
             }
             metal.Beam(new(-.077f,.31f,z),new(.077f,.31f,z),.051f);

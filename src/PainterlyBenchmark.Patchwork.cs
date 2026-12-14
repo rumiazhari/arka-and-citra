@@ -90,7 +90,15 @@ public partial class PainterlyBenchmark
                     var b=centre(t+step-.014f)+across*offset;
                     var u=(b-a).Normalized()*.024f;
                     var v=across*.171f;
-                    var c=Shade(edge?"#b47f57":Sin(t*1.7f+row)>.56f?"#d8cfb2":"#adae9d",.19f);
+                    int lot=(int)System.MathF.Floor(t/2.7f), index=(int)System.MathF.Floor(t/step);
+                    float batch=Fleck(lot,row/3,rows);
+                    bool patch=batch>.81f;
+                    var c=Shade(edge?(batch<.4f?"#96765a":"#ab8965"):
+                        patch?"#887e69":batch<.32f?"#b6b39a":"#999e93",.11f);
+                    // Inset cement repairs share the old brick bed.
+                    if(patch)u*=.18f;
+                    else u*=.55f+.65f*Fleck(index,row,rows);
+                    if(!edge && Fleck(index,row,rows+2)<.035f)c=c.Darkened(.26f);
                     // Cull whole pavers crossing a surveyed wall or drain.
                     if(lots.Exists(l=>{
                         var local=l.Root.ToLocal((a+b+v)*.5f);
