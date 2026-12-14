@@ -95,7 +95,7 @@ public partial class PainterlyBenchmark
                 ("wires",new(5.48f,.02f,2.55f),-2.92f,.53f)
             ];
             var view=options.FirstOrDefault(a=>a.StartsWith("--view="))?[7..];
-            if(view=="vacant")stopsAt=[("vacant",new(-8.86f,.02f,.09f),-2.91f,-.14f)];
+            if(view=="vacant")stopsAt=[("vacant",new(-9.21f,.02f,.09f),3.135f,-.14f)];
             if(view=="tank")stopsAt=[InteriorStop("tank","Kulsum",2,1.88f,3.33f,-.59f,-.38f)];
             if(view!=null)stopsAt=stopsAt.Where(item=>item.name==view).ToArray();
             if(stopsAt.Length==0){EndWorldRun(1);return;}

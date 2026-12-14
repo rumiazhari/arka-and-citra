@@ -64,6 +64,45 @@ public partial class PainterlyBenchmark
         Place(glass,"#5b7174",node,.13f,FinishKind.Pane);
     }
 
+    private void SecureOpening(Lot l,Node3D front,float left,float right)
+    {
+        if(elapsedDays<7)return;
+        bool empty=Upkeep(l.Id)==Care.Vacant;
+        bool guarded=Upkeep(l.Id)==Care.Guarded;
+        if(!empty && !guarded)return;
+        var boards=new Joinery();var pins=new Joinery();
+        // Reclaimed packing slats tie to the window grille. The door stays free.
+        for(int i=0;i<(guarded?3:elapsedDays>=90?4:elapsedDays>=30?2:1);i++){
+            float y=1.06f+i*.287f;
+            bool loose=empty && elapsedDays>=365 && i==2;
+            float fall=loose?.475f:.035f*Fleck(l.Style,i,0);
+            var a=new Vector3(left-.026f,y,.126f);
+            var b=new Vector3(right+.026f,y-fall,loose?.224f:.126f);
+            // Keep the dislodged end outside the rail below it.
+            var rise=Vector3.Up*(guarded?.114f:.163f);
+            var depth=Vector3.Back*.033f;
+            var tint=new Color(guarded?"#68817b":i==0?"#b28c5e":i==1?"#805944":"#cead74");
+            boards.Shape.FlatQuad(a+depth,b+depth,b+depth+rise,a+depth+rise,tint);
+            boards.Shape.FlatQuad(b,a,a+rise,b+rise,tint);
+            foreach(var v in new[]{Vector3.Zero,rise})boards.Shape.FlatQuad(a+v,b+v,b+v+depth,a+v+depth,tint.Darkened(.29f));
+            foreach(var p in new[]{a,b}){
+                boards.Shape.FlatQuad(p,p+rise,p+depth+rise,p+depth,tint.Darkened(.26f));
+                if(loose && p==b)continue;
+                var pin=p+rise*.5f+Vector3.Right*(p==a?.034f:-.034f);
+                pins.Beam(pin,pin+depth*1.28f,.013f,"#473e31");
+            }
+        }
+        if(guarded){
+            foreach(float dx in new[]{-.72f,.72f}){
+                float x=l.Entry(0)+dx;
+                pins.Plank(x,1.13f,.112f,.075f,2.17f,.031f,"#445558");
+                for(int j=0;j<6;j++)pins.Beam(new(x,.24f+j*.34f,.123f),new(x,.24f+j*.34f,.15f),.019f);
+            }
+        }
+        Place(boards,"#eddac1",front,.57f,FinishKind.Wood);
+        Place(pins,"#cbc6ad",front,kind:FinishKind.Iron);
+    }
+
     private void LodgingNotice(Node3D front)
     {
         // Paper survives under the awning. Lower tabs curl away from wet masonry.

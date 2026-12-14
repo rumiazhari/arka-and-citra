@@ -165,6 +165,7 @@ public partial class PainterlyBenchmark
             foreach(float y in new[]{.39f,1.21f,1.83f})trim.Plank(leaf,y,-.208f,.89f,.49f,.09f,"#c8b98e");
             iron.Plank(leaf+.4f,1.04f,-.268f,.12f,.05f,.17f);
             Solid(node,new(leaf,1.1f,-.208f),new(1.08f,2.2f,.07f));
+            if(level==0)SecureOpening(l,node,left,right);
             float span=right-left,mid=(left+right)*.5f;
             // Mortised panels, runners and a rain sill with projecting drip edge.
             foreach(float edge in new[]{-.47f,.47f})

@@ -27,7 +27,8 @@ public partial class PainterlyBenchmark
                 for(int i=0;i<28;i++){
                     float z=i*span/28;
                     float h=i%2*.044f;
-                    shade.Shape.Quad(new(0,2.53f+h,z),new(.95f,2.11f+h,z),new(.95f,2.154f-h,z+span/28),new(0,2.574f-h,z+span/28),Shade("#cbb194"));
+                    float Droop(int j)=>l.Id=="Kost" && elapsedDays>=365?.16f*Max(0,(j-21)/7f):0;
+                    shade.Shape.Quad(new(0,2.53f+h,z),new(.95f,2.11f+h-Droop(i),z),new(.95f,2.154f-h-Droop(i+1),z+span/28),new(0,2.574f-h,z+span/28),Shade("#cbb194"));
                 }
                 Place(shade,"#577e88",n);Place(walls,"#826449",n);Place(glass,"#344547",n);
             }
