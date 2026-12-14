@@ -54,6 +54,7 @@ public partial class PainterlyBenchmark
             Place(curb,"#aea99b",l.Root,.77f,FinishKind.Concrete);
             Place(fittings,"#d4cec2",l.Root,.53f,FinishKind.Iron);
         }
+        RoadInlets(buried);
         Place(buried,"#706958",world,.72f,FinishKind.Concrete);
         SharedWash();
     }
@@ -173,6 +174,7 @@ public partial class PainterlyBenchmark
             PaintWater(l,n,sanitation.Cells[i],left);
             Pile(i,left);
         }
+        StreetRunoff();
         IssueScraps();
         if(sanitation.RainMm>0){
             var drops=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,

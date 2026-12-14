@@ -21,6 +21,7 @@ public sealed class Sanitation
         public double Reserve {get;internal set;}=site.Stock;
         public double Water,Film,Pipe,Organic,Plastic,Trapped,Silt,Discharge,Damage;
         public int StillHours;
+        internal int Street=-1;
         public double Mass=>Organic+Plastic+Trapped+Silt;
         public double Block=>Min(.93,(Trapped+.22*Organic+Silt)/9);
         public double Volume=>Site.Length*.26*.068;
@@ -77,7 +78,9 @@ public sealed class Sanitation
             double decay=c.Organic*(1-Exp(-Rates.OrganicDecay/24));
             c.Organic-=decay;Decayed+=decay;
             double entrained=c.Plastic*Min(.8,.012+.004*Abs(wind)+rainMm*.013);
-            c.Plastic-=entrained;c.Trapped+=entrained;
+            double drift=c.Street<0?0:entrained*Min(.21,.12*Abs(wind));
+            if(drift>0)Cells[c.Street].Trapped+=drift;
+            c.Plastic-=entrained;c.Trapped+=entrained-drift;
             if(s.Care==Service.Maintained && Hours%24==23)Clean(i,.88);
 
             double rainfall=rainMm*.001*s.Area;

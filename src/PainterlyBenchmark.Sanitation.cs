@@ -15,8 +15,17 @@ public partial class PainterlyBenchmark
                 l.Id is "Apotek" or "Mushola" or "Kulsum" or "Pagar"?Service.Maintained:Service.Neglected;
             return new Frontage(l.Id,care,l.W*(l.D+1),l.W,(high.Y-low.Y)/l.W,
                 collector.IndexOf(drains[2*i+1].outlet),l.Shop?1.45:1,l.Shop?72:46);
-        }).ToArray();
-        return new Sanitation(sites,collector.Count);
+        }).Concat(roadSlots.Select(r=>r.site)).ToArray();
+        var sim=new Sanitation(sites,collector.Count);
+        // Nearest downstream roadside screen intercepts mobile household litter.
+        for(int i=0;i<bridges.Count;i++){
+            var low=drains[2*i].outlet;
+            int side=low.Z<Jalan(low.X)?-1:1;
+            int grate=roadSlots.FindIndex(r=>(r.end.Z<Jalan(r.end.X))==(side<0)&&
+                collector[r.site.Junction].X>=low.X);
+            if(grate>=0)sim.Cells[i].Street=bridges.Count+grate;
+        }
+        return sim;
     }
     private Sanitation Scenario(int days,bool storm)
     {
@@ -35,6 +44,12 @@ public partial class PainterlyBenchmark
             float d=p.DistanceSquaredTo(point);
             if(d<best){nearest=i;best=d;}
         }
+        for(int i=0;i<roadSlots.Count;i++){
+            var slot=roadSlots[i];
+            var p=Geometry3D.GetClosestPointToSegment(point,slot.start,slot.end);
+            float d=p.DistanceSquaredTo(point);
+            if(d<best){nearest=bridges.Count+i;best=d;}
+        }
         var e=sanitation.Cells[nearest].Read();
         double f=1-Mathf.SmoothStep(.62f,2.2f,MathF.Sqrt(best));
         return new(e.Wetness*f,e.FloodMetres*f,e.Contamination*f,e.Deterioration*f,f>0&&e.Stagnant);
@@ -51,7 +66,7 @@ public partial class PainterlyBenchmark
     }
     public void ServiceDrain(string lotId,double fraction=1)
     {
-        int i=bridges.FindIndex(b=>b.lot.Id==lotId);
+        int i=Array.FindIndex(sanitation.Cells,c=>c.Site.Id==lotId);
         if(i<0)throw new ArgumentException("Unknown drain",nameof(lotId));
         sanitation.Clean(i,fraction);
         RefreshSurface();
@@ -84,7 +99,7 @@ public partial class PainterlyBenchmark
         sanitation=a;
         RefreshSurface();
         int instances=scatter.Values.Sum(g=>g.Count);
-        Expect(library.Count==20 && instances is >300 and <=2236 && scatter.Count<=240,
+        Expect(library.Count==20 && instances is >300 and <=2326 && scatter.Count<=240,
             $"instanced refuse forms {library.Count} objects {instances} batches {scatter.Count}");
         var bins=bridges.Where(b=>b.lot.Id is "Jahit" or "Ujung" or "Bengkel");
         Expect(bins.Count()==3 && bins.All(b=>{
@@ -105,8 +120,11 @@ public partial class PainterlyBenchmark
         Expect(Balanced(a),$"365d water residual {a.WaterError:E2} m3 solids {a.WasteError:E2} kg");
         Expect(a.Cells.Select(c=>(c.Read(),c.Mass,c.Water)).SequenceEqual(b.Cells.Select(c=>(c.Read(),c.Mass,c.Water))) &&
             a.Main.SequenceEqual(b.Main),"deterministic drainage replay");
-        Expect(a.Cells.Select((c,i)=>collector[c.Site.Junction]==drains[2*i+1].outlet &&
+        Expect(a.Cells.Take(bridges.Count).Select((c,i)=>collector[c.Site.Junction]==drains[2*i+1].outlet &&
             drains[2*i].outlet==drains[2*i+1].inlet).All(v=>v)&&a.Exported>0,"connected hydraulic path to canal");
+        Expect(roadSlots.Count==10 && roadSlots.All(r=>r.start.Y>r.end.Y &&
+            r.end.Y-.32f>collector[r.site.Junction].Y) && a.Cells.Skip(bridges.Count).Sum(c=>c.Mass)>0,
+            "ten descending road slots collect runoff and windblown packets");
         int k=Array.FindIndex(a.Cells,c=>c.Site.Id=="Jahit");
         var test=DistrictWater();var cell=test.Cells[k];
         double clear=test.Capacity(cell),previous=0;
