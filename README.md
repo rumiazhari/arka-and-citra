@@ -52,3 +52,7 @@ See [environment integration and RTX review](docs/ENVIRONMENT-INTEGRATED.md).
 ## Integrated Jakarta Urban Apocalypse
 
 See [coupled environment and actual RTX review](docs/JAKARTA-INTEGRATED.md).
+
+## Act I riverbank
+
+Follow the three south-side passages from Jalan to the terraces and river. See the [district guide and architecture handoff](docs/ACT1-RIVERBANK.md), [60-plot survey](geography/act1.json), [elevation map](docs/qa/riverbank/elevations.svg) and [paired camera review](docs/qa/riverbank/README.md).

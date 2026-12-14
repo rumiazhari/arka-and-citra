@@ -1,0 +1,48 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+JAKARTA day=0 blackout=False
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+P05 tier=Low
+P10 altitude=53 azimuth=34 cloud=0.9 energy=0.5871263
+WARNING: Subsurface scattering is only available when using the Forward+ renderer.
+RIVER bend eye=False ms=672.80 draws=301 rss_mib=982.3
+WORLD_CAPTURE world-bend-iso.jpg
+RIVER bend eye=True ms=515.19 draws=178 rss_mib=985.5
+WORLD_CAPTURE world-bend-eye.jpg
+RIVER ridge eye=False ms=748.08 draws=1804 rss_mib=1025.4
+WORLD_CAPTURE world-ridge-iso.jpg
+RIVER ridge eye=True ms=616.16 draws=267 rss_mib=1027.2
+WORLD_CAPTURE world-ridge-eye.jpg
+RIVER crossing eye=False ms=434.13 draws=184 rss_mib=1027.3
+WORLD_CAPTURE world-crossing-iso.jpg
+RIVER crossing eye=True ms=591.10 draws=242 rss_mib=1027.3
+WORLD_CAPTURE world-crossing-eye.jpg
+RIVER stairs eye=False ms=326.85 draws=174 rss_mib=1027.3
+WORLD_CAPTURE world-stairs-iso.jpg
+RIVER stairs eye=True ms=512.89 draws=181 rss_mib=1027.8
+WORLD_CAPTURE world-stairs-eye.jpg
+RIVER terrace eye=False ms=343.39 draws=170 rss_mib=1028.3
+WORLD_CAPTURE world-terrace-iso.jpg
+RIVER terrace eye=True ms=1264.20 draws=4007 rss_mib=1034.7
+WORLD_CAPTURE world-terrace-eye.jpg
+RIVER landing eye=False ms=367.26 draws=179 rss_mib=1036.7
+WORLD_CAPTURE world-landing-iso.jpg
+RIVER landing eye=True ms=3142.24 draws=12475 rss_mib=1046.0
+WORLD_CAPTURE world-landing-eye.jpg
+RIVER switchback eye=False ms=250.36 draws=140 rss_mib=1046.0
+WORLD_CAPTURE world-switchback-iso.jpg
+RIVER switchback eye=True ms=2793.30 draws=11161 rss_mib=1048.4
+WORLD_CAPTURE world-switchback-eye.jpg
+RIVER threshold eye=False ms=331.88 draws=161 rss_mib=1048.4
+WORLD_CAPTURE world-threshold-iso.jpg
+RIVER threshold eye=True ms=2547.52 draws=9094 rss_mib=1048.9
+WORLD_CAPTURE world-threshold-eye.jpg
+RIVER service eye=False ms=405.30 draws=205 rss_mib=1050.0
+WORLD_CAPTURE world-service-iso.jpg
+RIVER service eye=True ms=422.64 draws=113 rss_mib=1050.0
+WORLD_CAPTURE world-service-eye.jpg
+RIVER skyline eye=False ms=434.54 draws=192 rss_mib=1050.0
+WORLD_CAPTURE world-skyline-iso.jpg
+RIVER skyline eye=True ms=2429.68 draws=6300 rss_mib=1050.0
+WORLD_CAPTURE world-skyline-eye.jpg

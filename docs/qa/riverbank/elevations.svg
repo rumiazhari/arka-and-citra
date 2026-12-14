@@ -1,0 +1,398 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1580" width="1440" height="1580">
+<title>Act I | Riverbank levels and access</title>
+<rect width="100%" height="100%" fill="#faf7ed"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#193c40">
+<text x="56" y="58" font-size="19" text-anchor="start" fill="#b34427" font-weight="600">ACT I    /    KAMPUNG TEPI KALI</text>
+<text x="56" y="112" font-size="43" text-anchor="start" fill="#193c40" font-weight="600">Riverbank levels and access</text>
+<text x="1380" y="61" font-size="17" text-anchor="end" fill="#193c40" font-weight="600">ARKA &amp; CITRA    •    P24–27</text>
+<text x="1380" y="106" font-size="18" text-anchor="end" fill="#193c40" font-weight="400">Survey 01     /     Metres above the lower bank</text>
+<g transform="translate(720 415)">
+<rect x="-280" y="-250" width="560" height="520" fill="#e9c191" stroke="none"/>
+<rect x="-560" y="270" width="1120" height="140" fill="#e9c191" stroke="none"/>
+<rect x="-560" y="410" width="1120" height="190" fill="#e0d6ac" stroke="none"/>
+<rect x="-560" y="600" width="1120" height="400" fill="#b3cfb2" stroke="none"/>
+<text x="-660" y="-191" font-size="28" text-anchor="start" fill="#193c40" font-weight="600">+5.6 m</text>
+<text x="-660" y="-161" font-size="18" text-anchor="start" fill="#193c40" font-weight="600">Upper streets</text>
+<text x="-660" y="-136" font-size="16" text-anchor="start" fill="#193c40" font-weight="400">32 original sites</text>
+<text x="-660" y="-112" font-size="16" text-anchor="start" fill="#193c40" font-weight="400">8 ridge plots</text>
+<text x="423" y="-198" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">N   /   −Z</text>
+<polyline points="416,-160 423,-180 430,-160 423,-165 416,-160" fill="none" stroke="#193c40" stroke-width="3" stroke-linejoin="round"/>
+<rect x="323" y="-110" width="100" height="5.5" fill="#193c40" stroke="none"/>
+<rect x="423" y="-110" width="100" height="5.5" fill="white" stroke="#193c40"/>
+<text x="323" y="-82" font-size="14" text-anchor="middle" fill="#193c40" font-weight="600">0 m</text>
+<text x="423" y="-82" font-size="14" text-anchor="middle" fill="#193c40" font-weight="600">10 m</text>
+<text x="523" y="-82" font-size="14" text-anchor="middle" fill="#193c40" font-weight="600">20 m</text>
+<polyline points="-560,410 560,410" fill="none" stroke="#193c40" stroke-width="3" stroke-linejoin="round"/>
+<text x="-612" y="444" font-size="21" text-anchor="middle" fill="#193c40" font-weight="600">+2.8</text>
+<text x="-612" y="466" font-size="15" text-anchor="middle" fill="#193c40" font-weight="600">Mid</text>
+<polyline points="-560,600 560,600" fill="none" stroke="#193c40" stroke-width="3" stroke-linejoin="round"/>
+<text x="-612" y="634" font-size="21" text-anchor="middle" fill="#193c40" font-weight="600">0.0</text>
+<text x="-612" y="656" font-size="15" text-anchor="middle" fill="#193c40" font-weight="600">Low</text>
+<rect x="-550" y="382.2" width="1100" height="15.6" fill="#fcf3da" stroke="none"/>
+<rect x="-550" y="469.2" width="1100" height="15.6" fill="#fcf3da" stroke="none"/>
+<rect x="-550" y="577.2" width="1100" height="15.6" fill="#fcf3da" stroke="none"/>
+<rect x="-550" y="659.7" width="1100" height="15.6" fill="#fcf3da" stroke="none"/>
+<rect x="-550" y="752.2" width="1100" height="15.6" fill="#fcf3da" stroke="none"/>
+<polyline points="-251.6,246 -251.6,295" fill="none" stroke="#b34427" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="-46.5,246 -46.5,295" fill="none" stroke="#b34427" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="163,246 163,295" fill="none" stroke="#b34427" stroke-width="5" stroke-linejoin="round"/>
+<rect x="-285.7" y="77.3" width="11.4" height="11.4" fill="#b34427" stroke="none"/>
+<rect x="274.3" y="134.3" width="11.4" height="11.4" fill="#b34427" stroke="none"/>
+<rect x="124.3" y="984.3" width="11.4" height="11.4" fill="#b34427" stroke="none"/>
+<polygon points="-70,-13 -5,-13 -5,-92 -70,-92" fill="#39585b" stroke="#193c40"><title>Kulsum</title></polygon>
+<text x="-37.5" y="-48.5" font-size="10.666666666666666" text-anchor="middle" fill="white" font-weight="600">Kulsum</text>
+<circle cx="-44.65" cy="-13" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-5,-10 45,-10 45,-80 -5,-80" fill="#39585b" stroke="#193c40"><title>Warung</title></polygon>
+<text x="20" y="-41" font-size="10.666666666666666" text-anchor="middle" fill="white" font-weight="600">Warung</text>
+<circle cx="20" cy="-10" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-123,-6.8 -70,-6.8 -70,-85.8 -123,-85.8" fill="#39585b" stroke="#193c40"><title>Jahit</title></polygon>
+<text x="-96.5" y="-42.3" font-size="11" text-anchor="middle" fill="white" font-weight="600">Jahit</text>
+<circle cx="-102.33" cy="-6.8" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-171,-15 -123,-15 -123,-82 -171,-82" fill="#39585b" stroke="#193c40"><title>Serambi</title></polygon>
+<text x="-147" y="-44.5" font-size="9.142857142857142" text-anchor="middle" fill="white" font-weight="600">Serambi</text>
+<circle cx="-152.28" cy="-15" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-240.5,-34 -185.235,-22.253 -170.889,-89.7452 -226.154,-101.492" fill="#39585b" stroke="#193c40"><title>Mangga</title></polygon>
+<text x="-205.694" y="-57.8726" font-size="10.666666666666666" text-anchor="middle" fill="white" font-weight="600">Mangga</text>
+<circle cx="-205.683" cy="-26.5994" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="70,-34.5 150.556,-26.0332 159.441,-110.568 78.8849,-119.034" fill="#39585b" stroke="#193c40"><title>Mushola</title></polygon>
+<text x="114.721" y="-68.5338" font-size="9.142857142857142" text-anchor="middle" fill="white" font-weight="600">Mushola</text>
+<circle cx="110.278" cy="-30.2666" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="151,-25.2 198.24,-20.2349 205.557,-89.8514 158.317,-94.8165" fill="#39585b" stroke="#193c40"><title>Pojok</title></polygon>
+<text x="178.278" y="-53.5257" font-size="11" text-anchor="middle" fill="white" font-weight="600">Pojok</text>
+<circle cx="169.424" cy="-23.2636" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="198.3,-20.2 250.015,-14.7645 257.541,-86.3701 205.826,-91.8056" fill="#39585b" stroke="#193c40"><title>Biru</title></polygon>
+<text x="227.921" y="-49.285" font-size="11" text-anchor="middle" fill="white" font-weight="600">Biru</text>
+<circle cx="230.88" cy="-16.7756" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="42,23.6 -6.5,23.6 -6.5,94.6 42,94.6" fill="#39585b" stroke="#193c40"><title>Teras</title></polygon>
+<text x="17.75" y="63.1" font-size="11" text-anchor="middle" fill="white" font-weight="600">Teras</text>
+<circle cx="23.085" cy="23.6" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-6.5,29.5 -64.5,29.5 -64.5,97.5 -6.5,97.5" fill="#39585b" stroke="#193c40"><title>Melati</title></polygon>
+<text x="-35.5" y="67.5" font-size="10.666666666666666" text-anchor="middle" fill="white" font-weight="600">Melati</text>
+<circle cx="-29.12" cy="29.5" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-64.5,21.8 -116,21.8 -116,99.8 -64.5,99.8" fill="#39585b" stroke="#193c40"><title>Kost</title></polygon>
+<text x="-90.25" y="64.8" font-size="11" text-anchor="middle" fill="white" font-weight="600">Kost</text>
+<circle cx="-96.945" cy="21.8" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-138.462,13.065 -193.027,25.6623 -175.93,99.7144 -121.366,87.1171" fill="#39585b" stroke="#193c40"><title>Kebun</title></polygon>
+<text x="-157.196" y="60.3897" font-size="11" text-anchor="middle" fill="white" font-weight="600">Kebun</text>
+<circle cx="-159.742" cy="17.9779" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-198.1,6.8 -260.947,21.3093 -248.012,77.3356 -185.165,62.8263" fill="#39585b" stroke="#193c40"><title>TukangKayu</title></polygon>
+<text x="-223.056" y="46.0678" font-size="6.4" text-anchor="middle" fill="white" font-weight="600">TukangKayu</text>
+<circle cx="-229.523" cy="14.0547" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="124,14.4 71.1291,10.7029 66.288,79.9339 119.159,83.6309" fill="#39585b" stroke="#193c40"><title>Anggrek</title></polygon>
+<text x="95.144" y="51.1669" font-size="9.142857142857142" text-anchor="middle" fill="white" font-weight="600">Anggrek</text>
+<circle cx="90.6913" cy="12.0708" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="128.8,107.8 195.29,106.639 193.92,28.1514 127.43,29.312" fill="#39585b" stroke="#193c40"><title>Bengkel</title></polygon>
+<text x="161.36" y="71.9757" font-size="9.142857142857142" text-anchor="middle" fill="white" font-weight="600">Bengkel</text>
+<circle cx="162.045" cy="107.22" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="195.4,106.64 245.392,105.767 244.014,26.7794 194.021,27.652" fill="#39585b" stroke="#193c40"><title>KosTimur</title></polygon>
+<text x="219.707" y="70.7097" font-size="8.0" text-anchor="middle" fill="white" font-weight="600">KosTimur</text>
+<circle cx="214.897" cy="106.3" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="69.5,112.2 108,112.2 108,85 69.5,85" fill="#39585b" stroke="#193c40"><title>PosRonda</title></polygon>
+<text x="88.75" y="102.6" font-size="8.0" text-anchor="middle" fill="white" font-weight="600">PosRonda</text>
+<circle cx="88.75" cy="112.2" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-191.2,-173.5 -233.2,-173.5 -233.2,-110.7 -191.2,-110.7" fill="#39585b" stroke="#193c40"><title>DapurBarat</title></polygon>
+<text x="-212.2" y="-138.1" font-size="6.4" text-anchor="middle" fill="white" font-weight="600">DapurBarat</text>
+<circle cx="-217.66" cy="-173.5" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="44.5,-189.6 -3.5,-189.6 -3.5,-111.1 44.5,-111.1" fill="#39585b" stroke="#193c40"><title>Utara</title></polygon>
+<text x="20.5" y="-146.35" font-size="11" text-anchor="middle" fill="white" font-weight="600">Utara</text>
+<circle cx="25.78" cy="-189.6" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-9.2,-186 -75.8373,-181.34 -70.3056,-102.233 -3.6683,-106.893" fill="#39585b" stroke="#193c40"><title>Paviliun</title></polygon>
+<text x="-39.7528" y="-140.117" font-size="8.0" text-anchor="middle" fill="white" font-weight="600">Paviliun</text>
+<circle cx="-35.1885" cy="-184.183" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-75.9,-181.1 -124.681,-177.689 -119.254,-100.078 -70.4729,-103.49" fill="#39585b" stroke="#193c40"><title>Pipa</title></polygon>
+<text x="-97.5769" y="-136.589" font-size="11" text-anchor="middle" fill="white" font-weight="600">Pipa</text>
+<circle cx="-106.632" cy="-178.951" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-124.7,-177.1 -184.554,-172.915 -179.231,-96.8005 -119.378,-100.986" fill="#39585b" stroke="#193c40"><title>Kenanga</title></polygon>
+<text x="-151.966" y="-132.95" font-size="9.142857142857142" text-anchor="middle" fill="white" font-weight="600">Kenanga</text>
+<circle cx="-148.043" cy="-175.468" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="79,-132 142.649,-125.31 150.594,-200.894 86.9442,-207.584" fill="#39585b" stroke="#193c40"><title>Belimbing</title></polygon>
+<text x="114.797" y="-162.447" font-size="7.111111111111111" text-anchor="middle" fill="white" font-weight="600">Belimbing</text>
+<circle cx="103.823" cy="-129.391" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="143.6,-125.3 195.315,-119.864 202.737,-190.476 151.022,-195.911" fill="#39585b" stroke="#193c40"><title>Atelier</title></polygon>
+<text x="173.168" y="-153.888" font-size="9.142857142857142" text-anchor="middle" fill="white" font-weight="600">Atelier</text>
+<circle cx="176.18" cy="-121.876" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="195.4,-119.9 249.104,-114.255 257.675,-195.806 203.971,-201.451" fill="#39585b" stroke="#193c40"><title>Ujung</title></polygon>
+<text x="226.538" y="-153.853" font-size="11" text-anchor="middle" fill="white" font-weight="600">Ujung</text>
+<circle cx="216.345" cy="-117.699" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-178.8,150.4 -244.78,133.949 -263.65,209.632 -197.67,226.083" fill="#39585b" stroke="#193c40"><title>TambalBan</title></polygon>
+<text x="-221.225" y="184.016" font-size="7.111111111111111" text-anchor="middle" fill="white" font-weight="600">TambalBan</text>
+<circle cx="-211.79" cy="142.175" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-124.2,167.5 -174.884,152.004 -196.812,223.727 -146.128,239.223" fill="#39585b" stroke="#193c40"><title>Apotek</title></polygon>
+<text x="-160.506" y="199.614" font-size="10.666666666666666" text-anchor="middle" fill="white" font-weight="600">Apotek</text>
+<circle cx="-156.131" cy="157.738" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-55.2,177 -116.363,170.572 -123.68,240.188 -62.517,246.617" fill="#39585b" stroke="#193c40"><title>Lurik</title></polygon>
+<text x="-89.4401" y="212.594" font-size="11" text-anchor="middle" fill="white" font-weight="600">Lurik</text>
+<circle cx="-79.0536" cy="174.493" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="26,173.6 -38.4,173.6 -38.4,252.5 26,252.5" fill="#39585b" stroke="#193c40"><title>Pagar</title></polygon>
+<text x="-6.2" y="217.05" font-size="11" text-anchor="middle" fill="white" font-weight="600">Pagar</text>
+<circle cx="0.884" cy="173.6" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="86,175.7 26,175.7 26,253.5 86,253.5" fill="#39585b" stroke="#193c40"><title>Tiga</title></polygon>
+<text x="56" y="218.6" font-size="11" text-anchor="middle" fill="white" font-weight="600">Tiga</text>
+<circle cx="48.2" cy="175.7" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="156,170.4 86,170.4 86,252.8 156,252.8" fill="#39585b" stroke="#193c40"><title>Jambu</title></polygon>
+<text x="121" y="215.6" font-size="11" text-anchor="middle" fill="white" font-weight="600">Jambu</text>
+<circle cx="128.7" cy="170.4" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="240,171.4 169,171.4 169,247.3 240,247.3" fill="#39585b" stroke="#193c40"><title>Kios</title></polygon>
+<text x="204.5" y="213.35" font-size="11" text-anchor="middle" fill="white" font-weight="600">Kios</text>
+<circle cx="204.5" cy="171.4" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-430,373.5 -340.014,371.929 -341.197,304.14 -431.183,305.71" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-01</title></polygon>
+<text x="-385.598" y="342.82" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">01</text>
+<circle cx="-402.104" cy="373.013" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-326.5,366.5 -246.549,369.292 -244.364,306.73 -324.315,303.938" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-02</title></polygon>
+<text x="-285.432" y="340.615" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">02</text>
+<circle cx="-275.331" cy="368.287" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-228,371.5 -128,371.5 -128,307.5 -228,307.5" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-03</title></polygon>
+<text x="-178" y="343.5" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">03</text>
+<circle cx="-197" cy="371.5" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-111.5,368.8 -31.5487,366.008 -33.7509,302.947 -113.702,305.738" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-04</title></polygon>
+<text x="-72.6255" y="339.873" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">04</text>
+<circle cx="-60.3312" cy="367.013" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-18,370 72,370 72,303.9 -18,303.9" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-05</title></polygon>
+<text x="27" y="340.95" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">05</text>
+<circle cx="9.9" cy="370" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="90.5,373.5 190.485,371.755 189.333,305.765 89.3481,307.51" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-06</title></polygon>
+<text x="139.916" y="343.632" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">06</text>
+<circle cx="154.49" cy="372.383" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="207,366.5 286.951,369.292 289.073,308.529 209.122,305.737" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-07</title></polygon>
+<text x="248.037" y="341.514" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">07</text>
+<circle cx="231.785" cy="367.365" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="300.5,371.5 390.5,371.5 390.5,303.9 300.5,303.9" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-08</title></polygon>
+<text x="345.5" y="341.7" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">08</text>
+<circle cx="358.1" cy="371.5" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-490,558.8 -410.049,556.008 -412.188,494.745 -492.139,497.537" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-09</title></polygon>
+<text x="-451.094" y="530.773" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">09</text>
+<circle cx="-465.215" cy="557.934" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-393.5,560 -323.5,560 -323.5,495.7 -393.5,495.7" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-10</title></polygon>
+<text x="-358.5" y="531.85" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">10</text>
+<circle cx="-348.7" cy="560" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-310,563.5 -220.014,561.929 -221.228,492.34 -311.215,493.911" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-11</title></polygon>
+<text x="-265.614" y="531.92" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">11</text>
+<circle cx="-282.104" cy="563.013" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-201.5,556.5 -121.549,559.292 -119.49,500.328 -199.441,497.536" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-12</title></polygon>
+<text x="-160.495" y="532.414" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">12</text>
+<circle cx="-150.331" cy="558.287" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-105,561.5 -25,561.5 -25,495.7 -105,495.7" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-13</title></polygon>
+<text x="-65" y="532.6" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">13</text>
+<circle cx="-80.2" cy="561.5" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-11.5,558.8 58.4574,556.357 56.1924,491.497 -13.765,493.939" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-14</title></polygon>
+<text x="22.3462" y="529.148" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">14</text>
+<circle cx="33.2727" cy="557.236" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="77,560 167,560 167,497.5 77,497.5" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-15</title></polygon>
+<text x="122" y="532.75" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">15</text>
+<circle cx="104.9" cy="560" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="183.5,563.5 263.488,562.104 262.305,494.314 182.317,495.71" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-16</title></polygon>
+<text x="222.902" y="532.907" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">16</text>
+<circle cx="234.692" cy="562.606" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="277,556.5 346.957,558.943 349.142,496.381 279.185,493.938" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-17</title></polygon>
+<text x="313.071" y="530.441" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">17</text>
+<circle cx="298.687" cy="557.257" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="365.5,561.5 445.5,561.5 445.5,497.5 365.5,497.5" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-18</title></polygon>
+<text x="405.5" y="533.5" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">18</text>
+<circle cx="416.7" cy="561.5" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-480,738.8 -410.043,736.357 -412.245,673.295 -482.202,675.738" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-19</title></polygon>
+<text x="-446.122" y="710.048" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">19</text>
+<circle cx="-458.313" cy="738.043" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-396.5,740 -316.5,740 -316.5,673.9 -396.5,673.9" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-20</title></polygon>
+<text x="-356.5" y="710.95" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">20</text>
+<circle cx="-345.3" cy="740" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-298,743.5 -218.012,742.104 -219.164,676.114 -299.152,677.51" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-21</title></polygon>
+<text x="-258.582" y="713.807" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">21</text>
+<circle cx="-273.204" cy="743.067" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-201.5,736.5 -111.555,739.641 -109.433,678.878 -199.378,675.737" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-22</title></polygon>
+<text x="-155.466" y="711.689" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">22</text>
+<circle cx="-143.935" cy="738.51" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="-98,741.5 -18,741.5 -18,673.9 -98,673.9" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-23</title></polygon>
+<text x="-58" y="711.7" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">23</text>
+<circle cx="-73.2" cy="741.5" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="0.5,738.8 80.4513,736.008 78.3119,674.745 -1.6393,677.537" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-24</title></polygon>
+<text x="39.406" y="710.773" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">24</text>
+<circle cx="51.6688" cy="737.013" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="97,740 167,740 167,675.7 97,675.7" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-25</title></polygon>
+<text x="132" y="711.85" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">25</text>
+<circle cx="118.7" cy="740" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="180.5,743.5 260.488,742.104 259.273,672.514 179.285,673.911" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-26</title></polygon>
+<text x="219.887" y="712.007" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">26</text>
+<circle cx="231.692" cy="742.606" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="279,736.5 358.951,739.292 361.01,680.328 281.059,677.536" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-27</title></polygon>
+<text x="320.005" y="712.414" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">27</text>
+<circle cx="303.785" cy="737.365" r="3.7" fill="#b34427" stroke="white"/>
+<polygon points="375.5,741.5 445.5,741.5 445.5,675.7 375.5,675.7" fill="#fffaf0" stroke="#193c40"><title>ACT1-RB-28</title></polygon>
+<text x="410.5" y="712.6" font-size="16" text-anchor="middle" fill="#193c40" font-weight="600">28</text>
+<circle cx="420.3" cy="741.5" r="3.7" fill="#b34427" stroke="white"/>
+<rect x="-470" y="410" width="20" height="60" fill="#193c40" stroke="none"/>
+<rect x="-467.5" y="410" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="413.1" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="416.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="419.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="422.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="425.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="428.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="431.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="445.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="448.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="451.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="454.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="457.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="460.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="463.8" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-467.5" y="466.9" width="15" height="1.1" fill="white" stroke="none"/>
+<text x="-476" y="443" font-size="13" text-anchor="end" fill="#193c40" font-weight="600">S01</text>
+<rect x="-269" y="410" width="18" height="60" fill="#193c40" stroke="none"/>
+<rect x="-267.5" y="410" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="413.1" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="416.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="419.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="422.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="425.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="428.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="431.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="445.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="448.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="451.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="454.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="457.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="460.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="463.8" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-267.5" y="466.9" width="15" height="1.1" fill="white" stroke="none"/>
+<text x="-276" y="443" font-size="13" text-anchor="end" fill="#193c40" font-weight="600">S02</text>
+<rect x="-59" y="410" width="18" height="60" fill="#193c40" stroke="none"/>
+<rect x="-57.5" y="410" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="413.1" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="416.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="419.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="422.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="425.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="428.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="431.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="445.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="448.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="451.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="454.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="457.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="460.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="463.8" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-57.5" y="466.9" width="15" height="1.1" fill="white" stroke="none"/>
+<text x="-66" y="443" font-size="13" text-anchor="end" fill="#193c40" font-weight="600">S03</text>
+<rect x="140" y="410" width="20" height="60" fill="#193c40" stroke="none"/>
+<rect x="142.5" y="410" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="413.1" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="416.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="419.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="422.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="425.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="428.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="431.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="445.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="448.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="451.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="454.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="457.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="460.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="463.8" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="142.5" y="466.9" width="15" height="1.1" fill="white" stroke="none"/>
+<text x="134" y="443" font-size="13" text-anchor="end" fill="#193c40" font-weight="600">S04</text>
+<rect x="331" y="410" width="18" height="60" fill="#193c40" stroke="none"/>
+<rect x="332.5" y="410" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="413.1" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="416.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="419.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="422.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="425.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="428.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="431.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="445.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="448.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="451.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="454.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="457.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="460.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="463.8" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="332.5" y="466.9" width="15" height="1.1" fill="white" stroke="none"/>
+<text x="324" y="443" font-size="13" text-anchor="end" fill="#193c40" font-weight="600">S05</text>
+<rect x="-399" y="600" width="18" height="60" fill="#193c40" stroke="none"/>
+<rect x="-397.5" y="600" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="603.1" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="606.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="609.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="612.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="615.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="618.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="621.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="635.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="638.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="641.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="644.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="647.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="650.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="653.8" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-397.5" y="656.9" width="15" height="1.1" fill="white" stroke="none"/>
+<text x="-406" y="633" font-size="13" text-anchor="end" fill="#193c40" font-weight="600">S06</text>
+<rect x="-140" y="600" width="20" height="60" fill="#193c40" stroke="none"/>
+<rect x="-137.5" y="600" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="603.1" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="606.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="609.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="612.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="615.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="618.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="621.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="635.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="638.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="641.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="644.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="647.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="650.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="653.8" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="-137.5" y="656.9" width="15" height="1.1" fill="white" stroke="none"/>
+<text x="-146" y="633" font-size="13" text-anchor="end" fill="#193c40" font-weight="600">S07</text>
+<rect x="71" y="600" width="18" height="60" fill="#193c40" stroke="none"/>
+<rect x="72.5" y="600" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="603.1" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="606.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="609.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="612.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="615.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="618.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="621.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="635.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="638.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="641.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="644.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="647.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="650.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="653.8" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="72.5" y="656.9" width="15" height="1.1" fill="white" stroke="none"/>
+<text x="64" y="633" font-size="13" text-anchor="end" fill="#193c40" font-weight="600">S08</text>
+<rect x="301" y="600" width="18" height="60" fill="#193c40" stroke="none"/>
+<rect x="302.5" y="600" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="603.1" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="606.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="609.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="612.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="615.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="618.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="621.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="635.2" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="638.3" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="641.4" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="644.5" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="647.6" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="650.7" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="653.8" width="15" height="1.1" fill="white" stroke="none"/>
+<rect x="302.5" y="656.9" width="15" height="1.1" fill="white" stroke="none"/>
+<text x="294" y="633" font-size="13" text-anchor="end" fill="#193c40" font-weight="600">S09</text>
+<polyline points="400,409 400,425 528,425 528,455 400,455" fill="none" stroke="#193c40" stroke-width="15" stroke-linejoin="round"/>
+<text x="462" y="445" font-size="12" text-anchor="middle" fill="#193c40" font-weight="600">RAMP</text>
+<polyline points="400,599 400,615 528,615 528,645 400,645" fill="none" stroke="#193c40" stroke-width="15" stroke-linejoin="round"/>
+<text x="462" y="635" font-size="12" text-anchor="middle" fill="#193c40" font-weight="600">RAMP</text>
+<polygon points="-560,798.22 -550,797.75 -540,798.06 -530,798.82 -520,799.42 -510,799.29 -500,798.18 -490,796.34 -480,794.4 -470,793.11 -460,792.96 -450,793.98 -440,795.73 -430,797.5 -420,798.66 -410,798.92 -400,798.52 -390,798 -380,798.01 -370,798.88 -360,800.5 -350,802.31 -340,803.56 -330,803.63 -320,802.33 -310,799.99 -300,797.25 -290,794.8 -280,793.01 -270,791.8 -260,790.67 -250,789 -240,786.33 -230,782.67 -220,778.5 -210,774.58 -200,771.65 -190,770.05 -180,769.65 -170,769.91 -160,770.17 -150,769.98 -140,769.35 -130,768.73 -120,768.77 -110,770.04 -100,772.69 -90,776.39 -80,780.42 -70,784.01 -60,786.68 -50,788.41 -40,789.62 -30,790.95 -20,792.89 -10,795.53 0,798.5 10,801.1 20,802.67 30,802.88 40,801.88 50,800.27 60,798.81 70,798.05 80,798.14 90,798.72 100,799.17 110,798.93 120,797.78 130,795.97 140,794.15 150,793.03 160,793.08 170,794.29 180,796.17 190,798 200,799.15 210,799.34 220,798.82 230,798.16 240,797.97 250,798.59 260,799.88 270,801.27 280,802.01 290,801.54 300,799.7 310,796.86 320,793.69 330,790.88 340,788.82 350,787.41 360,786.15 370,784.42 380,781.79 390,778.3 400,774.46 410,771.02 420,768.68 430,767.78 440,768.11 450,769.12 460,770.12 470,770.67 480,770.77 490,770.86 500,771.59 510,773.49 520,776.67 530,780.76 540,785.03 550,788.71 560,791.33 560,928.76 550,926.17 540,922.79 530,919.19 520,916.21 510,914.56 500,914.54 490,915.89 480,917.9 470,919.68 460,920.58 450,920.38 440,919.36 430,918.11 420,917.17 410,916.78 400,916.74 390,916.55 380,915.68 370,913.9 360,911.45 350,908.98 340,907.3 330,907.04 320,908.35 310,910.82 300,913.66 290,916.04 280,917.4 270,917.68 260,917.25 250,916.69 240,916.46 230,916.64 220,916.92 210,916.76 200,915.75 190,913.83 180,911.47 170,909.5 160,908.83 150,910.05 140,913.24 130,917.9 120,923.23 110,928.41 100,932.96 90,936.85 80,940.38 70,943.91 60,947.57 50,951.08 40,953.79 30,954.96 20,954.05 10,951.06 0,946.5 -10,941.28 -20,936.3 -30,932.16 -40,928.94 -50,926.26 -60,923.51 -70,920.25 -80,916.4 -90,912.3 -100,908.53 -110,905.61 -120,903.71 -130,902.51 -140,901.39 -150,899.64 -160,896.87 -170,893.22 -180,889.31 -190,886.04 -200,884.2 -210,884.17 -220,885.82 -230,888.6 -240,891.85 -250,895.11 -260,898.32 -270,901.8 -280,906 -290,911.18 -300,917.16 -310,923.33 -320,928.78 -330,932.71 -340,934.71 -350,934.93 -360,934.04 -370,932.9 -380,932.24 -390,932.36 -400,933.1 -410,934.01 -420,934.64 -430,934.86 -440,934.92 -450,935.4 -460,936.86 -470,939.56 -480,943.24 -490,947.17 -500,950.39 -510,952.08 -520,951.87 -530,949.96 -540,946.96 -550,943.58 -560,940.34" fill="#377683" stroke="#235363" stroke-width="3"/>
+<text x="-92" y="856" font-size="20" text-anchor="middle" fill="white" font-weight="600">KALI   /   −1.4 m</text>
+<rect x="117" y="787.27" width="26" height="139.33" fill="#fff5d6" stroke="#193c40"/>
+<text x="130" y="981" font-size="15" text-anchor="middle" fill="#193c40" font-weight="600">PRINCIPAL</text>
+<rect x="-318" y="791.29" width="16" height="140.74" fill="#fff5d6" stroke="#193c40"/>
+<text x="-310" y="981" font-size="15" text-anchor="middle" fill="#193c40" font-weight="600">SERVICE</text>
+</g>
+<text x="56" y="1470" font-size="19" text-anchor="start" fill="#193c40" font-weight="600">●   Entrance       ▪   Future link       01–28   ACT1-RB plots       S01–09   Stair pairs with landings</text>
+<text x="56" y="1511" font-size="17" text-anchor="start" fill="#193c40" font-weight="400">Original sites in dark teal. Pale paths indicate public lanes. Background buildings and outer reaches omitted.</text>
+<text x="56" y="1544" font-size="17" text-anchor="start" fill="#193c40" font-weight="400">The river continues 32 m beyond each side. Core levels are nominal. Use the survey for exact anchors.</text>
+</g></svg>
