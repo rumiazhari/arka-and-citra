@@ -6,6 +6,7 @@ public partial class PainterlyBenchmark
 {
     // Each strip has a surveyed front and back line. Interpolate the shared
     // boundaries, never place individual boxes by independent angle or jitter.
+    private int roadFronts;
     private void NeighbouringRT()
     {
         var rt=Group("NeighbouringRT",Vector3.Zero);
@@ -23,7 +24,10 @@ public partial class PainterlyBenchmark
                 id++;
                 float h=(char.IsUpper(type)?6.01f:3.03f)+.16f*(id*7%5);
                 if(type=='T')h+=2.82f;
-                float setback=.018f*(id*3%5);
+                // Keep projecting galleries inside the surveyed frontage on Jalan.
+                bool street=exteriorBlocks.Count<=8;
+                float setback=(street?.091f:0)+.018f*(id*3%5);
+                if(street)roadFronts++;
                 Vector3 P(float u,float v,float y){
                     float t=Mathf.Lerp(lo,hi,u);
                     var p=a.Lerp(b,t).Lerp(c.Lerp(d,t),v);
@@ -39,6 +43,22 @@ public partial class PainterlyBenchmark
                 void Panel(Joinery batch,float u,float end,float y,float high,float z,Color col){
                     batch.Shape.FlatQuad(P(u,z,y),P(end,z,y),P(end,z,high),P(u,z,high),col);
                 }
+                // Build in the quadrilateral's own coordinates, including splayed lots.
+                void Return(Joinery batch,float x,float end,float low,float high,float depth,Color tint){
+                    float z=setback-depth;
+                    Panel(batch,x,end,low,high,z,tint);
+                    foreach(float edge in new[]{x,end})
+                        batch.Shape.FlatQuad(P(edge,z,low),P(edge,setback,low),P(edge,setback,high),P(edge,z,high),tint.Darkened(.16f));
+                    foreach(float y in new[]{low,high})
+                        batch.Shape.FlatQuad(P(x,z,y),P(end,z,y),P(end,setback,y),P(x,setback,y),tint);
+                }
+                if(street){
+                    foreach(float x in new[]{.012f,.942f})Return(trim,x,x+.046f,0,h,.016f,paint.Lightened(.09f));
+                    Return(plaster,.004f,.996f,.011f,.087f,.082f,paint.Darkened(.26f));
+                    float leader=id%2==0?.915f:.078f;
+                    seams.Beam(P(leader,setback-.014f,.11f),P(leader,setback-.014f,h),.044f,"#889290");
+                    seams.Beam(P(leader,setback-.014f,h),P(leader,setback,h+.05f),.047f,"#889290");
+                }
                 for(float top=h;top>2;top-=3){
                     Panel(trim,0,1,top-.18f,top,setback-.008f,paint);
                     Panel(trim,0,1,top-.18f,top,.99f,paint);
@@ -50,7 +70,8 @@ public partial class PainterlyBenchmark
                     for(int j=0;j<count;j++){
                         float x=(j+.19f)/count,end=(j+.81f)/count;
                         bool door=ground&&j==entry;
-                        float bottom=door?sill:top-1.98f;
+                        float head=ground?2.26f:top-.72f;
+                        float bottom=door?sill:ground?1.01f:top-1.98f;
                         float mid=(x+end)/2;
                         if(!door&&(id+j)%5==0){
                             // High ventilation slots over the back kitchen.
@@ -58,18 +79,39 @@ public partial class PainterlyBenchmark
                                 Panel(openings,x,end,top-.99f+v*.15f,top-.91f+v*.15f,setback-.005f,Colors.White);
                             continue;
                         }
-                        Panel(openings,x,end,bottom,top-.72f,setback-.005f,Colors.White);
-                        Panel(trim,mid-.008f,mid+.008f,bottom,top-.72f,setback-.009f,paint);
-                        Panel(trim,x,end,top-1.06f,top-.99f,setback-.009f,paint);
+                        Panel(openings,x,end,bottom,head,setback-.005f,Colors.White);
+                        Panel(trim,mid-.008f,mid+.008f,bottom,head,setback-.009f,paint);
+                        Panel(trim,x,end,head-.34f,head-.27f,setback-.009f,paint);
                         if((j+id)%3!=0){
                             Panel(openings,x,end,top-1.71f,top-.93f,.992f,Colors.White);
                             Panel(trim,mid-.009f,mid+.009f,top-1.71f,top-.93f,.995f,paint);
                         }
-                        trim.Beam(P(x,setback-.021f,top-.64f),P(end,setback-.021f,top-.64f),.057f);
+                        Return(trim,x-.015f,end+.015f,head,head+.112f,.023f,paint.Lightened(.15f));
+                        if(street){
+                            foreach(float u in new[]{x,end})Return(trim,u-.012f,u+.012f,bottom,head,.013f,paint);
+                            if(!door)Return(trim,x-.017f,end+.017f,bottom-.081f,bottom,.022f,paint);
+                            if(door && id%3!=0){
+                                // Folding shop shutters sit in a deep track below the transom.
+                                int panels=id%3==1?6:4;
+                                for(int r=0;r<panels;r++){
+                                    float pos=x+r*(end-x)/panels;
+                                    var enamel=new Color(id%2==0?"#43766a":"#995a40");
+                                    Return(trim,pos+.004f,pos+(end-x)/panels-.004f,.092f,head-.37f,.011f,enamel);
+                                }
+                            }else if(!door && (id+j)%2==0){
+                                for(int r=0;r<7;r++)
+                                    Panel(trim,x+.014f,mid-.016f,bottom+.036f+r*.119f,bottom+.119f+r*.119f,setback-.012f,paint);
+                            }
+                        }
                     }
                     if(!ground&&id%3==1){
                         float z=setback-.085f;
-                        trim.Shape.FlatQuad(P(.04f,z,sill),P(.96f,z,sill),P(.96f,setback,sill),P(.04f,setback,sill),paint);
+                        Return(trim,.04f,.96f,sill-.14f,sill,.085f,paint);
+                        foreach(float u in new[]{.045f,.955f}){
+                            openings.Beam(P(u,z,sill+.88f),P(u,setback,sill+.88f),.037f);
+                            openings.Beam(P(u,z,sill-.12f),P(u,setback,sill-.53f),.048f);
+                            trim.Shape.FlatQuad(P(u,z,sill),P(u,z,sill+.44f),P(u,setback,sill+.44f),P(u,setback,sill),paint);
+                        }
                         Panel(trim,.04f,.96f,sill,sill+.44f,z,paint);
                         openings.Beam(P(.04f,z,sill+.88f),P(.96f,z,sill+.88f),.037f);
                         for(int bar=0;bar<=8;bar++){
@@ -86,12 +128,28 @@ public partial class PainterlyBenchmark
                     }
                     seams.Beam(P(0,from,y0),P(1,from,y0),.049f);
                 }
-                if(id%4!=0)Sheet(setback-(id%2==0?.073f:.041f),setback,2.28f,2.61f);
+                if(id%4!=0){
+                    float lip=setback-(id%2==0?.073f:.041f);
+                    Sheet(lip,setback,2.28f,2.61f);
+                    foreach(float u in new[]{.062f,.938f}){
+                        seams.Beam(P(u,setback,2.59f),P(u,lip,2.26f),.039f);
+                        seams.Beam(P(u,setback,2.03f),P(u,lip,2.26f),.032f);
+                    }
+                }
                 float front=id%3==0?.26f:setback;
-                if(front>setback)Sheet(setback,front,h,h+.43f);
+                if(front>setback){
+                    Sheet(setback,front,h,h+.43f);
+                    Panel(plaster,0,1,h,h+.43f,front,paint);
+                    foreach(float u in new[]{0f,1f})
+                        plaster.Shape.FlatTri(P(u,setback,h),P(u,front,h),P(u,front,h+.43f),paint);
+                }
                 char kind=char.ToLowerInvariant(type);
                 if(kind=='d'||kind=='t'){
                     plaster.Shape.FlatQuad(P(0,front,h),P(1,front,h),P(1,rear,h),P(0,rear,h),new Color("#aaa69c"));
+                    if(street){
+                        Panel(trim,0,1,h,h+.28f,rear,paint);
+                        if(front==setback)Panel(trim,0,1,h,h+.28f,front,paint);
+                    }
                     foreach(float x in new[]{.02f,.98f})
                         trim.Beam(P(x,front,h+.1f),P(x,rear,h+.1f),.12f);
                     if(id%3!=1){
