@@ -1,0 +1,9 @@
+    0 Warning(s)
+    0 Error(s)
+P00_SMOKE_RESULT:PASS failures=0
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+P03_SMOKE_RESULT:PASS failures=0
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=2053

@@ -1,0 +1,52 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+STATE d000-dry kg=0.010 block=0.000 flood_m=0.000
+SAN d000-dry eye=False ms=501.74 draws=1567 rss_mib=904.0
+WORLD_CAPTURE world-d000-dry-iso.jpg
+SAN d000-dry eye=True ms=1309.56 draws=13696 rss_mib=930.3
+WORLD_CAPTURE world-d000-dry-eye.jpg
+STATE d000-rain kg=0.008 block=0.000 flood_m=0.000
+SAN d000-rain eye=False ms=450.82 draws=1210 rss_mib=932.5
+WORLD_CAPTURE world-d000-rain-iso.jpg
+SAN d000-rain eye=True ms=1109.17 draws=12923 rss_mib=939.8
+WORLD_CAPTURE world-d000-rain-eye.jpg
+STATE d007-dry kg=1.530 block=0.081 flood_m=0.000
+SAN d007-dry eye=False ms=471.18 draws=1266 rss_mib=940.3
+WORLD_CAPTURE world-d007-dry-iso.jpg
+SAN d007-dry eye=True ms=1051.42 draws=12801 rss_mib=942.1
+WORLD_CAPTURE world-d007-dry-eye.jpg
+STATE d007-rain kg=1.330 block=0.084 flood_m=0.000
+SAN d007-rain eye=False ms=494.60 draws=1269 rss_mib=943.4
+WORLD_CAPTURE world-d007-rain-iso.jpg
+SAN d007-rain eye=True ms=1025.97 draws=12801 rss_mib=956.2
+WORLD_CAPTURE world-d007-rain-eye.jpg
+STATE d030-dry kg=5.783 block=0.423 flood_m=0.000
+SAN d030-dry eye=False ms=514.31 draws=1315 rss_mib=956.3
+WORLD_CAPTURE world-d030-dry-iso.jpg
+SAN d030-dry eye=True ms=1134.77 draws=12921 rss_mib=997.2
+WORLD_CAPTURE world-d030-dry-eye.jpg
+STATE d030-rain kg=5.374 block=0.403 flood_m=0.140
+SAN d030-rain eye=False ms=482.76 draws=1318 rss_mib=1002.3
+WORLD_CAPTURE world-d030-rain-iso.jpg
+SAN d030-rain eye=True ms=1097.63 draws=12918 rss_mib=1015.6
+WORLD_CAPTURE world-d030-rain-eye.jpg
+STATE d090-dry kg=14.676 block=0.930 flood_m=0.010
+SAN d090-dry eye=False ms=516.34 draws=1327 rss_mib=1015.6
+WORLD_CAPTURE world-d090-dry-iso.jpg
+SAN d090-dry eye=True ms=1129.46 draws=12945 rss_mib=1022.9
+WORLD_CAPTURE world-d090-dry-eye.jpg
+STATE d090-rain kg=14.640 block=0.930 flood_m=0.140
+SAN d090-rain eye=False ms=496.69 draws=1334 rss_mib=1028.0
+WORLD_CAPTURE world-d090-rain-iso.jpg
+SAN d090-rain eye=True ms=1096.35 draws=12955 rss_mib=1035.8
+WORLD_CAPTURE world-d090-rain-eye.jpg
+STATE d365-dry kg=24.243 block=0.930 flood_m=0.010
+SAN d365-dry eye=False ms=520.11 draws=1329 rss_mib=1043.9
+WORLD_CAPTURE world-d365-dry-iso.jpg
+SAN d365-dry eye=True ms=1148.55 draws=12945 rss_mib=1044.9
+WORLD_CAPTURE world-d365-dry-eye.jpg
+STATE d365-rain kg=24.201 block=0.930 flood_m=0.140
+SAN d365-rain eye=False ms=513.06 draws=1334 rss_mib=1063.6
+WORLD_CAPTURE world-d365-rain-iso.jpg
+SAN d365-rain eye=True ms=1096.73 draws=12952 rss_mib=1078.7
+WORLD_CAPTURE world-d365-rain-eye.jpg
