@@ -7,6 +7,7 @@ public partial class PainterlyBenchmark
     private readonly System.Collections.Generic.List<Vector2[]> roadSurvey=new();
     private readonly System.Collections.Generic.List<Vector2> poleBases=new();
     private readonly System.Collections.Generic.List<(Node3D body,Vector2 radius)> parked=new();
+    private readonly System.Collections.Generic.List<Node3D> streetBikes=new();
     private Vector3[] carriageway=null!;
     private void Neighbourhood()
     {
@@ -60,7 +61,7 @@ public partial class PainterlyBenchmark
             Place(g,"#837e70",gutter,kind:FinishKind.Concrete);
             water.Shape.Quad(l.Point(0,.012f,.2f),l.Point(l.W,.012f,.2f),l.Point(l.W,.012f,.5f),l.Point(0,.012f,.5f),new Color("#73918a"));
             if(l.Style%3!=2){
-                bool swap=l.W-1.2f<b;
+                bool swap=l.W-1.2f<b || l.Id is "Kulsum" or "Apotek" or "Kios";
                 Pot(l.Root,new(swap?.49f:l.W-.47f,0,.83f),.6f);
                 Pot(l.Root,new(swap?.98f:l.W-1,0,.74f),.38f);
             }
@@ -78,8 +79,8 @@ public partial class PainterlyBenchmark
         Cylinder(new(-1.1f,.19f,.48f),.21f,.37f,"#4c898e",pump,.26f);
         Solid(pump,new(-1,.46f,.18f),new(.57f,.95f,.77f));
         Bike(world,new(-2,0,-.22f),1.57f);
-        Bike(world,new(15,0,11.2f),1.41f);
-        Bike(world,new(12.94f,0,-1.74f),1.46f);
+        Bike(world,new(14.4f,0,11.66f),1.57f);
+        Bike(world,new(12.51f,0,-1.24f),1.46f);
         Minibus();
         Park("Hatchback",17.2f,15.29f,1,"#a04d39");
         Park("Angkutan",-18.38f,13.41f,169,"#709397");

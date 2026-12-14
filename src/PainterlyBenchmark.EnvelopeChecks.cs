@@ -109,6 +109,20 @@ public partial class PainterlyBenchmark
         using var shape=new CapsuleShape3D{Radius=.265f,Height=1.72f};
         using var query=new PhysicsShapeQueryParameters3D{Shape=shape,Exclude=[walker.GetRid()]};
         var space=GetWorld3D().DirectSpaceState;
+        int parkedClear=0;
+        foreach(var vehicle in parked.Select(v=>v.body).Concat(streetBikes)){
+            var body=vehicle.GetChildren().OfType<StaticBody3D>().Single();
+            var box=(BoxShape3D)body.GetChild<CollisionShape3D>(0).Shape;
+            // Leave the ground contact plane out of the query.
+            using var hull=new BoxShape3D{Size=box.Size-Vector3.Up*.08f};
+            using var test=new PhysicsShapeQueryParameters3D{
+                Shape=hull,Transform=body.GlobalTransform,Exclude=[body.GetRid()]};
+            var hits=space.IntersectShape(test);
+            if(hits.Count==0)parkedClear++;
+            else foreach(var hit in hits)
+                GD.Print($"Parking conflict {vehicle.GlobalPosition} vs {((Node3D)hit["collider"].AsGodotObject()).GlobalPosition}");
+        }
+        Expect(parkedClear==7,$"parked street vehicle bodies clear static obstacles {parkedClear}/7");
         int clear=0;
         foreach(var lot in lots){
             bool Pass(float offset){
