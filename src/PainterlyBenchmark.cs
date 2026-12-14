@@ -18,7 +18,7 @@ public partial class PainterlyBenchmark : Node3D
     private readonly List<double> frameMs = new();
     public override void _Ready()
     {
-        var args = OS.GetCmdlineUserArgs();
+        var args = OS.GetCmdlineUserArgs(); mobileMode=OS.HasFeature("android") || args.Contains("--mobile-test");
         smoke = args.Contains("--p01-smoke-test");
         capture = args.Contains("--p01-capture") || args.Contains("--p02-capture") || args.Contains("--p02-detail"); detail=args.Contains("--p02-detail");
         captureName = args.FirstOrDefault(a => a.StartsWith("--integrated-capture="))?.Substring("--integrated-capture=".Length) ?? "";
@@ -27,13 +27,13 @@ public partial class PainterlyBenchmark : Node3D
         world = new Node3D { Name = "World" }; AddChild(world);
         occluders = new Node3D { Name = "RoofAndNearWalls" }; world.AddChild(occluders);
         SetLighting();
-        if (GetTree().GetMeta("visit",args.Any(a=>a.StartsWith("--p03")||a.StartsWith("--p05")) || args.Contains("--kampung")).AsBool()) { StartKampung(args); return; }
+        if (GetTree().GetMeta("visit",args.Any(a=>a.StartsWith("--p03")||a.StartsWith("--p05")) || args.Contains("--kampung") || mobileMode).AsBool()) { StartKampung(args); return; }
         BuildTerrain(); BuildClinic(); BuildArtVan(); BuildArtTrees(); BuildArtDamage(); BuildArtSetDressing();
         BuildArtPerson("Mother",new Vector3(-1.2f,0.18f,-1.1f),1.68f,"#81725c");
         BuildArtPerson("Arka",new Vector3(2.8f,0.04f,4.1f),1.76f,"#425c61");
         BuildArtPerson("Citra",new Vector3(3.8f,0.04f,4.5f),1.15f,"#b09855");
         occluders.Visible = false;
-        BuildUI();
+        BuildUI(); if(mobileMode){ConfigureMobile();SetupMobileControls();}
         if (args.Contains("--kulsum-clinic"))
         {
             var previous=world.GetNode<Node3D>("Mother");
@@ -114,7 +114,7 @@ public partial class PainterlyBenchmark : Node3D
     }
     public override void _Process(double delta)
     {
-        if (kampung) { Breeze((float)delta); KampungFrame(); return; }
+        MobileFrame(delta); if (kampung) { Breeze((float)delta); KampungFrame(); return; }
         UpdateFraming((float)delta);
         if(!capture)return; frames++;elapsed+=delta;if(frames>30)frameMs.Add(delta*1000);
         if(captureName=="kulsum-clinic")

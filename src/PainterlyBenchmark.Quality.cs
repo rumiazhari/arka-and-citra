@@ -14,7 +14,7 @@ public partial class PainterlyBenchmark
     private void Quality(string[] args){
         var value=args.FirstOrDefault(s=>s.StartsWith("--quality="))?.Substring(10);
         if(System.Enum.TryParse<Tier>(value,true,out var requested)&&System.Enum.IsDefined(requested))tier=requested;
-        bool high=tier>=Tier.High, ultra=tier==Tier.Ultra;
+        if(mobileMode)tier=Tier.Low; bool high=tier>=Tier.High, ultra=tier==Tier.Ultra;
         configured=true;
         var filter=ultra?RS.ShadowQuality.SoftUltra:high?RS.ShadowQuality.SoftHigh:RS.ShadowQuality.SoftMedium;
         RS.DirectionalSoftShadowFilterSetQuality(filter);

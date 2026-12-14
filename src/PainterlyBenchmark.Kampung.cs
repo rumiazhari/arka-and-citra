@@ -115,7 +115,7 @@ public partial class PainterlyBenchmark
 
         foreach(var lot in lots)Shelter(lot);
         BuildSkyField();
-        Quality(args);
+        Quality(args); if(mobileMode)ConfigureMobile();
         Monsoon(args);
         Rain(args.Contains("--wet")?1f:args.Contains("--damp")?.45f:0);
         var guard=lots.Find(l=>l.Id=="PosRonda")!;
@@ -124,7 +124,7 @@ public partial class PainterlyBenchmark
         Explore(args);
         WaterCan(world,new(9.36f,0,-.77f),true);
         WaterCan(world,new(8.96f,0,-.68f),false);
-        WaterCan(world,new(-3.2f,0,.09f),false);
+        WaterCan(world,new(-3.2f,0,.09f),false); if(mobileMode){SetupMobileControls();if(args.Contains("--mobile-test"))CallDeferred(nameof(CheckMobile));}
     }
 
     // Surveyed by hand in metres. Frontage origin is the left jamb-side corner

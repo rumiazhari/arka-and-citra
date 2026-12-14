@@ -14,7 +14,7 @@ public partial class PainterlyBenchmark
     private void SetupView(string[] args)
     {
         isoNear=camera.Near;
-        if(checking || shot>=0 || recordVisit) return;
+        if(checking || shot>=0 || recordVisit || mobileMode) return;
         var overlay=new CanvasLayer();
         AddChild(overlay);
         cameraHelp=new Label { Position=new Vector2(16,12), MouseFilter=Control.MouseFilterEnum.Ignore };
@@ -55,7 +55,7 @@ public partial class PainterlyBenchmark
             camera.Projection=Camera3D.ProjectionType.Orthogonal;
             camera.Near=isoNear;
         }
-        if(DisplayServer.GetName()!="headless") Input.MouseMode=enabled?Input.MouseModeEnum.Captured:Input.MouseModeEnum.Visible;
+        if(!mobileMode && DisplayServer.GetName()!="headless") Input.MouseMode=enabled?Input.MouseModeEnum.Captured:Input.MouseModeEnum.Visible;
         FrameWalk();
         UpdateViewHelp();
     }

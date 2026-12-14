@@ -108,7 +108,7 @@ public partial class PainterlyBenchmark
             if(ticks<6)return;
             dir=CheckWalk();
             if(IsQueuedForDeletion())return;
-        }else if(firstPerson){
+        }else if(mobileMode){dir=TouchDirection();}else if(firstPerson){
             if(Input.MouseMode==Input.MouseModeEnum.Captured){
                 float f=(Input.IsKeyPressed(Key.W)||Input.IsKeyPressed(Key.Up)?1:0)-(Input.IsKeyPressed(Key.S)||Input.IsKeyPressed(Key.Down)?1:0);
                 float r=(Input.IsKeyPressed(Key.D)||Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.A)||Input.IsKeyPressed(Key.Left)?1:0);

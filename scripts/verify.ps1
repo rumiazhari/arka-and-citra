@@ -25,4 +25,8 @@ try {
     $p03 | Write-Host
     if ($code -ne 0 -or ($p03 -join "`n") -notmatch 'P03_SMOKE_RESULT:PASS failures=0') { throw 'Kampung traversal failed' }
     & ./scripts/verify-population.ps1 -Godot $Godot
+    $mobile = & $Godot --headless --path $root --rendering-method mobile --quit-after 240 -- --mobile-test 2>&1
+    $code = $LASTEXITCODE
+    $mobile | Write-Host
+    if ($code -ne 0 -or ($mobile -join "`n") -notmatch 'MOBILE_SMOKE_RESULT:PASS failures=0') { throw 'Mobile controls or quality profile failed' }
 } finally { Pop-Location }

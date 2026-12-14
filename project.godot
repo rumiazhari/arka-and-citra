@@ -22,6 +22,7 @@ boot_splash/show_image=true
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=0
 
 [gui]
 
@@ -30,6 +31,7 @@ common/auto_focus_strategy=1
 [input_devices]
 
 joypads/ignore_joypad_on_unfocused_application=true
+pointing/emulate_mouse_from_touch.android=false
 
 [physics]
 
@@ -40,6 +42,8 @@ joypads/ignore_joypad_on_unfocused_application=true
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="mobile"
+rendering_device/driver.android="vulkan"
+textures/vram_compression/import_etc2_astc=true
 lights_and_shadows/multi_bounce_occlusion/enabled=true
 
 [dotnet]
