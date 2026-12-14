@@ -18,7 +18,8 @@ public partial class PainterlyBenchmark
         var bath=plan.Bath!;
         if(lot.Id=="Kulsum"){
             // The opening house has its own pantry, cooker and crockery.
-            Access(lot,"Dapur",room,2.16f,-6.34f);
+            Access(lot,"Bak cuci",room,1.7f,-6.34f);
+            Access(lot,"Kompor",room,3.56f,-6.34f);
             return;
         }
         var run=Group("Dapur",plan.Single?new(.15f,0,-1.12f):new(.26f,0,plan.Rear),room);
@@ -66,6 +67,8 @@ public partial class PainterlyBenchmark
             foreach(float x in new[]{.13f,width-.13f})metal.Beam(new(x,1.44f,0),new(x,1.64f,.24f),.013f);
             for(int i=0;i<5;i++)masonry.Plank(.18f+i*.12f,1.754f,.14f,.104f,.142f,.14f,i%2==0?"#78a3a1":"#e1ad74");
         }
+        if(plan.Finish==FitOut.BuiltIn || plan.Single && simple)
+            ShelfLamp(run,new(width/2,plan.Finish==FitOut.BuiltIn?1.665f:1.611f,.21f));
         int hobs=simple || width<1.94f?1:2;
         float hob=width-.39f;
         metal.Plank(hob-(hobs-1)*.208f,.919f,.34f,hobs*.427f,.114f,.42f,"#83948e");
@@ -81,6 +84,24 @@ public partial class PainterlyBenchmark
         Place(metal,"#545b56",run,kind:FinishKind.Iron);
         Access(lot,"Bak cuci",run,.52f,1.12f);
         Access(lot,"Kompor",run,hob-.11f,1.12f);
+    }
+
+    // A short work light under the shelf. The cone ends at the toe kick.
+    private void ShelfLamp(Node3D parent,Vector3 mount,bool sideWall=false)
+    {
+        var lamp=Group("LampuKerja",mount,parent);
+        if(sideWall)lamp.RotateY(-Mathf.Pi/2);
+        Box(Vector3.Zero,new(.57f,.052f,.078f),"#494943",lamp);
+        lamp.AddChild(new MeshInstance3D{
+            Mesh=new BoxMesh{Size=new(.51f,.016f,.058f)},Position=new(0,-.031f,0),
+            CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,
+            MaterialOverride=new StandardMaterial3D{EmissionEnabled=true,Emission=new Color("#ffeac3")}
+        });
+        lamp.AddChild(new SpotLight3D{
+            Position=new(0,-.064f,.044f),Rotation=new(-1.93f,0,0),
+            LightColor=new Color("#ffedcf"),LightEnergy=sideWall?1.25f:.44f,SpotRange=1.77f,
+            SpotAngle=73,SpotAttenuation=1.23f,ShadowEnabled=true,LightVolumetricFogEnergy=0
+        });
     }
 
     private static void Basin(Joinery rim,Joinery metal,float x,float height)

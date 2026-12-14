@@ -100,6 +100,14 @@ public partial class PainterlyBenchmark
             var rail=new Joinery();
             for(int j=0;j<=7;j++)rail.Plank(1.34f,.45f,-Start-j*.6f,.034f,.9f,.034f);
             rail.Plank(1.34f,.9f,-Start-Run/2,.05f,.06f,Run+.08f);
+            // A continuing flight occupies the front of this opening.
+            // On a terminal floor or dak, guard the drop over its first tread.
+            bool last=level==l.Floors || level==l.Floors-1 && !l.Terrace;
+            if(last){
+                rail.Plank(.74f,.9f,-Start,1.2f,.06f,.05f);
+                for(int i=0;i<8;i++)rail.Plank(.19f+i*.145f,.45f,-Start,.033f,.9f,.033f);
+                Solid(node,new(.74f,.46f,-Start),new(1.2f,.92f,.06f));
+            }
             Place(rail,"#594834",node,kind:FinishKind.Wood);
             Solid(node,new(1.34f,.46f,-Start-Run/2),new(.06f,.92f,Run));
         }

@@ -5,6 +5,14 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private int worldShot=-1;
+    private bool interiorReview;
+    private (string name,Vector3 point,float yaw,float pitch) InteriorStop(
+        string name,string id,int level,float x,float depth,float yaw,float pitch)
+    {
+        var lot=lots.First(l=>l.Id==id);
+        var facing=lot.Root.GlobalBasis.Z;
+        return (name,lot.Point(x,level*Rise+.02f,-depth),yaw+Mathf.Atan2(facing.X,facing.Z),pitch);
+    }
     private void WorldReview()
     {
         var bath=bays.First(b=>b.Wet && b.Owner.Id=="Serambi");
@@ -19,6 +27,21 @@ public partial class PainterlyBenchmark
             ("utility",lots[0].Point(3.08f,6.02f,-4.62f),-.48f,-.38f),
             ("roof",lots[0].Point(3.2f,6.02f,-4.55f),-2.548f,.61f)
         };
+        if(interiorReview){
+            viewSize=7.4f;
+            stopsAt=[
+                ("wash",bath.Floor.ToGlobal(new(.55f,.04f,bath.Depth-.34f)),-.58f,-.86f),
+                InteriorStop("tamu","Kulsum",0,2.08f,1.22f,-1.04f,-.23f),
+                InteriorStop("kerja","Jahit",0,2.28f,1.22f,-1.24f,-.22f),
+                InteriorStop("dapur","Melati",0,2.29f,2.28f,1.54f,-.44f),
+                InteriorStop("keluarga","Kebun",0,2.09f,3.49f,-.28f,-.24f),
+                InteriorStop("bed","Kulsum",1,3.77f,4.54f,-.47f,-.39f),
+                InteriorStop("bunks","Kenanga",2,3.34f,4.29f,-.55f,-.21f),
+                InteriorStop("kos","Kost",1,2.01f,3.22f,-2.08f,-.22f),
+                InteriorStop("landing","Pojok",1,1.92f,6.08f,-3.03f,-.21f),
+                InteriorStop("cuci","Kulsum",2,4.49f,3.38f,-1.96f,-.52f)
+            ];
+        }
         var pose=stopsAt[worldShot/2];
         if(++frames==1){
             walker.Position=pose.point;

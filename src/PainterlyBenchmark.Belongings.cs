@@ -136,7 +136,7 @@ public partial class PainterlyBenchmark
     private void DressBay(RoomBay bay,bool bunks)
     {
         var floor=bay.Floor;
-        if(bay.Owner.Id=="Kulsum" || (bay.Wet && bay.Owner.Id=="Serambi"))
+        if(bay.Owner.Id=="Kulsum" || (bay.Wet && bay.Owner.Id=="Serambi") || bunks)
             StripLight(floor,bay.Width*.52f);
         var used=new List<Rect2>{new(.07f,bay.Depth-.64f,1.07f,.64f)};
         Node3D? Fit(string label,Rect2 area){

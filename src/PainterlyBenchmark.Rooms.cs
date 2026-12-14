@@ -6,7 +6,7 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private sealed record RoomBay(Node3D Floor,Node3D Screen,Node3D Leaf,Vector3 Shut,
-        Vector3 Open,bool Wet,float Width,float Depth,Lot Owner);
+        Vector3 Open,bool Wet,float Width,float Depth,Lot Owner,MeshInstance3D DoorBase);
     private readonly List<RoomBay> bays=new();
 
     // The panel slides against the public face. Leave the full opening
@@ -34,6 +34,15 @@ public partial class PainterlyBenchmark
         Panel(edge/2,height-.088f,depth,edge,.176f,thickness);
         Place(plaster,lot.Paint,screen,.46f,FinishKind.Limewash);
 
+        // Retain the wall footprint when the upper screen is cut away.
+        // The opening stays legible even with both adjacent screens hidden.
+        var baseboard=new Joinery();
+        baseboard.Plank(thickness/2,.064f,depth/2,thickness+.018f,.128f,depth);
+        if(wet)baseboard.Plank(width-thickness/2,.064f,depth/2,thickness+.018f,.128f,depth);
+        baseboard.Plank((edge+width)/2,.064f,depth,width-edge,.128f,thickness+.022f);
+        baseboard.Plank(jamb/2,.064f,depth,jamb,.128f,thickness+.022f);
+        Place(baseboard,wet?"#547e73":"#855e41",bay,kind:wet?FinishKind.Ceramic:FinishKind.Wood);
+
         var frame=new Joinery();
         foreach(float x in new[]{jamb-.032f,edge+.032f})
             frame.Plank(x,head/2,depth,.064f,head,thickness+.044f);
@@ -50,7 +59,7 @@ public partial class PainterlyBenchmark
         foreach(float x in new[]{jamb/2,edge-.018f})
             frame.Plank(x,2.445f,depth,x<jamb?jamb:.036f,.38f,.11f);
         Place(frame,"#8e6847",screen,kind:FinishKind.Wood);
-        if(!wet && lot.Style%2==0)Hanging(screen,new(edge+.08f,2.12f,depth-.09f),false);
+        if(!wet && !plan.Wardrobe && lot.Style%2==0)Hanging(screen,new(edge+.08f,2.12f,depth-.09f),false);
 
         var shut=new Vector3(jamb+gap/2,0,depth+.099f);
         var open=shut+Vector3.Right*(gap+.035f);
@@ -63,7 +72,9 @@ public partial class PainterlyBenchmark
             slats.Beam(new(-gap*.39f,.83f,z),new(-gap*.39f,1.08f,z),.016f);
         Place(slats,wet?"#486b60":"#91623e",leaf,kind:FinishKind.Wood);
         Solid(leaf,new(0,(2.115f+bottom)/2,0),new(gap,2.115f-bottom,.05f));
-        bays.Add(new(bay,screen,leaf,shut,open,wet,width,depth,lot));
+        var doorBase=Box(shut+Vector3.Up*.105f,new(gap,.114f,.048f),wet?"#486b60":"#91623e",bay);
+        doorBase.Visible=false;
+        bays.Add(new(bay,screen,leaf,shut,open,wet,width,depth,lot,doorBase));
         if(!wet)SleepingRoom(plan,bays[^1]);
         DressBay(bays[^1],plan.Bunks);
     }
@@ -94,11 +105,12 @@ public partial class PainterlyBenchmark
         // reopen it. Neither direction may sweep through the capsule.
         if(Mathf.Abs(p.Z)<(door.Leaf.Position==door.Open?.32f:.28f))return;
         door.Leaf.Position=door.Leaf.Position==door.Open?door.Shut:door.Open;
+        door.DoorBase.Visible=!door.Screen.Visible && door.Leaf.Position==door.Shut;
     }
 
     private bool ObscuresWalker(Node3D floor,Vector3 feet,Aabb bounds)
     {
-        var start=feet+Vector3.Up*.74f;
+        var start=feet+Vector3.Up*.4f;
         var ray=floor.GlobalBasis.Inverse()*viewAxis;
         return bounds.Grow(.14f).IntersectsSegment(start,start+ray*6);
     }
@@ -114,6 +126,7 @@ public partial class PainterlyBenchmark
             var room=new Aabb(new(0,0,0),new(b.Width,2.82f,b.Depth));
             b.Screen.Visible=overview || q.Y<-.1f || q.Y>2.9f ||
                 (!room.Grow(.32f).HasPoint(q) && !ObscuresWalker(b.Floor,q,room));
+            b.DoorBase.Visible=!b.Screen.Visible && b.Leaf.Position==b.Shut;
         }
     }
 }

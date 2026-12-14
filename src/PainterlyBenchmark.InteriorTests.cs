@@ -7,6 +7,24 @@ public partial class PainterlyBenchmark
     // Exercise the actual collision world in the physics tick after the bake.
     private void CheckInteriors()
     {
+        var domestic=lots.Where(l=>!l.Shop || l.Floors>1).ToArray();
+        Expect(domestic.All(l=>homes.Count(h=>h.Lot==l)==l.Floors &&
+               bays.Count(b=>b.Owner==l && b.Wet)==1 &&
+               bays.Count(b=>b.Owner==l && !b.Wet)==Mathf.Max(1,l.Floors-1) &&
+               approaches.Any(a=>a.Lot==l && a.Use=="Bak cuci") &&
+               approaches.Any(a=>a.Lot==l && a.Use=="Kompor")),
+               $"sleep, wash and cooking provision across {domestic.Length} homes");
+        Expect(homes.All(plan=>{
+            if(plan.Bedroom is not {} bed)return true;
+            float start=plan.Bath is {} bath?bath.Left+bath.Width:2.48f;
+            return bed.Left>=start && bed.Left+bed.Width<=plan.Lot.W-.14f &&
+                   bed.Width-plan.BedWidth>=1.05f && bed.Depth>=2.9f;
+        }),"bedroom envelopes clear wet bays and stair returns");
+        Expect(bays.All(b=>{
+            float half=b.Leaf.GetChildren().OfType<StaticBody3D>().Single().GetChild<CollisionShape3D>(0).Shape is BoxShape3D box
+                ?box.Size.X/2:float.PositiveInfinity;
+            return b.Shut.X-half>=.15f && b.Open.X+half<=b.Width && b.Open.X-b.Shut.X>=2*half;
+        }),"door leaves park fully clear of the opening within the return wall");
         var saved=walker.Position;
         var map=GetWorld3D().NavigationMap;
         bool Route(Vector3 goal,string label){
@@ -82,7 +100,7 @@ public partial class PainterlyBenchmark
         using var query=new PhysicsShapeQueryParameters3D{
             Shape=volume,Exclude=[walker.GetRid()]
         };
-        int clear=0,total=0;
+        int clear=0,total=0,guards=0;
         foreach(var lot in lots){
             int flights=lot.Floors-1+(lot.Terrace?1:0);
             for(int level=0;level<flights;level++){
@@ -98,11 +116,17 @@ public partial class PainterlyBenchmark
                     GD.Print($"Headroom {lot.Id} floor {level} depth {depth:F2} {hit.GetPath()}");
                     return false;
                 }
+                if(level==flights-1){
+                    var landing=new Transform3D(lot.Root.GlobalBasis,lot.Point(.73f,(level+1)*Rise+.01f,-.78f));
+                    if(walker.TestMove(landing,-lot.Root.GlobalBasis.Z*.75f))guards++;
+                    else GD.Print($"Missing stair guard {lot.Id}");
+                }
                 total++;
                 if(Free(.73f,0,Start-.54f,.84f) && Free(.73f,Rise,Start+Run+.54f,.84f)
                    && Enumerable.Range(0,43).All(i=>Free(.73f,Rise*i/42,Start+Run*i/42,.055f)))clear++;
             }
         }
+        Expect(guards==lots.Count(l=>l.Floors>1 || l.Terrace),$"terminal stair guards {guards}");
         Expect(clear==total && total>0,$"stair and landing clearance {clear}/{total}");
     }
 
@@ -127,8 +151,11 @@ public partial class PainterlyBenchmark
             }else if(phase==1){
                 safe=Blocked();
                 walker.Position=At(-.292f);
+                Cutaway(walker.Position);
+                safe &= bay.DoorBase.IsVisibleInTree() && !bay.Screen.IsVisibleInTree();
                 SlideDoor();
-                safe &= bay.Leaf.Position==bay.Open;
+                safe &= bay.Leaf.Position==bay.Open && !bay.DoorBase.IsVisibleInTree();
+                Cutaway(walker.Position,true);
             }else safe=!Blocked();
             if(safe)passed++;
             else GD.Print($"Door test failed {bay.Owner.Id} {bay.Floor.GetPath()}");

@@ -25,6 +25,7 @@ public partial class PainterlyBenchmark
             wood.Plank(x,(2.69f+baseHeight)/2,i%2==0?.022f:-.022f,privateBack?.082f:.046f,2.69f-baseHeight,.072f);
         }
         if(privateBack)wood.Plank(width/2,1.78f,0,width,.066f,.131f);
+        Box(new(left+width/2,.062f,z),new(width,.124f,.128f),"#8d6f53",room);
         Place(wood,"#916747",panel,kind:FinishKind.Wood);
         Place(render,"#c7b997",panel,kind:FinishKind.Limewash);
         Solid(panel,new(width/2,1.4f,0),new(width,2.8f,.145f));
@@ -86,6 +87,7 @@ public partial class PainterlyBenchmark
                 for(int j=0;j<7;j++)cloth.Plank(w-.3f,y+.122f,-2.31f+j*.14f,.18f,.2f,.117f,
                     (i+j)%3==0?"#5d877a":"#dbc698");
             }
+            if(plan.WorkFront)ShelfLamp(area,new(w-.37f,1.331f,-1.88f),true);
             if(lot.Id=="Jahit"){
                 wood.Plank(x,.79f,-1.78f,.34f,.06f,.58f,"#282623");
                 wood.Plank(x,.92f,-1.58f,.13f,.28f,.12f,"#29261f");
@@ -214,7 +216,7 @@ public partial class PainterlyBenchmark
             for(int j=0;j<6;j++)wood.Plank(x,.24f+j*.236f,2.29f,.38f,.034f,.052f);
         }
         Solid(room,new(x,frameHeight/2,1.29f),new(b,frameHeight,plan.Bunks?2.04f:1.98f));
-        if(d>=3.66f && w>=2.62f){
+        if(plan.Wardrobe){
             Cabinet(room,w-.64f,d-.31f,1.09f,true);
             Access(plan.Lot,"Lemari",room,w-.64f,d-1);
         }

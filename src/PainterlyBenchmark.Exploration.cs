@@ -67,7 +67,8 @@ public partial class PainterlyBenchmark
         if(shot>=0)Compose();
         StartMeter(args);
         if(args.Contains("--p05-inspect")){inspection=0;shot=0;}
-        if(args.Contains("--world-review")){
+        interiorReview=args.Contains("--interior-review");
+        if(interiorReview || args.Contains("--world-review")){
             if(DisplayServer.GetName()=="headless"){GetTree().Quit(1);return;}
             isoNear=camera.Near; shot=0; worldShot=0; frames=0;
         }
