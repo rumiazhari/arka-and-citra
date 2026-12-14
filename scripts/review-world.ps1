@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Godot,[switch]$AllWeather,[switch]$RequireRTX,[switch]$Interiors,[switch]$Exteriors)
+param([Parameter(Mandatory)][string]$Godot,[switch]$AllWeather,[switch]$RequireRTX,[switch]$Interiors,[switch]$Exteriors,[switch]$Art)
 $ErrorActionPreference='Stop'
 $Godot=(Resolve-Path $Godot).Path
 $old=$env:ARKA_REVIEW_DIR
@@ -20,6 +20,11 @@ try {
     if($Exteriors){
         $extra=@('--exteriors')
         $views=@('jamb','awning','court','parapet','eaves','strip')
+    }
+    if($Art){
+        if($Interiors -or $Exteriors -or $AllWeather){throw "Art supplies its own views and light sequence"}
+        $extra=@("--art-review")
+        $views=@("gang","fascia","toko","dapur","tamu","bunks","wash","aerial","sunrise","sunset","night","night-shop")
     }
     $cases=@('day-humid')
     if($AllWeather){$cases+=@('sunrise-clear','day-overcast','sunset-humid','twilight-clear')}

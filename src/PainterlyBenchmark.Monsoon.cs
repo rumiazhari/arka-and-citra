@@ -11,7 +11,7 @@ public partial class PainterlyBenchmark
     {
         string Option(string name,string fallback)=>args.FirstOrDefault(a=>a.StartsWith(name+"="))?[(name.Length+1)..]??fallback;
         var (altitude,azimuth)=Option("--sun","day") switch{
-            "sunrise"=>(6f,88f),"sunset"=>(4f,-86f),"twilight"=>(-5f,-92f),_=>(53f,34f)};
+            "sunrise"=>(6f,88f),"sunset"=>(4f,-86f),"night"=>(-24f,-110f),"twilight"=>(-5f,-92f),_=>(53f,34f)};
         float cloud=Option("--weather","humid") switch{"clear"=>.09f,"overcast"=>.9f,_=>.42f};
         stillWeather=args.Contains("--still");
         Sun.RotationDegrees=new(-altitude,azimuth,0);

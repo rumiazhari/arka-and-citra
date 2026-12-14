@@ -53,8 +53,29 @@ public partial class PainterlyBenchmark
                 ("strip",new(31,.02f,13.25f),-1.02f,.26f)
             ];
         }
+        bool art=OS.GetCmdlineUserArgs().Contains("--art-review");
+        if(art){
+            stopsAt=[
+                ("gang",new(-4.48f,.02f,.35f),-1.56f,.08f),
+                ("fascia",new(.24f,.02f,1.73f),-.46f,.2f),
+                ("toko",lots[1].Point(2.32f,.02f,-.85f),-.75f,-.22f),
+                InteriorStop("dapur","Melati",0,2.29f,2.28f,1.54f,-.44f),
+                InteriorStop("tamu","Kulsum",0,2.08f,1.22f,-1.04f,-.23f),
+                InteriorStop("bunks","Kenanga",2,3.34f,4.29f,-.55f,-.21f),
+                ("wash",bath.Floor.ToGlobal(new(.55f,.04f,bath.Depth-.34f)),-.58f,-.86f),
+                ("aerial",new(6.3f,6.05f,2.2f),.6f,-.45f),
+                ("sunrise",new(-4.48f,.02f,.35f),-1.56f,.08f),
+                ("sunset",new(-4.48f,.02f,.35f),-1.56f,.08f),
+                ("night",new(-4.48f,.02f,.35f),-1.56f,.08f),
+                ("night-shop",lots[1].Point(2.32f,.02f,-.85f),-.75f,-.22f)
+            ];
+        }
         var pose=stopsAt[worldShot/2];
         if(++frames==1){
+            if(art){
+                viewSize=pose.name=="aerial"?29f:worldShot/2 is >=2 and <=6 or 11?7.5f:14f;
+                if(worldShot is 16 or 18 or 20)Monsoon(["--sun="+pose.name]);
+            }
             walker.Position=pose.point;
             SetFirstPerson(worldShot%2==1);
             lookYaw=pose.yaw;
@@ -66,6 +87,7 @@ public partial class PainterlyBenchmark
         using var frame=GetViewport().GetTexture().GetImage();
         var mode=firstPerson?"eye":"iso";
         string file=$"world-{pose.name}-{mode}.jpg";
+        if(art)GD.Print($"ART {file} objects={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalObjectsInFrame)} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} primitives={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}");
         if(frame.SaveJpg(ReviewFile(file),.96f)!=Error.Ok){EndWorldRun(1);return;}
         GD.Print($"WORLD_CAPTURE {file}");
         frames=0;
