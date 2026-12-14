@@ -45,9 +45,31 @@ public partial class PainterlyBenchmark
         Box(new(0,.657f,.216f),new(.052f,.054f,.087f),"#8fa7a8",n);
     }
 
+    // Short-range emergency strip wired to a salvaged battery above splash height.
+    private void StripLight(Node3D room,float x)
+    {
+        var unit=Group("LampuDarurat",new(x,2.16f,.021f),room);
+        var casework=new Joinery();
+        casework.Plank(0,0,.036f,.44f,.112f,.072f);
+        casework.Plank(.32f,.16f,.042f,.116f,.21f,.084f);
+        casework.Beam(new(.32f,.055f,.04f),new(.32f,0,.04f),.006f);
+        casework.Beam(new(.32f,0,.04f),new(.22f,0,.04f),.006f);
+        Place(casework,"#504c41",unit,kind:FinishKind.Iron);
+        unit.AddChild(new MeshInstance3D{
+            Mesh=new BoxMesh{Size=new(.364f,.062f,.027f)},Position=new(0,0,.083f),
+            CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,
+            MaterialOverride=new StandardMaterial3D{EmissionEnabled=true,Emission=new Color("#ffedcb"),EmissionEnergyMultiplier=2.2f}
+        });
+        unit.AddChild(new OmniLight3D{Position=new(0,0,.21f),LightColor=new Color("#ffedcb"),
+            LightEnergy=1.65f,OmniRange=3.3f,OmniAttenuation=1.5f,ShadowEnabled=true,
+            LightVolumetricFogEnergy=.04f,ShadowNormalBias=.6f});
+    }
+
     private void DressBay(RoomBay bay)
     {
         var floor=bay.Floor;
+        if(bay.Owner.Id=="Kulsum" || (bay.Wet && bay.Owner.Id=="Serambi"))
+            StripLight(floor,bay.Width*.52f);
         var used=new List<Rect2>{new(.07f,bay.Depth-.64f,1.07f,.64f)};
         Node3D? Fit(string label,Rect2 area){
             if(!new Rect2(.09f,0,bay.Width-.18f,bay.Depth).Encloses(area) ||
