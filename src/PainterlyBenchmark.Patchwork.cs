@@ -50,12 +50,6 @@ public partial class PainterlyBenchmark
         trim.Plank(3.31f,1.34f,-7.27f,.085f,.061f,.085f);
         cabinet.Plank(2.69f,2.16f,-7.52f,3.35f,.48f,.33f);
         for(int j=0;j<5;j++)kitchen.Plank(1.36f+j*.66f,2.16f,-7.34f,.62f,.43f,.056f,"#a6b9a5");
-        // Maps and children's drawings pinned above the low table.
-        cabinet.Plank(.176f,1.57f,-2.84f,.065f,1.15f,1.56f);
-        for(int k=0;k<4;k++){
-            kitchen.Plank(.221f,1.57f,-2.27f-k*.37f,.032f,.59f,.33f);
-            trim.Plank(.245f,1.82f,-2.27f-k*.37f,.015f,.04f,.04f);
-        }
         Place(cabinet,"#a46f45",home,kind:FinishKind.Wood);
         Place(trim,"#3e4443",home);
         Place(kitchen,"#e4d8ba",home);

@@ -60,6 +60,7 @@ public partial class PainterlyBenchmark
                 homes.Add(flat);
                 Enclose(flat,n,true,flat.Bath!);
                 ServiceRun(flat,n);
+                CommonRoom(flat,n);
                 Shelf(w-1.12f,-3.39f);
             }else{
                 Shelf(w-1.3f,-d+.46f); Shelf(1.16f,-d+.46f);
@@ -102,9 +103,7 @@ public partial class PainterlyBenchmark
                 for(int i=0;i<18;i++)
                     fabric.Plank(x,height+.207f,z+.015f+i*.052f,width,.032f,.052f,i%4==0?"#ddab66":"#597685");
             }
-            Table(w-.55f,-2.07f,.74f,1.78f,.36f);
-            fabric.Plank(w-.55f,.44f,-2.07f,.71f,.16f,1.74f,"#71a393");
-            fabric.Plank(w-.25f,.71f,-2.07f,.15f,.54f,1.78f,"#59877a");
+            CommonRoom(plan,n);
             if(l.Id=="Kulsum"){
                 dark.Plank(3.25f,.024f,-2.54f,2.12f,.018f,1.47f,"#cb7044");
                 for(int i=0;i<16;i++)fabric.Plank(3.25f,.039f,-3.22f+i*.09f,1.97f,.009f,.025f,"#f4d2a3");

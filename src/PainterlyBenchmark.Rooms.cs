@@ -95,12 +95,24 @@ public partial class PainterlyBenchmark
         door.Leaf.Position=door.Leaf.Position==door.Open?door.Shut:door.Open;
     }
 
+    private bool ObscuresWalker(Node3D floor,Vector3 feet,Aabb bounds)
+    {
+        var start=feet+Vector3.Up*.74f;
+        var ray=floor.GlobalBasis.Inverse()*viewAxis;
+        return bounds.Grow(.14f).IntersectsSegment(start,start+ray*6);
+    }
+
     private void RoomCutaway(Vector3 p,bool overview)
     {
+        foreach(var (node,bounds) in dividers){
+            var local=node.ToLocal(p);
+            node.Visible=overview || local.Y<-.1f || local.Y>2.9f || !ObscuresWalker(node,local,bounds);
+        }
         foreach(var b in bays){
             var q=b.Floor.ToLocal(p);
+            var room=new Aabb(new(0,0,0),new(b.Width,2.82f,b.Depth));
             b.Screen.Visible=overview || q.Y<-.1f || q.Y>2.9f ||
-                q.X<-.4f || q.X>b.Width+.4f || q.Z<-.3f || q.Z>b.Depth+.32f;
+                (!room.Grow(.32f).HasPoint(q) && !ObscuresWalker(b.Floor,q,room));
         }
     }
 }

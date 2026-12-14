@@ -45,6 +45,7 @@ public partial class PainterlyBenchmark
             Facade(l,front,door,half,left,right,shop,level);
             ServiceSide(l,back,facing?near:far,level);
             if(stair)Stairs(room);
+            if(stair && level==0)StairCupboard(room);
             Furnish(l,room,level);
         }
         l.Cap=Group("Cover",Vector3.Up*(l.Floors*Rise),l.Root);

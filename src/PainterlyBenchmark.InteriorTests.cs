@@ -31,6 +31,16 @@ public partial class PainterlyBenchmark
             if(Route(a.Point,label) && Walk(a.Point,a.Point,label))service++;
         }
         Expect(service==approaches.Count && approaches.Count>0,$"fixture approaches {service}/{approaches.Count}");
+        int thresholds=0;
+        foreach(var plan in homes){
+            var lot=plan.Lot;
+            float x=lot.Entry(plan.Level),y=plan.Level*Rise;
+            var start=lot.Point(x,y,plan.Level==0?.53f:.23f);
+            var end=lot.Point(x,y,-.92f);
+            if(Walk(start,end,lot.Id) && Route(end,lot.Id))thresholds++;
+        }
+        Expect(thresholds==homes.Count,$"domestic lane and balcony entries {thresholds}/{homes.Count}");
+        CheckStairClearance();
         int entries=0,cutaways=0;
         foreach(var bay in bays){
             var label=$"{bay.Owner.Id} {bay.Floor.Name} y={bay.Floor.GlobalPosition.Y}";
@@ -50,6 +60,36 @@ public partial class PainterlyBenchmark
         Expect(cutaways==bays.Count,$"isometric and first-person room visibility {cutaways}/{bays.Count}");
         walker.Position=saved;
         FrameWalk();
+    }
+
+    private void CheckStairClearance()
+    {
+        using var volume=new BoxShape3D();
+        using var query=new PhysicsShapeQueryParameters3D{
+            Shape=volume,Exclude=[walker.GetRid()]
+        };
+        int clear=0,total=0;
+        foreach(var lot in lots){
+            int flights=lot.Floors-1+(lot.Terrace?1:0);
+            for(int level=0;level<flights;level++){
+                // Check both turning pads, then a 2 m high section across
+                // the walking line every 10 cm along the inclined collider.
+                bool Free(float x,float rise,float depth,float length){
+                    volume.Size=new(.84f,2,length);
+                    var p=lot.Point(x,level*Rise+rise+1.04f,-depth);
+                    query.Transform=new(lot.Root.GlobalBasis,p);
+                    var hits=GetWorld3D().DirectSpaceState.IntersectShape(query,1);
+                    if(hits.Count==0)return true;
+                    var hit=hits[0]["collider"].As<Node3D>();
+                    GD.Print($"Headroom {lot.Id} floor {level} depth {depth:F2} {hit.GetPath()}");
+                    return false;
+                }
+                total++;
+                if(Free(.73f,0,Start-.54f,.84f) && Free(.73f,Rise,Start+Run+.54f,.84f)
+                   && Enumerable.Range(0,43).All(i=>Free(.73f,Rise*i/42,Start+Run*i/42,.055f)))clear++;
+            }
+        }
+        Expect(clear==total && total>0,$"stair and landing clearance {clear}/{total}");
     }
 
     // The physics server receives static-body moves on the next tick.
