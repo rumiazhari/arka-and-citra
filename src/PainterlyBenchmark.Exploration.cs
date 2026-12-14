@@ -100,11 +100,16 @@ public partial class PainterlyBenchmark
         Vector3 dir=Vector3.Zero;
         if(recordVisit)dir=VisitInput();
         else if(checking){
-            if(NavigationServer3D.RegionGetIterationId(region.GetRid())==0||NavigationServer3D.MapGetIterationId(GetWorld3D().NavigationMap)==0)return;
-            if(ticks==0 && NavigationServer3D.MapGetClosestPoint(GetWorld3D().NavigationMap,walker.Position)==Vector3.Zero){
+            // The enlarged region can still be synchronizing as the fixed-fps
+            // headless runner consumes its frame budget. Yield at both gates.
+            var map=GetWorld3D().NavigationMap;
+            if(NavigationServer3D.RegionGetIterationId(region.GetRid())==0 ||
+                NavigationServer3D.MapGetIterationId(map)==0 ||
+                (ticks==0 && NavigationServer3D.MapGetClosestPoint(map,walker.Position)==Vector3.Zero)){
                 OS.DelayMsec(2);
                 return;
             }
+            if(ticks==0)GD.Print($"P03 navigation ready at physics frame {Engine.GetPhysicsFrames()}");
             ticks++;
             if(ticks<6)return;
             dir=CheckWalk();

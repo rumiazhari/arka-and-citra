@@ -31,7 +31,7 @@ Add `--view=crossing` after the separator for a single pair or `--benchmark` for
 
 ## Measurement conditions and limitations
 
-These captures use game code at `1f850b3` on a three-vCPU Linux VM reporting AMD EPYC 9V74. Godot 4.8 stable .NET selected **OpenGL 4.5 Compatibility on Mesa 25.0.7 llvmpipe**, LLVM 19.1.7, 256 bits. This is software rendering. The driver could not set V-Sync. Screen-space AA and subsurface scattering were unavailable. No RTX, Forward+ performance, Android device or Mobile Vulkan validation was performed. The headless mobile-budget regression exercises the quality cap only.
+These captures use game code at `1f850b3` on a Linux VM reporting AMD EPYC 9V74 (three visible CPUs, cgroup quota equivalent to two CPUs). Godot 4.8 stable .NET selected **OpenGL 4.5 Compatibility on Mesa 25.0.7 llvmpipe**, LLVM 19.1.7, 256 bits. This is software rendering. The driver could not set V-Sync. Screen-space AA and subsurface scattering were unavailable. No RTX, Forward+ performance, Android device or Mobile Vulkan validation was performed. The headless mobile-budget regression exercises the quality cap only.
 
 Day zero, overcast, still, Low, 800 × 450. The fixed simulation step does not imply 60 rendered frames per second. Each sample measures elapsed wall time over four intervals starting on frame three, excluding the JPEG save. Draws come from the last frame, memory from process working set. These short samples describe the capture workload. They cannot establish a hardware frame budget. In particular the landing and return look back through much of the existing district and submit many distant objects. The geometry is temporary on the 28 new sites. Measure again after fitting production houses.
 
@@ -47,3 +47,11 @@ The baseline and updated standard checks plus the five scenario results are in [
 | First person | Wall ms | 422.64 | 940.18 | 3142.24 | landing |
 | First person | Draws | 113 | 2137.00 | 12475 | landing |
 | First person | RSS MiB | 985.5 | 1040.35 | 1050 | skyline |
+
+## Headless repeatability
+
+The full verification at `1f850b3` passed. The day-seven log included a Jolt job-capacity warning during traversal. In seven additional standalone day-seven launches the second process aborted before reporting the first traversal assertion. Godot reported leaked unsafe references and a fatal `!rc_owner` check in the .NET instance binding callback. The first and all five subsequent launches completed successfully. The cause of that abort is unconfirmed.
+
+During review we found a separate timing risk in the fixed-step runner. It could consume the 2,400-frame limit while polling for the navigation server's initial iteration. The test now yields for 2 ms when waiting for the region or map, as it already did while waiting for the first closest-point query. The log records the first ready physics frame. This affects only `--p03-test` and leaves normal play, captures, the frame limit and assertions unchanged.
+
+The complete standard suite and the five Jakarta variants passed again with the revised wait. See the [final section of the test record](regression.txt) for navigation readiness and results.
