@@ -131,7 +131,7 @@ public partial class PainterlyBenchmark
         Place(tile,level==l.Floors?"#938f85":l.Style%2==0?"#cfc6b0":"#b9bbab",node,.22f,kind:level==l.Floors?FinishKind.Concrete:FinishKind.Ceramic);
     }
 
-    private void Stairs(Node3D room)
+    private void Stairs(Node3D room,float overlap=0)
     {
         var steps=new Joinery();
         for(int j=0;j<18;j++){
@@ -140,7 +140,7 @@ public partial class PainterlyBenchmark
         }
         Place(steps,"#98765c",room,kind:FinishKind.Wood);
         float angle=Atan(Rise/Run);
-        Solid(room,new(.73f,Rise/2-.05f,-Start-Run/2),new(1.16f,.08f,Sqrt(Run*Run+Rise*Rise)),angle);
+        Solid(room,new(.73f,Rise/2-.05f,-Start-Run/2),new(1.16f,.08f,Sqrt(Run*Run+Rise*Rise)+overlap),angle);
         var rail=new Joinery();
         for(int i=0;i<=6;i++)rail.Plank(1.28f,.48f+i*.5f,-Start-i*.7f,.04f,.93f,.04f);
         rail.Beam(new(1.28f,.92f,-Start),new(1.28f,3.92f,-Start-Run),.045f);

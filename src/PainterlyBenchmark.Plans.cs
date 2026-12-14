@@ -22,7 +22,7 @@ public partial class PainterlyBenchmark
     }
 
     private readonly List<FloorPlan> homes=new();
-    private static FloorPlan PlanHome(Lot lot,int level)
+    private static FloorPlan PlanHome(Lot lot,int level,Household? requested=null)
     {
         var use=lot.Id switch {
             "Jahit" or "Apotek" or "Atelier" => Household.HomeBusiness,
@@ -31,6 +31,7 @@ public partial class PainterlyBenchmark
             _ when lot.Floors==1 && lot.W<5.5f => Household.Compact,
             _ => Household.Family
         };
+        use=requested??use;
         // Construction budgets describe joinery, not story or resident identities.
         var finish=lot.Roof=="seng" || use==Household.Boarding ? FitOut.Simple :
             lot.W>=6.1f || lot.Roof=="dak" ? FitOut.BuiltIn : FitOut.Standard;

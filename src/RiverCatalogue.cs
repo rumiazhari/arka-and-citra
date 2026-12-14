@@ -26,7 +26,7 @@ public static class RiverCatalogue
         public float Entry=>Jamb*.01f;
         public float Rear=>District==Zone.Bank?1.12f:.54f;
         public float Front=>Math.Max(Landing+Run,Awning+.09f);
-        public float Awning=>Function is Use.Commerce or Use.Water?1.38f:Number%2==0?.76f:.93f;
+        public float Awning=>Function is Use.Commerce or Use.Water?1.38f:Landing+(Number%2==0?.045f:.18f);
         public Vector3 Threshold=>new(Entry,Lift,0);
         public Vector3 Toe=>new(Entry,0,Landing+Run);
         public Vector3 Floor(int level)=>Vector3.Up*(Lift+3*level);
