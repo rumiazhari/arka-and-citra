@@ -145,7 +145,7 @@ public partial class PainterlyBenchmark
     {
         if(firstPerson){FirstPersonFrame();return;}
         var p=walker.Position;
-        camera.Size=viewSize;
+        camera.Size=mobileMode?viewSize*Mathf.Max(1,.85f/GetViewport().GetVisibleRect().Size.Aspect()):viewSize;
         camera.Position=p+viewAxis*34;
         camera.LookAt(p);
         Cutaway(p);

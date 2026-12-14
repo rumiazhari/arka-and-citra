@@ -94,6 +94,7 @@ public partial class PainterlyBenchmark
         hints.Position -= new Vector2(30, 31);
 
         BuildDialogue();
+        if(mobileMode){location.Hide();party.Hide();hints.Hide();}
         overview = camera.Position;
         if (detail)
         {
@@ -164,6 +165,13 @@ public partial class PainterlyBenchmark
 
     private void Layout()
     {
+        if(mobileMode)
+        {
+            dialogue.SetAnchorsPreset(Control.LayoutPreset.TopWide);
+            dialogue.OffsetLeft=hud.Size.X*.05f; dialogue.OffsetRight=-hud.Size.X*.05f;
+            dialogue.OffsetTop=hud.Size.Y*.35f; dialogue.OffsetBottom=hud.Size.Y*.80f;
+            hints.Hide();return;
+        }
         float width = Mathf.Clamp(hud.Size.X * .36f, 370, 450);
         dialogue.OffsetLeft = -width - 28;
         dialogue.OffsetRight = -28;
@@ -179,7 +187,7 @@ public partial class PainterlyBenchmark
         float aspect = hud.Size.X / Mathf.Max(hud.Size.Y, 1);
         float size = zoom * Mathf.Max(1, 1.18f / aspect);
         camera.Size = Mathf.Lerp(camera.Size, size, blend);
-        float shift = dialogue.Visible ? size * (28 - dialogue.OffsetLeft) / (2 * hud.Size.Y) : 0;
+        float shift = dialogue.Visible && !mobileMode ? size * (28 - dialogue.OffsetLeft) / (2 * hud.Size.Y) : 0;
         camera.Position = camera.Position.Lerp(overview + camera.Basis.X * shift, blend);
 
         // Orthographic rays are parallel, so three ground intersections define the entire matte.

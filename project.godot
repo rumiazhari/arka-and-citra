@@ -22,7 +22,7 @@ boot_splash/show_image=true
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=0
+window/handheld/orientation=1
 
 [gui]
 

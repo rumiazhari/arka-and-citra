@@ -7,3 +7,12 @@ Separate platform/android worktree based on integrated architecture e9da6ae. Win
 - Run scripts/verify.ps1 with pinned Godot console. Build with scripts/build-android.ps1 and absolute local Godot, AndroidSdk, JavaHome paths; the script exports then signs/verifies using Android SDK. Pass a new OutputName for rebuilds.
 - Actual tests: Windows smoke/traversal/population suite PASS, mobile checks 8/8 with exit 0 both headless and on RTX 5060 Forward Mobile Vulkan. Mobile renderer warns about unsupported subsurface scattering; no S26 connected over ADB, so installation, touch feel, visual fidelity, temperature and FPS on S26 are not verified.
 - Debug builds are for private sideloading, not Play Store publishing. No changes to story, geometry or PC branch.
+
+## Portrait HUD (0.2.0)
+- Android handheld orientation locked to portrait; desktop window and input remain unchanged.
+- Village: compact location header, circular thumb joystick, swipe-to-look across unobstructed world, stacked door/window/nudge actions, camera switch and zoom, clinic route. The same rectangles drive hit tests and visuals; joystick displacement uses viewport width on both axes.
+- Clinic: compact header and bottom action row replace the desktop status overlay; conversation panel uses portrait width. Existing dialogue remains a preview, not an implemented branching quest.
+- Isometric framing compensates for narrow aspect ratios. Mobile performance profile is unchanged. Desktop Mobile Vulkan preview: --resolution 480x1040 --rendering-method mobile -- --mobile-preview.
+- S26 touch, cutout clearance, thermals and frame rate require actual connected device verification.
+
+- Validation on 2026-12-14: full scripts/verify.ps1 PASS (P00/P01/P02/P02B/ARTINT/P03/P03B/mobile); mobile 9/9. Android v0.2.0 APK signature v2/v3, ARM64, zipalign and manifest screenOrientation=1 verified. Exporter apksigner.bat warning resolved by signing via Java as in build script; themed-icon warning remains. Physical device not connected.

@@ -18,7 +18,7 @@ public partial class PainterlyBenchmark : Node3D
     private readonly List<double> frameMs = new();
     public override void _Ready()
     {
-        var args = OS.GetCmdlineUserArgs(); mobileMode=OS.HasFeature("android") || args.Contains("--mobile-test");
+        var args = OS.GetCmdlineUserArgs(); mobileMode=OS.HasFeature("android") || args.Contains("--mobile-test") || args.Contains("--mobile-preview");
         smoke = args.Contains("--p01-smoke-test");
         capture = args.Contains("--p01-capture") || args.Contains("--p02-capture") || args.Contains("--p02-detail"); detail=args.Contains("--p02-detail");
         captureName = args.FirstOrDefault(a => a.StartsWith("--integrated-capture="))?.Substring("--integrated-capture=".Length) ?? "";
