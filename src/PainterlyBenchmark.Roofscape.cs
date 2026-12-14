@@ -109,7 +109,7 @@ public partial class PainterlyBenchmark
         for(int j=0;j<5;j++){
             var col=new Color(new[]{"#cf6452","#f0ebcb","#8597be","#e2b953","#66988d"}[j]);
             float length=R(.47f,.88f);
-            Vector3 P(int i,int k)=>Line(.04f+j*.19f+i*.016f)+new Vector3(.03f*k,-length*k*.25f,.044f*Sin(i*1.7f+k*.38f)+k*.024f);
+            Vector3 P(int i,int k)=>Line(.04f+j*.19f+i*.016f)+new Vector3(.03f*k,-length*k*.25f,.044f*Sin(i*1.7f+k*.38f)+k*.024f)*(k==0?0:1);
             // Each row has a known vertical drop from the line.
             cloth.Flex=p=>{
                 var span=b-a;

@@ -39,7 +39,10 @@ public partial class PainterlyBenchmark
             remaining-=step;
         }
         skyPaint.SetShaderParameter("drift",windClock*5f);
-        foreach(var mat in movingMaterials)mat.SetShaderParameter("breeze",new Vector2(windClock,windBend));
+        // Use the same observer for main and shadow passes, including orthographic views.
+        var focus=walker.GlobalPosition;
+        var sample=new Vector4(windClock,windBend,focus.X,focus.Z);
+        foreach(var mat in movingMaterials)mat.SetShaderParameter("breeze",sample);
     }
 
     private void WaterCan(Node3D parent,Vector3 pos,bool pail)

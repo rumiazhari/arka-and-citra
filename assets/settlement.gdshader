@@ -12,7 +12,7 @@ uniform bool inspect_sky=false;
 uniform bool inspect_normal=false;
 uniform vec4 pigment : source_color;
 uniform float wear;
-uniform vec2 breeze=vec2(0.);
+uniform vec4 breeze=vec4(0.);
 uniform float rainfall : hint_range(0,1) = 0.;
 varying vec3 local_pos;
 varying vec3 axis;
@@ -23,8 +23,15 @@ void vertex(){
     elevation=VERTEX.y;
     float flex=UV2.x;
     if(surface_id==11) flex+=.013*clamp(local_pos.y,0.,3.);
-    float gust=breeze.y*(.83+.17*sin(dot(VERTEX.xz,vec2(.47,.23))-breeze.x*2.));
-    VERTEX+=vec3(.86,.09*gust,.51)*flex*gust;
+    if(flex!=0. && breeze.y!=0.){
+        vec2 offset=VERTEX.xz-breeze.zw;
+        float r2=dot(offset,offset);
+        if(r2<1600.){
+            float lod=1.-smoothstep(324.,1600.,r2);
+            float gust=lod*breeze.y*(.83+.17*sin(dot(VERTEX.xz,vec2(.47,.23))-breeze.x*2.));
+            VERTEX+=vec3(.86,.09*gust,.51)*flex*gust;
+        }
+    }
     site=VERTEX;
     // Authoring meshes lack UV tangents. Construct an orthonormal basis
     // along their local grain for the brushed metal lobe.
