@@ -8,14 +8,28 @@ public partial class PainterlyBenchmark
         var bike=Group("Bebek",p,n);bike.RotateY(yaw);
         var metal=new Joinery();var tyre=new Joinery();var fairing=new Sculpt();
         foreach(float z in new[]{-.61f,.61f}){
-            Vector3 P(int k)=>new(.3f*Cos(k*Mathf.Tau/20),.31f+.3f*Sin(k*Mathf.Tau/20),z);
+            Vector3 P(int k)=>new(0,.31f+.263f*Sin(k*Mathf.Tau/20),z+.263f*Cos(k*Mathf.Tau/20));
             for(int k=0;k<20;k++){
                 tyre.Beam(P(k),P(k+1),.052f);
                 if(k%2==0)metal.Beam(new(0,.31f,z),P(k),.009f);
             }
-            metal.Beam(new(0,.31f,z),new(0,.6f,0),.043f);
+            metal.Beam(new(-.077f,.31f,z),new(.077f,.31f,z),.051f);
+            foreach(float side in new[]{-.073f,.073f})
+                metal.Beam(new(side,.31f,z),new(side,.63f,z*.68f),.021f);
+            if(z<0)metal.Beam(new(-.078f,.31f,z),new(-.078f,.38f,.03f),.028f);
         }
-        metal.Beam(new(0,.31f,.61f),new(0,1.06f,.38f),.046f);
+        metal.Beam(new(0,.63f,.415f),new(0,1.06f,.38f),.041f);
+        foreach(float side in new[]{-1f,1f}){
+            metal.Beam(new(.22f*side,1.06f,.38f),new(.28f*side,1.26f,.44f),.009f);
+            tyre.Plank(.28f*side,1.26f,.44f,.123f,.073f,.032f);
+            metal.Beam(new(.098f*side,.42f,0),new(.19f*side,.018f,-.14f),.014f);
+        }
+        if(yaw>1.5f){
+            // A borrowed helmet strapped to the pillion, visor toward the handlebars.
+            Ball(new(0,.962f,-.53f),new(.29f,.28f,.32f),"#cb8e42",bike);
+            Ball(new(0,.975f,-.447f),new(.284f,.132f,.238f),"#28363a",bike);
+            foreach(float x in new[]{-.13f,.13f})tyre.Beam(new(x,.96f,-.53f),new(x,.79f,-.5f),.011f);
+        }
         metal.Beam(new(-.34f,1.06f,.38f),new(.34f,1.06f,.38f),.033f);
         tyre.Plank(0,.79f,-.32f,.32f,.11f,.76f);
         fairing.Tube(new Vector3[]{new(0,.71f,-.8f),new(0,.67f,-.35f),new(0,.43f,.12f),new(0,.89f,.43f),new(0,1.06f,.4f)},
