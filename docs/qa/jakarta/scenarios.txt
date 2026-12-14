@@ -1,0 +1,119 @@
+
+Day 0
+JAKARTA day=0 blackout=False
+P05 tier=High
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS environment input, bounds and fallback
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 0 aligned and falling
+P03 PASS stock over supports 35/35
+P03 PASS packed surface bindings and budget 322
+P03 PASS mobile omits desktop effects
+P03 PASS floor and terrace routes 60/60
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0
+
+Day 7
+JAKARTA day=7 blackout=True
+P05 tier=High
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS environment input, bounds and fallback
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 3 aligned and falling
+P03 PASS grid disconnected
+P03 PASS stock over supports 36/36
+P03 PASS packed surface bindings and budget 326
+P03 PASS mobile omits desktop effects
+P03 PASS floor and terrace routes 60/60
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0
+
+Day 30
+JAKARTA day=30 blackout=False
+P05 tier=High
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS environment input, bounds and fallback
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 3 aligned and falling
+P03 PASS stock over supports 36/36
+P03 PASS packed surface bindings and budget 329
+P03 PASS mobile omits desktop effects
+P03 PASS floor and terrace routes 60/60
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0
+
+Day 90
+JAKARTA day=90 blackout=False
+P05 tier=High
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS environment input, bounds and fallback
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 3 aligned and falling
+P03 PASS stock over supports 36/36
+P03 PASS packed surface bindings and budget 331
+P03 PASS mobile omits desktop effects
+P03 PASS floor and terrace routes 60/60
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0
+
+Day 365
+First mobile-budget invocation stopped before checks. Extract from shutdown follows.
+ERROR: FATAL: Condition "!rc_owner" is true.
+   at: _instance_binding_reference_callback (modules/mono/csharp_script.cpp:1258)
+WARNING: 5386 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+Separate fresh process
+JAKARTA day=365 blackout=False
+P05 tier=Medium
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS environment input, bounds and fallback
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 3 aligned and falling
+P03 PASS stock over supports 36/36
+P03 PASS packed surface bindings and budget 332
+P03 PASS mobile omits desktop effects
+P03 PASS floor and terrace routes 60/60
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0
+Further mobile-budget retry 1
+JAKARTA day=365 blackout=False
+P05 tier=Medium
+P03_SMOKE_RESULT:PASS failures=0
+Further mobile-budget retry 2
+JAKARTA day=365 blackout=False
+P05 tier=Medium
+P03_SMOKE_RESULT:PASS failures=0

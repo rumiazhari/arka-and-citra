@@ -66,3 +66,5 @@ pwsh -File scripts/review-jakarta.ps1 -Godot $Godot -Profile Software
 For a single pose use `-- --kampung --world-review --jakarta-review --still --view=vacant --decay-day=90` and set ARKA_REVIEW_DIR to an existing writable directory. The script checks the rendered frames and adapter. Software profile selects Compatibility at low quality. Confirm llvmpipe in the log before identifying a run as software. Mobile profile selects desktop Mobile Vulkan for diagnostics. Android acceptance requires a real device. Verify silhouettes from the wider isometric view, watch the near cutaway at the service screens, walk through both eastern alleys, climb the Teras stair, and check for temporal shimmer on roof ribs, contacts and narrow bars.
 
 For integration, review the diff against the pinned base in a separate worktree. Reconcile the survey above with later drainage and planting changes before accepting. Re-run both architecture review modes and the original ecology review. The interactive controls remain unchanged.
+
+[Paired screenshots, validation results and limitations](qa/jakarta/README.md)

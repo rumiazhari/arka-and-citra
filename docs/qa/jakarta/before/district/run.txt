@@ -1,0 +1,35 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+P05 tier=Low
+P10 altitude=53 azimuth=34 cloud=0.42 energy=1.36
+WARNING: Subsurface scattering is only available when using the Forward+ renderer.
+ART world-passage-iso.jpg objects=5234 draws=6099 primitives=12428752
+WORLD_CAPTURE world-passage-iso.jpg
+ART world-passage-eye.jpg objects=8808 draws=10072 primitives=15081024
+WORLD_CAPTURE world-passage-eye.jpg
+ART world-kost-iso.jpg objects=4658 draws=5355 primitives=7058351
+WORLD_CAPTURE world-kost-iso.jpg
+ART world-kost-eye.jpg objects=5143 draws=5429 primitives=5927305
+WORLD_CAPTURE world-kost-eye.jpg
+ART world-gang-iso.jpg objects=5302 draws=6458 primitives=8732149
+WORLD_CAPTURE world-gang-iso.jpg
+ART world-gang-eye.jpg objects=8744 draws=10067 primitives=13782283
+WORLD_CAPTURE world-gang-eye.jpg
+ART world-warung-iso.jpg objects=3165 draws=3729 primitives=7786644
+WORLD_CAPTURE world-warung-iso.jpg
+ART world-warung-eye.jpg objects=5472 draws=6342 primitives=9015696
+WORLD_CAPTURE world-warung-eye.jpg
+ART world-home-iso.jpg objects=3577 draws=4090 primitives=8092801
+WORLD_CAPTURE world-home-iso.jpg
+ART world-home-eye.jpg objects=7251 draws=8735 primitives=12455835
+WORLD_CAPTURE world-home-eye.jpg
+ART world-roofs-iso.jpg objects=12077 draws=14337 primitives=11206719
+WORLD_CAPTURE world-roofs-iso.jpg
+ART world-roofs-eye.jpg objects=12567 draws=14269 primitives=9721936
+WORLD_CAPTURE world-roofs-eye.jpg
+ART world-wires-iso.jpg objects=3944 draws=4541 primitives=6493449
+WORLD_CAPTURE world-wires-iso.jpg
+ART world-wires-eye.jpg objects=3279 draws=3623 primitives=4403464
+WORLD_CAPTURE world-wires-eye.jpg
