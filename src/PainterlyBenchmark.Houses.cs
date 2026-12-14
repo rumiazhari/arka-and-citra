@@ -44,7 +44,10 @@ public partial class PainterlyBenchmark
                 else{Panel(0,a);Panel(b,left);Panel(right,w);}
                 Panel(left,right,0,.84f);
             }
-            Place(distant,l.Paint,far,kind:FinishKind.Limewash); Place(close,l.Paint,near,kind:FinishKind.Limewash);
+            float exposure=History(l).Exposure*(level==0?1:.74f);
+            Place(distant,l.Paint,far,exposure,FinishKind.Limewash);
+            Place(close,l.Paint,near,exposure,FinishKind.Limewash);
+            if(level==0)Dado(l,front,a,b);
             Facade(l,front,door,half,left,right,shop,level);
             Leader(l,front,level);
             ServiceSide(l,back,facing?near:far,level);
@@ -234,6 +237,6 @@ public partial class PainterlyBenchmark
             if(level==1 && l.Style%3!=0)Laundry(node,new(start+.08f,.06f,depth),new(end-.1f,.06f,depth));
         }
         Place(lintel,"#e2d8bc",node);
-        Place(iron,"#303f3e",node,kind:FinishKind.Iron); Place(trim,l.Style%2==1?"#724733":"#356760",node,kind:FinishKind.Wood);
+        Place(iron,"#303f3e",node,kind:FinishKind.Iron); Place(trim,History(l).Trim,node,kind:FinishKind.Wood);
     }
 }
