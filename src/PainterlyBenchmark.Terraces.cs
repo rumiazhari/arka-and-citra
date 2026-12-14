@@ -50,6 +50,7 @@ public partial class PainterlyBenchmark
         }
         DenseDistrict();
         RiverReach();
+        InformalBank();
         RiverDrainage();
         RiverGardens();
         AlleyServices();

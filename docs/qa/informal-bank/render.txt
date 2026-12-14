@@ -1,0 +1,33 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+RIVER packed-mid eye=False ms=6.42 draws=3288 rss_mib=711.4
+WORLD_CAPTURE world-packed-mid-iso.jpg
+RIVER packed-mid eye=True ms=9.06 draws=7582 rss_mib=721.8
+WORLD_CAPTURE world-packed-mid-eye.jpg
+RIVER packed-bank eye=False ms=6.55 draws=2885 rss_mib=634.9
+WORLD_CAPTURE world-packed-bank-iso.jpg
+RIVER packed-bank eye=True ms=4.94 draws=2633 rss_mib=644.6
+WORLD_CAPTURE world-packed-bank-eye.jpg
+RIVER packed-stair eye=False ms=5.09 draws=1192 rss_mib=645.0
+WORLD_CAPTURE world-packed-stair-iso.jpg
+RIVER packed-stair eye=True ms=12.75 draws=11171 rss_mib=658.5
+WORLD_CAPTURE world-packed-stair-eye.jpg
+RIVER packed-overview eye=False ms=8.48 draws=6178 rss_mib=659.3
+WORLD_CAPTURE world-packed-overview-iso.jpg
+RIVER packed-overview eye=True ms=4.55 draws=1650 rss_mib=660.0
+WORLD_CAPTURE world-packed-overview-eye.jpg
+RIVER kali-bridge eye=False ms=6.28 draws=2994 rss_mib=660.1
+WORLD_CAPTURE world-kali-bridge-iso.jpg
+RIVER kali-bridge eye=True ms=8.51 draws=8927 rss_mib=660.2
+WORLD_CAPTURE world-kali-bridge-eye.jpg
+RIVER kali-west eye=False ms=6.20 draws=2726 rss_mib=660.2
+WORLD_CAPTURE world-kali-west-iso.jpg
+RIVER kali-west eye=True ms=13.16 draws=10984 rss_mib=660.4
+WORLD_CAPTURE world-kali-west-eye.jpg
+RIVER kali-water eye=False ms=6.33 draws=2587 rss_mib=660.7
+WORLD_CAPTURE world-kali-water-iso.jpg
+RIVER kali-water eye=True ms=5.66 draws=5412 rss_mib=660.8
+WORLD_CAPTURE world-kali-water-eye.jpg
+RIVER kali-upper eye=False ms=4.96 draws=1463 rss_mib=660.9
+WORLD_CAPTURE world-kali-upper-iso.jpg
+RIVER kali-upper eye=True ms=13.01 draws=10151 rss_mib=661.5
+WORLD_CAPTURE world-kali-upper-eye.jpg

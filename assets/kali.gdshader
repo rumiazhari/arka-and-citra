@@ -20,8 +20,8 @@ void fragment(){
     float current=swash(p*vec2(1.4,4.1)+vec2(t,eddy));
     float ripples=swash(p*vec2(3.,14.)+vec2(t*1.46,current));
     float s=smoothstep(.73,.94,ripples)*smoothstep(.45,.82,current);
-    ALBEDO=mix(vec3(.045,.067,.058),vec3(.146,.121,.064),eddy)*(.77+.45*current);
-    ROUGHNESS=.4+.23*current;
+    ALBEDO=mix(vec3(.072,.063,.035),vec3(.19,.132,.068),eddy)*(.82+.34*current);
+    ROUGHNESS=.68+.18*current; SPECULAR=.20;
     NORMAL=normalize(NORMAL+vec3(.11*(current-.5),0.,.21*(ripples-.5)));
-    EMISSION=vec3(.16,.16,.14)*s+vec3(.013,.016,.012)*ripples;
+    EMISSION=vec3(.035,.032,.024)*s+vec3(.008,.007,.004)*ripples;
 }

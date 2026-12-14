@@ -93,7 +93,8 @@ public partial class PainterlyBenchmark
                     }
                 }
             }
-            DenseRoof(p,n,wall,roof,h,k);
+            if(p.Roof==2)DenseRoof(p,n,wall,roof,h,k);
+            else SalvageRoof(roof,wall,w,d,h,k+71);
             float aw=Min(.64f,w*.16f);
             for(int i=0;i<(int)(w/.19f);i++){
                 float x=.095f+i*.19f;
@@ -111,8 +112,18 @@ public partial class PainterlyBenchmark
             Place(trim,"#b5a78e",n,.33f,FinishKind.Concrete);
             Place(timber,"#a49375",n,.4f,FinishKind.Wood);
             Place(metal,"#959c8d",n,.4f,FinishKind.Zinc);
-            Place(roof,"#c0a88a",n,.48f,p.Roof==0?FinishKind.Clay:p.Roof==2?FinishKind.Concrete:FinishKind.Zinc);
+            Place(roof,"#c0a88a",n,.48f,p.Roof==2?FinishKind.Concrete:FinishKind.Zinc);
             DenseIdentity(p,n,k);
+            for(int level=0;level<p.Floors;level++){
+                var cladding=Group($"Salvage-{level}",Vector3.Up*(level*2.72f),n);
+                SalvageSkin(cladding,w,d,2.72f,k+level*19,true);
+                if(level==0)SalvageTarp(cladding,w,2.59f,k+13);
+                // Keep all cladding meshes direct children so existing cutaway
+                // controls them alongside the other opaque shell surfaces.
+                foreach(var m in cladding.GetChildren().OfType<MeshInstance3D>().ToArray())
+                    m.Reparent(n,true);
+            }
+            renovatedDense++;
             // When an opaque house obstructs the isometric player view, retain
             // a readable sealed footprint instead of a misleading empty lot.
             var cut=Group("CutFootprint",Vector3.Zero,n);

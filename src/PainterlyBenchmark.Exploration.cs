@@ -161,6 +161,7 @@ public partial class PainterlyBenchmark
     {
         RiverCutaway(p,overview);
         DenseCutaway(p,overview);
+        InformalCutaway(p,overview);
         RoomCutaway(p,overview);
         foreach(var panel in perimeter){
             var delta=panel.GlobalPosition-p;

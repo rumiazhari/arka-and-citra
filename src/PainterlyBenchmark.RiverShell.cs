@@ -34,6 +34,8 @@ public partial class PainterlyBenchmark
             if(!p.Open && i==0)Solid(slab,new(p.W/2,p.Storeys*1.5f,-p.D/2),new(p.W,p.Storeys*3,p.D));
             RiverFace(l,p,near,i);
             RiverBack(l,p,far,i);
+            SalvageSkin(far,p.W,p.D,3,p.Number+i*31,false);
+            if(i==0)SalvageTarp(near,p.W,2.68f,p.Number);
             if(p.Open){
                 if(i<p.Storeys-1)Stairs(room,.092f);
                 RiverRoom(l,p,room,i);
@@ -48,7 +50,10 @@ public partial class PainterlyBenchmark
             Place(cast,"#aba797",l.Cap,kind:FinishKind.Concrete);
             Tank(l.Cap,p.W-1,-p.D+1,.077f);
         }else{
-            Roof(l);
+            var sheets=new Joinery();var gable=new Joinery();
+            SalvageRoof(sheets,gable,p.W,p.D,0,p.Number+19);
+            Place(gable,"#b6a18b",l.Cap,.5f,FinishKind.Wood);
+            Place(sheets,"#b9afa1",l.Cap,.6f,FinishKind.Zinc);
             Box(new(p.W/2,-.031f,-p.D/2),new(p.W-.025f,.052f,p.D-.03f),"#856f58",l.Cap);
         }
         foreach(var plan in homes.Where(plan=>plan.Lot==l))InteriorCeiling(plan);
@@ -62,6 +67,7 @@ public partial class PainterlyBenchmark
             part.SetInstanceShaderParameter("decay",new Vector4(intensity,bank?.81f:.38f,bank?.28f:0,bank?.35f:.09f));
         }
         riverLots.Add(l);
+        renovatedRiver++;
         return assembly;
     }
 
