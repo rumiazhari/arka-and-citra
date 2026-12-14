@@ -37,6 +37,25 @@ public partial class PainterlyBenchmark
         Expect(clear==711 && obstacles.Length==4,$"compact vehicle envelopes {clear}/711");
     }
 
+    // Let the scene release its native nodes before the Windows .NET host unloads.
+    // Keep the continuation independent of the benchmark and its resource caches.
+    private void EndWorldRun(int status=0)
+    {
+        var tree=GetTree();
+        QueueFree();
+        DrainWorld(tree,status);
+    }
+
+    private static async void DrainWorld(SceneTree tree,int status)
+    {
+        await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+        await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+        System.GC.Collect();
+        System.GC.WaitForPendingFinalizers();
+        await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+        tree.Quit(status);
+    }
+
     private void CheckJoinery()
     {
         var batch=new Joinery();
@@ -222,7 +241,7 @@ public partial class PainterlyBenchmark
         if(ticks==470){
             Expect(Abs(walker.Position.Y-6)<.08f&&home.Cap.Visible,$"terrace {walker.Position}");
             GD.Print($"P03_SMOKE_RESULT:{(failures==0?"PASS":"FAIL")} failures={failures}");
-            GetTree().Quit(failures==0?0:1);
+            EndWorldRun(failures==0?0:1);
         }
         return ticks<151||ticks>=320?Vector3.Forward:Vector3.Back;
     }

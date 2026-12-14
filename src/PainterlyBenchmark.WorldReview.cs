@@ -32,9 +32,9 @@ public partial class PainterlyBenchmark
         using var frame=GetViewport().GetTexture().GetImage();
         var mode=firstPerson?"eye":"iso";
         string file=$"world-{pose.name}-{mode}.jpg";
-        if(frame.SaveJpg(ReviewFile(file),.96f)!=Error.Ok){GetTree().Quit(1);return;}
+        if(frame.SaveJpg(ReviewFile(file),.96f)!=Error.Ok){EndWorldRun(1);return;}
         GD.Print($"WORLD_CAPTURE {file}");
         frames=0;
-        if(++worldShot==stopsAt.Length*2)GetTree().Quit();
+        if(++worldShot==stopsAt.Length*2)EndWorldRun();
     }
 }

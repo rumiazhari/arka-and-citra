@@ -31,7 +31,12 @@ public partial class PainterlyBenchmark
         { HardFaces(true); Quad(a,b,c,d,tint); HardFaces(false); }
         public void FlatTri(Vector3 a,Vector3 b,Vector3 c,Color tint)
         { HardFaces(true); Tri(a,b,c,tint); HardFaces(false); }
-        public ArrayMesh Finish(){st.GenerateNormals();return st.Commit();}
+        public ArrayMesh Finish(){
+            using(st){
+                st.GenerateNormals();
+                return st.Commit();
+            }
+        }
         // Tapered curved tube along a sequence of centers, with a local orthonormal frame.
         public void Tube(Vector3[] points,float[] radii,Color tint,int sides=8,float irregularity=.08f)
         {
