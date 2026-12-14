@@ -31,6 +31,7 @@ public partial class PainterlyBenchmark
             float half=shop?w*.37f:.63f;
             float a=door-half,b=door+half;
             float left=door>w*.5f?.42f:b+.28f, right=door>w*.5f?a-.28f:w-.42f;
+            openings.Add((l,level,a,b,left,right));
             void Panel(float x,float end,float y=0,float top=2.27f){
                 if(end-x>.01f)Wall(front,(x+end)/2,(top+y)/2,-.075f,end-x,top-y,.15f);
             }

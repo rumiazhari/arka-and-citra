@@ -16,8 +16,62 @@ public partial class PainterlyBenchmark
         extensions.Add((owner,name,[Project(left,start),Project(right,start),Project(right,end),Project(left,end)]));
     }
 
+    private readonly List<(Lot lot,int floor,float a,float b,float left,float right)> openings=new();
+    private void CheckShells()
+    {
+        int levels=lots.Sum(l=>l.Floors);
+        int failures=0;
+        using var ray=new PhysicsRayQueryParameters3D{Exclude=[walker.GetRid()]};
+        var space=GetWorld3D().DirectSpaceState;
+        foreach(var (lot,floor,a,b,left,right) in openings){
+            bool Blocked(float x,float y){
+                ray.From=lot.Point(x,floor*Rise+y,.116f);
+                ray.To=lot.Point(x,floor*Rise+y,-.165f);
+                return space.IntersectRay(ray).Count!=0;
+            }
+            float centre=(a+b)/2;
+            bool shop=lot.Shop && floor==0;
+            bool valid=a>.2f && b<lot.W-.2f && b-a>1.14f &&
+                !Blocked(centre,1.44f) && !Blocked(centre,2.08f) && Blocked(centre,2.34f) &&
+                Blocked(a-.104f,1.23f) && Blocked(b+.104f,1.23f) &&
+                (shop || (left>.32f && right<lot.W-.32f && right-left>.74f &&
+                (right<=a-.25f || left>=b+.25f) && Blocked((left+right)/2,1.55f)));
+            if(!valid){
+                GD.Print($"Opening issue {lot.Id} floor {floor} door {a}..{b} window {left}..{right}");
+                failures++;
+            }
+        }
+        Expect(openings.Count==levels && failures==0,$"jamb, head and window collision checks {levels-failures}/{levels}");
+        Expect(bridges.Count==lots.Count-1 && bridges.All(b=>b.a>0 && b.b<b.lot.W && b.b-b.a>=1.4f &&
+            Mathf.IsEqualApprox((b.a+b.b)/2,b.lot.Entry(0))),"drain covers centred on entries");
+        Expect(leaders.Count==levels && leaders.All(run=>run.parent.GlobalPosition.IsEqualApprox(run.lot.Point(0,run.level*Rise,0))),
+            "downpipes share the supporting storey transform");
+        Expect(gutters.Count>lots.Count && gutters.All(g=>g.high.Y>g.low.Y &&
+            g.low.DistanceTo(g.high)/(g.hangers-1)<.79f && g.roof.IsInsideTree()),
+            $"roof falls and bracket spacing on {gutters.Count} troughs");
+        Expect(roadFronts==35,$"Jalan district frontages {roadFronts}");
+        foreach(var lot in lots.Where(l=>l.Terrace)){
+            bool clear=true;
+            for(int j=0;j<=10;j++){
+                ray.From=lot.Point(.74f,lot.Floors*Rise+.044f,-Start-Run*j/10);
+                ray.To=ray.From+Vector3.Up*2.05f;
+                clear&=space.IntersectRay(ray).Count==0;
+            }
+            var rack=lot.Cap.GetNodeOrNull<Node3D>("PanelSurya");
+            var tarp=lot.Cap.GetNodeOrNull<Node3D>("RainShelter");
+            if(rack!=null && tarp!=null){
+                foreach(var post in tarp.GetChildren().OfType<StaticBody3D>()){
+                    var q=rack.ToLocal(post.GlobalPosition);
+                    clear&=Mathf.Abs(q.X)>.80f || Mathf.Abs(q.Z)>.49f;
+                }
+            }
+            Expect(clear,$"{lot.Id} terrace stair and rack clearance");
+        }
+    }
+
     private void CheckEnvelope()
     {
+        CheckShells();
         var plots=lots.ToDictionary(l=>l,l=>l.Plot);
         int clashes=0;
         foreach(var (owner,name,plan) in extensions){
