@@ -217,6 +217,7 @@ public partial class PainterlyBenchmark
         }
         if(level==0){
             Canopy(l,node,iron);
+            if(l.Id=="Kost")LodgingNotice(node);
             if(elapsedDays>=90 && Upkeep(l.Id) is Care.Vacant or Care.Neglected)
                 Spall(l,node,l.Style%2==0?.116f:w-.116f,1.24f);
         }else{

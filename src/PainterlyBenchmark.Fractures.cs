@@ -64,6 +64,26 @@ public partial class PainterlyBenchmark
         Place(glass,"#5b7174",node,.13f,FinishKind.Pane);
     }
 
+    private void LodgingNotice(Node3D front)
+    {
+        // Paper survives under the awning. Lower tabs curl away from wet masonry.
+        var paper=new Joinery();
+        float loss=elapsedDays>=365?.27f:elapsedDays>=90?.17f:elapsedDays>=30?.072f:elapsedDays>=7?.018f:0;
+        for(int i=0;i<12;i++){
+            float x=4.19f+i*.043f;
+            float y=1.08f+loss*Fleck(i,0,10);
+            float lip=.002f+loss*.18f*Fleck(i,6,10);
+            var tint=new Color("#ebd097").Darkened(loss*.46f);
+            paper.Shape.FlatQuad(new(x,1.77f,.009f),new(x+.043f,1.77f,.009f),
+                new(x+.043f,y,lip),new(x,y,lip),tint);
+            paper.Plank(x+.0215f,1.672f,.023f,.043f,.118f,.004f,"#7b4128");
+        }
+        for(int i=0;i<4;i++)
+            paper.Plank(4.412f,1.55f-i*.035f,.027f,.282f+.073f*Fleck(i,2,10),.013f,.005f,"#514036");
+        Place(paper,"#e1d4b9",front,kind:FinishKind.Fabric);
+        Sign(front,"KOS",new(4.45f,1.67f,.029f),.088f);
+    }
+
     private void StreetLoss()
     {
         if(elapsedDays<30)return;

@@ -50,6 +50,7 @@ public partial class PainterlyBenchmark
                     tarp.Quad(Sheet(j,k),Sheet(j+1,k),Sheet(j+1,k+1),Sheet(j,k+1),Shade(j%7==0?"#6f908e":"#c2d0cb",.09f));
                 Authored(tarp,Vector3.Zero,l.Style==0?"#416c8f":"#789580",n);
                 Place(pipes,"#5b5751",n);
+                if(elapsedDays>=7)CatchRoof(l,n,width);
             }
         }
         // The outside of the water court has a low planted edge, with a

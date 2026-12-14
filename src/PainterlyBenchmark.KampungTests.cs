@@ -144,6 +144,7 @@ public partial class PainterlyBenchmark
             CheckEnvelope();
             CheckPassages();
             CheckAge();
+            CheckAdaptation();
             CheckCatchment();
             CheckGardens();
             CheckOutfall();
