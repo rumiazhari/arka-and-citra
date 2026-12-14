@@ -82,7 +82,24 @@ public partial class PainterlyBenchmark
                 ("night-shop",lots[1].Point(2.32f,.02f,-.85f),-.75f,-.22f)
             ];
         }
+        var options=OS.GetCmdlineUserArgs();
+        bool jakarta=options.Contains("--jakarta-review");
+        if(jakarta){
+            stopsAt=[
+                ("passage",new(5.69f,.02f,-1.65f),.21f,.05f),
+                ("kost",new(-12.62f,.02f,2.03f),-2.97f,.14f),
+                ("gang",new(-4.48f,.02f,.35f),-1.56f,.08f),
+                ("warung",lots[1].Point(2.32f,.02f,-.85f),-.75f,-.22f),
+                InteriorStop("home","Kulsum",0,2.08f,1.22f,-1.04f,-.23f),
+                ("roofs",new(6.3f,6.05f,2.2f),.6f,-.45f),
+                ("wires",new(5.48f,.02f,2.55f),-2.92f,.53f)
+            ];
+            var view=options.FirstOrDefault(a=>a.StartsWith("--view="))?[7..];
+            if(view!=null)stopsAt=stopsAt.Where(item=>item.name==view).ToArray();
+            if(stopsAt.Length==0){EndWorldRun(1);return;}
+        }
         var pose=stopsAt[worldShot/2];
+        if(jakarta)viewSize=pose.name switch{"roofs"=>30,"home" or "warung"=>8,_=>13};
         if(++frames==1){
             if(art){
                 viewSize=pose.name=="aerial"?29f:worldShot/2 is >=2 and <=6 or 11?7.5f:14f;
@@ -107,7 +124,7 @@ public partial class PainterlyBenchmark
         using var frame=GetViewport().GetTexture().GetImage();
         var mode=firstPerson?"eye":"iso";
         string file=$"world-{pose.name}-{mode}.jpg";
-        if(art)GD.Print($"ART {file} objects={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalObjectsInFrame)} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} primitives={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}");
+        if(art||jakarta)GD.Print($"ART {file} objects={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalObjectsInFrame)} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} primitives={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}");
         if(frame.SaveJpg(ReviewFile(file),.96f)!=Error.Ok){EndWorldRun(1);return;}
         GD.Print($"WORLD_CAPTURE {file}");
         frames=0;
