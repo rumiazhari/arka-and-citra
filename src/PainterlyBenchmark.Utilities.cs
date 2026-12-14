@@ -10,7 +10,8 @@ public partial class PainterlyBenchmark
         float x=lot.W-1, z=1-lot.D;
         bool solar=lot.Id is "Kulsum" or "Apotek";
         if(solar){
-            var frame=Group("PanelSurya",new(x-1.68f,0,z),roof);
+            var frame=Group("PanelSurya",lot.W<6?new(x,0,z+1.85f):new(x-1.68f,0,z),roof);
+            if(lot.W<6)frame.RotateY(Mathf.Pi/2);
             var rails=new Joinery();
             foreach(float dx in new[]{-.59f,.59f}){
                 rails.Beam(new(dx,.014f,-.38f),new(dx,.72f,-.38f),.022f);
