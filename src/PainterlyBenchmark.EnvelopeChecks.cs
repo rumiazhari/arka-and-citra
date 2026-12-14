@@ -5,6 +5,7 @@ namespace ArkaAndCitra;
 
 public partial class PainterlyBenchmark
 {
+    private readonly List<(Lot lot,float a,float b)> bridges=new();
     private readonly List<(Lot owner,string name,Vector2[] plan)> extensions=new();
     private void RecordProjection(Lot owner,string name,float left,float right,float start,float end)
     {

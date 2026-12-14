@@ -123,10 +123,10 @@ public partial class PainterlyBenchmark
         }
         Place(posts,"#514938",n);Authored(cloth,Vector3.Zero,"#d4d4c9",n,kind:FinishKind.Fabric);
     }
-    private void Tank(Node3D n,float x,float z)
+    private void Tank(Node3D n,float x,float z,float lift=0)
     {
         var tank=new Joinery();
-        Vector3 P(float h)=>new(x,h,z);
+        Vector3 P(float h)=>new(x,h+lift,z);
         tank.Shape.Tube(new[]{P(0),P(.14f),P(1.4f),P(1.58f),P(1.68f)},new[]{.54f,.67f,.67f,.53f,.25f},Colors.White,24,0);
         for(int j=0;j<5;j++)tank.Beam(P(.23f+j*.24f),P(.29f+j*.24f),.69f,"#e4b785",24);
         Place(tank,"#d77c39",n);

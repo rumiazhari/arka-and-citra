@@ -32,19 +32,37 @@ public partial class PainterlyBenchmark
             if(l.Id=="PosRonda")continue;
             var gutter=Group("Drain",Vector3.Zero,l.Root);
             var g=new Joinery();
-            foreach(float z in new[]{.18f,.51f})g.Plank(l.W/2,.038f,z,l.W,.09f,.083f);
+
             float door=l.Entry(0);
-            g.Plank(door,.065f,.36f,1.42f,.058f,.68f);
+            float half=l.Shop?1.05f:.71f;
+            float a=door-half,b=door+half;
+            // Recess the beam seats at the crossing. Split covers lift out for desilting.
+            foreach(float z in new[]{.18f,.51f}){
+                g.Plank(a/2,.038f,z,a,.09f,.083f);
+                g.Plank((b+l.W)/2,.038f,z,l.W-b,.09f,.083f);
+                g.Plank(door,-.063f,z,half*2,.061f,.12f);
+            }
+            int covers=l.Shop?6:4;
+            float step=half*2/covers;
+            for(int i=0;i<covers;i++){
+                float x=a+step*(i+.5f);
+                g.Plank(x,-.004f,.35f,step-.006f,.057f,.702f,i==1&&l.Style%3==0?"#c3b1a1":"#eceae2");
+                foreach(float z in new[]{.133f,.56f})
+                    g.Plank(x,.025f,z,.079f,.003f,.02f,"#554f47");
+            }
+            bridges.Add((l,a,b));
             var grate=new Joinery();
             float drain=door<l.W/2?l.W-.92f:.87f;
+            if(l.Shop)drain=l.W-.55f;
             for(int bar=-5;bar<=5;bar++)
                 grate.Beam(new(drain+bar*.074f,.083f,.18f),new(drain+bar*.074f,.083f,.51f),.016f);
             Place(grate,"#485651",gutter,kind:FinishKind.Iron);
             Place(g,"#837e70",gutter,kind:FinishKind.Concrete);
             water.Shape.Quad(l.Point(0,.012f,.2f),l.Point(l.W,.012f,.2f),l.Point(l.W,.012f,.5f),l.Point(0,.012f,.5f),new Color("#73918a"));
             if(l.Style%3!=2){
-                Pot(l.Root,new(l.W-.47f,0,.76f),.6f);
-                Pot(l.Root,new(l.W-1,0,.71f),.38f);
+                bool swap=l.W-1.2f<b;
+                Pot(l.Root,new(swap?.49f:l.W-.47f,0,.83f),.6f);
+                Pot(l.Root,new(swap?.98f:l.W-1,0,.74f),.38f);
             }
         }
         Place(water,"#304846",world);

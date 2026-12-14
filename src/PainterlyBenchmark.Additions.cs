@@ -25,8 +25,32 @@ public partial class PainterlyBenchmark
             for(int j=0;j<6;j++)vent.Plank(w-.57f-j*.225f,2.63f,-d-.013f,.156f,.113f,.048f);
         }
         sill.Plank(w/2,2.907f,-d-.024f,w,.187f,.1f);
-        wood.Plank(w/2,.24f,-d-.02f,w,.48f,.06f);
-        if(!gap)vent.Beam(new(.22f,0,-d-.09f),new(.22f,3,-d-.09f),.047f);
+        sill.Plank(w/2,.24f,-d-.02f,w,.48f,.06f,"#938e79");
+        if(!gap){
+            vent.Beam(new(.22f,0,-d-.09f),new(.22f,3,-d-.09f),.047f);
+            foreach(float y in new[]{.64f,2.15f}){
+                vent.Plank(.22f,y,-d-.054f,.132f,.07f,.108f);
+                vent.Beam(new(.22f,y,-d-.09f),new(.22f,y+.055f,-d-.09f),.057f);
+            }
+            if(level==0 && l.Style%3!=1){
+                // Failed render at the damp plinth exposes staggered bata merah.
+                var bond=new Joinery();
+                float left=w*.53f;
+                sill.Plank(left+.63f,.336f,-d-.025f,1.51f,.591f,.065f,"#b3a995");
+                for(int row=0;row<8;row++){
+                    int length=7-row/2;
+                    for(int col=0;col<length;col++){
+                        if(row>3 && col==length-1 && l.Style%2==1)continue;
+                        float x=left+.213f*col+.106f*(row%2)+.065f*(row/2);
+                        float y=.091f+row*.071f;
+                        string tone=((row*3+col+l.Style)%4) switch{
+                            0=>"#a35138",1=>"#c67d52",2=>"#8e503d",_=>"#bc6142"};
+                        bond.Plank(x,y,-d-.063f,.204f,.062f,.033f,tone);
+                    }
+                }
+                Place(bond,"#f0d1b6",back,.64f,FinishKind.Brick);
+            }
+        }
         Place(sill,"#cdc3a7",back,kind:FinishKind.Concrete);
         Place(vent,"#354746",back);
         Place(wood,l.Style%2==1?"#446c69":"#77513c",back,kind:FinishKind.Wood);
@@ -42,6 +66,10 @@ public partial class PainterlyBenchmark
             for(int j=0;j<=7;j++)end.Plank(w+.102f,1.68f,z-.62f+j*.177f,.054f,1.21f,.031f);
             end.Plank(w+.16f,2.34f,z,.42f,.08f,1.52f);
             end.Plank(w+.071f,1.08f,z,.17f,.1f,1.44f);
+            foreach(float dz in new[]{-.69f,.69f}){
+                end.Plank(w+.047f,1.704f,z+dz,.12f,1.21f,.086f);
+                shutters.Beam(new(w+.095f,2.08f,z+dz),new(w+.307f,2.32f,z+dz),.022f);
+            }
         }
         end.Beam(new(w+.1f,0,-.28f),new(w+.1f,3,-.28f),.064f);
         Place(end,"#8c8c76",side);Place(shutters,"#344f50",side);
@@ -60,6 +88,17 @@ public partial class PainterlyBenchmark
             sheet.Shape.Quad(new(x,2.72f+h,0),new(x+width/30,2.766f-h,0),
                 new(x+width/30,2.34f-h,-depth),new(x,2.294f+h,-depth),Shade(i<9?"#eca36d":"#c8ccc2"));
         }
+        // Bolt the high side to the masonry and carry each purlin onto the cross beam.
+        posts.Plank(width/2,2.64f,-.065f,width,.136f,.115f);
+        int bays=(int)Ceiling((width-.14f)/.85f);
+        for(int j=0;j<=bays;j++){
+            float x=.07f+(width-.14f)*j/bays;
+            posts.Beam(new(x,2.685f,-.029f),new(x,2.265f,-depth+.042f),.044f);
+        }
+        posts.Beam(new(width-.07f,1.88f,-depth+.1f),new(width-.53f,2.25f,-depth+.1f),.036f);
+        posts.Plank(width-.07f,.195f,-depth+.1f,.14f,.39f,.14f);
+        sheet.Plank(width/2,2.773f,-.038f,width,.112f,.069f);
+        sheet.Plank(width/2,2.307f,-depth+.029f,width,.093f,.056f);
         wall.Plank(.063f,1.14f,-depth*.5f,.126f,2.28f,depth);
         Solid(n,new(.063f,1.14f,-depth*.5f),new(.126f,2.28f,depth));
         wall.Plank(width/2,.055f,-depth*.5f,width,.12f,depth);
