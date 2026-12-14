@@ -5,4 +5,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>ArkaAndCitra</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="geography/act1.json" LogicalName="Act1Survey" />
+  </ItemGroup>
 </Project>

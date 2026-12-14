@@ -147,6 +147,7 @@ public partial class PainterlyBenchmark
             CheckAge();
             CheckAdaptation();
             CheckCatchment();
+            CheckRiverSurvey();
             CheckGardens();
             CheckOutfall();
             CheckSanitation();
