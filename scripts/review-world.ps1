@@ -19,7 +19,7 @@ try {
         & $Godot --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --disable-vsync -- --kampung --world-review --still "--sun=$sun" "--weather=$weather" --quality=high *> $log
         if($LASTEXITCODE -or (Select-String 'ERROR:' $log)){throw "Render failed in $log"}
         if($RequireRTX -and !(Select-String 'Forward\+.*NVIDIA.*RTX 5060' $log)){throw "Wrong adapter in $log"}
-        foreach($view in 'lane','home','wash','bed','warung','bend','roof'){
+        foreach($view in 'lane','home','wash','bed','warung','bend','utility','roof'){
             foreach($mode in 'eye','iso'){
                 if(!(Get-Item "$env:ARKA_REVIEW_DIR/world-$view-$mode.jpg").Length){throw "Missing $view $mode"}
             }
