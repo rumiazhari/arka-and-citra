@@ -54,6 +54,7 @@ public partial class PainterlyBenchmark
         RiverDrainage();
         RiverGardens();
         AlleyServices();
+        OrganicYards();
         Place(handrails,"#988671",districtRoot,.65f,FinishKind.Iron);
         Place(revetment,"#b7ad97",districtRoot,.79f,FinishKind.Concrete);
         Place(riverPaving,"#c3b79b",districtRoot,.65f,FinishKind.Asphalt);

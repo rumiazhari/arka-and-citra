@@ -72,7 +72,7 @@ public partial class PainterlyBenchmark
                         GeometryInstance3D.ShadowCastingSetting.Off});
             }
         }
-        for(int k=0;k<6;k++)Lane(-55,55,75.52f+k*.28f,Low,k);
+        for(int k=0;k<2;k++)Lane(-55,55,75.76f+k*.28f,Low,k);
         // Open rest stops with timber benches inside the towpath rail.
         foreach(float x in new[]{-44f,-5,19,45}){
             var seat=new Vector3(x,Low,District.Bank(x)-1.16f);

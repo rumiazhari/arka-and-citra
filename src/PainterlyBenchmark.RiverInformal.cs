@@ -18,14 +18,14 @@ public partial class PainterlyBenchmark
             int serial=0;
             for(float x=-54;x<53;){
                 int seed=side*101+serial++;
-                float w=2.7f+1.9f*Fr(seed,2,3),d=1.9f+.95f*Fr(seed,6,4);
+                float w=2.25f+2.35f*Fr(seed,2,3),d=1.48f+1.68f*Fr(seed,6,4);
                 float end=x+w;
                 if(end>54)break;
                 if(!ClearBridge(x+w/2,w/2+2.0f)){x+=.7f;continue;}
                 float edge=side==1?float.MinValue:float.MaxValue;
                 for(float u=x;u<end+.2f;u+=.2f)edge=side==1?Max(edge,District.Bank(u,side)):Min(edge,District.Bank(u,side));
-                float front=edge+(side==1?1:-1)*(d+.30f);
-                float floor=Low+.13f+.48f*Fr(seed,4,5);
+                float front=edge+(side==1?1:-1)*(d+.10f+.36f*Fr(seed,9,5));
+                float floor=Low-.10f+.81f*Fr(seed,4,5);
                 var n=Group($"Kali-{side}-{serial:00}",new(side==1?x:end,floor,front),parent);
                 if(side==2)n.RotateY(Mathf.Pi);
                 // Keep a finite clear channel even when both banks have annexes.
@@ -70,7 +70,7 @@ public partial class PainterlyBenchmark
                 walls.Plank(w/2,h/2,-d+.04f,w,h,.07f,Pick(ScrapWood,seed));
                 SalvageSkin(n,w,d,h,seed,false);
                 // Most roofs are lower than the adjacent permanent houses.
-                SalvageRoof(roof,walls,w,d,h,seed);
+                OrganicRoof(roof,walls,0,0,w,d,h,seed,seed%3);
                 if(seed%3!=0)SalvageTarp(n,w,h-.08f,seed);
                 // Secondary mismatched roof panels over the river-facing ledge,
                 // like a lean-to added after the original shack was built.
@@ -150,7 +150,10 @@ public partial class PainterlyBenchmark
         string[] bags=["#d2c7b4","#a9b6bb","#ad5145","#405f86","#a39a5e","#767873","#bbb9ae","#514f43"];
         var col=new Color(Pick(bags,seed));
         switch(seed%7){
-            case 0: case 1: case 2:
+            case 0: case 1:
+                FilledBag(scraps,p,scale*.93f,scale*.43f,seed);
+                break;
+            case 2:
                 // Crumpled film / sack, not a flat confetti square.
                 var q=p+Vector3.Up*(.12f*scale);
                 scraps.Shape.FlatTri(p-u*.58f-v*.38f,p+u*.56f-v*.32f,q,col);
