@@ -154,6 +154,7 @@ public partial class PainterlyBenchmark
 
     private void Cutaway(Vector3 p,bool overview=false)
     {
+        RiverCutaway(p,overview);
         RoomCutaway(p,overview);
         foreach(var panel in perimeter){
             var delta=panel.GlobalPosition-p;

@@ -17,4 +17,74 @@ public partial class PainterlyBenchmark
         Expect(District.Banks.All(p=>p[2]-p[1] is >=10 and <=16) &&
             District.Banks.Last()[0]-District.Banks.First()[0]==176,"continuous 176 m river survey");
     }
+    private void CheckRiverRoutes(){
+        var map=GetWorld3D().NavigationMap;
+        bool Reaches(Vector3 goal){
+            var path=NavigationServer3D.MapGetPath(map,walker.Position,goal,true);
+            if(path.Length>0&&path[^1].DistanceTo(goal)<.49f)return true;
+            GD.Print($"Route miss {goal} stops at {path.LastOrDefault()}");
+            return false;
+        }
+        var plots=District.Plots.Skip(32).ToArray();
+        int doors=plots.Count(l=>Reaches(l.Door+l.Front*.39f));
+        Expect(doors==28,$"river plot paths {doors}/28");
+        Expect(plots.All(l=>l.Footprint.All(p=>Mathf.IsEqualApprox(SiteElevation(p.X,p.Y),l.Ground))),
+            "level river foundations at all corners");
+        var space=GetWorld3D().DirectSpaceState;
+        bool Hit(Vector3 a,Vector3 b)=>space.IntersectRay(PhysicsRayQueryParameters3D.Create(a,b)).Count>0;
+        Expect(plots.All(l=>{
+            var sill=l.Door+l.Front*.28f;
+            return Hit(sill+Vector3.Up*.045f,sill-Vector3.Up*.045f);
+        }),"entrance walking planes coincide with sills");
+        var probe=new CharacterBody3D{FloorSnapLength=.28f,FloorMaxAngle=.79f,FloorConstantSpeed=true,CollisionLayer=0};
+        probe.AddChild(new CollisionShape3D{Shape=new CapsuleShape3D{Radius=.265f,Height=1.72f},Position=Vector3.Up*.86f});
+        AddChild(probe);
+        bool Traverse(Vector3 from,Vector3 to){
+            probe.Position=from+Vector3.Up*.035f;
+            var flat=(to-from)*new Vector3(1,0,1);
+            var dir=flat.Normalized();
+            for(int j=0;j<flat.Length()*40+8;j++){
+                probe.Velocity=dir*2.65f+Vector3.Up*(probe.IsOnFloor()?-.1f:probe.Velocity.Y-.3f);
+                probe.MoveAndSlide();
+                if((to-probe.Position).Dot(dir)<=.035f && Mathf.Abs(probe.Position.Y-to.Y)<.08f)return true;
+            }
+            GD.Print($"Traverse miss {from} to {to} at {probe.Position}");
+            return false;
+        }
+        bool Both(Vector3 a,Vector3 b)=>Traverse(a,b)&&Traverse(b,a);
+        foreach(var f in District.Stairs){
+            var a=Act1Survey.Point(f.Top);var b=Act1Survey.Point(f.Bottom);
+            Expect(Reaches(a+Vector3.Forward*.54f)&&Reaches(b+Vector3.Back*.55f)&&
+                Both(a+Vector3.Forward*.52f,b+Vector3.Back*.53f),$"stair {f.Id} capsule and headroom");
+        }
+        foreach(var r in District.Ramps){
+            var pts=r.Select(Act1Survey.Point).ToArray();
+            bool ok=true;
+            for(int j=0;j<3;j++){
+                var dir=((pts[j+1]-pts[j])*new Vector3(1,0,1)).Normalized();
+                var shift=j==1?Vector3.Right*.7f:Vector3.Zero;
+                ok&=Both(pts[j]+shift-dir*.41f,pts[j+1]+shift+dir*.41f);
+            }
+            Expect(ok,"switchback bidirectional landings");
+        }
+        foreach(var h in District.Bridges){
+            var a=new Vector3(h.X,Low,District.Bank(h.X)-1.12f);
+            var b=new Vector3(h.X,Low,District.Bank(h.X,2)+1.12f);
+            Expect(Reaches(b)&&Both(a,b),h.Id+" bridge on foot");
+        }
+        probe.QueueFree();
+        Expect(Hit(new(0,Low+.66f,76),new(0,Low+.66f,81)),"bank guard solid");
+        Expect(Hit(new(0,Mid+1,42),new(0,Mid+1,40)),
+            "retaining wall solid");
+        var (block,_)=reviewBlocks[0];
+        RiverCutaway(block.GlobalPosition-viewAxis*2,false);
+        bool cut=!block.Visible;
+        RiverCutaway(walker.Position,true);
+        Expect(cut&&reviewBlocks.All(v=>v.shell.Visible),"review cutaway and first-person restore");
+        Expect(Spill(0).IsEqualApprox(Canal(22))&&Enumerable.Range(0,60).All(i=>Spill(i).Y>Spill(i+1).Y)&&
+            Spill(60).Z>District.Bank(82)&&Mathf.IsEqualApprox(Spill(60).Y,District.WaterY),"canal continuation falls to river");
+        var repeat=Act1Survey.Load();
+        Expect(District.Plots.Select(p=>p.Door).SequenceEqual(repeat.Plots.Select(p=>p.Door)) &&
+            District.Banks.SelectMany(row=>row).SequenceEqual(repeat.Banks.SelectMany(row=>row)),"repeatable survey");
+    }
 }

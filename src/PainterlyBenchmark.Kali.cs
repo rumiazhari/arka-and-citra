@@ -1,0 +1,97 @@
+using Godot;
+using System.Linq;
+using System.Collections.Generic;
+using static System.MathF;
+namespace ArkaAndCitra;
+
+public partial class PainterlyBenchmark
+{
+    private readonly List<Vector3> bankFaces=new();
+    private void RiverReach(){
+        var river=new Sculpt();var bank=new Sculpt();
+        float water=District.WaterY;
+        Vector3 Edge(int i,int side)=>new(District.Banks[i][0],Low,District.Banks[i][side]);
+        for(int i=0;i<District.Banks.Length-1;i++){
+            var a=Edge(i,1);var b=Edge(i+1,1);
+            var c=Edge(i+1,2);var d=Edge(i,2);
+            Vector3 Wet(Vector3 p)=>new(p.X,water,p.Z);
+            river.Quad(Wet(a),Wet(b),Wet(c),Wet(d),Colors.White);
+            for(int side=1;side<=2;side++){
+                var u=Edge(i,side);var v=Edge(i+1,side);
+                float sign=side==1?1:-1;
+                float tie=side==1?76:101;
+                Vector3 baseA=new(u.X,Low,tie),baseB=new(v.X,Low,tie);
+                var col=new Color("#927957").Darkened(.055f*Sin(i*1.28f)+.065f);
+                void Strip(Vector3 p,Vector3 q,Vector3 r,Vector3 s,Color tint,bool floor=false){
+                    if(side==2){(p,q)=(q,p);(s,r)=(r,s);}
+                    bank.Quad(p,q,r,s,tint);
+                    if(floor)bankFaces.AddRange([p,q,r,p,r,s]);
+                }
+                bool mouth=side==1&&u.X>=79&&u.X<85;
+                if(mouth)continue;
+                Strip(baseA,baseB,v,u,col,true);
+                var offset=Vector3.Back*sign;
+                bool soil=(i/8+side)%4==0;
+                var toeA=Wet(u)+offset*(soil?.74f:.16f);
+                var toeB=Wet(v)+offset*(soil?.74f:.16f);
+                Strip(u,v,toeB,toeA,soil?new("#896243"):new("#736955"));
+                Vector3 Silt(Vector3 p)=>Wet(p)+offset*(1.05f+.45f*Sin(p.X*.52f))+Vector3.Down*.12f;
+                Strip(toeA+Vector3.Up*.09f,toeB+Vector3.Up*.09f,Silt(v),Silt(u),new("#675234"));
+                if(!soil){
+                    for(int k=0;k<5;k++){
+                        if(k==0 && i%13==0)continue;
+                        var p=u.Lerp(toeA,k*.2f)+offset*.024f;
+                        var q=v.Lerp(toeB,k*.2f)+offset*.024f;
+                        Strip(p,q,q.Lerp(toeB,.188f/(1-k*.2f)),p.Lerp(toeA,.188f/(1-k*.2f)),
+                            new Color(k==3?"#4d523b":i%4==0?"#827863":"#938c77").Darkened(.08f*(k%3)));
+                    }
+                    if(i%5==0)revetment.Beam(u,u+Vector3.Down*1.46f,.104f,"#81776a",5);
+                }
+                if(!District.Bridges.Any(h=>Abs(h.X-u.X-.5f)<h.Width/2+.15f))
+                    Rail(u-offset*.12f,v-offset*.12f,.91f);
+                if(i%17==2){
+                    var pipe=u+Vector3.Down*.53f;
+                    revetment.Beam(pipe-offset*.46f,pipe+offset*.79f,.142f,"#726758",12);
+                    revetment.Beam(pipe+offset*.79f,pipe+offset*.801f,.116f,"#2a2922",12);
+                    revetment.Beam(pipe+offset*.78f,Wet(pipe)+offset*1.03f,.034f,"#788374",6);
+                    for(int k=0;k<12;k++){
+                        float r=Sin(k*42);
+                        var t=Wet(u)+offset*(1.06f+.23f*Cos(k))+Vector3.Right*(.65f*r);
+                        bank.Leaf(t+Vector3.Up*.02f,t+new Vector3(.17f,.054f,.05f*r),.073f,new(k%3==0?"#c69c63":"#5e5d39"));
+                    }
+                }
+            }
+        }
+        var floor=new StaticBody3D{Name="RiparianGround"};districtRoot.AddChild(floor);
+        floor.AddChild(new CollisionShape3D{Shape=new ConcavePolygonShape3D{Data=bankFaces.ToArray()}});
+        Authored(bank,Vector3.Zero,"#b2a486",districtRoot,.77f,FinishKind.Concrete);
+        var waterMesh=Authored(river,Vector3.Zero,"#786542",districtRoot);
+        waterMesh.MaterialOverride=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/kali.gdshader")};
+        Box(new(0,Low-1,133),new(176,2,64),"#907556",districtRoot);
+        foreach(var h in District.Bridges)Footbridge(h);
+        foreach(int s in new[]{-1,1}){
+            Rail(new(s*56,Low,76),new(s*56,Low,District.Bank(s*56)));
+            Rail(new(s*56,Low,District.Bank(s*56,2)),new(s*56,Low,100));
+        }
+        Rail(new(-56,Low,100),new(56,Low,100));
+    }
+    private void Footbridge(Act1Survey.Crossing h){
+        float a=District.Bank(h.X)-.87f,b=District.Bank(h.X,2)+.87f,len=b-a;
+        var start=new Vector3(h.X,Low,a);
+        Solid(districtRoot,start+new Vector3(0,-.076f,len/2),new(h.Width,.23f,len));
+        int count=(int)Ceiling(len/.23f);
+        for(int k=0;k<count;k++)
+            riverPaving.Plank(h.X,Low-.02f,a+len*(k+.5f)/count,h.Width,.13f,len/count-.005f,
+                h.Width>2?"#a79b85":k%4==0?"#83583f":"#926f50");
+        foreach(int side in new[]{-1,1}){
+            var p=start+Vector3.Right*(side*h.Width/2);
+            Rail(p,p+Vector3.Back*len,1.09f);
+            handrails.Plank(p.X,Low-.22f,a+len/2,.14f,.31f,len,"#553b2d");
+            for(int k=0;k<10;k++){
+                float t=len/10;
+                handrails.Beam(p+new Vector3(0,.08f,k*t),p+new Vector3(0,1,(k+1)*t),.035f,"#9b573b");
+                if(k is 3 or 7)revetment.Plank(p.X,Low-1,a+k*t,.27f,1.68f,.39f,"#726b61");
+            }
+        }
+    }
+}

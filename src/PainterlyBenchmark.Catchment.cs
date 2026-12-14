@@ -95,7 +95,7 @@ public partial class PainterlyBenchmark
         ground.AddChild(new CollisionShape3D{Shape=new ConcavePolygonShape3D{Data=faces.ToArray()}});
         // Continue level support to the ends of the existing skyline strips.
         foreach(int side in new[]{-1,1}){
-            Box(new(0,-.135f,side*49),new(156,.25f,44),"#988f79",world,.68f);
+            if(side<0)Box(new(0,-.135f,side*49),new(156,.25f,44),"#988f79",world,.68f);
             Box(new(side*54.5f,-.135f,0),new(47,.25f,54),"#988f79",world,.68f);
         }
         RoadShoulders();

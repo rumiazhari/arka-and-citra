@@ -116,7 +116,26 @@ public partial class PainterlyBenchmark
             if(view!=null)stopsAt=stopsAt.Where(item=>item.name==view).ToArray();
             if(stopsAt.Length==0){EndWorldRun(1);return;}
         }
+        bool river=options.Contains("--river-review");
+        if(river){
+            stopsAt=[
+                ("bend",new(4,Low+.02f,76.1f),-2.08f,-.17f),
+                ("ridge",new(-5,.02f,40),3.14f,-.34f),
+                ("crossing",new(13,Low+.06f,85),1.63f,-.13f),
+                ("stairs",new(8,Mid+.02f,59.45f),3.14f,-.44f),
+                ("terrace",new(20,Mid+.02f,58.25f),1.48f,-.085f),
+                ("landing",new(-26,-1.38f,44),.04f,.16f),
+                ("switchback",new(52.72f,-1.38f,44),1.53f,-.18f),
+                ("threshold",District.Plots[20+32].Door+new Vector3(0,-.28f,2.1f),0,-.18f),
+                ("service",new(-31,Low+.02f,76),3.14f,-.1f),
+                ("skyline",new(-12,Low+.02f,97),-.51f,.015f)
+            ];
+            var view=options.FirstOrDefault(a=>a.StartsWith("--view="))?[7..];
+            if(view!=null)stopsAt=stopsAt.Where(item=>item.name==view).ToArray();
+            if(stopsAt.Length==0){EndWorldRun(1);return;}
+        }
         var pose=stopsAt[worldShot/2];
+        if(river)viewSize=pose.name switch{"bend"=>40,"skyline"=>32,"crossing" or "service"=>21,"ridge"=>27,_=>13};
         if(jakarta)viewSize=pose.name switch{"roofs"=>30,"home" or "warung"=>8,_=>13};
         if(++frames==1){
             if(art){
@@ -139,14 +158,14 @@ public partial class PainterlyBenchmark
             GD.Print($"ECO_MS {pose.name} eye={firstPerson} {(Time.GetTicksUsec()-sampleStart)/((sampleEnd-sampleBegin)*1000.0):F2} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
         }
         if(frames<(RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3))return;
-        if(sanitationReview || (jakarta && options.Contains("--benchmark"))){
+        if(river || sanitationReview || (jakarta && options.Contains("--benchmark"))){
             bool longSample=options.Contains("--benchmark");
             int start=longSample?30:RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3;
             if(frames==start)sampleStart=Time.GetTicksUsec();
             int intervals=longSample?120:4;
             if(frames<start+intervals)return;
             using var process=System.Diagnostics.Process.GetCurrentProcess();
-            GD.Print($"SAN {pose.name} eye={firstPerson} ms={(Time.GetTicksUsec()-sampleStart)/(intervals*1000.0):F2} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} rss_mib={process.WorkingSet64/1048576.0:F1}");
+            GD.Print($"{(river?"RIVER":"SAN")} {pose.name} eye={firstPerson} ms={(Time.GetTicksUsec()-sampleStart)/(intervals*1000.0):F2} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} rss_mib={process.WorkingSet64/1048576.0:F1}");
         }
         using var frame=GetViewport().GetTexture().GetImage();
         var mode=firstPerson?"eye":"iso";

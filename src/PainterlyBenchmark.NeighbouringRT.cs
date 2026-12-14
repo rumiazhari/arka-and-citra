@@ -14,6 +14,12 @@ public partial class PainterlyBenchmark
         var clay=new Joinery();var zinc=new Joinery();var trim=new Joinery();
         int id=0;
         void Block(Vector2 a,Vector2 b,Vector2 c,Vector2 d,string types,params int[] widths){
+            // Reuse the former south backdrop across the water.
+            bool far=a.Y>=30 || (a.X>=26 && a.Y>=26);
+            if(far){
+                Vector2 shift=new(0,87);
+                a+=shift;b+=shift;c+=shift;d+=shift;
+            }
             exteriorBlocks.Add(new[]{a,b,d,c});
             int sum=0;foreach(int size in widths)sum+=size;
             int start=0;
@@ -31,7 +37,7 @@ public partial class PainterlyBenchmark
                 Vector3 P(float u,float v,float y){
                     float t=Mathf.Lerp(lo,hi,u);
                     var p=a.Lerp(b,t).Lerp(c.Lerp(d,t),v);
-                    return new(p.X,y,p.Y);
+                    return new(p.X,y+(far?District.Datum:0),p.Y);
                 }
                 var paint=new Color(new[]{"#e4deca","#acbcc0","#ebbc92","#b1ccc1","#e0ded4","#b3a99c","#dca39b"}[id%7]);
                 void Wall(float x,float z,float xx,float zz,float top){

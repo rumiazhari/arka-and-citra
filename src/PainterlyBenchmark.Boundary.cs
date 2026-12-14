@@ -39,7 +39,15 @@ public partial class PainterlyBenchmark
             var a=trace[i-1];var delta=trace[i]-a;
             var segment=Group("Boundary",new(a.X,0,a.Y));
             segment.RotateY(-delta.Angle());
-            Wall(segment,-.04f,delta.Length()+.08f);
+            // Break only the south rear wall, leaving both vehicle gates shut.
+            float cursor=-.04f;
+            if(i>=14)foreach(float x in new[]{16.3f,-4.65f,-25.16f}){
+                if(x>=a.X || x<=trace[i].X)continue;
+                float t=(x-a.X)/delta.X*delta.Length();
+                if(t>cursor+1)Wall(segment,cursor,t-1-cursor);
+                cursor=t+1;
+            }
+            if(cursor<delta.Length())Wall(segment,cursor,delta.Length()+.04f-cursor);
         }
         foreach(int side in new[]{-1,1}){
             var n=Group("RoadEnd",new(28*side,0,0));
