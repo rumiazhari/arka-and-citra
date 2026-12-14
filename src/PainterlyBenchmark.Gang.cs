@@ -11,7 +11,7 @@ public partial class PainterlyBenchmark
     private record Strip(string Id,bool Right,float Start,float End,float Width,float Eave,string Skin);
     private static readonly Strip[] infill=[
         new("Warung",true,.69f,5.86f,.57f,2.52f,"#477574"),
-        new("Teras",false,1.1f,4.77f,.83f,2.73f,"#936248"),
+        new("Teras",false,2.67f,4.77f,.83f,2.73f,"#936248"),
         new("Anggrek",true,1.28f,5.56f,.46f,2.44f,"#63776d"),
         new("Kost",true,.64f,2.39f,.31f,2.49f,"#8d604a"),
         new("Kebun",false,1.24f,2.86f,.28f,2.66f,"#4f736e")
@@ -76,7 +76,29 @@ public partial class PainterlyBenchmark
         Place(iron,"#b9b092",side,kind:FinishKind.Iron);
         Solid(side,new(X(s.Width/2),top/2,z),new(s.Width,top,span));
         RecordProjection(lot,"strip",Min(edge,X(s.Width+.31f)),Max(edge,X(s.Width+.31f)),-s.Start+.08f,-s.End-.08f);
+        if(lot.Id=="Teras")LoadingSteps(lot,side);
         UpperService(lot,s);
+    }
+
+    // A short external stair serves the raised goods hatch above the lane.
+    private void LoadingSteps(Lot lot,Node3D side)
+    {
+        var steps=new Joinery();
+        for(int i=0;i<3;i++){
+            float h=(i+1)*.16f;
+            steps.Plank(-.42f,h/2,-1.12f-.28f*i,.826f,h,.277f,"#827f71");
+            steps.Plank(-.42f,h+.004f,-1.02f-.28f*i,.82f,.008f,.05f,"#c9b584");
+        }
+        steps.Plank(-.42f,.241f,-2.24f,.83f,.482f,.84f,"#7a7970");
+        Solid(side,new(-.42f,.19f,-1.4f),new(.83f,.084f,Sqrt(.84f*.84f+.48f*.48f)),Atan(.48f/.84f));
+        Solid(side,new(-.42f,.24f,-2.24f),new(.83f,.48f,.84f));
+        RecordProjection(lot,"steps",-.84f,0,-.98f,-2.66f);
+        Place(steps,"#b2a58a",side,kind:FinishKind.Concrete);
+        var hatch=new Joinery();
+        hatch.Plank(-.415f,1.517f,-2.625f,.657f,1.04f,.042f,"#2e3f3d");
+        for(int j=0;j<8;j++)hatch.Plank(-.415f,1.08f+j*.123f,-2.59f,.623f,.11f,.038f,"#749082");
+        hatch.Plank(-.415f,1,-2.526f,.721f,.07f,.23f,"#9c663f");
+        Place(hatch,"#e7d6b8",side,kind:FinishKind.Wood);
     }
 
     private void UpperService(Lot l,Strip s)
@@ -150,6 +172,10 @@ public partial class PainterlyBenchmark
             }
             Expect(hits==0,$"gang clearance at {x} contacts {hits}/65");
         }
+        var steps=lots.Single(l=>l.Id=="Teras");
+        var landing=steps.Point(-.42f,.5f,-2.11f);
+        var climb=NavigationServer3D.MapGetPath(GetWorld3D().NavigationMap,steps.Point(-.42f,.03f,-.65f),landing,true);
+        Expect(climb.Length>=2 && climb[0].Y<.18f && climb[^1].DistanceTo(landing)<.22f,"outside loading stair to raised hatch");
         Expect(infill.All(s=>s.Eave-.2f>2.2f && s.Start>.4f && s.End<lots.Single(l=>l.Id==s.Id).D &&
             (s.End-s.Start)/Ceiling((s.End-s.Start)/1.22f)<=1.22f),"strip headroom and support spacing");
         Expect(extensions.Count(e=>e.name=="strip")==infill.Length,"five surveyed side returns");
