@@ -22,7 +22,7 @@ public sealed class Sanitation
         public double Water,Film,Pipe,Organic,Plastic,Trapped,Silt,Discharge,Damage;
         public int StillHours;
         public double Mass=>Organic+Plastic+Trapped+Silt;
-        public double Block=>Min(.995,(Trapped+.22*Organic+Silt)/9);
+        public double Block=>Min(.93,(Trapped+.22*Organic+Silt)/9);
         public double Volume=>Site.Length*.26*.068;
         public double Flood=>Max(0,Water-Volume)/(Site.Length*1.48);
         public double Depth=>Min(.068,Water/(Site.Length*.26));
@@ -33,6 +33,7 @@ public sealed class Sanitation
     public readonly Cell[] Cells;
     public readonly double[] Main;
     public readonly SanitationRates Rates;
+    public double RainMm {get;private set;}
     public int Hours {get;private set;}
     public double Supplied,Evaporated,Exported,Overflow,Consumed,Collected,Decayed,WashedOut;
     public double WaterError=>Supplied-Evaporated-Exported-Overflow-Main.Sum()-Cells.Sum(c=>c.Water+c.Pipe+c.Film);
@@ -46,6 +47,12 @@ public sealed class Sanitation
             throw new ArgumentOutOfRangeException();
         Cells=sites.Select(s=>new Cell(s)).ToArray();
         Main=new double[junctions];
+        foreach(var c in Cells.Where(c=>c.Site.Care==Service.Abandoned)){
+            // Legacy refuse, charged once to the opening stock.
+            double legacy=Min(7,c.Reserve);
+            c.Reserve-=legacy;Consumed+=legacy;
+            c.Plastic=legacy*.6;c.Organic=legacy*.3;c.Silt=legacy*.1;
+        }
     }
     public double Capacity(Cell c)=>Rates.Capacity*Sqrt(c.Site.Slope/.0022)*Pow(1-c.Block,2);
     public void Clean(int i,double fraction=1)
@@ -59,6 +66,7 @@ public sealed class Sanitation
     public void Step(double rainMm,double wind=0)
     {
         if(!double.IsFinite(rainMm)||rainMm<0||!double.IsFinite(wind))throw new ArgumentOutOfRangeException();
+        RainMm=rainMm;
         for(int i=0;i<Cells.Length;i++){
             var c=Cells[i];var s=c.Site;
             double use=s.Care==Service.Abandoned?0:s.Activity;

@@ -42,6 +42,22 @@ public partial class PainterlyBenchmark
     private void CheckSanitation()
     {
         var a=Scenario(365,true);var b=Scenario(365,true);
+        var original=sanitation;
+        sanitation=a;
+        RefreshSurface();
+        int instances=scatter.Values.Sum(g=>g.Count);
+        Expect(library.Count==20 && instances is >300 and <=2236 && scatter.Count<=240,
+            $"instanced refuse forms {library.Count} objects {instances} batches {scatter.Count}");
+        var bins=bridges.Where(b=>b.lot.Id is "Jahit" or "Ujung" or "Bengkel");
+        Expect(bins.Count()==3 && bins.All(b=>{
+            var bin=b.lot.Root.GetNode<Node3D>("TPS");
+            var p=bin.GlobalPosition+Vector3.Up*.42f;
+            var ray=PhysicsRayQueryParameters3D.Create(p+b.lot.Root.GlobalBasis.Z*.45f,p);
+            var hit=GetWorld3D().DirectSpaceState.IntersectRay(ray);
+            return hit.Count>0 && ((Node)hit["collider"].AsGodotObject()).GetParent()==bin &&
+                bin.Position.X-(b.lot.Id=="Bengkel"?.6f:.25f)>b.b;
+        }),"solid collection points outside crossing widths");
+        sanitation=original;RefreshSurface();
         bool Balanced(Sanitation s)=>Math.Abs(s.WaterError)<1e-6 && Math.Abs(s.WasteError)<1e-6 &&
             s.Cells.All(c=>new[]{c.Water,c.Film,c.Pipe,c.Organic,c.Plastic,c.Trapped,c.Silt,c.Reserve}
                 .All(v=>double.IsFinite(v)&&v>=0)) && s.Main.All(v=>v>=0);
@@ -63,7 +79,7 @@ public partial class PainterlyBenchmark
         Expect(monotonic&&test.Capacity(cell)<clear*.1&&cell.Flood>0,"neglect reduces capacity and causes ponding");
         test.Clean(k);test.Step(0);
         Expect(test.Capacity(cell)>clear*.95&&cell.Flood==0&&Balanced(test),"cleaning restores flow with mass accounting");
-        Expect(a.Cells.All(c=>c.Reserve>=0 && (c.Site.Care!=Service.Abandoned||c.Mass==0)),
+        Expect(a.Cells.All(c=>c.Reserve>=0 && (c.Site.Care!=Service.Abandoned||c.Reserve==c.Site.Stock-7)),
             "finite material budgets and vacant household cutoff");
     }
 }

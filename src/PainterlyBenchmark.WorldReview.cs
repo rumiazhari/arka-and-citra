@@ -82,6 +82,21 @@ public partial class PainterlyBenchmark
                 ("night-shop",lots[1].Point(2.32f,.02f,-.85f),-.75f,-.22f)
             ];
         }
+        bool sanitationReview=OS.GetCmdlineUserArgs().Contains("--sanitation-review");
+        if(sanitationReview){
+            viewSize=5.6f;
+            int[] days=OS.GetCmdlineUserArgs().Contains("--pilot")?[90]:[0,7,30,90,365];
+            stopsAt=days.SelectMany(day=>new[]{false,true}.Select(wet=>
+                ($"d{day:D3}-{(wet?"rain":"dry")}",new Vector3(-8.53f,.02f,1.06f),-.34f,-.79f))).ToArray();
+            if(frames==0&&worldShot%2==0){
+                bool wet=worldShot%4==2;
+                sanitation=Scenario(days[worldShot/4],wet);
+                RefreshSurface();
+                Rain(wet?1:0);
+                var c=sanitation.Cells[2];
+                GD.Print($"STATE {stopsAt[worldShot/2].name} kg={c.Mass:F3} block={c.Block:F3} flood_m={c.Flood:F3}");
+            }
+        }
         var pose=stopsAt[worldShot/2];
         if(++frames==1){
             if(art){
@@ -104,6 +119,13 @@ public partial class PainterlyBenchmark
             GD.Print($"ECO_MS {pose.name} eye={firstPerson} {(Time.GetTicksUsec()-sampleStart)/((sampleEnd-sampleBegin)*1000.0):F2} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
         }
         if(frames<(RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3))return;
+        if(sanitationReview){
+            int start=RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3;
+            if(frames==start)sampleStart=Time.GetTicksUsec();
+            if(frames<start+4)return;
+            using var process=System.Diagnostics.Process.GetCurrentProcess();
+            GD.Print($"SAN {pose.name} eye={firstPerson} ms={(Time.GetTicksUsec()-sampleStart)/4000.0:F2} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} rss_mib={process.WorkingSet64/1048576.0:F1}");
+        }
         using var frame=GetViewport().GetTexture().GetImage();
         var mode=firstPerson?"eye":"iso";
         string file=$"world-{pose.name}-{mode}.jpg";

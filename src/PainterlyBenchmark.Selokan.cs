@@ -97,7 +97,7 @@ public partial class PainterlyBenchmark
         var s=new Joinery();
         float depth=(float)cell.Depth,flood=(float)cell.Flood;
         var e=cell.Read();
-        var water=new Color("#405d5b").Lerp(new("#453d22"),(float)e.Contamination);
+        var water=new Color("#598280").Lerp(new("#736035"),(float)e.Contamination);
         if(depth==0)water=new("#675840");
         float Level(float x)=>Bed(l,x,left)+depth+flood;
         for(int j=0;j<32;j++){
@@ -116,9 +116,24 @@ public partial class PainterlyBenchmark
                 float Reach(int k)=>bank+(.39f+Min(1,flood*16)+.13f*Sin(k*2.1f)+.082f*Cos(k))*
                     (float)e.Wetness*(.18f+.82f*Sin(k*Mathf.Pi/32));
                 float y=flood>0?.078f+flood:.009f;
+                var edge=new Vector3(a,y,Reach(j));
+                var next=new Vector3(b,y,Reach(j+1));
+                var slope=new Vector3(.01f,-y+.004f,.096f);
+                s.Shape.Quad(edge,next,next+slope,edge+slope,water.Darkened(.2f));
+                if(j==0||j==31){
+                    var tip=j==0?edge:next;
+                    var wall=new Vector3(tip.X,y,bank);
+                    s.Shape.Quad(wall,tip,tip-Vector3.Up*y,wall-Vector3.Up*y,water.Darkened(.25f));
+                }
                 s.Shape.Quad(new(a,y,bank),new(b,y,bank),new(b,y,Reach(j+1)),new(a,y,Reach(j)),
-                    flood>0?water.Lightened(.052f):new("#534737"));
-                if(flood>.001f && j%2==1){
+                    flood>0?water.Lightened(.039f+.016f*Sin(j*.69f)):new("#534737"));
+                if(flood>.001f){
+                    for(int k=0;k<4;k++){
+                        var p=edge.Lerp(next,k*.24f);
+                        s.Plank(p.X,y+.002f,p.Z-.025f+.02f*Sin(j*k),.023f,.003f,.015f,k%2==0?"#ac9e6b":"#625c36");
+                    }
+                }
+                if(sanitation.RainMm>0 && flood>.001f && j%2==1){
                     var p=new Vector3(a,y+.004f,Reach(j)-.105f);
                     for(int k=0;k<7;k++)s.Beam(p+Radial(k*.71f)*.057f,p+Radial((k+1)*.71f)*.057f,.003f,"#aeac87",3);
                 }
@@ -130,11 +145,16 @@ public partial class PainterlyBenchmark
             if(cell.Damage>.03)s.Beam(new(x,.34f,.164f),new(x+.022f,Level(x),.234f),.005f,"#808d78");
         }
         var sheet=Authored(s.Shape,Vector3.Zero,"#8d9387",root,.12f,FinishKind.Iron);
+        sheet.MaterialOverride=new StandardMaterial3D{
+            VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,Roughness=.31f,
+            CullMode=BaseMaterial3D.CullModeEnum.Disabled,
+            EmissionEnabled=true,Emission=new Color("#303728"),EmissionEnergyMultiplier=.42f};
         sheet.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
     }
     private void RefreshSurface()
     {
         if(surfaceLayer!=null){surfaceLayer.Visible=false;surfaceLayer.QueueFree();}
+        scatter.Clear();
         surfaceLayer=Group("Runoff",Vector3.Zero);
         for(int i=0;i<bridges.Count;i++){
             var l=bridges[i].lot;
@@ -142,6 +162,24 @@ public partial class PainterlyBenchmark
             n.GlobalTransform=l.Root.GlobalTransform;
             bool left=l.Root.ToLocal(drains[i*2].outlet).X<.1f;
             PaintWater(l,n,sanitation.Cells[i],left);
+            Pile(i,left);
+        }
+        IssueScraps();
+        if(sanitation.RainMm>0){
+            var drops=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
+                Mesh=new BoxMesh{Size=new(.004f,.17f,.004f)},InstanceCount=mobileBudget?750:3600};
+            var seed=new Random(23);
+            for(int i=0;i<drops.InstanceCount;i++){
+                var p=new Vector3(54*seed.NextSingle()-27,9*seed.NextSingle(),48*seed.NextSingle()-23);
+                if(PadClearance(p.X,p.Z,0)<.15f)p.Y+=11;
+                drops.SetInstanceTransform(i,new Transform3D(new Basis(Vector3.Back,.17f),p));
+            }
+            var shaderRain=new Shader{Code=@"shader_type spatial;
+                render_mode unshaded;
+                void vertex(){float y=MODEL_MATRIX[3].y;if(y<10.0) VERTEX.y+=mod(y-TIME*7.0,9.0)-y;else VERTEX*=0.0;}
+                void fragment(){ALBEDO=vec3(.43,.52,.55);ALPHA=.47;}"};
+            surfaceLayer.AddChild(new MultiMeshInstance3D{Multimesh=drops,
+                MaterialOverride=new ShaderMaterial{Shader=shaderRain},CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
         }
     }
 }

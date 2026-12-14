@@ -113,6 +113,7 @@ public partial class PainterlyBenchmark
         Gardens();
         Outfall();
         UtilitiesBelow();
+        CollectionPoints();
         int.TryParse(args.FirstOrDefault(a=>a.StartsWith("--day="))?[6..],out int day);
         sanitation=Scenario(Math.Clamp(day,0,365),args.Contains("--wet"));
         RefreshSurface();
