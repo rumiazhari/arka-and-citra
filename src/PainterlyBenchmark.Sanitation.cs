@@ -98,9 +98,13 @@ public partial class PainterlyBenchmark
         var original=sanitation;
         sanitation=a;
         RefreshSurface();
+        var handles=scrapPool.Values.Select(n=>n.GetInstanceId()).ToArray();
+        RefreshSurface();
+        Expect(handles.SequenceEqual(scrapPool.Values.Select(n=>n.GetInstanceId())) &&
+            sheets.Count==bridges.Count+1 && rainPool!=null,"stable refuse, rain and sheet pools");
         int instances=scatter.Values.Sum(g=>g.Count);
         Expect(library.Count==20 && instances is >300 and <=2326 && scatter.Count<=240,
-            $"instanced refuse forms {library.Count} objects {instances} batches {scatter.Count}");
+            $"instanced refuse forms {library.Count} objects {instances} batches {scatter.Count(g=>g.Value.Count>0)}");
         var bins=bridges.Where(b=>b.lot.Id is "Jahit" or "Ujung" or "Bengkel");
         Expect(bins.Count()==3 && bins.All(b=>{
             var bin=b.lot.Root.GetNode<Node3D>("TPS");
@@ -113,7 +117,14 @@ public partial class PainterlyBenchmark
         var low=drains[4].outlet;
         Expect(SurfaceAt(low).FloodMetres>0&&SurfaceAt(low+Vector3.Up*5).FloodMetres==0,
             "local flood signal fades before upper rooms");
+        sanitation=b;
+        ServiceDrain("Jahit");
+        AdvanceEnvironment(2,0);
+        Expect(SurfaceAt(low).FloodMetres==0 && !rainPool!.Visible && Math.Abs(b.WasteError)<1e-6,
+            "live maintenance and time advance clear the scene");
+        b=Scenario(365,true);
         sanitation=original;RefreshSurface();
+        Rain(original.RainMm>0?1:0);
         bool Balanced(Sanitation s)=>Math.Abs(s.WaterError)<1e-6 && Math.Abs(s.WasteError)<1e-6 &&
             s.Cells.All(c=>new[]{c.Water,c.Film,c.Pipe,c.Organic,c.Plastic,c.Trapped,c.Silt,c.Reserve}
                 .All(v=>double.IsFinite(v)&&v>=0)) && s.Main.All(v=>v>=0)&&s.Suspended.All(v=>v>=0);

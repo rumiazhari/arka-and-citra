@@ -115,18 +115,31 @@ public partial class PainterlyBenchmark
         if(!scatter.TryGetValue(key,out var list))scatter[key]=list=new();
         list.Add(new Transform3D(new Basis(Vector3.Up,yaw).Scaled(new Vector3(1,squash,1)*scale),p));
     }
+    private readonly Dictionary<(Scrap,Vector2I),MultiMeshInstance3D> scrapPool=new();
     private void IssueScraps()
     {
         var mat=Mat("#dcd4bb",.41f,FinishKind.Paint);
         if(!movingMaterials.Contains(mat))movingMaterials.Add(mat);
-        foreach(var ((item,_),poses) in scatter){
-            if(!library.TryGetValue(item,out var mesh))library[item]=mesh=Offcut(item);
-            var m=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
-                Mesh=mesh,InstanceCount=poses.Count};
+        foreach(var (key,poses) in scatter){
+            if(poses.Count==0){
+                scrapPool[key].Visible=false;
+                continue;
+            }
+            if(!scrapPool.TryGetValue(key,out var batch)){
+                var item=key.Item1;
+                if(!library.TryGetValue(item,out var mesh))library[item]=mesh=Offcut(item);
+                var instances=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=mesh};
+                batch=new MultiMeshInstance3D{Multimesh=instances,MaterialOverride=mat,
+                    VisibilityRangeEnd=mobileBudget?39:52,CastShadow=item is Scrap.Sack or Scrap.Bag?
+                        GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off};
+                scrapPool[key]=batch;
+                surfaceLayer!.AddChild(batch);
+            }
+            var m=batch.Multimesh;
+            if(m.InstanceCount<poses.Count)m.InstanceCount=(int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)poses.Count);
             for(int i=0;i<poses.Count;i++)m.SetInstanceTransform(i,poses[i]);
-            surfaceLayer!.AddChild(new MultiMeshInstance3D{Multimesh=m,MaterialOverride=mat,
-                VisibilityRangeEnd=mobileBudget?39:52,CastShadow=item is Scrap.Sack or Scrap.Bag?
-                    GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off});
+            m.VisibleInstanceCount=poses.Count;
+            batch.Visible=true;
         }
     }
 

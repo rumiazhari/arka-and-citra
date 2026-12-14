@@ -60,7 +60,6 @@ public partial class PainterlyBenchmark
                 Drop(k%2==0?Scrap.Leaf:Scrap.Sachet,p,k*2.4f,.8f);
             }
         }
-        var mesh=Authored(j.Shape,Vector3.Zero,"#929283",surfaceLayer,.35f);
-        mesh.MaterialOverride=waterPaint;
+        UpdateSheet("Road",j.Shape,surfaceLayer!);
     }
 }

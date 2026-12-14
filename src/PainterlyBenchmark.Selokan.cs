@@ -8,6 +8,19 @@ public partial class PainterlyBenchmark
 {
     private Node3D? surfaceLayer;
     private ShaderMaterial? waterPaint;
+    private MultiMeshInstance3D? rainPool;
+    private readonly System.Collections.Generic.Dictionary<string,MeshInstance3D> sheets=new();
+    private void UpdateSheet(string id,Sculpt shape,Node3D parent)
+    {
+        if(!sheets.TryGetValue(id,out var sheet)){
+            sheet=new MeshInstance3D{MaterialOverride=waterPaint,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
+            sheets[id]=sheet;
+            parent.AddChild(sheet);
+        }
+        var previous=sheet.Mesh;
+        sheet.Mesh=shape.Finish();
+        previous?.Dispose(); // Private generated mesh, never shared with another sheet.
+    }
     private static float Bed(Lot l,float x,bool left)=>.004f+.0022f*(left?x:l.W-x);
     private void UtilitiesBelow()
     {
@@ -155,20 +168,17 @@ public partial class PainterlyBenchmark
             if(Level(x)<.17f)s.Beam(new(x,.174f,.30f),new(x,Level(x),.339f),.009f,l.Shop?"#9e884b":"#a5b6b1");
             if(cell.Damage>.03)s.Beam(new(x,.34f,.164f),new(x+.022f,Level(x),.234f),.005f,"#808d78");
         }
-        var sheet=Authored(s.Shape,Vector3.Zero,"#8d9387",root,.12f,FinishKind.Iron);
-        waterPaint??=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/selokan.gdshader")};
-        waterPaint.SetShaderParameter("storm",sanitation.RainMm>0?1f:0f);
-        sheet.MaterialOverride=waterPaint;
-        sheet.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+        UpdateSheet(l.Id,s.Shape,root);
     }
     private void RefreshSurface()
     {
-        if(surfaceLayer!=null){world.RemoveChild(surfaceLayer);surfaceLayer.QueueFree();}
-        scatter.Clear();
-        surfaceLayer=Group("Runoff",Vector3.Zero);
+        surfaceLayer??=Group("Runoff",Vector3.Zero);
+        waterPaint??=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/selokan.gdshader")};
+        waterPaint.SetShaderParameter("storm",sanitation.RainMm>0?1f:0f);
+        foreach(var poses in scatter.Values)poses.Clear();
         for(int i=0;i<bridges.Count;i++){
             var l=bridges[i].lot;
-            var n=Group(l.Id,Vector3.Zero,surfaceLayer);
+            var n=surfaceLayer.GetNodeOrNull<Node3D>(l.Id)??Group(l.Id,Vector3.Zero,surfaceLayer);
             n.GlobalTransform=l.Root.GlobalTransform;
             bool left=l.Root.ToLocal(drains[i*2].outlet).X<.1f;
             PaintWater(l,n,sanitation.Cells[i],left);
@@ -176,7 +186,8 @@ public partial class PainterlyBenchmark
         }
         StreetRunoff();
         IssueScraps();
-        if(sanitation.RainMm>0){
+        if(rainPool!=null)rainPool.Visible=sanitation.RainMm>0;
+        else if(sanitation.RainMm>0){
             var drops=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
                 Mesh=new BoxMesh{Size=new(.008f,.21f,.008f)},InstanceCount=mobileBudget?1200:7200};
             var seed=new Random(23);
@@ -189,8 +200,9 @@ public partial class PainterlyBenchmark
                 render_mode unshaded;
                 void vertex(){float y=MODEL_MATRIX[3].y;if(y<10.0) VERTEX.y+=mod(y-TIME*7.0,9.0)-y;else VERTEX*=0.0;}
                 void fragment(){ALBEDO=vec3(.43,.52,.55);ALPHA=.47;}"};
-            surfaceLayer.AddChild(new MultiMeshInstance3D{Multimesh=drops,
-                MaterialOverride=new ShaderMaterial{Shader=shaderRain},CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+            rainPool=new MultiMeshInstance3D{Multimesh=drops,
+                MaterialOverride=new ShaderMaterial{Shader=shaderRain},CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
+            surfaceLayer.AddChild(rainPool);
         }
     }
 }
