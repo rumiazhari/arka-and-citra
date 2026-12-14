@@ -242,9 +242,8 @@ public partial class PainterlyBenchmark
         }
         if(ticks==470){
             Expect(Abs(walker.Position.Y-6)<.08f&&home.Cap.Visible,$"terrace {walker.Position}");
-            GD.Print($"P03_SMOKE_RESULT:{(failures==0?"PASS":"FAIL")} failures={failures}");
-            EndWorldRun(failures==0?0:1);
         }
+        if(ticks>=470)return WalkThresholds(ticks-470);
         return ticks<151||ticks>=320?Vector3.Forward:Vector3.Back;
     }
 }

@@ -19,7 +19,7 @@ public partial class PainterlyBenchmark
         var screen=Group("Privacy",Vector3.Zero,bay);
         float thickness=wet?.10f:.08f;
         float gap=wet?.86f:Mathf.Min(.98f,(width-.22f)/2);
-        const float jamb=.16f,head=2.12f,height=2.81f;
+        const float jamb=.16f,head=2.12f,height=2.83f;
         float edge=jamb+gap;
         var plaster=new Joinery();
         void Panel(float cx,float cy,float cz,float w,float h,float d){
@@ -64,7 +64,8 @@ public partial class PainterlyBenchmark
         Place(slats,wet?"#486b60":"#91623e",leaf,kind:FinishKind.Wood);
         Solid(leaf,new(0,(2.115f+bottom)/2,0),new(gap,2.115f-bottom,.05f));
         bays.Add(new(bay,screen,leaf,shut,open,wet,width,depth,lot));
-        DressBay(bays[^1]);
+        if(!wet)SleepingRoom(plan,bays[^1]);
+        DressBay(bays[^1],plan.Bunks);
     }
 
     private readonly List<Node3D> shutters=new();

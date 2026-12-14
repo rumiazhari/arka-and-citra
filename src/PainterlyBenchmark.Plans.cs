@@ -16,7 +16,8 @@ public partial class PainterlyBenchmark
         public bool WorkFront => Level==0 && Use==Household.HomeBusiness;
         public bool Single => Lot.Floors==1;
         public float Rear => -Lot.D+.15f;
-        public float BedWidth => Min(Use==Household.Boarding?1f:1.64f,Bedroom!.Width-1.06f);
+        public bool Bunks => Use==Household.Family && Level==2;
+        public float BedWidth => Min(Bunks || Use==Household.Boarding?1f:1.64f,Bedroom!.Width-1.06f);
     }
 
     private readonly List<FloorPlan> homes=new();

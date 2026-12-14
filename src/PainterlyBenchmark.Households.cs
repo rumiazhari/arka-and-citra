@@ -92,16 +92,6 @@ public partial class PainterlyBenchmark
             }
             if(plan.Bedroom is {} bed){
                 Enclose(plan,n,false,bed);
-                // Leave a full aisle on the latch side and a cross aisle at the foot.
-                float width=plan.BedWidth,x=w-.20f-width/2,z=plan.Rear+1.29f;
-                float height=plan.Finish==FitOut.Simple?.19f:.33f;
-                Table(x,z,width,1.98f,height);
-                fabric.Plank(x,height+.095f,z,width-.02f,.19f,1.96f);
-                int pillows=width<1.3f?1:2;
-                for(int i=0;i<pillows;i++)
-                    fabric.Plank(x+(i-(pillows-1)*.5f)*.69f,height+.26f,z-.69f,.62f,.14f,.42f);
-                for(int i=0;i<18;i++)
-                    fabric.Plank(x,height+.207f,z+.015f+i*.052f,width,.032f,.052f,i%4==0?"#ddab66":"#597685");
             }
             CommonRoom(plan,n);
             if(l.Id=="Kulsum"){

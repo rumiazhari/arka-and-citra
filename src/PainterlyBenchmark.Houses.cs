@@ -69,6 +69,8 @@ public partial class PainterlyBenchmark
             WashTrough(l,l.Cap,new(w-.15f,0,-2.63f),true);
             Laundry(l.Cap,new(1.8f,0,-1),new(w-.5f,0,-1.6f));
         }else RoofProfile(l);
+        foreach(var plan in homes)
+            if(plan.Lot==l)InteriorCeiling(plan);
     }
     // Move only exterior render edges inside the 140/150 mm wall envelope.
     // Keep shared pad boundaries, stair voids, ground foundations and physics exact.

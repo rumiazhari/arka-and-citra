@@ -40,6 +40,20 @@ public partial class PainterlyBenchmark
             if(Walk(start,end,lot.Id) && Route(end,lot.Id))thresholds++;
         }
         Expect(thresholds==homes.Count,$"domestic lane and balcony entries {thresholds}/{homes.Count}");
+        int returns=0,upper=0;
+        foreach(var plan in homes.Where(h=>h.Level>0)){
+            var lot=plan.Lot;
+            float y=plan.Level*Rise;
+            // A walker must turn off the landing, pass the bed wall and
+            // reach the next stair without ducking into a private room.
+            var landing=lot.Point(.73f,y,-Start-Run-.54f);
+            var rear=lot.Point(1.92f,y,-Start-Run-.54f);
+            var front=lot.Point(1.92f,y,-.78f);
+            upper++;
+            if(Walk(landing,rear,lot.Id) && Walk(rear,front,lot.Id) &&
+                Walk(front,lot.Point(.73f,y,-.78f),lot.Id))returns++;
+        }
+        Expect(returns==upper && upper>0,$"upper stair return aisles {returns}/{upper}");
         CheckStairClearance();
         int entries=0,cutaways=0;
         foreach(var bay in bays){
@@ -123,5 +137,44 @@ public partial class PainterlyBenchmark
         Expect(passed==bays.Count,$"door {stage} {passed}/{bays.Count}");
         walker.Position=saved;
         FrameWalk();
+    }
+
+    // Run the production controller and both cameras across representative
+    // thresholds, including the shortest single house and stacked landings.
+    private RoomBay[] crossings=[];
+    private int crossed;
+    private Vector3 WalkThresholds(int tick)
+    {
+        if(tick==0)crossings=bays.Where(b=>b.Owner.Id is
+            "Serambi" or "Kulsum" or "DapurBarat" or "Kost" or "Pojok" or "Kios" or "Jahit").ToArray();
+        int index=tick/60,step=tick%60;
+        if(step==0 && index>0)Arrived(crossings[index-1],false);
+        if(index==crossings.Length){
+            Expect(crossed==crossings.Length*2 && crossed>0,$"live room crossings {crossed}/{crossings.Length*2}");
+            GD.Print($"P03_SMOKE_RESULT:{(failures==0?"PASS":"FAIL")} failures={failures}");
+            EndWorldRun(failures==0?0:1);
+            return Vector3.Zero;
+        }
+        void Arrived(RoomBay room,bool inside){
+            var p=room.Screen.ToLocal(walker.Position)-room.Shut;
+            bool visible=room.Screen.IsVisibleInTree();
+            if((inside?p.Z<-.53f:p.Z>.53f) && Mathf.Abs(p.X)<.1f && Mathf.Abs(p.Y)<.08f
+               && walker.IsOnFloor() && (!inside || visible==firstPerson))crossed++;
+            else GD.Print($"Crossing failed {room.Owner.Id} wet={room.Wet} inside={inside} eye={firstPerson} local={p}");
+        }
+        var bay=crossings[index];
+        if(step==0){
+            walker.Position=bay.Screen.ToGlobal(bay.Shut+new Vector3(0,.012f,.65f));
+            walker.Velocity=Vector3.Zero;
+            SetFirstPerson(index%2==0);
+        }
+        if(step==30){
+            Arrived(bay,true);
+            SetFirstPerson(!firstPerson);
+        }
+        int sign=step<30?1:-1;
+        if(!firstPerson)return -bay.Floor.GlobalBasis.Z*sign;
+        lookYaw=Mathf.Atan2(bay.Floor.GlobalBasis.Z.X,bay.Floor.GlobalBasis.Z.Z);
+        return FirstPersonDirection(sign,0);
     }
 }

@@ -17,7 +17,7 @@ public partial class PainterlyBenchmark
         float baseHeight=privateBack?1.23f:.82f;
         render.Plank(width/2,baseHeight/2,0,width,baseHeight,.105f);
         wood.Plank(width/2,baseHeight,0,width+.02f,.071f,.156f);
-        wood.Plank(width/2,2.746f,0,width,.128f,.103f);
+        wood.Plank(width/2,2.756f,0,width,.148f,.103f);
         foreach(float x in new[]{.036f,width-.036f})wood.Plank(x,1.4f,0,.072f,2.8f,.128f);
         int count=(int)(width/.116f);
         for(int i=1;i<count;i++){
@@ -123,9 +123,10 @@ public partial class PainterlyBenchmark
         Place(weave,"#dfccaa",area,kind:FinishKind.Fabric);
     }
 
-    private void Cabinet(Node3D room,float x,float z,float length)
+    private void Cabinet(Node3D room,float x,float z,float length,bool across=false)
     {
         var unit=Group("Lemari",new(x,0,z),room);
+        if(across)unit.RotateY(-Mathf.Pi/2);
         var wood=new Joinery();
         wood.Plank(0,.94f,0,.442f,1.88f,length);
         foreach(int s in new[]{-1,1}){
@@ -157,5 +158,75 @@ public partial class PainterlyBenchmark
         }
         wood.Plank(.72f,1.053f,-Start-doors*step,1.14f,2.106f,.052f);
         Place(wood,"#916d51",unit,kind:FinishKind.Wood);
+    }
+
+    // Close partitions to the same 2.83 m datum on all levels. The lintels
+    // disappear with the floor above, and no ceiling crosses an open stair.
+    private void InteriorCeiling(FloorPlan plan)
+    {
+        var lot=plan.Lot;
+        bool top=plan.Level==lot.Floors-1,open=top && !lot.Terrace;
+        var parent=top?lot.Cap:lot.Levels[plan.Level+1].slab;
+        var members=new Joinery();
+        float w=lot.W,d=lot.D;
+        if(open){
+            // Close the plenum below the existing roof boards.
+            int n=(int)Ceiling((w-.28f)/.61f);
+            float span=(w-.28f)/n;
+            for(int i=0;i<n;i++)members.Plank(.14f+(i+.5f)*span,-.153f,-d/2,span-.003f,.034f,d-.3f,
+                i%3==0?"#e7dcc2":"#f2e8d2");
+        }
+        bool exposed=plan.Finish==FitOut.Simple;
+        float h=exposed?.098f:.033f;
+        for(float z=.31f;z<d-.18f;z+=exposed?.85f:1.22f){
+            float left=!open && z>Start-.08f && z<Start+Run+.08f?1.39f:.14f;
+            members.Plank((left+w-.14f)/2,-.17f-h/2,-z,w-.14f-left,h,.062f,exposed?"#866243":"#c8b797");
+        }
+        if(!open)members.Plank(1.39f,-.196f,-Start-Run/2,.087f,.052f,Run+.16f);
+        Place(members,exposed?"#be9869":"#e7dbba",parent,kind:FinishKind.Wood);
+    }
+
+    private void SleepingRoom(FloorPlan plan,RoomBay bay)
+    {
+        var room=bay.Floor;
+        var wood=new Joinery();var cloth=new Joinery();
+        // Keep at least 0.93 m from partition to bed. The top family room
+        // shares this footprint between two sleepers without a second aisle.
+        float w=bay.Width,d=bay.Depth,b=plan.BedWidth,x=w-.05f-b/2;
+        float baseHeight=plan.Finish==FitOut.Simple?.19f:.33f;
+        float frameHeight=plan.Bunks?1.89f:baseHeight;
+        foreach(float side in new[]{-1,1})foreach(float z in new[]{.35f,2.23f})
+            wood.Plank(x+side*(b/2-.04f),frameHeight/2,z,.073f,frameHeight,.073f);
+        wood.Plank(x,.44f,.34f,b,.86f,.075f);
+        for(int i=0;i<(plan.Bunks?2:1);i++){
+            float height=i==0?baseHeight:1.52f;
+            wood.Plank(x,height-.053f,1.29f,b,.106f,1.98f);
+            cloth.Plank(x,height+.095f,1.32f,b-.02f,.19f,1.89f);
+            int pillows=b<1.3f?1:2;
+            for(int j=0;j<pillows;j++)
+                cloth.Plank(x+(j-(pillows-1)*.5f)*.69f,height+.26f,.63f,.62f,.14f,.42f);
+            for(int j=0;j<18;j++)
+                cloth.Plank(x,height+.207f,1.305f+j*.052f,b,.032f,.052f,j%4==0?"#ddab66":i==0?"#597685":"#a6665b");
+        }
+        if(plan.Bunks){
+            wood.Plank(x-b/2,1.86f,1.29f,.054f,.083f,1.94f);
+            foreach(float dx in new[]{-.19f,.19f})wood.Plank(x+dx,.83f,2.29f,.04f,1.66f,.041f);
+            for(int j=0;j<6;j++)wood.Plank(x,.24f+j*.236f,2.29f,.38f,.034f,.052f);
+        }
+        Solid(room,new(x,frameHeight/2,1.29f),new(b,frameHeight,plan.Bunks?2.04f:1.98f));
+        if(d>=3.66f && w>=2.62f){
+            Cabinet(room,w-.64f,d-.31f,1.09f,true);
+            Access(plan.Lot,"Lemari",room,w-.64f,d-1);
+        }
+        // A timber sleeping deck or a woven bedside mat on the existing tegel.
+        if(plan.Finish==FitOut.BuiltIn){
+            int boards=(int)Ceiling((w-.08f)/.17f);
+            float pitch=(w-.08f)/boards;
+            for(int i=0;i<boards;i++)wood.Plank(.08f+pitch*(i+.5f),.013f,(d-.04f)/2,pitch-.004f,.012f,d-.04f,
+                i%4==0?"#cea179":"#e2c098");
+        }else Tikar(Group("Tikar",new(.548f,0,1.64f),room),.77f,1.6f,true);
+        wood.Plank(bay.Shut.X,.019f,d,.99f,.021f,.09f);
+        Place(wood,"#865f44",room,kind:FinishKind.Wood);
+        Place(cloth,"#efdfbc",room,kind:FinishKind.Fabric);
     }
 }

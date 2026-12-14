@@ -133,7 +133,7 @@ public partial class PainterlyBenchmark
         Solid(pan,new(.295f,.063f,.355f),new(.59f,.09f,.71f));
     }
 
-    private void DressBay(RoomBay bay)
+    private void DressBay(RoomBay bay,bool bunks)
     {
         var floor=bay.Floor;
         if(bay.Owner.Id=="Kulsum" || (bay.Wet && bay.Owner.Id=="Serambi"))
@@ -149,7 +149,7 @@ public partial class PainterlyBenchmark
         var seed=bay.Owner.Style;
         var dye=(seed%3) switch {0=>"#397878",1=>"#cc8743",_=>"#875554"};
         if(!bay.Wet){
-            // Existing family bed occupies the right side. Hang the rack above its head.
+            if(bunks)return; // Keep the upper mattress clear of the headwall shelf.
             var rack=new Joinery();
             var headwall=Group("Ambalan",new(bay.Width-2.39f,0,0),floor);
             rack.Plank(1.38f,1.32f,.145f,1.53f,.06f,.29f);
