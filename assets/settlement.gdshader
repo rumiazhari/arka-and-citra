@@ -162,9 +162,9 @@ void fragment(){
         // Work in metres so turning the camera cannot rotate the strokes.
         bool timber=surface_id==8;
         if(timber || substrate==1 || substrate==2 || surface_id==3 || surface_id==5){
-            vec2 stroke=timber?uv.yx:uv;
+            vec2 stroke=timber && flat_land?uv.yx:uv;
             stroke.y+=stroke.x*(timber?.024:.21)+.082*(grain-.5);
-            vec2 drag=texture(stock,stroke*vec2(.57,timber?4.5:2.15)).rg;
+            vec2 drag=texture(stock,stroke*vec2(.57,timber?1.65:2.15)).rg;
             float pickup=smoothstep(.27,.73,.7*drag.x+.3*drag.y)-.5;
             float edge=1.-smoothstep(.014,.093,aa);
             base*=1.+pickup*edge*(timber?vec3(.19,.25,.28):vec3(.14,.10,.042));

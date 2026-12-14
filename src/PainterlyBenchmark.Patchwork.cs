@@ -33,6 +33,15 @@ public partial class PainterlyBenchmark
         }
     }
 
+    private MeshInstance3D paving=null!;
+    private void CheckPaving()
+    {
+        using var arrays=paving.Mesh.SurfaceGetArrays(0);
+        var normals=arrays[(int)Godot.Mesh.ArrayType.Normal].AsVector3Array();
+        Expect(normals.Length>100 && System.Array.TrueForAll(normals,n=>n.Y>.999f),
+            $"upward gang paving normals {normals.Length/3} triangles");
+    }
+
     private void LivedIn()
     {
         var home=lots[0].Levels[0].fittings;
@@ -80,6 +89,11 @@ public partial class PainterlyBenchmark
         // Running bond with brick shoulders and clipped corners. Sample both
         // ends on the same centreline so paving wraps around the bends.
         var moss=new Sculpt();
+        void Paver(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color tint){
+            // The side alleys swap the along/across axes of the main lane.
+            if((c-a).Cross(b-a).Y<0)lane.Shape.FlatQuad(d,c,b,a,tint);
+            else lane.Shape.FlatQuad(a,b,c,d,tint);
+        }
         void Path(float start,float end,System.Func<float,Vector3> centre,Vector3 across,int rows){
             for(int row=0;row<rows;row++){
                 bool edge=row==0||row==rows-1;
@@ -104,9 +118,9 @@ public partial class PainterlyBenchmark
                         var local=l.Root.ToLocal((a+b+v)*.5f);
                         return local.X>-.21f && local.X<l.W+.21f && local.Z> -l.D-.21f && local.Z<.76f;
                     }))continue;
-                    lane.Shape.Quad(a+u,b-u,b+v-u,a+v+u,c);
-                    lane.Shape.Quad(a+v*.13f,a+u,a+v+u,a+v*.87f,c.Darkened(.13f));
-                    lane.Shape.Quad(b-u,b+v*.13f,b+v*.87f,b+v-u,c.Darkened(.09f));
+                    Paver(a+u,b-u,b+v-u,a+v+u,c);
+                    Paver(a+v*.13f,a+u,a+v+u,a+v*.87f,c.Darkened(.13f));
+                    Paver(b-u,b+v*.13f,b+v*.87f,b+v-u,c.Darkened(.09f));
                     if(edge&&Sin(t*2+row)>.46f){
                         var root=a+across*(row==0?-.025f:.2f);
                         for(int j=0;j<5;j++)
@@ -120,6 +134,6 @@ public partial class PainterlyBenchmark
         Path(1.53f,11.72f,z=>new(5.59f+.18f*Sin(z*.7f),.007f,z),Vector3.Right,7);
         Path(1.62f,10,z=>new(-12.55f+.12f*Cos(z),.007f,z),Vector3.Right,6);
         Authored(moss,Vector3.Zero,"#78864f",world);
-        Place(lane,"#999887",world,.52f,kind:FinishKind.Concrete);
+        paving=Authored(lane.Shape,Vector3.Zero,"#999887",world,.52f,FinishKind.Concrete);
     }
 }

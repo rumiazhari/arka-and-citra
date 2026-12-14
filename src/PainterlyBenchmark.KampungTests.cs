@@ -143,6 +143,7 @@ public partial class PainterlyBenchmark
             CheckCarriageway();
             CheckEnvelope();
             CheckPassages();
+            CheckPaving();
             CheckAge();
             CheckAdaptation();
             CheckCatchment();
