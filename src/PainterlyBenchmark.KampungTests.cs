@@ -113,6 +113,7 @@ public partial class PainterlyBenchmark
         var home=lots[0];
         if(ticks==6){
             CheckFirstPerson();
+            CheckInteriors();
             var shutter=shutters.First();
             ShiftShutter(shutter);
             Expect(shutter.Position.X>0,"jalousie runner moves");
@@ -230,6 +231,7 @@ public partial class PainterlyBenchmark
             }
             walker.Position=home.Point(.72f,.02f,-.83f);
         }
+        if(ticks is >=7 and <=9)CheckDoorMotion(ticks-7);
         if(ticks==11)Expect(!home.Cap.Visible&&!home.Levels[0].near.Visible&&home.Levels[0].walls.Visible,"inside cutaway");
         if(ticks==151)Expect(walkPhase>0 && walker.IsOnFloor(),"rig traversal and landing contact");
         if(ticks==151)Expect(Abs(walker.Position.Y-3)<.08f,$"ascend {walker.Position}");

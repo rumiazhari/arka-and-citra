@@ -59,6 +59,7 @@ public partial class PainterlyBenchmark
                 var flat=PlanHome(l,level);
                 homes.Add(flat);
                 Enclose(flat,n,true,flat.Bath!);
+                ServiceRun(flat,n);
                 Shelf(w-1.12f,-3.39f);
             }else{
                 Shelf(w-1.3f,-d+.46f); Shelf(1.16f,-d+.46f);
@@ -84,7 +85,10 @@ public partial class PainterlyBenchmark
         }else{
             var plan=PlanHome(l,level);
             homes.Add(plan);
-            if(plan.Bath is {} bath)Enclose(plan,n,true,bath);
+            if(plan.Bath is {} bath){
+                Enclose(plan,n,true,bath);
+                ServiceRun(plan,n);
+            }
             if(plan.Bedroom is {} bed){
                 Enclose(plan,n,false,bed);
                 // Leave a full aisle on the latch side and a cross aisle at the foot.

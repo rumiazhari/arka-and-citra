@@ -56,12 +56,13 @@ public partial class PainterlyBenchmark
         var open=shut+Vector3.Right*(gap+.035f);
         var leaf=Group("PintuGeser",open,screen);
         var slats=new Joinery();
-        for(int i=0;i<8;i++)slats.Plank(((i+.5f)/8-.5f)*gap,1.07f,0,gap/8-.002f,2.09f,.043f);
+        float bottom=wet?.066f:.025f;
+        for(int i=0;i<8;i++)slats.Plank(((i+.5f)/8-.5f)*gap, (2.115f+bottom)/2,0,gap/8-.002f,2.115f-bottom,.043f);
         foreach(float y in new[]{.15f,1.15f,1.96f})slats.Plank(0,y,.031f,gap,.075f,.023f);
         foreach(float z in new[]{-.036f,.061f})
             slats.Beam(new(-gap*.39f,.83f,z),new(-gap*.39f,1.08f,z),.016f);
         Place(slats,wet?"#486b60":"#91623e",leaf,kind:FinishKind.Wood);
-        Solid(leaf,new(0,1.07f,0),new(gap,2.09f,.05f));
+        Solid(leaf,new(0,(2.115f+bottom)/2,0),new(gap,2.115f-bottom,.05f));
         bays.Add(new(bay,screen,leaf,shut,open,wet,width,depth,lot));
         DressBay(bays[^1]);
     }
@@ -90,7 +91,7 @@ public partial class PainterlyBenchmark
         if(p.Length()>1.55f || Mathf.Abs(p.X)>.76f || Mathf.Abs(p.Y)>.3f)return;
         // A walker pressed against the closed leaf must still be able to
         // reopen it. Neither direction may sweep through the capsule.
-        if(Mathf.Abs(p.Z)<.30f)return;
+        if(Mathf.Abs(p.Z)<(door.Leaf.Position==door.Open?.32f:.28f))return;
         door.Leaf.Position=door.Leaf.Position==door.Open?door.Shut:door.Open;
     }
 

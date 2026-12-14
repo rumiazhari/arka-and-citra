@@ -65,6 +65,74 @@ public partial class PainterlyBenchmark
             LightVolumetricFogEnergy=.04f,ShadowNormalBias=.6f});
     }
 
+    // The common ground slab also carries the lane. Form a raised sill above
+    // it, with a 36 mm drop into the wet tray. Pitch both walking faces.
+    private void WetFinish(RoomBay bay)
+    {
+        float depth=bay.Depth;
+        var tile=new Joinery();
+        float end=depth-.22f;
+        for(int x=0;x<9;x++)for(int z=0;z<9;z++)
+            tile.Plank(.10f+(x+.5f)*1.74f/9,.016f,(z+.5f)*end/9,.19f,.016f,end/9-.004f,
+                (x+z+bay.Owner.Style)%7==0?"#719d90":"#bdd2c4");
+        Solid(bay.Floor,new(.97f,-.006f,end/2),new(1.74f,.06f,end));
+
+        void Slope(float start,float h0,float finish,float h1){
+            var ramp=Group("Ambang",new(.59f,(h0+h1)/2,(start+finish)/2),bay.Floor);
+            ramp.RotateX(Mathf.Atan2(h0-h1,finish-start));
+            float length=new Vector2(finish-start,h1-h0).Length();
+            var sill=new Joinery();
+            sill.Plank(0,-.034f,0,.86f,.068f,length);
+            Solid(ramp,new(0,-.034f,0),new(.86f,.068f,length));
+            Place(sill,"#708f87",ramp,kind:FinishKind.Ceramic);
+        }
+        Slope(end,.024f,depth,.06f);
+        Slope(depth,.06f,depth+.30f,0);
+        tile.Plank(1.43f,.016f,depth-.13f,.82f,.016f,.18f);
+        tile.Plank(.13f,.016f,depth-.13f,.06f,.016f,.18f);
+        Place(tile,"#e7e2ce",bay.Floor,.21f,FinishKind.Ceramic);
+        var lining=new Joinery();
+        for(int j=0;j<6;j++){
+            string tint=j==5?"#4d8178":j%2==0?"#b4cdb5":"#d8deca";
+            for(int i=0;i<9;i++){
+                lining.Plank(.1f+(i+.5f)*1.74f/9,.12f+j*.2f,.011f,.19f,.196f,.022f,tint);
+                foreach(float x in new[]{.11f,1.83f})
+                    lining.Plank(x,.12f+j*.2f,(i+.5f)*(depth-.05f)/9,.02f,.196f,(depth-.05f)/9-.004f,tint);
+            }
+        }
+        // The wall lining follows its partition through the cutaway.
+        Place(lining,"#e7e2ce",bay.Screen,.21f,FinishKind.Ceramic);
+    }
+
+    private void SquatPan(Node3D pan)
+    {
+        var clay=new Joinery();
+        // Ribbed footrests flank a tapered ceramic bowl. A raised hood faces
+        // the rear wall. The trap is inset below the rim, above the floor.
+        foreach(float x in new[]{.082f,.508f}){
+            clay.Plank(x,.066f,.355f,.164f,.084f,.68f);
+            for(int i=0;i<10;i++)clay.Plank(x,.116f,.182f+i*.041f,.13f,.016f,.019f,"#c5baa2");
+        }
+        for(int i=0;i<24;i++){
+            Vector3 Ring(int j,float rx,float rz,float height,float hood=0){
+                float a=j*Mathf.Tau/24;
+                return new(.295f+rx*Mathf.Cos(a),height+hood*Mathf.Max(0,-Mathf.Sin(a)*3-2),.355f+rz*Mathf.Sin(a));
+            }
+            var outer=Ring(i,.187f,.344f,.106f,.096f);
+            var lip=Ring(i,.131f,.274f,.119f,.085f);
+            var trap=Ring(i,.068f,.114f,.045f);
+            var outerNext=Ring(i+1,.187f,.344f,.106f,.096f);
+            var lipNext=Ring(i+1,.131f,.274f,.119f,.085f);
+            var trapNext=Ring(i+1,.068f,.114f,.045f);
+            clay.Shape.Quad(outer,outerNext,lipNext,lip,Colors.White);
+            clay.Shape.Quad(lip,lipNext,trapNext,trap,new Color("#89978d"));
+            clay.Shape.Quad(Ring(i,.187f,.344f,.024f),Ring(i+1,.187f,.344f,.024f),outerNext,outer,new Color("#c4c4aa"));
+            clay.Shape.Tri(new(.295f,.044f,.355f),trap,trapNext,new Color("#394749"));
+        }
+        Place(clay,"#ede5cf",pan,.13f,FinishKind.Ceramic);
+        Solid(pan,new(.295f,.063f,.355f),new(.59f,.09f,.71f));
+    }
+
     private void DressBay(RoomBay bay)
     {
         var floor=bay.Floor;
@@ -98,9 +166,7 @@ public partial class PainterlyBenchmark
             return;
         }
         var porcelain=new Joinery();
-        for(int x=0;x<9;x++)for(int z=0;z<8;z++)
-            porcelain.Plank(.09f+(x+.5f)*.194f,.025f,(z+.5f)*bay.Depth/8,.19f,.024f,bay.Depth/8-.004f,
-                (x+z+seed)%7==0?"#719d90":"#bdd2c4");
+        WetFinish(bay);
         var bath=Fit("BakMandi",new(1.13f,.06f,.65f,.71f));
         if(bath!=null){
             foreach(float x in new[]{.036f,.614f})Box(new(x,.38f,.355f),new(.072f,.76f,.71f),"#689b91",bath);
@@ -113,13 +179,11 @@ public partial class PainterlyBenchmark
             porcelain.Beam(new(1.53f,1.1f,.26f),new(1.53f,1.02f,.26f),.023f);
         }
         var pan=Fit("Kloset",new(.22f,.12f,.59f,.71f));
-        if(pan!=null){
-            Box(new(.295f,.079f,.355f),new(.59f,.086f,.71f),"#dbd7c2",pan);
-            Ball(new(.295f,.125f,.35f),new(.119f,.014f,.257f),"#555d52",pan);
-            foreach(float x in new[]{.08f,.51f})for(int j=0;j<8;j++)
-                Box(new(x,.132f,.2f+j*.044f),new(.119f,.018f,.021f),"#bebba2",pan);
-        }
-        for(int i=0;i<6;i++)porcelain.Plank(1.37f+.023f*i,.041f,1.16f,.014f,.006f,.14f,"#31434a");
+        if(pan!=null)SquatPan(pan);
+        porcelain.Plank(1.44f,.027f,1.16f,.167f,.006f,.16f,"#a2b5a4");
+        for(int i=0;i<6;i++)porcelain.Plank(1.38f+.023f*i,.032f,1.16f,.014f,.006f,.14f,"#31434a");
+        Access(bay.Owner,"Kloset",floor,.59f,1.28f);
+        Access(bay.Owner,"Bak mandi",floor,1.34f,1.27f);
         Place(porcelain,"#ede3cb",floor,kind:FinishKind.Ceramic);
     }
 

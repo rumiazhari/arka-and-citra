@@ -65,6 +65,7 @@ public partial class PainterlyBenchmark
             Place(rim,l.Paint,l.Cap,kind:FinishKind.Limewash);
             Tank(l.Cap,w-1,-d+1);
             RoofUtilities(l);
+            WashTrough(l,l.Cap,new(w-.15f,0,-2.63f),true);
             Laundry(l.Cap,new(1.8f,0,-1),new(w-.5f,0,-1.6f));
         }else RoofProfile(l);
     }
