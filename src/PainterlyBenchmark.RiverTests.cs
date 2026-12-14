@@ -26,6 +26,9 @@ public partial class PainterlyBenchmark
             return false;
         }
         var plots=District.Plots.Skip(32).ToArray();
+        int story=lots.Count(l=>Reaches(l.Point(l.Entry(0),0,-.66f)));
+        Expect(story==32,$"original story entrances {story}/32");
+        Expect(new[]{-25.16f,-4.65f,16.3f}.All(x=>Reaches(new(x,0,25.9f))),"south links from original streets");
         int doors=plots.Count(l=>Reaches(l.Door+l.Front*.39f));
         Expect(doors==28,$"river plot paths {doors}/28");
         Expect(plots.All(l=>l.Footprint.All(p=>Mathf.IsEqualApprox(SiteElevation(p.X,p.Y),l.Ground))),
@@ -36,6 +39,12 @@ public partial class PainterlyBenchmark
             var sill=l.Door+l.Front*.28f;
             return Hit(sill+Vector3.Up*.045f,sill-Vector3.Up*.045f);
         }),"entrance walking planes coincide with sills");
+        int goodViews=plots.Count(l=>{
+            var eye=l.Door+l.Front*1.38f+Vector3.Up*1.48f;
+            var aim=l.Door+l.Front*.2f+Vector3.Up*1.26f;
+            return !Hit(eye,aim)&&!Hit(eye,eye+Vector3.Up*.21f);
+        });
+        Expect(goodViews==plots.Length,$"first-person door sight lines {goodViews}/28");
         var probe=new CharacterBody3D{FloorSnapLength=.28f,FloorMaxAngle=.79f,FloorConstantSpeed=true,CollisionLayer=0};
         probe.AddChild(new CollisionShape3D{Shape=new CapsuleShape3D{Radius=.265f,Height=1.72f},Position=Vector3.Up*.86f});
         AddChild(probe);
@@ -52,6 +61,8 @@ public partial class PainterlyBenchmark
             return false;
         }
         bool Both(Vector3 a,Vector3 b)=>Traverse(a,b)&&Traverse(b,a);
+        foreach(float x in new[]{-25.16f,-4.65f,16.3f})
+            Expect(Both(new(x,0,24.9f),new(x,0,28.5f)),$"core pedestrian breach {x}");
         foreach(var f in District.Stairs){
             var a=Act1Survey.Point(f.Top);var b=Act1Survey.Point(f.Bottom);
             Expect(Reaches(a+Vector3.Forward*.54f)&&Reaches(b+Vector3.Back*.55f)&&
@@ -83,6 +94,14 @@ public partial class PainterlyBenchmark
         Expect(cut&&reviewBlocks.All(v=>v.shell.Visible),"review cutaway and first-person restore");
         Expect(Spill(0).IsEqualApprox(Canal(22))&&Enumerable.Range(0,60).All(i=>Spill(i).Y>Spill(i+1).Y)&&
             Spill(60).Z>District.Bank(82)&&Mathf.IsEqualApprox(Spill(60).Y,District.WaterY),"canal continuation falls to river");
+        foreach(var x in DrainLines()){
+            var runs=Enumerable.Range(0,3).Select(i=>FrontDrain(x,i)).ToArray();
+            var outlet=runs[2][^1];
+            Expect(runs.All(r=>r.Zip(r.Skip(1)).All(pair=>pair.First.Y>pair.Second.Y)) &&
+                runs[0][^1].IsEqualApprox(runs[1][1]) && runs[1][^1].IsEqualApprox(runs[2][1]) &&
+                outlet.Z>District.Bank(x) && outlet.Z<District.Bank(x,2) && outlet.Y>District.WaterY,
+                $"connected descending frontage drain {x}");
+        }
         var repeat=Act1Survey.Load();
         Expect(District.Plots.Select(p=>p.Door).SequenceEqual(repeat.Plots.Select(p=>p.Door)) &&
             District.Banks.SelectMany(row=>row).SequenceEqual(repeat.Banks.SelectMany(row=>row)),"repeatable survey");

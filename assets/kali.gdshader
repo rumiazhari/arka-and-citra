@@ -2,14 +2,26 @@ shader_type spatial;
 render_mode cull_disabled;
 varying vec3 at;
 void vertex(){at=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+float sample_point(vec2 p){
+    vec3 q=fract(p.xyx*vec3(.1031,.11369,.13787));
+    q+=dot(q,q.yzx+19.19);
+    return fract((q.x+q.y)*q.z);
+}
+float swash(vec2 p){
+    vec2 i=floor(p);
+    vec2 f=smoothstep(vec2(0.),vec2(1.),fract(p));
+    return mix(mix(sample_point(i),sample_point(i+vec2(1.,0.)),f.x),
+               mix(sample_point(i+vec2(0.,1.)),sample_point(i+1.),f.x),f.y);
+}
 void fragment(){
     vec2 p=at.xz;
-    float t=TIME*.43;
-    float riffle=sin(p.y*23.+sin(p.x*7.+t)+1.5*sin(4.*p.y+p.x*1.9+t));
-    float current=sin(p.x*.71+t+p.y*2.2+sin(p.y*6.+p.x+t));
-    float s=pow(max(0.,riffle*current),4.);
-    ALBEDO=mix(vec3(.067,.081,.046),vec3(.164,.161,.094),.53+.23*current+.21*riffle);
-    ROUGHNESS=.31+.12*current;
-    NORMAL=normalize(NORMAL+vec3(.04*current,.0,.095*riffle));
-    EMISSION=vec3(.095,.099,.083)*s+vec3(.011,.017,.013);
+    float t=TIME*.32;
+    float eddy=swash(p*vec2(.41,.8)+vec2(t*.27,0.));
+    float current=swash(p*vec2(1.4,4.1)+vec2(t,eddy));
+    float ripples=swash(p*vec2(3.,14.)+vec2(t*1.46,current));
+    float s=smoothstep(.73,.94,ripples)*smoothstep(.45,.82,current);
+    ALBEDO=mix(vec3(.045,.067,.058),vec3(.146,.121,.064),eddy)*(.77+.45*current);
+    ROUGHNESS=.4+.23*current;
+    NORMAL=normalize(NORMAL+vec3(.11*(current-.5),0.,.21*(ripples-.5)));
+    EMISSION=vec3(.16,.16,.14)*s+vec3(.013,.016,.012)*ripples;
 }

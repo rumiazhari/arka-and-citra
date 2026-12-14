@@ -46,6 +46,7 @@ public partial class PainterlyBenchmark
         RiverReach();
         RiverDrainage();
         RiverGardens();
+        AlleyServices();
         Place(handrails,"#988671",districtRoot,.65f,FinishKind.Iron);
         Place(revetment,"#b7ad97",districtRoot,.79f,FinishKind.Concrete);
         Place(riverPaving,"#c3b79b",districtRoot,.65f,FinishKind.Concrete);
@@ -119,7 +120,7 @@ public partial class PainterlyBenchmark
     private void Switchback(float[][] points){
         var a=Act1Survey.Point(points[0]);
         void Landing(Vector3 p,Vector3 size){
-            Box(p-size.Y*Vector3.Up/2,size,"#a18f75",districtRoot);
+            Mesh(new BoxMesh{Size=size},p-size.Y*Vector3.Up/2,"#827769",districtRoot,.64f,FinishKind.Concrete);
             Solid(districtRoot,p-size.Y*Vector3.Up/2,size);
         }
         Landing(a+new Vector3(-.775f,0,-.375f),new(1.55f,2.8f,2.25f));

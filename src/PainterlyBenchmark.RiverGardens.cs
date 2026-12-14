@@ -114,4 +114,38 @@ public partial class PainterlyBenchmark
         towers.VisibilityRangeEnd=125;
         towers.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
     }
+    private void AlleyServices(){
+        var lines=new Joinery();
+        for(int row=0;row<3;row++){
+            float y=row*Mid,z=new[]{40.53f,59.51f,74.96f}[row];
+            Vector3 last=default;
+            for(int k=0;k<7;k++){
+                float x=-48+15*k+1.24f*Sin(k+row);
+                if(row==2)x+=k is 1 or 4 ? 3.7f : 1.6f;
+                var p=new Vector3(x,y,z);
+                var top=p+new Vector3(.067f*Sin(x),4.8f+.33f*Cos(x),0);
+                lines.Beam(p,top,.068f,"#575653",8);
+                lines.Beam(top-Vector3.Back*.53f,top+Vector3.Back*.53f,.033f,"#533d2d");
+                Solid(districtRoot,p+Vector3.Up*1.25f,new(.16f,2.5f,.16f));
+                if(k>0)for(int strand=-1;strand<=1;strand++){
+                    Vector3 Line(float f)=>last.Lerp(top,f)+Vector3.Back*(strand*.39f)-
+                        Vector3.Up*(.13f+(.46f+strand*.094f)*4*f*(1-f));
+                    for(int j=0;j<12;j++)lines.Beam(Line(j/12f),Line((j+1)/12f),.012f,"#242425",4);
+                    lines.Beam(top+Vector3.Back*(strand*.39f),Line(1),.042f,"#b0a587");
+                }
+                last=top;
+            }
+        }
+        Place(lines,"#897e72",districtRoot,.67f,FinishKind.Iron);
+        // Low backcloth around the ends of the visible reach.
+        var blocks=new Joinery();
+        for(int side=-1;side<=1;side+=2)for(int k=0;k<18;k++){
+            float z=34+k*4.45f,h=5+4*Sin(k*2.41f)*side;
+            float x=(z<76?63:90)*side;
+            float baseY=z<41?0:z<60?Mid:Low-2;
+            blocks.Plank(x,baseY+h/2,z,7.4f,h,4.42f,k%2==0?"#9c9283":"#8a9792");
+            blocks.Plank(x,baseY+h,z,7.94f,.3f,4.67f,"#704837");
+        }
+        Place(blocks,"#9a9a93",districtRoot);
+    }
 }

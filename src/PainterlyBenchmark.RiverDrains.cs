@@ -11,6 +11,18 @@ public partial class PainterlyBenchmark
         return new(Mathf.Lerp(tail.X,82,t),Mathf.Lerp(tail.Y,District.WaterY,t),
             Mathf.Lerp(22,District.Bank(82)+.12f,t));
     }
+    // Each row drops into a common invert, including the connection
+    // from the previous terrace. The lip discharges above the water.
+    private Vector3[] FrontDrain(float line,int level){
+        float y=level*Mid,z=level==0?38:level==1?57.52f:75;
+        float wall=level==0?41.21f:level==1?60.21f:District.Bank(line)+.3f;
+        float end=level==0?57.52f:level==1?75:wall+.45f;
+        float bottom=level==2?Low-.57f:y+Mid-.19f;
+        return [new(line,y+.015f,z),new(line,y-.26f,z),new(line,y-.34f,wall),
+            new(line,bottom,wall),new(line,bottom-.07f,end)];
+    }
+    private float[] DrainLines()=>System.Array.ConvertAll(
+        System.Array.FindAll(District.Stairs,f=>f.Top[2]==60),f=>f.Top[0]-1.44f);
     private void RiverDrainage(){
         var s=new Sculpt();
         for(int i=0;i<60;i++){
@@ -24,10 +36,10 @@ public partial class PainterlyBenchmark
         }
         Authored(s,Vector3.Zero,"#958f78",districtRoot,.41f);
         // Short frontage runs and delivery pipes follow the public steps.
-        foreach(int x in new[]{-39,-13,8,31}){
-            float line=x-1.44f;
+        foreach(float line in DrainLines()){
             for(int level=0;level<3;level++){
-                float y=level*Mid,z=level==0?38:level==1?57.52f:75;
+                var points=FrontDrain(line,level);
+                float y=level*Mid,z=points[0].Z;
                 for(int k=0;k<22;k++){
                     float at=line-k*.49f;
                     float h=y+.015f+k*.001f;
@@ -36,14 +48,8 @@ public partial class PainterlyBenchmark
                         riverPaving.Plank(at,h,z+.103f*side,.479f,.045f,.042f,"#978c75");
                     if(k%4==0)for(int j=0;j<7;j++)handrails.Plank(at-.15f+j*.05f,h+.019f,z,.022f,.02f,.228f,"#5f5948");
                 }
-                var start=new Vector3(line,y+.015f,z);
-                // An inspection drop each side of the wall, then a buried
-                // run. A direct diagonal would cut through the row below.
-                float wall=level==0?41.21f:level==1?60.21f:District.Bank(line)+.3f;
-                var elbow=new Vector3(line,y-.19f,wall);
-                var basePipe=new Vector3(line,level==2?Low-.57f:y+Mid-.17f,wall);
-                var end=new Vector3(line,basePipe.Y-.07f,level==0?57.52f:level==1?75:wall+.45f);
-                handrails.Shape.Tube([start,elbow,basePipe,end],[.078f,.078f,.078f,.078f],new("#817964"),9,0);
+                var end=points[^1];
+                handrails.Shape.Tube(points,[.078f,.078f,.078f,.078f,.078f],new("#817964"),9,0);
                 if(level!=2)continue;
                 var lip=end+Vector3.Back*.36f;
                 handrails.Beam(end-Vector3.Back*1.2f,lip,.16f,"#877d66",12);
