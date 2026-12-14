@@ -10,8 +10,8 @@ public partial class PainterlyBenchmark
     private void RiverGardens(){
         var rng=new System.Random(271);
         float Next()=>rng.NextSingle();
-        void PlantAt(Species kind,Vector3 p,float size,float? yaw=null)=>
-            riparian.Add(new(kind,p,size,yaw??Next()*Mathf.Tau));
+        void PlantAt(Species kind,Vector3 p,float size,float? yaw=null)
+            { if(!DenseSites.Any(b=>p.X>b.X-.15f && p.X<b.X+b.W+.15f && p.Z>b.Z-b.D-.15f && p.Z<b.Z+.15f && Abs(p.Y-b.Y)<.15f))riparian.Add(new(kind,p,size,yaw??Next()*Mathf.Tau)); }
         var pots=new Joinery();
         foreach(var l in District.Plots.Skip(32)){
             var p=l.Footprint;

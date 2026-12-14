@@ -1,0 +1,17 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+RIVER packed-mid eye=False ms=6.44 draws=2688 rss_mib=717.7
+WORLD_CAPTURE world-packed-mid-iso.jpg
+RIVER packed-mid eye=True ms=10.16 draws=6104 rss_mib=726.4
+WORLD_CAPTURE world-packed-mid-eye.jpg
+RIVER packed-bank eye=False ms=6.71 draws=2064 rss_mib=727.1
+WORLD_CAPTURE world-packed-bank-iso.jpg
+RIVER packed-bank eye=True ms=4.78 draws=1690 rss_mib=730.1
+WORLD_CAPTURE world-packed-bank-eye.jpg
+RIVER packed-stair eye=False ms=4.96 draws=986 rss_mib=730.3
+WORLD_CAPTURE world-packed-stair-iso.jpg
+RIVER packed-stair eye=True ms=9.67 draws=10995 rss_mib=726.8
+WORLD_CAPTURE world-packed-stair-eye.jpg
+RIVER packed-overview eye=False ms=6.62 draws=3647 rss_mib=727.6
+WORLD_CAPTURE world-packed-overview-iso.jpg
+RIVER packed-overview eye=True ms=3.82 draws=677 rss_mib=728.2
+WORLD_CAPTURE world-packed-overview-eye.jpg

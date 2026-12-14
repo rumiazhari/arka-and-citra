@@ -130,6 +130,13 @@ public partial class PainterlyBenchmark
                 ("service",new(-31,Low+.02f,76),3.14f,-.1f),
                 ("skyline",new(-12,Low+.02f,97),-.51f,.015f)
             ];
+            if(options.Contains("--packed-review"))
+                stopsAt=[
+                    ("packed-mid",new(-16,Mid+.02f,47.5f),-1.57f,-.13f),
+                    ("packed-bank",new(-20,Low+.02f,64.5f),1.57f,-.13f),
+                    ("packed-stair",new(-26,-1.38f,44),.04f,.16f),
+                    ("packed-overview",new(4,Low+.02f,76.1f),-2.08f,-.17f)
+                ];
             if(options.Contains("--dense-review"))
                 stopsAt=[
                     ("ridge-west",new(-47,.02f,39.5f),0,-.12f),
@@ -151,7 +158,7 @@ public partial class PainterlyBenchmark
             if(stopsAt.Length==0){EndWorldRun(1);return;}
         }
         var pose=stopsAt[worldShot/2];
-        if(river)viewSize=pose.name switch{"dense-river"=>52,"ridge-west" or "ridge-east" or "mid-west" or "mid-east" or "bank-west" or "bank-east"=>23,"bend"=>40,"skyline"=>32,"crossing" or "service"=>21,"ridge"=>27,_=>13};
+        if(river)viewSize=pose.name switch{"packed-overview"=>48,"packed-mid" or "packed-bank"=>24,"dense-river"=>52,"ridge-west" or "ridge-east" or "mid-west" or "mid-east" or "bank-west" or "bank-east"=>23,"bend"=>40,"skyline"=>32,"crossing" or "service"=>21,"ridge"=>27,_=>13};
         if(jakarta)viewSize=pose.name switch{"roofs"=>30,"home" or "warung"=>8,_=>13};
         if(++frames==1){
             if(art){

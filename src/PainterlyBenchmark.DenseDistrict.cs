@@ -18,7 +18,29 @@ public partial class PainterlyBenchmark
         new("DI-09","",-22.0f,54.5f,Mid,2.3f,3.7f,2,1,"#af8361"),
         new("DI-10","GUDANG",-54.2f,72.5f,Low,5.7f,5.2f,1,1,"#8b7861"),
         new("DI-11","",41.4f,72.8f,Low,5.8f,5.9f,2,3,"#a4a48a"),
-        new("DI-12","AIR ISI ULANG",49.0f,73.0f,Low,5.3f,5.7f,2,0,"#79989a")
+        new("DI-12","AIR ISI ULANG",49.0f,73.0f,Low,5.3f,5.7f,2,0,"#79989a"),
+        // Second row against the retaining walls, split at every public stair.
+        new("DI-13","", -54.4f,46.1f,Mid,6.2f,4.7f,2,1,"#b19b82"),
+        new("DI-14","JAHIT", -43.7f,46.5f,Mid,7.3f,4.9f,2,0,"#869d91"),
+        new("DI-15","", -35.5f,46.1f,Mid,7.1f,4.6f,1,3,"#ad886b"),
+        new("DI-16","", -23.7f,46.4f,Mid,7.4f,4.9f,3,2,"#a3a58e"),
+        new("DI-17","KIOS", -15.4f,46.2f,Mid,8.1f,4.6f,1,1,"#7c9693"),
+        new("DI-18","", -2.8f,46.5f,Mid,7.1f,5.0f,2,3,"#c1a17f"),
+        new("DI-19","", 5.2f,46.1f,Mid,7.6f,4.6f,2,0,"#a78677"),
+        new("DI-20","WARUNG",17.4f,46.4f,Mid,6.8f,4.9f,2,2,"#839e9a"),
+        new("DI-21","",25.1f,46.1f,Mid,6.8f,4.6f,3,1,"#b29c78"),
+        new("DI-22","",36.3f,46.3f,Mid,3.1f,4.7f,1,3,"#9c876e"),
+        new("DI-23","", -54.4f,64.0f,Low,6.4f,3.5f,2,3,"#a9987b"),
+        new("DI-24","", -47.2f,63.7f,Low,5.9f,3.2f,1,1,"#7e9990"),
+        new("DI-25","", -36.7f,64.0f,Low,6.5f,3.5f,2,0,"#a47e66"),
+        new("DI-26","LAUNDRY", -29.4f,63.6f,Low,6.1f,3.1f,1,2,"#8ca2a2"),
+        new("DI-27","", -22.5f,63.35f,Low,7.1f,2.85f,2,1,"#b39c85"),
+        new("DI-28","", -10.7f,63.8f,Low,7.7f,3.3f,3,3,"#8e9a80"),
+        new("DI-29","", -2.1f,63.6f,Low,7.9f,3.1f,2,0,"#bb9777"),
+        new("DI-30","KIOS",10.4f,63.8f,Low,5.6f,3.3f,1,1,"#a68b6e"),
+        new("DI-31","",16.8f,63.8f,Low,5.8f,3.3f,2,2,"#90a199"),
+        new("DI-32","",23.4f,63.6f,Low,5.4f,3.1f,2,3,"#ba9479"),
+        new("DI-33","",33.3f,63.9f,Low,5.6f,3.4f,1,0,"#8d9d8c")
     ];
     private readonly List<(DenseSite site,Node3D root)> denseBuildings=new();
     private Vector2[] DenseFoot(DenseSite p)=>[new(p.X,p.Z),new(p.X+p.W,p.Z),new(p.X+p.W,p.Z-p.D),new(p.X,p.Z-p.D)];
@@ -91,6 +113,19 @@ public partial class PainterlyBenchmark
             Place(metal,"#959c8d",n,.4f,FinishKind.Zinc);
             Place(roof,"#c0a88a",n,.48f,p.Roof==0?FinishKind.Clay:p.Roof==2?FinishKind.Concrete:FinishKind.Zinc);
             DenseIdentity(p,n,k);
+            // When an opaque house obstructs the isometric player view, retain
+            // a readable sealed footprint instead of a misleading empty lot.
+            var cut=Group("CutFootprint",Vector3.Zero,n);
+            var cutMesh=new Joinery();
+            cutMesh.Plank(w/2,.026f,-d/2,w-.04f,.052f,d-.04f,"#82796a");
+            foreach(float x in new[]{.085f,w-.085f})cutMesh.Plank(x,.23f,-d/2,.17f,.46f,d,"#a29a83");
+            foreach(float z in new[]{-.085f,-d+.085f})cutMesh.Plank(w/2,.23f,z,w-.34f,.46f,.17f,"#a29a83");
+            // Hatched foundation surface indicates a closed non-explorable building.
+            for(float x=.26f;x<w-.20f;x+=.41f)
+                cutMesh.Plank(x,.057f,-d/2,.029f,.006f,d-.40f,"#6c665d");
+            Place(cutMesh,"#b6ad99",cut,.42f,FinishKind.Concrete);
+            foreach(var m in cut.GetChildren().OfType<MeshInstance3D>())m.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+            cut.Visible=false;
             foreach(var mesh in n.GetChildren().OfType<MeshInstance3D>().ToArray()){
                 if(mesh.CastShadow==GeometryInstance3D.ShadowCastingSetting.Off)continue;
                 mesh.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
@@ -142,6 +177,23 @@ public partial class PainterlyBenchmark
                 if(i%3==0)patch.Plank(x,y+.035f,z+.19f,width*.74f,.007f,.023f,"#625d50");
             }
         }
+        // Actual back lanes between both rows: mixed slab patches and covered
+        // service drains, kept flush with the established walking plane.
+        var gutter=new Joinery();
+        foreach(var (y,z) in new[]{(Mid,47.65f),(Low,64.63f)}){
+            for(float x=-55;x<39.5f;x+=.62f){
+                if(District.Stairs.Any(f=>f.Bottom[1]==y && Abs(f.Bottom[0]-x)<1.35f))continue;
+                for(int r=0;r<3;r++){
+                    float zz=z+(r-1)*.30f;
+                    bool occupied=DenseSites.Any(b=>Abs(b.Y-y)<.01f && x+.31f>b.X && x-.31f<b.X+b.W && zz>b.Z-b.D-.13f && zz<b.Z+.13f)
+                        || District.Plots.Any(b=>Abs(b.Ground-y)<.01f && Geometry2D.IsPointInPolygon(new(x,zz),b.Footprint));
+                    if(!occupied)patch.Plank(x,y+.017f,zz,.609f,.012f,.291f,(int)(Abs(x)*7+r)%5==0?"#81796b":"#a7a18f");
+                }
+                gutter.Plank(x,y+.025f,z-.53f,.61f,.015f,.105f,"#52564c");
+                for(int a=0;a<3;a++)gutter.Plank(x-.20f+a*.20f,y+.037f,z-.53f,.028f,.008f,.105f,"#817c6d");
+            }
+        }
+        Place(gutter,"#888173",districtRoot,.66f,FinishKind.Iron);
         Place(patch,"#b5a98f",districtRoot,.68f,FinishKind.Concrete);
     }
     private void DenseCutaway(Vector3 p,bool overview){
@@ -152,6 +204,7 @@ public partial class PainterlyBenchmark
             foreach(var m in n.GetChildren().OfType<MeshInstance3D>())
                 if(m.CastShadow!=GeometryInstance3D.ShadowCastingSetting.ShadowsOnly)m.Visible=show;
             foreach(var label in n.GetChildren().OfType<Label3D>())label.Visible=show;
+            if(n.GetNodeOrNull<Node3D>("CutFootprint") is {} cut)cut.Visible=!show;
         }
     }
     private void CheckDenseDistrict(){
@@ -163,7 +216,7 @@ public partial class PainterlyBenchmark
             var poly=DenseFoot(p);
             if(planned.All(f=>Geometry2D.IntersectPolygons(f,poly).Count==0)&&
                 DenseSites.Where(q=>q!=p).All(q=>Geometry2D.IntersectPolygons(DenseFoot(q),poly).Count==0)&&
-                poly.All(v=>Abs(SiteElevation(v.X,v.Y)-p.Y)<.001f))clear++;
+                poly.All(v=>Abs(SiteElevation(v.X,v.Y)-p.Y)<.001f) && District.Stairs.All(f=> f.Bottom[1]!=p.Y || p.Z < f.Top[2] || p.Z-p.D > f.Bottom[2]+.8f || p.X+p.W < f.Top[0]-f.Width/2-.45f || p.X > f.Top[0]+f.Width/2+.45f))clear++;
             var goal=new Vector3(p.X+p.W/2,p.Y,p.Z+.65f);
             var path=NavigationServer3D.MapGetPath(map,walker.Position,goal,true);
             if(path.Length>0&&path[^1].DistanceTo(goal)<.40f)paths++;
@@ -171,10 +224,16 @@ public partial class PainterlyBenchmark
             using var ray=PhysicsRayQueryParameters3D.Create(goal+Vector3.Up,goal+Vector3.Up-Vector3.Back*1.1f);
             if(space.IntersectRay(ray).Count>0)solid++;
         }
-        Expect(denseBuildings.Count==12&&clear==12,$"dense infill disjoint foundations {clear}/12");
-        Expect(paths==12,$"dense infill approach routes {paths}/12");
-        Expect(solid==12,$"dense infill solid front walls {solid}/12");
+        Expect(denseBuildings.Count==DenseSites.Length&&clear==DenseSites.Length,$"dense infill disjoint foundations {clear}/{DenseSites.Length}");
+        Expect(paths==DenseSites.Length,$"dense infill approach routes {paths}/{DenseSites.Length}");
+        Expect(solid==DenseSites.Length,$"dense infill solid front walls {solid}/{DenseSites.Length}");
         Expect(DenseSites.Select(p=>p.Roof).Distinct().Count()==4,"four authored infill roof profiles");
+        var (site,root)=denseBuildings[0];
+        var point=root.GlobalPosition+new Vector3(site.W/2,0,-site.D/2)-Vector3.Up*.05f;
+        DenseCutaway(point,false);
+        Expect(root.GetNode<Node3D>("CutFootprint").Visible,"dense cutaway retains sealed footprint");
+        DenseCutaway(point,true);
+        Expect(denseBuildings.All(b=>!b.root.GetNode<Node3D>("CutFootprint").Visible),"dense first-person restores all shells");
         GD.Print($"DENSE structures={60+denseBuildings.Count} footprint_added_m2={DenseSites.Sum(p=>p.W*p.D):F2}");
     }
 }
