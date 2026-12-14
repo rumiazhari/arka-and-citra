@@ -17,6 +17,28 @@ public partial class PainterlyBenchmark
             sill.Plank(x,1.037f,-d-.089f,span+.13f,.091f,.21f);
             sill.Plank(x,2.31f,-d-.131f,span+.2f,.087f,.31f);
         }
+        // The low shop roof leaves the old party wall exposed above its ridge.
+        // Keep it blind and key the new patch to the raised concrete tie beam.
+        if(l.Id=="Kulsum" && level==1){
+            var repair=new Joinery();
+            repair.Plank(w+.035f,2.894f,-d/2,.104f,.19f,d-.12f);
+            foreach(float z in new[]{-.22f,-d+.21f})
+                repair.Plank(w+.024f,1.4f,z,.081f,2.8f,.173f);
+            var fill=new Joinery();
+            for(int j=0;j<8;j++){
+                float length=1.68f+(j<4?.36f:0);
+                float z=-d+1.63f+j*.059f;
+                repair.Plank(w+.01f,2.74f-j*.083f,z,.043f,.082f,length,"#928d84");
+                int count=j<4?8:6;
+                for(int i=0;i<count;i++){
+                    float at=z-length/2+.144f+i*.227f+.077f*(j%2);
+                    fill.Plank(w+.035f,2.74f-j*.083f,at,.028f,.073f,.216f,
+                        (i+j)%3==0?"#b17151":"#9c583c");
+                }
+            }
+            Place(repair,"#d2cbb5",side,kind:FinishKind.Concrete);
+            Place(fill,"#e9c2a0",side,kind:FinishKind.Brick);
+        }
         bool gap=l.Id is "PosRonda" or "Anggrek";
         if(level==0)RecordProjection(l,"rear",0,w,-d,gap?-d-.08f:-d-.29f);
         if(!gap){
@@ -87,6 +109,31 @@ public partial class PainterlyBenchmark
             float h=i%2==0?.046f:0;
             sheet.Shape.Quad(new(x,2.72f+h,0),new(x+width/30,2.766f-h,0),
                 new(x+width/30,2.34f-h,-depth),new(x,2.294f+h,-depth),Shade(i<9?"#eca36d":"#c8ccc2"));
+        }
+        // Tiled splashback with a raised outside stop and a vented timber service hatch.
+        var tile=new Joinery();
+        int courses=(int)((depth-.14f)/.16f);
+        for(int row=0;row<6;row++)for(int col=0;col<courses;col++)
+            tile.Plank(.142f,.918f+row*.16f,-.112f-col*.16f,.028f,.156f,.156f,
+                row==4?"#54877e":(row+col)%5==0?"#aec5b4":"#dfd8bd");
+        tile.Plank(.15f,1.822f,-courses*.08f-.03f,.047f,.043f,courses*.16f);
+        Place(tile,"#dadac8",n,.21f,FinishKind.Ceramic);
+        if(l.Id=="Warung"){
+            float centre=width*.64f;
+            var hatch=new Joinery();
+            hatch.Plank(centre,1.578f,-.046f,1.03f,.88f,.11f,"#383c32");
+            foreach(float x in new[]{centre-.52f,centre+.52f}){
+                hatch.Plank(x,1.575f,-.105f,.085f,.94f,.125f);
+                posts.Beam(new(x,1.77f,-.17f),new(x,1.976f,-.27f),.022f);
+            }
+            hatch.Plank(centre,2.039f,-.146f,1.2f,.083f,.305f);
+            hatch.Plank(centre,1.111f,-.081f,1.17f,.093f,.218f);
+            for(int row=0;row<8;row++){
+                float y=1.193f+row*.101f;
+                hatch.Shape.FlatQuad(new(centre-.48f,y,-.157f),new(centre+.48f,y,-.157f),
+                    new(centre+.48f,y+.084f,-.107f),new(centre-.48f,y+.084f,-.107f),new Color("#91a897"));
+            }
+            Place(hatch,"#8a8970",n,kind:FinishKind.Wood);
         }
         // Bolt the high side to the masonry and carry each purlin onto the cross beam.
         posts.Plank(width/2,2.64f,-.065f,width,.136f,.115f);

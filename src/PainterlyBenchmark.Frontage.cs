@@ -60,9 +60,9 @@ public partial class PainterlyBenchmark
         steel.Plank(w/2,top-.025f,.064f,w,.078f,.105f);
         steel.Plank(w/2,edge-.026f,over-.026f,w,.054f,.059f);
         timber.Plank(w/2,edge-.058f,over+.02f,w,.089f,.041f);
-        int sections=(int)Ceiling((w-.46f)/1.45f);
+        int sections=(int)Ceiling((w-.74f)/1.45f);
         for(int i=0;i<=sections;i++){
-            float x=.23f+(w-.46f)*i/sections;
+            float x=.37f+(w-.74f)*i/sections;
             steel.Beam(new(x,top-.03f,.064f),new(x,edge-.03f,over),.028f);
             // Diagonal knees only at piers. Maintain headroom across the door.
             if(i==0||i==sections){
