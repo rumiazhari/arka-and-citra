@@ -78,6 +78,7 @@ public partial class PainterlyBenchmark
             metal.Beam(new(x,.919f,.55f),new(x,.919f,.58f),.035f);
             foreach(int side in new[]{-1,1})metal.Plank(x+side*.117f,1.017f,.34f,.018f,.041f,.31f);
         }
+        Cookware(plan,run,width,hob);
         Solid(run,new(width/2,.43f,.32f),new(width,.86f,.64f));
         Place(masonry,"#e0d7bb",run,.26f,FinishKind.Ceramic);
         Place(timber,simple?"#976241":"#976f54",run,kind:FinishKind.Wood);
@@ -124,6 +125,7 @@ public partial class PainterlyBenchmark
         var concrete=new Joinery();var pipes=new Joinery();
         foreach(float side in new[]{-1,1})concrete.Plank(side*.336f,.29f,.32f,.112f,.58f,.64f);
         concrete.Plank(0,.586f,.038f,.79f,1.15f,.072f,"#86aca5");
+        WashKit(lot,wash);
         Basin(concrete,pipes,0,.58f);
         for(int i=0;i<9;i++)concrete.Plank(.341f,.591f,.14f+i*.053f,.093f,.021f,.024f);
         concrete.Plank(0,.35f,.32f,.56f,.104f,.62f);

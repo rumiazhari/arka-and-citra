@@ -78,6 +78,7 @@ public partial class PainterlyBenchmark
             // return. Boarding rooms get a shallower desk and books above it.
             float height=lot.Id=="Apotek"?.94f:.76f;
             float length=boarder?1.14f:1.57f;
+            BenchWork(plan,area,x,height,length);
             wood.Plank(x,height-.035f,-1.88f,.72f,.07f,length);
             foreach(int side in new[]{-1,1})wood.Plank(x,height/2,-1.88f+side*(length/2-.054f),.62f,height,.052f);
             Solid(area,new(x,height/2,-1.88f),new(.72f,height,length));
