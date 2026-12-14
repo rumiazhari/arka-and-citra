@@ -6,7 +6,7 @@ public partial class PainterlyBenchmark
     public Act1Survey District {get;}=Act1Survey.Load();
     private void CheckRiverSurvey(){
         var all=District.Plots;
-        Expect(all.Length==60 && all.Take(32).Select(p=>p.Id).SequenceEqual(lots.Select(l=>l.Id)) &&
+        Expect(all.Length==60 && all.Sum(p=>p.Capacity)==250 && all.Take(32).Select(p=>p.Id).SequenceEqual(lots.Select(l=>l.Id)) &&
             all.Skip(32).Select(p=>p.Id).SequenceEqual(Enumerable.Range(1,28).Select(i=>$"ACT1-RB-{i:00}")),
             $"Act I stable plots {all.Length} capacity {all.Sum(p=>p.Capacity)}");
         Expect(lots.Select((l,i)=>l.Point(l.Entry(0),0,0).DistanceTo(all[i].Door)<.001f &&
@@ -70,7 +70,9 @@ public partial class PainterlyBenchmark
         }
         foreach(var r in District.Ramps){
             var pts=r.Select(Act1Survey.Point).ToArray();
-            bool ok=true;
+            bool ok=Reaches(pts[0])&&Reaches(pts[1]+Vector3.Right*.7f)&&Reaches(pts[3]);
+            var start=pts[0]+Vector3.Forward*1.2f+Vector3.Up*.7f;
+            Expect(Hit(start+Vector3.Left*.35f,start+Vector3.Right*.35f),"switchback approach guard");
             for(int j=0;j<3;j++){
                 var dir=((pts[j+1]-pts[j])*new Vector3(1,0,1)).Normalized();
                 var shift=j==1?Vector3.Right*.7f:Vector3.Zero;

@@ -31,9 +31,13 @@ public partial class PainterlyBenchmark
                 if(mouth)continue;
                 Strip(baseA,baseB,v,u,col,true);
                 var offset=Vector3.Back*sign;
-                bool soil=(i/8+side)%4==0;
-                var toeA=Wet(u)+offset*(soil?.74f:.16f);
-                var toeB=Wet(v)+offset*(soil?.74f:.16f);
+                bool Earth(int sample)=>(sample/8+side)%4==0;
+                bool soil=Earth(i);
+                // Both neighbours must use the same waterline vertex at
+                // changes of construction or a wedge of sky shows through.
+                float Projection(int sample)=>Earth(sample)&&Earth(sample-1)?.74f:.16f;
+                var toeA=Wet(u)+offset*Projection(i);
+                var toeB=Wet(v)+offset*Projection(i+1);
                 Strip(u,v,toeB,toeA,soil?new("#896243"):new("#736955"));
                 Vector3 Silt(Vector3 p)=>Wet(p)+offset*(1.05f+.45f*Sin(p.X*.52f))+Vector3.Down*.12f;
                 Strip(toeA+Vector3.Up*.09f,toeB+Vector3.Up*.09f,Silt(v),Silt(u),new("#675234"));
@@ -87,10 +91,11 @@ public partial class PainterlyBenchmark
             var p=start+Vector3.Right*(side*h.Width/2);
             Rail(p,p+Vector3.Back*len,1.09f);
             handrails.Plank(p.X,Low-.22f,a+len/2,.14f,.31f,len,"#553b2d");
-            for(int k=0;k<10;k++){
-                float t=len/10;
-                handrails.Beam(p+new Vector3(0,.08f,k*t),p+new Vector3(0,1,(k+1)*t),.035f,"#9b573b");
-                if(k is 3 or 7)revetment.Plank(p.X,Low-1,a+k*t,.27f,1.68f,.39f,"#726b61");
+            int bays=RailBays(len);
+            for(int k=0;k<bays;k++){
+                float t=len/bays;
+                handrails.Beam(p+new Vector3(0,.08f,k*t),p+new Vector3(0,1.09f,(k+1)*t),.035f,"#9b573b");
+                if(k==bays/3||k==bays-bays/3)revetment.Plank(p.X,Low-1,a+k*t,.27f,1.68f,.39f,"#726b61");
             }
         }
     }

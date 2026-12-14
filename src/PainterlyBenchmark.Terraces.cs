@@ -24,7 +24,7 @@ public partial class PainterlyBenchmark
             float h=y+9;
             var p=new Vector3(0,y-h/2,(end+z)/2);
             var size=new Vector3(width,h,end-z);
-            Mesh(new BoxMesh{Size=size},p,"#796f5b",districtRoot,.77f,FinishKind.Concrete);
+            Mesh(new BoxMesh{Size=size},p,"#796f5b",districtRoot,.77f,FinishKind.Asphalt);
             Solid(districtRoot,p,size);
         }
         Terrace(27,41,0,156);
@@ -49,14 +49,15 @@ public partial class PainterlyBenchmark
         AlleyServices();
         Place(handrails,"#988671",districtRoot,.65f,FinishKind.Iron);
         Place(revetment,"#b7ad97",districtRoot,.79f,FinishKind.Concrete);
-        Place(riverPaving,"#c3b79b",districtRoot,.65f,FinishKind.Concrete);
+        Place(riverPaving,"#c3b79b",districtRoot,.65f,FinishKind.Asphalt);
     }
     private void Lane(float x,float end,float z,float y,int row){
         for(float u=x+.28f*(row%2);u<end;u+=.61f)
             riverPaving.Plank(u,y+.004f,z,.605f,.014f,.305f,Sin(u*31+row)>.4f?"#999887":"#afaa96");
     }
+    private static int RailBays(float length)=>(int)Ceiling(length/1.35f);
     private void Rail(Vector3 a,Vector3 b,float high=.94f){
-        int n=(int)Ceiling(a.DistanceTo(b)/1.35f);
+        int n=RailBays(a.DistanceTo(b));
         for(int i=0;i<=n;i++){
             var p=a.Lerp(b,i/(float)n);
             handrails.Beam(p,p+Vector3.Up*high,.03f,"#705443",5);
@@ -138,6 +139,7 @@ public partial class PainterlyBenchmark
                 revetment.Shape.FlatQuad(l,r,new(r.X,a.Y-2.8f,r.Z),new(l.X,a.Y-2.8f,l.Z),new("#66594b"));
             }
         }
+        Rail(a+Vector3.Forward*1.6f,a+Vector3.Forward*.75f);
         Rail(a+new Vector3(-1.55f,0,-1.5f),a+new Vector3(-1.55f,0,.75f));
         Rail(a+new Vector3(-1.55f,0,.75f),a+Vector3.Back*.75f);
         Rail(a+new Vector3(12.6f,-1.4f,-.75f),a+new Vector3(12.6f,-1.4f,3.75f));
