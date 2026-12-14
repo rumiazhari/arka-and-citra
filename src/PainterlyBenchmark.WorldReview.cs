@@ -53,6 +53,16 @@ public partial class PainterlyBenchmark
                 ("strip",new(31,.02f,13.25f),-1.02f,.26f)
             ];
         }
+        bool ecology=OS.GetCmdlineUserArgs().Contains("--ecology");
+        if(ecology){
+            viewSize=13;
+            stopsAt=[
+                ("garden",new(6.05f,.02f,-8.7f),.2f,-.18f),
+                ("lane",new(-4.48f,.02f,.35f),-1.56f,-.12f),
+                ("bend",new(-15,.02f,12.48f),-.62f,-.13f),
+                ("bank",new(24.65f,.02f,-8.1f),.06f,-.24f)
+            ];
+        }
         var pose=stopsAt[worldShot/2];
         if(++frames==1){
             walker.Position=pose.point;
@@ -61,6 +71,11 @@ public partial class PainterlyBenchmark
             lookPitch=pose.pitch;
             FrameWalk();
             Adapt(0,true);
+        }
+        if(ecology){
+            if(frames==2)sampleStart=Time.GetTicksUsec();
+            if(frames<6)return;
+            GD.Print($"ECO_MS {pose.name} eye={firstPerson} {(Time.GetTicksUsec()-sampleStart)/4000.0:F2} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
         }
         if(frames<(RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3))return;
         using var frame=GetViewport().GetTexture().GetImage();

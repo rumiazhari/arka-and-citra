@@ -100,9 +100,6 @@ public partial class PainterlyBenchmark
         shader=GD.Load<Shader>("res://assets/settlement.gdshader");
         Daylight();
         GetTree().SetMeta("visit",false);
-        var ground=Box(new(0,-.135f,0),new(146,.25f,115),"#988f79",world,.68f);
-        ground.Name="LaneBase";
-        Solid(world,new(0,-.1f,0),new(62,.2f,54));
         Boundary();
         // The outline pass samples the Forward+ normal buffer, unavailable on GL.
         if(RenderingServer.GetCurrentRenderingMethod()=="forward_plus") Ink();

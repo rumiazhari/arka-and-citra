@@ -57,9 +57,10 @@ public partial class PainterlyBenchmark
             if(l.Shop)drain=l.W-.55f;
             for(int bar=-5;bar<=5;bar++)
                 grate.Beam(new(drain+bar*.074f,.083f,.18f),new(drain+bar*.074f,.083f,.51f),.016f);
+            FrontDrain(l,water,grate);
             Place(grate,"#485651",gutter,kind:FinishKind.Iron);
             Place(g,"#837e70",gutter,kind:FinishKind.Concrete);
-            water.Shape.Quad(l.Point(0,.012f,.2f),l.Point(l.W,.012f,.2f),l.Point(l.W,.012f,.5f),l.Point(0,.012f,.5f),new Color("#73918a"));
+
             if(l.Style%3!=2){
                 bool swap=l.W-1.2f<b || l.Id is "Kulsum" or "Apotek" or "Kios";
                 Pot(l.Root,new(swap?.49f:l.W-.47f,0,.83f),.6f);
@@ -85,6 +86,7 @@ public partial class PainterlyBenchmark
         Park("Hatchback",17.2f,15.29f,1,"#a04d39");
         Park("Angkutan",-18.38f,13.41f,169,"#709397");
         Park("NeighbourCar",35,14.09f,9,"#cdbf91");
+        Catchment();
         Cables();
         foreach(var p in new Vector3[]{new(-43,0,-11),new(-33.25f,0,-6.5f),new(-28,0,23),new(-28,0,28.25f),
             new(9,0,35),new(34.75f,0,24.5f),new(39,0,-.87f),new(30,0,-7.4f),new(-8,0,-30.1f),new(3,0,-30.5f),
@@ -191,6 +193,7 @@ public partial class PainterlyBenchmark
             p=lot.Point(side*lot.W,0,1.04f);
             break;
         }
+        p.Y=GroundY(p.X,p.Z);
         trunks.Add(new(p.X,p.Z));
         var tree=Group("FruitTree",p);
         var bark=new Sculpt();var foliage=new Sculpt();
