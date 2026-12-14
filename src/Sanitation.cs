@@ -31,13 +31,13 @@ public sealed class Sanitation
     }
 
     public readonly Cell[] Cells;
-    public readonly double[] Main;
+    public readonly double[] Main, Suspended;
     public readonly SanitationRates Rates;
     public double RainMm {get;private set;}
     public int Hours {get;private set;}
     public double Supplied,Evaporated,Exported,Overflow,Consumed,Collected,Decayed,WashedOut;
     public double WaterError=>Supplied-Evaporated-Exported-Overflow-Main.Sum()-Cells.Sum(c=>c.Water+c.Pipe+c.Film);
-    public double WasteError=>Consumed-Collected-Decayed-WashedOut-Cells.Sum(c=>c.Mass);
+    public double WasteError=>Consumed-Collected-Decayed-WashedOut-Suspended.Sum()-Cells.Sum(c=>c.Mass);
     public Sanitation(Frontage[] sites,int junctions,SanitationRates? rates=null)
     {
         Rates=rates??new();
@@ -47,6 +47,7 @@ public sealed class Sanitation
             throw new ArgumentOutOfRangeException();
         Cells=sites.Select(s=>new Cell(s)).ToArray();
         Main=new double[junctions];
+        Suspended=new double[junctions];
         foreach(var c in Cells.Where(c=>c.Site.Care==Service.Abandoned)){
             // Legacy refuse, charged once to the opening stock.
             double legacy=Min(7,c.Reserve);
@@ -97,7 +98,8 @@ public sealed class Sanitation
             double transfer=Min(c.Pipe,Min(3.9,Max(0,16-Main[s.Junction])));
             c.Pipe-=transfer;Main[s.Junction]+=transfer;
             double flushed=c.Trapped*Min(.4,send*Min(rainMm,50)*.002);
-            c.Trapped-=flushed;WashedOut+=flushed;
+            c.Trapped-=flushed;
+            Suspended[s.Junction]+=flushed;
             double spill=Max(0,c.Water-c.Volume-s.Length*1.48*.14);
             c.Water-=spill;Overflow+=spill;
             c.StillHours=c.Water>.002&&send<.001?c.StillHours+1:0;
@@ -105,9 +107,13 @@ public sealed class Sanitation
         }
         // Route in increasing X, allowing through-flow within the hour.
         for(int i=0;i<Main.Length;i++){
-            double q=Min(14,Main[i]);
+            double q=Min(14/(1+Suspended[i]*.35),Main[i]);
             if(i+1<Main.Length){q=Min(q,Max(0,16-Main[i+1]));Main[i+1]+=q;}
             else Exported+=q;
+            double solids=Main[i]>0?Suspended[i]*(q/Main[i]):0;
+            Suspended[i]-=solids;
+            if(i+1<Main.Length)Suspended[i+1]+=solids;
+            else WashedOut+=solids;
             Main[i]-=q;
         }
         Hours++;

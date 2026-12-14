@@ -96,6 +96,7 @@ public partial class PainterlyBenchmark
     public override void _PhysicsProcess(double delta)
     {
         if(!kampung||shot>=0)return;
+        EnvironmentalPhysics(delta);
         Vector3 dir=Vector3.Zero;
         if(recordVisit)dir=VisitInput();
         else if(checking){

@@ -7,6 +7,7 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private Node3D? surfaceLayer;
+    private ShaderMaterial? waterPaint;
     private static float Bed(Lot l,float x,bool left)=>.004f+.0022f*(left?x:l.W-x);
     private void UtilitiesBelow()
     {
@@ -139,21 +140,29 @@ public partial class PainterlyBenchmark
                 }
             }
         }
+        // Fine organic flocs and bubbles accumulate against the inlet.
+        for(int k=0;k<(int)(cell.Block*85);k++){
+            float d=.065f+k*.014f;
+            float x=left?d:l.W-d;
+            float z=.36f+.098f*Sin(k*7.2f);
+            float y=Level(x)+.006f;
+            s.Beam(new(x,y,z),new(x+.007f,y+.003f,z),.006f+.005f*(k%3),
+                k%4==1?"#d7d3ac":k%3==2?"#81813a":"#53432e",5);
+        }
         if(cell.Site.Care!=Service.Abandoned){
             float x=left?.68f:l.W-.68f;
             if(Level(x)<.17f)s.Beam(new(x,.174f,.30f),new(x,Level(x),.339f),.009f,l.Shop?"#9e884b":"#a5b6b1");
             if(cell.Damage>.03)s.Beam(new(x,.34f,.164f),new(x+.022f,Level(x),.234f),.005f,"#808d78");
         }
         var sheet=Authored(s.Shape,Vector3.Zero,"#8d9387",root,.12f,FinishKind.Iron);
-        sheet.MaterialOverride=new StandardMaterial3D{
-            VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,Roughness=.31f,
-            CullMode=BaseMaterial3D.CullModeEnum.Disabled,
-            EmissionEnabled=true,Emission=new Color("#303728"),EmissionEnergyMultiplier=.42f};
+        waterPaint??=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/selokan.gdshader")};
+        waterPaint.SetShaderParameter("storm",sanitation.RainMm>0?1f:0f);
+        sheet.MaterialOverride=waterPaint;
         sheet.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
     }
     private void RefreshSurface()
     {
-        if(surfaceLayer!=null){surfaceLayer.Visible=false;surfaceLayer.QueueFree();}
+        if(surfaceLayer!=null){world.RemoveChild(surfaceLayer);surfaceLayer.QueueFree();}
         scatter.Clear();
         surfaceLayer=Group("Runoff",Vector3.Zero);
         for(int i=0;i<bridges.Count;i++){
@@ -167,7 +176,7 @@ public partial class PainterlyBenchmark
         IssueScraps();
         if(sanitation.RainMm>0){
             var drops=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
-                Mesh=new BoxMesh{Size=new(.004f,.17f,.004f)},InstanceCount=mobileBudget?750:3600};
+                Mesh=new BoxMesh{Size=new(.008f,.21f,.008f)},InstanceCount=mobileBudget?1200:7200};
             var seed=new Random(23);
             for(int i=0;i<drops.InstanceCount;i++){
                 var p=new Vector3(54*seed.NextSingle()-27,9*seed.NextSingle(),48*seed.NextSingle()-23);

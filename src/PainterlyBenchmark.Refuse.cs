@@ -22,6 +22,11 @@ public partial class PainterlyBenchmark
                 s.Tube([new(0,0,0),new(0,.05f,0),new(.016f,.14f,0),new(-.014f,.23f,0),new(.04f,.29f,0)],
                     [.105f,.161f,.172f,.118f,.025f],new(item==Scrap.Sack?dark:sludge?"#51422b":"#977766"),11,.19f);
                 if(!sludge){
+                    for(int k=0;k<9;k++){
+                        var d=Radial(k*.69813f);
+                        j.Beam(new Vector3(.016f,.14f,0)+d*.169f,
+                            new Vector3(-.014f,.23f,0)+d*.12f,.007f,item==Scrap.Sack?"#494345":"#b8a88b",3);
+                    }
                     j.Beam(new(.04f,.282f,0),new(.043f,.306f,0),.031f,"#cec499");
                     foreach(float sign in new[]{-1,1}){
                         var tie=new Vector3(.04f,.304f,0);
@@ -140,6 +145,14 @@ public partial class PainterlyBenchmark
         }
         if(l.Id=="Bengkel")Drop(Scrap.Tire,l.Point(l.W-.44f,.008f,1.82f),0,1);
         int count=System.Math.Min(mobileBudget?39:72,(int)(c.Mass*3.8));
+        // A small mobile fraction rides the water film upstream of the jam.
+        int rafting=System.Math.Min(count/4,(int)(c.Flood*90));
+        for(int k=0;k<rafting;k++){
+            float x=X(.42f+N()*(space-.74f));
+            var type=k%3==0?Scrap.Bottle:k%3==1?Scrap.Leaf:Scrap.Sachet;
+            Drop(type,l.Point(x,.073f+(float)c.Flood,.64f+N()*.32f),N()*Mathf.Tau,.9f);
+        }
+        count-=rafting;
         float[] tops=new float[15];
         for(int k=0;k<count;k++){
             int col=k%5,row=k/5%3;
@@ -149,10 +162,13 @@ public partial class PainterlyBenchmark
             if(l.Id is "Jahit" or "Ujung" && row==2 && col<2)continue;
             float floor=row==0?.101f:row==1?.076f:.008f;
             float y=floor+tops[slot];
-            bool heavy=k%7==0 || row==2&&col==3;
-            var type=heavy?(k%16==0?Scrap.Sack:Scrap.Bag):(Scrap)rng.Next(2,16);
+            bool heavy=k%9==0 || row==2&&col==3;
+            var type=heavy?(k%18==0?Scrap.Sack:Scrap.Bag):(Scrap)rng.Next(2,16);
             if(type is Scrap.Peel or Scrap.Sludge && c.Organic<.08)type=Scrap.Sachet;
             if(l.Shop && k%5==3)type=Scrap.Box;
+            if(k%11==6)type=Scrap.Bottle;
+            if(k%11==5)type=Scrap.Noodles;
+            heavy=type is Scrap.Bag or Scrap.Sack;
             float size=.71f+.35f*N();
             if(type is Scrap.Carton or Scrap.Cloth or Scrap.Diaper)size*=1.37f;
             float compaction=1-.33f*(float)c.Block;

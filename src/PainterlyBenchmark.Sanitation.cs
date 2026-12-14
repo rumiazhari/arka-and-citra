@@ -39,6 +39,44 @@ public partial class PainterlyBenchmark
         double f=1-Mathf.SmoothStep(.62f,2.2f,MathF.Sqrt(best));
         return new(e.Wetness*f,e.FloodMetres*f,e.Contamination*f,e.Deterioration*f,f>0&&e.Stagnant);
     }
+    // Called on the scene thread by the owning clock. No change to save data.
+    private double sanitationTicks;
+    private int hoursPerMinute;
+    public void AdvanceEnvironment(int hours,double rainMmPerHour)
+    {
+        if(hours<1||hours>8760)throw new ArgumentOutOfRangeException(nameof(hours));
+        for(int h=0;h<hours;h++)sanitation.Step(rainMmPerHour,.55+.32*Math.Sin(sanitation.Hours*.79));
+        RefreshSurface();
+        Rain((float)Math.Clamp(rainMmPerHour/12,0,1));
+    }
+    public void ServiceDrain(string lotId,double fraction=1)
+    {
+        int i=bridges.FindIndex(b=>b.lot.Id==lotId);
+        if(i<0)throw new ArgumentException("Unknown drain",nameof(lotId));
+        sanitation.Clean(i,fraction);
+        RefreshSurface();
+    }
+    private void EnvironmentalPhysics(double delta)
+    {
+        if(checking||shot>=0)return;
+        sanitationTicks+=delta*hoursPerMinute/60;
+        if(sanitationTicks>=1){
+            int hours=(int)sanitationTicks;
+            sanitationTicks-=hours;
+            AdvanceEnvironment(hours,sanitation.RainMm);
+        }
+        // Only the existing nearby loose items get buoyancy and drag.
+        foreach(var item in looseItems){
+            var p=item.GlobalPosition;
+            if(p.DistanceSquaredTo(walker.GlobalPosition)>144)continue;
+            var sample=SurfaceAt(new Vector3(p.X,0,p.Z));
+            float draft=(float)sample.FloodMetres-p.Y+(item.Mass>.5f?.135f:.14f);
+            if(draft<=.002f)continue;
+            var drift=new Vector3(.12f+.1f*windBend,0,.035f);
+            item.ApplyCentralForce(item.Mass*(Vector3.Up*Math.Min(14,draft*165)+
+                (drift-item.LinearVelocity)*2.6f));
+        }
+    }
     private void CheckSanitation()
     {
         var a=Scenario(365,true);var b=Scenario(365,true);
@@ -57,10 +95,13 @@ public partial class PainterlyBenchmark
             return hit.Count>0 && ((Node)hit["collider"].AsGodotObject()).GetParent()==bin &&
                 bin.Position.X-(b.lot.Id=="Bengkel"?.6f:.25f)>b.b;
         }),"solid collection points outside crossing widths");
+        var low=drains[4].outlet;
+        Expect(SurfaceAt(low).FloodMetres>0&&SurfaceAt(low+Vector3.Up*5).FloodMetres==0,
+            "local flood signal fades before upper rooms");
         sanitation=original;RefreshSurface();
         bool Balanced(Sanitation s)=>Math.Abs(s.WaterError)<1e-6 && Math.Abs(s.WasteError)<1e-6 &&
             s.Cells.All(c=>new[]{c.Water,c.Film,c.Pipe,c.Organic,c.Plastic,c.Trapped,c.Silt,c.Reserve}
-                .All(v=>double.IsFinite(v)&&v>=0)) && s.Main.All(v=>v>=0);
+                .All(v=>double.IsFinite(v)&&v>=0)) && s.Main.All(v=>v>=0)&&s.Suspended.All(v=>v>=0);
         Expect(Balanced(a),$"365d water residual {a.WaterError:E2} m3 solids {a.WasteError:E2} kg");
         Expect(a.Cells.Select(c=>(c.Read(),c.Mass,c.Water)).SequenceEqual(b.Cells.Select(c=>(c.Read(),c.Mass,c.Water))) &&
             a.Main.SequenceEqual(b.Main),"deterministic drainage replay");
@@ -77,7 +118,14 @@ public partial class PainterlyBenchmark
         }
         test.Step(55);
         Expect(monotonic&&test.Capacity(cell)<clear*.1&&cell.Flood>0,"neglect reduces capacity and causes ponding");
+        double wet=cell.Film;
         test.Clean(k);test.Step(0);
+        Expect(cell.Film<wet&&a.WashedOut>0&&a.Decayed>0&&a.Collected>0,
+            "drying, storm transport, organic decay and scheduled removal");
+        var dry=Scenario(90,false);var rain=Scenario(90,true);
+        Expect(dry.Cells[k].Flood<rain.Cells[k].Flood && dry.Cells[k].Block>.9 &&
+            rain.Cells.Single(c=>c.Site.Id=="Kulsum").Flood<rain.Cells[k].Flood,
+            "storm and maintenance differentiate ponding");
         Expect(test.Capacity(cell)>clear*.95&&cell.Flood==0&&Balanced(test),"cleaning restores flow with mass accounting");
         Expect(a.Cells.All(c=>c.Reserve>=0 && (c.Site.Care!=Service.Abandoned||c.Reserve==c.Site.Stock-7)),
             "finite material budgets and vacant household cutoff");

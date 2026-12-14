@@ -115,6 +115,8 @@ public partial class PainterlyBenchmark
         UtilitiesBelow();
         CollectionPoints();
         int.TryParse(args.FirstOrDefault(a=>a.StartsWith("--day="))?[6..],out int day);
+        int.TryParse(args.FirstOrDefault(a=>a.StartsWith("--hours-per-minute="))?[19..],out int speed);
+        hoursPerMinute=Math.Clamp(speed,0,60);
         sanitation=Scenario(Math.Clamp(day,0,365),args.Contains("--wet"));
         RefreshSurface();
 
