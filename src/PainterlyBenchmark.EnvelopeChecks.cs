@@ -49,6 +49,20 @@ public partial class PainterlyBenchmark
         Expect(gutters.Count>lots.Count && gutters.All(g=>g.high.Y>g.low.Y &&
             g.low.DistanceTo(g.high)/(g.hangers-1)<.79f && g.roof.IsInsideTree()),
             $"roof falls and bracket spacing on {gutters.Count} troughs");
+        // Test each sagging chord, including a margin for wind, against built balconies.
+        int conflicts=0;
+        foreach(var (lot,name,plan) in extensions){
+            if(name!="balcony")continue;
+            Vector3 Local(Vector2 p)=>lot.Root.ToLocal(new(p.X,0,p.Y));
+            var box=new Aabb(Local(plan[0]),Vector3.Zero).Expand(Local(plan[2]))
+                .Expand(Local(plan[2])+Vector3.Up*(lot.Floors*Rise)).Grow(.07f);
+            foreach(var (a,b) in wireSegments){
+                if(!box.IntersectsSegment(lot.Root.ToLocal(a),lot.Root.ToLocal(b)))continue;
+                GD.Print($"Span enters {lot.Id} gallery {a}");
+                conflicts++;
+            }
+        }
+        Expect(wireSegments.Count==615 && conflicts==0,$"sagging utility chords clear balcony envelopes {wireSegments.Count}");
         Expect(roadFronts==35,$"Jalan district frontages {roadFronts}");
         foreach(var lot in lots.Where(l=>l.Terrace)){
             bool clear=true;

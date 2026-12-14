@@ -96,6 +96,7 @@ public partial class PainterlyBenchmark
     }
 
     private int cableConflicts;
+    private readonly System.Collections.Generic.List<(Vector3 a,Vector3 b)> wireSegments=new();
     private void Cables(){
         var wires=new Joinery();var poles=new Joinery();
         Vector3[] line={new(-27,0,-2.08f),new(-14,0,.32f),new(-7.3f,0,.55f),new(5.43f,0,.04f),new(14.6f,0,-.41f),new(26,0,-.13f),
@@ -107,7 +108,11 @@ public partial class PainterlyBenchmark
                 if(envelope.IntersectsSegment(lot.Root.ToLocal(a),lot.Root.ToLocal(b)))cableConflicts++;
             }
             wires.Shape.Flex=p=>.048f*Sin(Mathf.Pi*Mathf.Clamp((p-a).Dot(b-a)/(b-a).LengthSquared(),0,1));
-            for(int j=0;j<15;j++)wires.Beam(P(j/15f),P((j+1)/15f),radius,"#ffffff",4);
+            for(int j=0;j<15;j++){
+                var start=P(j/15f);var end=P((j+1)/15f);
+                wireSegments.Add((start,end));
+                wires.Beam(start,end,radius,"#ffffff",4);
+            }
             wires.Shape.Flex=null;
         }
         for(int i=0;i<line.Length;i++){
@@ -117,6 +122,11 @@ public partial class PainterlyBenchmark
             poleBases.Add(new(p.X,p.Z));
             if(p!=line[i])foreach(float h in new[]{6f,5.23f})
                 poles.Beam(p+Vector3.Up*h,line[i]+Vector3.Up*h,.055f);
+            // Offset crossarms are triangulated back to the shaft above pedestrians.
+            if(p!=line[i])poles.Beam(p+Vector3.Up*4.64f,line[i]+Vector3.Up*5.23f,.036f);
+            poles.Plank(p.X,.18f,p.Z,.256f,.36f,.256f,"#aa9986");
+            foreach(float y in new[]{2.13f,2.58f,5.21f,5.96f})
+                poles.Beam(p+Vector3.Up*y,p+Vector3.Up*(y+.058f),.111f,"#585651",10);
             poles.Beam(p,p+Vector3.Up*6.4f,.092f);
             Solid(world,p+Vector3.Up*3,new(.2f,6,.2f));
             poles.Plank(p.X,6,line[i].Z,.11f,.088f,1.22f);
@@ -124,7 +134,11 @@ public partial class PainterlyBenchmark
             poles.Plank(p.X,5.23f,line[i].Z,.09f,.088f,.86f);
             for(int j=0;j<4;j++){
                 var offset=new Vector3(0,j==3?5.43f:6.2f,j==3?.33f:(j-1)*.48f);
-                Vector3 Arm(int index)=>index==1?new Vector3(0,offset.Y,offset.Z*.36f):offset;
+                Vector3 Arm(int index)=>index switch {
+                    1 or 2=>new(0,offset.Y,offset.Z*.42f+.17f),
+                    3=>new(0,offset.Y,offset.Z*.67f),
+                    _=>offset
+                };
                 var pin=line[i]+Arm(i);
                 wires.Beam(pin-Vector3.Up*.19f,pin,.042f);
                 poles.Beam(pin-Vector3.Up*.08f,pin,.066f);
@@ -135,7 +149,7 @@ public partial class PainterlyBenchmark
                 if(i>0)Span(line[i-1]+Arm(i-1),pin,.43f+j*.12f,.014f);
             }
         }
-        Span(line[3]+new Vector3(0,5.43f,.33f),line[8]+new Vector3(0,5.43f,.33f),.87f,.023f);
+        Span(line[3]+new Vector3(0,5.43f,.33f*.67f),line[8]+new Vector3(0,5.43f,.33f),.87f,.023f);
         Place(wires,"#242c2d",world);Place(poles,"#70685c",world,kind:FinishKind.Concrete);
     }
 
