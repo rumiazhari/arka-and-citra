@@ -55,7 +55,7 @@ public partial class PainterlyBenchmark
             camera.Projection=Camera3D.ProjectionType.Orthogonal;
             camera.Near=isoNear;
         }
-        if(DisplayServer.GetName()!="headless") Input.MouseMode=enabled?Input.MouseModeEnum.Captured:Input.MouseModeEnum.Visible;
+        if(worldShot<0 && DisplayServer.GetName()!="headless") Input.MouseMode=enabled?Input.MouseModeEnum.Captured:Input.MouseModeEnum.Visible;
         FrameWalk();
         UpdateViewHelp();
     }

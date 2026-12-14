@@ -56,8 +56,12 @@ public partial class PainterlyBenchmark
                 var c=left.Lerp(topLeft,u);var e=right.Lerp(topRight,u);
                 int count=System.Math.Max(1,(int)(a.DistanceTo(b)/(metal?.145f:.245f)));
                 for(int i=0;i<count;i++){
-                    float bloom=Sin(i*.76f+j*.35f+l.Style)+Cos(i*.34f-j*.55f);
-                    var color=Shade(metal?(i/6%4==0?"#c9af98":"#f1f0e7"):(bloom<-.92f?"#735d4e":bloom>1.25f?"#ffc680":"#d79c6b"),metal?.08f:.27f);
+                    // Replacement tiles arrive in lots, with isolated older pieces retained.
+                    float bloom=2.55f*(Fleck(i/4,j/3,l.Style)-.5f)+1.27f*(Fleck(i,j,l.Style+11)-.5f);
+                    bool mend=Fleck(i/6,j,l.Style)>.74f;
+                    var color=Shade(metal?(mend?"#c9af98":"#f1f0e7"):(bloom<-.92f?"#735d4e":bloom>1.25f?"#ffc680":"#d79c6b"),metal?.08f:.27f);
+                    if(!metal && elapsedDays>=90 && Upkeep(l.Id)==Care.Vacant && j>0 &&
+                       Fleck(i,j,l.Style+31)<(elapsedDays==365?.073f:.018f))continue;
                     // Rounded ridge and shallow pan, rolled seam on sheet metal.
                     int slices=metal?3:5;
                     float Crown(int index){

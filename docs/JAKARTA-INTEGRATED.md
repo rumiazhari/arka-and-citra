@@ -1,0 +1,19 @@
+# Jakarta Urban Apocalypse integration
+
+Parents: sanitation/physics ca6fcdc and architecture/decay 3f50492, shared base 70fa7cd. Retained both review modes and all earlier branches. No changes to characters, story or save schema.
+
+## Environmental clock and model
+
+Use --day=N (0..365); the legacy --decay-day=N alias is accepted, with --day taking precedence. Default day is zero. Initial age builds the architectural milestone geometry; the hydraulic clock then owns material age via (Hours-1)/24. Each frontage provides local wetness, contamination, accumulated damage and peak equivalent flood depth to the material shader. Historical peak flood is retained in memory for the water line; this is a frontage proxy, not a measured indoor flood level. Frontage-less properties receive no invented water line. The default integrated adapter replaces the old isolated art fallback. Waste service and building upkeep categories remain separate as authored. Live hourly advancement and drain service update water, waste and per-plot shaders; geometry milestones (boards, broken panes, missing roof tiles, survival props) are constructed on scenario load, not rebuilt in-place during live play. The clock does not write save data. Default automatic advance is off; opt in with --hours-per-minute=N (0..60). Preset observation hour is included as in the original sanitation model. This is a deterministic scenario, not calibrated engineering or a two-dimensional flood solver.
+
+## Validation
+
+Full scripts/verify-jakarta.ps1 passed (P00, P01, P02, P02B, ARTINT, P03 and P03B), plus P03 for all five ages including blackout at D7, rain at D90 and mobile-budget at D365. Packaged Windows release exported successfully and P03 passed on all five ages. Integration tests include live day 30 to 31 material refresh, hydraulic readings, residual mass balance, and scenario restoration. Across six infill/stair footprints and 41 open drainage segments, all 246 planar pair checks passed; 57 trunk centre checks and three 65-station capsule routes passed. Existing traversal, fixture, doorway, projection, canal connectivity and waste pool checks also passed. This is targeted regression coverage, not exhaustive collision testing of every rendered triangle or individual non-solid scrap.
+
+## RTX 5060 hardware review
+
+44 final frames: 20 sanitation (dry/rain x iso/eye x five days), 10 building age (five days x iso/eye), and 14 district views at day 90 with rain. Each age launched in its own process so structural geometry matches the requested age. D3D12 Forward+, NVIDIA GeForce RTX 5060 Laptop GPU, 1280x720 High, vsync disabled, 30 warm-up frames, 120 wall-clock intervals per stationary camera. See the render logs and screenshots. These are scene frame-time samples, not sustained moving gameplay FPS, GPU-only times or phone benchmarks. A water-shader review identified pale, ice-like flood surfaces; lowered reflection, specular and brightness and repeated the complete hardware matrix. Remaining defects: flood strip margins are angular, some small debris intersects surfaces, piles appear stylized, and the district still has repetitive roof/paving elements. No structural collapse or indoor flood mechanics. Android actual device and long-duration memory/clock stability remain unverified.
+
+## Reproduce
+
+Run scripts/verify-jakarta.ps1 with the pinned Godot 4.8 stable .NET console. Use -- --kampung --day=90 to play. V toggles first person. Use -- --kampung --world-review --sanitation-review --single-day --benchmark --day=90 --still --weather=overcast --quality=high for matched dry/rain review. For architectural views, replace sanitation flags with --jakarta-review --view=vacant. Set ARKA_REVIEW_DIR to a new writable directory. Run separate processes for each age to match geometry to the hydraulic clock.

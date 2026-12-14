@@ -8,6 +8,8 @@ uniform sampler2D stock : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform int surface_id;
 // Shared material, separate coordinate origin per architectural batch.
 instance uniform vec3 masonry_origin = vec3(0.);
+// elapsed exposure, wetness, threshold flood depth (m), contamination
+instance uniform vec4 decay=vec4(0.);
 uniform bool mobile_budget=false;
 uniform bool inspect_sky=false;
 uniform bool inspect_normal=false;
@@ -113,6 +115,10 @@ void fragment(){
         }
         float grain=field.r;
         float grit=field.g;
+        float age=decay.x;
+        float tide=decay.z-elevation+.044*(grain-.5);
+        float band=step(.001,decay.z)*(1.-smoothstep(-.08,.02,-tide));
+        float saturation=decay.y*(1.-smoothstep(.04,1.24,elevation))+.48*band;
         float relief=(field.g-.5)*(surface_id==9?.0002:.0028);
         base=pigment.rgb*(1.+.42*(grain-.5));
         if((substrate==1 || substrate==2) && !flat_land){
@@ -120,7 +126,7 @@ void fragment(){
             float seep=mineral(uv*vec2(14.,1.4));
             float damp_zone=1.-smoothstep(.03,.87,elevation+.65*(grain-.5));
             float deposit=mineral(uv*1.19)+.38*(grain-.5)+.22*(seep-.5)+.092*(grit-.5);
-            float erosion=deposit+.103*damp_zone+.12*(wear-.36);
+            float erosion=deposit+age*(.12+.18*saturation+.09*decay.w)+.103*damp_zone+.12*(wear-.36);
             vec4 brick=masonry(uv,grain,grit,aa);
             float loss=smoothstep(.68,.79,erosion);
             float breach=smoothstep(.83,.93,erosion);
@@ -140,7 +146,7 @@ void fragment(){
             float sheet=floor(uv.x/.78);
             float runoff=mineral(uv*vec2(18.,1.6));
             float oxide=.54*mineral(uv*2.6)+.46*runoff+.21*(grain-.5)+.12*(grit-.5);
-            oxide+=.21*(seed(vec2(sheet,9.)).x-.5);
+            oxide+=age*(.18+.11*saturation)+.21*(seed(vec2(sheet,9.)).x-.5);
             float rust=smoothstep(.64,.74,oxide+.16*(wear-.43));
             vec3 patina=mix(vec3(.45,.142,.047),vec3(.09,.026,.016),smoothstep(.61,.775,oxide));
             if(substrate==4){
@@ -156,9 +162,9 @@ void fragment(){
         // Work in metres so turning the camera cannot rotate the strokes.
         bool timber=surface_id==8;
         if(timber || substrate==1 || substrate==2 || surface_id==3 || surface_id==5){
-            vec2 stroke=timber?uv.yx:uv;
+            vec2 stroke=timber && flat_land?uv.yx:uv;
             stroke.y+=stroke.x*(timber?.024:.21)+.082*(grain-.5);
-            vec2 drag=texture(stock,stroke*vec2(.57,timber?4.5:2.15)).rg;
+            vec2 drag=texture(stock,stroke*vec2(.57,timber?1.65:2.15)).rg;
             float pickup=smoothstep(.27,.73,.7*drag.x+.3*drag.y)-.5;
             float edge=1.-smoothstep(.014,.093,aa);
             base*=1.+pickup*edge*(timber?vec3(.19,.25,.28):vec3(.14,.10,.042));
@@ -170,6 +176,18 @@ void fragment(){
         if(surface_id>=1 && surface_id<=3){
             float moss=(1.-smoothstep(.0,.48,elevation))*smoothstep(.49,.68,grain+.13*(grit-.5));
             base=mix(base,vec3(.084,.112,.047),moss*.64);
+        }
+        if(age>0.){
+            if((surface_id<=4 || surface_id==8) && !flat_land){
+                float salt=step(.001,decay.z)*(1.-smoothstep(.004,.055,abs(tide+.039)));
+                float bloom=smoothstep(.38,.7,grain+grit*.23)*clamp(saturation,0.,1.);
+                base=mix(base,vec3(.082,.093,.045),age*bloom*.57);
+                base*=1.-age*band*(.22+.24*decay.w);
+                base=mix(base,vec3(.59,.53,.42),age*salt*.69);
+            }
+            // Dust catches upward-facing ledges, not the underside of the slab.
+            float up=max(0.,(INV_VIEW_MATRIX*vec4(NORMAL,0.)).y);
+            base=mix(base,vec3(.305,.247,.177),age*up*(.1+.23*grain)*(1.-rainfall));
         }
         vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
         vec3 r=cross(dy,NORMAL),s=cross(NORMAL,dx);
@@ -185,13 +203,14 @@ void fragment(){
     bool metal=surface_id==6 || surface_id==12;
     bool leaf=surface_id==11;
     bool porous=surface_id==1 || surface_id==2 || surface_id==3 || surface_id==5 || surface_id==7;
-    float film=rainfall*access*smoothstep(.13,.64,field.r+.27*n.y);
+    float film=max(.48*decay.x*clamp(saturation,0.,1.),rainfall*access)*smoothstep(.13,.64,field.r+.27*n.y);
     if(!porous && !metal && !leaf) film=0.;
     if(leaf) film*=.24;
     if(metal) film*=.48;
     float matte=surface_id==9?.21:(surface_id==4?.51:(metal?.48:leaf?.58:.83));
     if(timber) matte=.68+.13*wear;
     if(surface_id==10) matte=.94;
+    matte+=.07*age;
     if(metal)matte+=.34*(1.-metal_fraction);
     ALBEDO=base*mix(vec3(1.),COLOR.rgb,.8)*(1.-(porous?.29:.055)*film);
     METALLIC=metal_fraction;

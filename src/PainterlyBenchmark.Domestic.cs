@@ -104,6 +104,12 @@ public partial class PainterlyBenchmark
             Solid(area,new(x,(height+.12f)/2,-1.84f),new(.72f,height+.12f,1.49f));
             foreach(float dz in new[]{-.368f,.368f})
                 Cushion(cloth,new(x,height+.072f,-1.84f+dz),.71f,.732f,.144f,low?"#c3a665":History(lot).Glaze);
+            if(elapsedDays>=30 && Upkeep(lot.Id)==Care.Vacant){
+                // A torn binding exposes the kapok on the aisle end.
+                for(int k=0;k<7;k++)
+                    cloth.Plank(x-.354f,height+.069f,-1.62f+k*.036f,.012f,
+                        .017f+.039f*Fleck(k,0,lot.Style),.035f,"#d1b574");
+            }
             if(!low)cloth.Plank(w-.25f,height+.34f,-1.84f,.15f,.54f,1.49f,"#59877a");
             if(lot.Id!="Kulsum"){
                 var mat=Group("Tikar",new(w-1.63f,0,-1.83f),area);

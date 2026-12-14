@@ -165,6 +165,7 @@ public partial class PainterlyBenchmark
             foreach(float y in new[]{.39f,1.21f,1.83f})trim.Plank(leaf,y,-.208f,.89f,.49f,.09f,"#c8b98e");
             iron.Plank(leaf+.4f,1.04f,-.268f,.12f,.05f,.17f);
             Solid(node,new(leaf,1.1f,-.208f),new(1.08f,2.2f,.07f));
+            if(level==0)SecureOpening(l,node,left,right);
             float span=right-left,mid=(left+right)*.5f;
             // Mortised panels, runners and a rain sill with projecting drip edge.
             foreach(float edge in new[]{-.47f,.47f})
@@ -207,9 +208,7 @@ public partial class PainterlyBenchmark
             foreach(float y in new[]{1.12f,1.48f,1.97f})iron.Plank(mid,y,.063f,span,.032f,.035f);
             Solid(node,new(mid,1.54f,0),new(span,1.44f,.08f));
             if(l.Style%2==0){
-                var glass=new Joinery();
-                glass.Plank(mid,1.56f,-.119f,span,1.34f,.018f);
-                Place(glass,"#5b7174",node,.13f,kind:FinishKind.Pane);
+                Pane(l,node,left,right,level);
             }
         }
         lintel.Plank(w/2,2.88f,.044f,w,.14f,.16f);
@@ -219,6 +218,9 @@ public partial class PainterlyBenchmark
         }
         if(level==0){
             Canopy(l,node,iron);
+            if(l.Id=="Kost")LodgingNotice(node);
+            if(elapsedDays>=90 && Upkeep(l.Id) is Care.Vacant or Care.Neglected)
+                Spall(l,node,l.Style%2==0?.116f:w-.116f,1.24f);
         }else{
             float depth=l.Style%2==0?.88f:.58f;
             float start=Max(.04f,door-1.65f),end=Min(w-.04f,door+2.45f);

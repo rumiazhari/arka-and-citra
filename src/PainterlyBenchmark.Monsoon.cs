@@ -10,7 +10,7 @@ public partial class PainterlyBenchmark
     private void Monsoon(string[] args)
     {
         string Option(string name,string fallback)=>args.FirstOrDefault(a=>a.StartsWith(name+"="))?[(name.Length+1)..]??fallback;
-        var (altitude,azimuth)=Option("--sun","day") switch{
+        var (altitude,azimuth)=(args.Contains("--blackout")?"night":Option("--sun","day")) switch{
             "sunrise"=>(6f,88f),"sunset"=>(4f,-86f),"night"=>(-24f,-110f),"twilight"=>(-5f,-92f),_=>(53f,34f)};
         float cloud=Option("--weather","humid") switch{"clear"=>.09f,"overcast"=>.9f,_=>.42f};
         stillWeather=args.Contains("--still");
@@ -29,7 +29,7 @@ public partial class PainterlyBenchmark
         env.BackgroundMode=Godot.Environment.BGMode.Sky;
         env.AmbientLightSource=Godot.Environment.AmbientSource.Color;
         env.AmbientLightColor=new Color("#8498c1").Lerp(new Color("#bfd3e4"),warmth);
-        env.AmbientLightEnergy=(.132f+.188f*day)*(.86f+cloud*.34f);
+        env.AmbientLightEnergy=(.174f+.146f*day)*(.86f+cloud*.34f);
         env.FogLightColor=new Color("#6b7088").Lerp(new Color("#d6e2ec"),day);
         env.FogDensity=.12f+.12f*cloud;
         // The sky already integrates haze along the ray. Limit the second depth-fog pass.

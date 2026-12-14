@@ -48,3 +48,7 @@ See [environment integration and RTX review](docs/ENVIRONMENT-INTEGRATED.md).
 ## Jakarta sanitation and infrastructure failure
 
 [Simulation, maintenance interface, references and 20 review frames](docs/SANITATION.md). Launch with `-- --kampung --day=90 --wet` for the neglected storm scenario. Omit `--wet` for dry weather. Add `--hours-per-minute=6` to advance six model hours per real minute.
+
+## Integrated Jakarta Urban Apocalypse
+
+See [coupled environment and actual RTX review](docs/JAKARTA-INTEGRATED.md).

@@ -186,6 +186,7 @@ public partial class PainterlyBenchmark
         }
         StreetRunoff();
         IssueScraps();
+        if(patinaMeshes.Count>0)RefreshPatina();
         if(rainPool!=null)rainPool.Visible=sanitation.RainMm>0;
         else if(sanitation.RainMm>0){
             var drops=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,

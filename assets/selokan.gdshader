@@ -21,8 +21,11 @@ void fragment(){
     // Narrow ripples break up reflected light, and wet fines gather on the edges.
     float grain=.89+.13*silt+.045*wave+.04*streak;
     vec3 reflected=vec3(.14,.18,.19)*(.52+.21*wave+.18*streak+.24*ring);
-    ALBEDO=dye*grain;
-    EMISSION=reflected*.32+dye*.055+vec3(.068)*ring;
-    ROUGHNESS=.27+.14*silt;
-    NORMAL=normalize(NORMAL+vec3(.049*streak,.03*wave,.08*ring));
+    // Polluted shallow water absorbs light; keep soft reflected ripples rather than pale opaque sheets.
+    dye=mix(vec3(.075,.096,.053),dye,.29);
+    ALBEDO=dye*grain*.68;
+    EMISSION=reflected*.085+dye*.018+vec3(.018,.021,.016)*ring;
+    ROUGHNESS=.63+.16*silt;
+    SPECULAR=.12;
+    NORMAL=normalize(NORMAL+vec3(.019*streak,.014*wave,.035*ring));
 }

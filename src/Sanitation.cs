@@ -20,7 +20,7 @@ public sealed class Sanitation
         public Frontage Site { get; }=site;
         public double Reserve {get;internal set;}=site.Stock;
         public double Water,Film,Pipe,Organic,Plastic,Trapped,Silt,Discharge,Damage;
-        public int StillHours;
+        public int StillHours; public double PeakFlood;
         internal int Street=-1;
         public double Mass=>Organic+Plastic+Trapped+Silt;
         public double Block=>Min(.93,(Trapped+.22*Organic+Silt)/9);
@@ -104,7 +104,7 @@ public sealed class Sanitation
             c.Trapped-=flushed;
             Suspended[s.Junction]+=flushed;
             double spill=Max(0,c.Water-c.Volume-s.Length*1.48*.14);
-            c.Water-=spill;Overflow+=spill;
+            c.Water-=spill;Overflow+=spill; c.PeakFlood=Max(c.PeakFlood,c.Flood);
             c.StillHours=c.Water>.002&&send<.001?c.StillHours+1:0;
             c.Damage=Min(1,c.Damage+(c.Block+c.Flood*5+c.Read().Wetness*.1)/8760);
         }

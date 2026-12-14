@@ -1,0 +1,125 @@
+JAKARTA day=0 blackout=False
+P03 PASS first person eye-level perspective
+P03 PASS first person full building visibility
+P03 PASS first person body hidden but casts shadows
+P03 PASS first person camera-relative normalized movement
+P03 PASS isometric toggle restores camera and body without teleport
+P03 PASS sleep, wash and cooking provision across 26 homes
+P03 PASS bedroom envelopes clear wet bays and stair returns
+P03 PASS door leaves park fully clear of the opening within the return wall
+P03 PASS fixture approaches 192/192
+P03 PASS domestic lane and balcony entries 49/49
+P03 PASS upper stair return aisles 23/23
+P03 PASS terminal stair guards 18
+P03 PASS stair and landing clearance 28/28
+P03 PASS clear room entries and bedside aisles 57/57
+P03 PASS isometric and first-person room visibility 57/57
+P03 PASS jalousie runner moves
+P03 PASS close WC screen outside threshold
+P03 PASS reopen WC screen
+P03 PASS wet fixtures clear door reservations
+P03 PASS privacy doors and service bays
+P03 PASS separate building footprints
+P03 PASS hard plank and end faces with smooth beam sides
+P03 PASS compact vehicle envelopes 711/711
+P03 PASS dado returns clear all door reveals
+P03 PASS jamb, head and window collision checks 55/55
+P03 PASS drain covers centred on entries
+P03 PASS downpipes share the supporting storey transform
+P03 PASS roof falls and bracket spacing on 42 troughs
+P03 PASS sagging utility chords clear balcony envelopes 615
+P03 PASS Jalan district frontages 35
+P03 PASS Kulsum terrace stair and rack clearance
+P03 PASS Pojok terrace stair and rack clearance
+P03 PASS Kebun terrace stair and rack clearance
+P03 PASS Kenanga terrace stair and rack clearance
+P03 PASS Apotek terrace stair and rack clearance
+P03 PASS exterior projections clear neighbouring plots 114
+P03 PASS tree collider corners clear surveyed foundations
+P03 PASS pole stems clear building shells
+P03 PASS parked street vehicle bodies clear static obstacles 7/7
+P03 PASS frontage capsule sweeps 32/32
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS strip headroom and support spacing
+P03 PASS five surveyed side returns
+P03 PASS upward gang paving normals 12732 triangles
+P03 PASS environment input, bounds and fallback
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 0 aligned and falling
+P03 PASS continuous grades -0.33..0.61 m peak axis slope 0.529
+P03 PASS level foundations and bridge seats
+P03 PASS downhill frontage and lateral segments 62
+P03 PASS deterministic ecology plan
+P03 PASS flora rooted across nine groups 889
+P03 PASS bounded flora batches 138
+P03 PASS physical trunk contacts 57
+P03 PASS clear planted thresholds
+P03 PASS all plot ties descend to the south-flowing canal
+P03 PASS stable refuse, rain and sheet pools
+P03 PASS instanced refuse forms 20 objects 1828 batches 93
+P03 PASS solid collection points outside crossing widths
+P03 PASS local flood signal fades before upper rooms
+P03 PASS live maintenance and time advance clear the scene
+P03 PASS 365d water residual -1.28E-008 m3 solids -8.97E-010 kg
+P03 PASS deterministic drainage replay
+P03 PASS connected hydraulic path to canal
+P03 PASS ten descending road slots collect runoff and windblown packets
+P03 PASS neglect reduces capacity and causes ponding
+P03 PASS drying, storm transport, organic decay and scheduled removal
+P03 PASS storm and maintenance differentiate ponding
+P03 PASS cleaning restores flow with mass accounting
+P03 PASS finite material budgets and vacant household cutoff
+P03 PASS hydraulic plot signal drives patina and flood line
+P03 PASS one live clock advances hydraulics, waste and material age
+P03 PASS live shader refresh
+P03 PASS scenario clock restored
+P03 PASS urban footprint versus open drains 246 pairs, 0 conflicts
+P03 PASS urban infill versus 57 trunk centres, 0 conflicts
+P03 PASS pendant strips confined to counters above jars
+P03 PASS stock over supports 35/35
+P03 PASS packed surface bindings and budget 328
+P03 PASS mobile omits desktop effects
+P03 PASS night sky without direct sun
+P03 PASS daylight return
+P03 PASS asphalt overlap across 73 polygons 0.0000 m2
+P03 PASS utility stems clear carriageway
+P03 PASS bloom disabled
+P03 PASS sky with authoritative directional light
+P03 PASS wind updates limited to flexible batches
+P03 PASS loose containers above floor
+P03 PASS continuous facade coordinates across cutaway halves and storeys
+P03 PASS cutaway keeps structural shadow casters
+P03 PASS inset upper pads preserve stair opening and shared seam
+P03 PASS separate exterior strips 41
+P03 PASS overhead spans clear all core building envelopes
+P03 PASS floor and terrace routes 60/60
+P03 PASS interior bay routes 57/57
+P03 PASS eight rigged opening residents
+P03 PASS stance foot near flat ground 0.0035m
+P03 PASS street roof intact
+P03 PASS local exposure responds to shelter
+P03 PASS asymmetric adaptation
+P03 PASS frame-rate independent exposure
+P03 PASS directional shadow profile
+P03 PASS closed portal -1
+P03 PASS closed portal 1
+P03 PASS door sweep guard and close 57/57
+P03 PASS door closed collision and inside release 57/57
+P03 PASS door clear passage after reopening 57/57
+P03 PASS inside cutaway
+P03 PASS first-person stair climb retains envelope
+P03 PASS return restores projection, near plane and actor visibility
+P03 PASS rig traversal and landing contact
+P03 PASS ascend (-6.2799997, 3.000871, -7.571538)
+P03 PASS descend (-6.383858, 0.0009496416, -1.7268444)
+P03 PASS front wall blocks motion
+P03 PASS terrace (-6.2799997, 6.000132, -7.792306)
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0

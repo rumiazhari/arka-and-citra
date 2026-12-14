@@ -142,10 +142,16 @@ public partial class PainterlyBenchmark
             CheckJoinery();
             CheckCarriageway();
             CheckEnvelope();
+            CheckPassages();
+            CheckPaving();
+            CheckAge();
+            CheckAdaptation();
             CheckCatchment();
             CheckGardens();
             CheckOutfall();
             CheckSanitation();
+            CheckCoupledEnvironment();
+            CheckUrbanDrainClearance();
             CheckStock();
             var painted=materials.Values.Where(m=>m.Shader==shader).ToList();
             Expect(painted.Count>0 && painted.All(m=>{

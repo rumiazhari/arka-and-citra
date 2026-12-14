@@ -73,7 +73,9 @@ public partial class PainterlyBenchmark
                 if(l.Floors==1)Table(.69f,-2.3f,.5f,2.54f,.45f);
             }else{
                 Table(.77f,-3,.83f,3,.88f);
-                for(int j=0;j<6;j++)dark.Plank(.72f,.93f+j*.075f,-3,.34f,.07f,2.5f);
+                bool generator=l.Id=="Bengkel" && elapsedDays>=7;
+                if(generator)RebuildBench(l,n);
+                for(int j=0;j<6;j++)dark.Plank(.72f,.93f+j*.075f,generator?-3.39f:-3,.34f,.07f,generator?1.72f:2.5f);
                 Bike(n,new(2.52f,0,-2.7f),.48f);
             }
         }else{

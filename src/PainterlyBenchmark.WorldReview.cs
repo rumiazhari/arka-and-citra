@@ -85,7 +85,7 @@ public partial class PainterlyBenchmark
         bool sanitationReview=OS.GetCmdlineUserArgs().Contains("--sanitation-review");
         if(sanitationReview){
             viewSize=5.6f;
-            int[] days=OS.GetCmdlineUserArgs().Contains("--pilot")?[90]:[0,7,30,90,365];
+            int[] days=OS.GetCmdlineUserArgs().Contains("--single-day")?[elapsedDays]:OS.GetCmdlineUserArgs().Contains("--pilot")?[90]:[0,7,30,90,365];
             stopsAt=days.SelectMany(day=>new[]{false,true}.Select(wet=>
                 ($"d{day:D3}-{(wet?"rain":"dry")}",new Vector3(-8.53f,.02f,1.06f),-.34f,-.79f))).ToArray();
             if(frames==0&&worldShot%2==0){
@@ -96,8 +96,28 @@ public partial class PainterlyBenchmark
                 var c=sanitation.Cells[2];
                 GD.Print($"STATE {stopsAt[worldShot/2].name} kg={c.Mass:F3} block={c.Block:F3} flood_m={c.Flood:F3}");
             }
+
+        }
+        var options=OS.GetCmdlineUserArgs();
+        bool jakarta=!sanitationReview && options.Contains("--jakarta-review");
+        if(jakarta){
+            stopsAt=[
+                ("passage",new(5.69f,.02f,-1.65f),.21f,.05f),
+                ("kost",new(-12.62f,.02f,2.03f),-2.97f,.14f),
+                ("gang",new(-4.48f,.02f,.35f),-1.56f,.08f),
+                ("warung",lots[1].Point(2.32f,.02f,-.85f),-.75f,-.22f),
+                InteriorStop("home","Kulsum",0,2.08f,1.22f,-1.04f,-.23f),
+                ("roofs",new(6.3f,6.05f,2.2f),.6f,-.45f),
+                ("wires",new(5.48f,.02f,2.55f),-2.92f,.53f)
+            ];
+            var view=options.FirstOrDefault(a=>a.StartsWith("--view="))?[7..];
+            if(view=="vacant")stopsAt=[("vacant",new(-9.21f,.02f,.09f),3.135f,-.14f)];
+            if(view=="tank")stopsAt=[InteriorStop("tank","Kulsum",2,1.88f,3.33f,-.59f,-.38f)];
+            if(view!=null)stopsAt=stopsAt.Where(item=>item.name==view).ToArray();
+            if(stopsAt.Length==0){EndWorldRun(1);return;}
         }
         var pose=stopsAt[worldShot/2];
+        if(jakarta)viewSize=pose.name switch{"roofs"=>30,"home" or "warung"=>8,_=>13};
         if(++frames==1){
             if(art){
                 viewSize=pose.name=="aerial"?29f:worldShot/2 is >=2 and <=6 or 11?7.5f:14f;
@@ -110,7 +130,7 @@ public partial class PainterlyBenchmark
             FrameWalk();
             Adapt(0,true);
         }
-        if(ecology){
+        if(ecology && !sanitationReview && !jakarta){
             bool benchmark=OS.GetCmdlineUserArgs().Contains("--benchmark");
             int sampleBegin=benchmark?30:2;
             int sampleEnd=benchmark?150:RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:6;
@@ -119,17 +139,19 @@ public partial class PainterlyBenchmark
             GD.Print($"ECO_MS {pose.name} eye={firstPerson} {(Time.GetTicksUsec()-sampleStart)/((sampleEnd-sampleBegin)*1000.0):F2} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
         }
         if(frames<(RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3))return;
-        if(sanitationReview){
-            int start=RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3;
+        if(sanitationReview || (jakarta && options.Contains("--benchmark"))){
+            bool longSample=options.Contains("--benchmark");
+            int start=longSample?30:RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3;
             if(frames==start)sampleStart=Time.GetTicksUsec();
-            if(frames<start+4)return;
+            int intervals=longSample?120:4;
+            if(frames<start+intervals)return;
             using var process=System.Diagnostics.Process.GetCurrentProcess();
-            GD.Print($"SAN {pose.name} eye={firstPerson} ms={(Time.GetTicksUsec()-sampleStart)/4000.0:F2} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} rss_mib={process.WorkingSet64/1048576.0:F1}");
+            GD.Print($"SAN {pose.name} eye={firstPerson} ms={(Time.GetTicksUsec()-sampleStart)/(intervals*1000.0):F2} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} rss_mib={process.WorkingSet64/1048576.0:F1}");
         }
         using var frame=GetViewport().GetTexture().GetImage();
         var mode=firstPerson?"eye":"iso";
         string file=$"world-{pose.name}-{mode}.jpg";
-        if(art)GD.Print($"ART {file} objects={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalObjectsInFrame)} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} primitives={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}");
+        if(art||jakarta)GD.Print($"ART {file} objects={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalObjectsInFrame)} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} primitives={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}");
         if(frame.SaveJpg(ReviewFile(file),.96f)!=Error.Ok){EndWorldRun(1);return;}
         GD.Print($"WORLD_CAPTURE {file}");
         frames=0;

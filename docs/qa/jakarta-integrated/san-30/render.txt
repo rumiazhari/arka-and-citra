@@ -1,0 +1,12 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+JAKARTA day=30 blackout=False
+STATE d030-dry kg=5.783 block=0.423 flood_m=0.000
+SAN d030-dry eye=False ms=3.58 draws=1096 rss_mib=630.0
+WORLD_CAPTURE world-d030-dry-iso.jpg
+SAN d030-dry eye=True ms=6.65 draws=12496 rss_mib=640.6
+WORLD_CAPTURE world-d030-dry-eye.jpg
+STATE d030-rain kg=5.374 block=0.403 flood_m=0.140
+SAN d030-rain eye=False ms=3.58 draws=1098 rss_mib=644.4
+WORLD_CAPTURE world-d030-rain-iso.jpg
+SAN d030-rain eye=True ms=7.51 draws=13395 rss_mib=641.9
+WORLD_CAPTURE world-d030-rain-eye.jpg

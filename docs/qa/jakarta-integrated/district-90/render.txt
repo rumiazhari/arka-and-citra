@@ -1,0 +1,44 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+JAKARTA day=90 blackout=False
+SAN passage eye=False ms=6.14 draws=3112 rss_mib=633.0
+ART world-passage-iso.jpg objects=3112 draws=3112 primitives=3398912
+WORLD_CAPTURE world-passage-iso.jpg
+SAN passage eye=True ms=5.49 draws=5025 rss_mib=636.2
+ART world-passage-eye.jpg objects=5025 draws=5025 primitives=3777397
+WORLD_CAPTURE world-passage-eye.jpg
+SAN kost eye=False ms=5.66 draws=3323 rss_mib=638.9
+ART world-kost-iso.jpg objects=3323 draws=3323 primitives=3197953
+WORLD_CAPTURE world-kost-iso.jpg
+SAN kost eye=True ms=5.08 draws=3981 rss_mib=640.7
+ART world-kost-eye.jpg objects=3981 draws=3981 primitives=3208112
+WORLD_CAPTURE world-kost-eye.jpg
+SAN gang eye=False ms=6.80 draws=4710 rss_mib=637.2
+ART world-gang-iso.jpg objects=4710 draws=4710 primitives=5532530
+WORLD_CAPTURE world-gang-iso.jpg
+SAN gang eye=True ms=7.27 draws=6439 rss_mib=637.7
+ART world-gang-eye.jpg objects=6439 draws=6439 primitives=6442775
+WORLD_CAPTURE world-gang-eye.jpg
+SAN warung eye=False ms=5.48 draws=2535 rss_mib=638.7
+ART world-warung-iso.jpg objects=2535 draws=2535 primitives=4767113
+WORLD_CAPTURE world-warung-iso.jpg
+SAN warung eye=True ms=5.93 draws=4565 rss_mib=639.4
+ART world-warung-eye.jpg objects=4565 draws=4565 primitives=5705266
+WORLD_CAPTURE world-warung-eye.jpg
+SAN home eye=False ms=5.62 draws=2813 rss_mib=640.9
+ART world-home-iso.jpg objects=2813 draws=2813 primitives=5095277
+WORLD_CAPTURE world-home-iso.jpg
+SAN home eye=True ms=7.05 draws=6041 rss_mib=642.4
+ART world-home-eye.jpg objects=6041 draws=6041 primitives=7660137
+WORLD_CAPTURE world-home-eye.jpg
+SAN roofs eye=False ms=9.58 draws=10624 rss_mib=635.5
+ART world-roofs-iso.jpg objects=10624 draws=10624 primitives=5883045
+WORLD_CAPTURE world-roofs-iso.jpg
+SAN roofs eye=True ms=7.88 draws=12211 rss_mib=636.1
+ART world-roofs-eye.jpg objects=12211 draws=12211 primitives=6694370
+WORLD_CAPTURE world-roofs-eye.jpg
+SAN wires eye=False ms=6.00 draws=3042 rss_mib=635.6
+ART world-wires-iso.jpg objects=3042 draws=3042 primitives=3222093
+WORLD_CAPTURE world-wires-iso.jpg
+SAN wires eye=True ms=4.93 draws=2920 rss_mib=635.5
+ART world-wires-eye.jpg objects=2920 draws=2920 primitives=2869751
+WORLD_CAPTURE world-wires-eye.jpg

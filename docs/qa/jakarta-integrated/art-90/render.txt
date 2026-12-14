@@ -1,0 +1,8 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+JAKARTA day=90 blackout=False
+SAN vacant eye=False ms=5.90 draws=3241 rss_mib=629.6
+ART world-vacant-iso.jpg objects=3241 draws=3241 primitives=3347008
+WORLD_CAPTURE world-vacant-iso.jpg
+SAN vacant eye=True ms=5.00 draws=4057 rss_mib=632.6
+ART world-vacant-eye.jpg objects=4057 draws=4057 primitives=3102569
+WORLD_CAPTURE world-vacant-eye.jpg

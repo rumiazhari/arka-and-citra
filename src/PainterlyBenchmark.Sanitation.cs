@@ -73,7 +73,7 @@ public partial class PainterlyBenchmark
     }
     private void EnvironmentalPhysics(double delta)
     {
-        if(checking||shot>=0)return;
+        if(checking||shot>=0||worldShot>=0)return;
         sanitationTicks+=delta*hoursPerMinute/60;
         if(sanitationTicks>=1){
             int hours=(int)sanitationTicks;

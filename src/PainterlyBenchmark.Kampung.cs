@@ -97,6 +97,7 @@ public partial class PainterlyBenchmark
     private void StartKampung(string[] args)
     {
         kampung=true;
+        InitializeEnvironmentOptions(args);
         mobileBudget=RenderingServer.GetCurrentRenderingMethod()=="mobile" || args.Contains("--mobile-budget");
         shader=GD.Load<Shader>("res://assets/settlement.gdshader");
         Daylight();
@@ -108,19 +109,26 @@ public partial class PainterlyBenchmark
         foreach(var lot in lots) House(lot);
         Neighbourhood();
         Additions();
+        foreach(var s in infill){
+            var l=lots.Single(l=>l.Id==s.Id);
+            Infill(l,l.Levels[0].near,s);
+        }
         LivedIn();
         Courts();
         Gardens();
         Outfall();
         UtilitiesBelow();
         CollectionPoints();
-        int.TryParse(args.FirstOrDefault(a=>a.StartsWith("--day="))?[6..],out int day);
+
         int.TryParse(args.FirstOrDefault(a=>a.StartsWith("--hours-per-minute="))?[19..],out int speed);
         hoursPerMinute=Math.Clamp(speed,0,60);
-        sanitation=Scenario(Math.Clamp(day,0,365),args.Contains("--wet"));
+        sanitation=Scenario(elapsedDays,args.Contains("--wet"));
         RefreshSurface();
 
+        Relays();
         foreach(var lot in lots)Shelter(lot);
+        StreetLoss();
+        AgeDistrict();
         BuildSkyField();
         Quality(args);
         Monsoon(args);

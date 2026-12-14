@@ -1,0 +1,12 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+JAKARTA day=365 blackout=True
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+P05 tier=Low
+P10 altitude=-24 azimuth=-110 cloud=0.42 energy=0
+WARNING: Subsurface scattering is only available when using the Forward+ renderer.
+ART world-gang-iso.jpg objects=6017 draws=6376 primitives=6877932
+WORLD_CAPTURE world-gang-iso.jpg
+ART world-gang-eye.jpg objects=15800 draws=16201 primitives=10363357
+WORLD_CAPTURE world-gang-eye.jpg
