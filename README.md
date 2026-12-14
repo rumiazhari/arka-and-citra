@@ -29,3 +29,6 @@ See [profiles, AEROMI measurements, screenshots and gameplay recording](docs/P05
 
 ## First-person exploration
 Press **V** in the kampung to switch between isometric and first-person cameras. Mouse look, WASD/arrows to move, Esc releases the pointer, left-click recaptures. Launch directly with -- --kampung --first-person. The clinic benchmark remains unchanged.
+
+## P06–P10 integration
+[Enter the kampung and review the world changes](docs/P06-P10.md). Launch with `-- --kampung --first-person --sun=day --weather=humid`. Press V to switch views, E for a nearby sliding door, R for a sliding window and F to nudge a loose container.
