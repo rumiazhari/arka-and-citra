@@ -196,6 +196,7 @@ public partial class PainterlyBenchmark
     private void Gardens()
     {
         flora.AddRange(Planting(1217));
+        flora.AddRange(FieldMargins());
         var material=Mat("#d2ce9b",.38f,FinishKind.Leaf);
         movingMaterials.Add(material);
         foreach(var group in flora.GroupBy(p=>p.Kind)){
@@ -224,14 +225,15 @@ public partial class PainterlyBenchmark
 
     private void CheckGardens()
     {
-        Expect(flora.SequenceEqual(Planting(1217)),"deterministic ecology plan");
+        Expect(flora.SequenceEqual(Planting(1217).Concat(FieldMargins())),"deterministic ecology plan");
         Expect(flora.Select(p=>p.Kind).Distinct().Count()==9 && flora.All(p=>p.Size>0 &&
-            Abs(p.Root.Y-GroundY(p.Root.X,p.Root.Z))<.02f),$"flora rooted across nine groups {flora.Count}");
+            Abs(p.Root.Y-PlantSeat(p.Root.X,p.Root.Z,GroundY(p.Root.X,p.Root.Z)))<.002f),$"flora rooted across nine groups {flora.Count}");
         Expect(groves.Count<270 && groves.All(g=>g.VisibilityRangeEnd<=86) &&
             groves.Sum(g=>g.Multimesh.InstanceCount)>=flora.Count,$"bounded flora batches {groves.Count}");
         bool TrunkHit(StaticBody3D body){
             var c=body.GlobalPosition;
-            var ray=PhysicsRayQueryParameters3D.Create(c+Vector3.Right*.16f,c);
+            var box=(BoxShape3D)body.GetChild<CollisionShape3D>(0).Shape;
+            var ray=PhysicsRayQueryParameters3D.Create(c+Vector3.Right*(box.Size.X*.5f+.025f),c);
             var hit=GetWorld3D().DirectSpaceState.IntersectRay(ray);
             return hit.Count>0 && hit["collider"].AsGodotObject()==body;
         }

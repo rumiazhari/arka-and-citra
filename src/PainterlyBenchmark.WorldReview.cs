@@ -62,6 +62,8 @@ public partial class PainterlyBenchmark
                 ("bend",new(-15,.02f,12.48f),-.62f,-.13f),
                 ("bank",new(25.67f,.02f,-4.25f),-.04f,-.24f)
             ];
+            if(OS.GetCmdlineUserArgs().Contains("--edge"))
+                stopsAt=[("outfall",new(81,.02f,.47f),-.55f,-.5f)];
         }
         var pose=stopsAt[worldShot/2];
         if(++frames==1){
