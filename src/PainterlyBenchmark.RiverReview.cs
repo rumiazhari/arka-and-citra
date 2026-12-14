@@ -30,8 +30,8 @@ public partial class PainterlyBenchmark
                 (j/7-1.5f)*(testingRiver?18:14));
             var t=new Transform3D(new Basis(Vector3.Up,testingRiver?j%4*PI/2:0),center).TranslatedLocal(new(-p.W/2,0,p.D/2));
             var site=InstallRiverPlot(p,world,t);
-            var floor=new Vector3(p.W/2,-.08f,(-p.D+p.Front)/2);
-            var dim=new Vector3(p.W+1.68f,.16f,p.D+p.Front+3.34f);
+            var floor=new Vector3(p.W/2+(p.Flight?.85f:0),-.08f,(-p.D+p.Front)/2);
+            var dim=new Vector3(p.W+1.68f+(p.Flight?1.7f:0),.16f,p.D+p.Front+3.34f);
             var plinth=new Joinery();
             plinth.Plank(floor.X,floor.Y,floor.Z,dim.X,dim.Y,dim.Z);
             Place(plinth,"#857e70",site,kind:FinishKind.Concrete);
@@ -71,15 +71,16 @@ public partial class PainterlyBenchmark
         perspective=mode;
         firstPerson=mode is "inside" or "street";
         bool inside=mode=="inside";
-        walker.Position=l.Point(p.Entry,inside?.03f:.02f-p.Lift,inside?-.54f:p.Toe.Z+1.06f);
+        walker.Position=l.Point(p.Entry,inside?.03f:.02f-p.Lift,inside?-1.03f:p.Toe.Z+1.42f);
         walker.Velocity=Vector3.Zero;
         camera.Projection=firstPerson?Camera3D.ProjectionType.Perspective:Camera3D.ProjectionType.Orthogonal;
         camera.Fov=75;
-        heading=inside?-.38f:mode=="rear"?PI+.54f:plan?.17f:firstPerson?-.14f:.48f;
-        tilt=inside?-.21f:firstPerson?.068f:plan?1.014f:.41f;
+        heading=inside?-.38f:mode=="rear"?PI+.54f:plan?-.19f:firstPerson?-.14f:.48f;
+        tilt=inside?-.21f:firstPerson?.184f:plan?1.21f:.41f;
         if(!recordRiver&&!testingRiver)Input.MouseMode=firstPerson?Input.MouseModeEnum.Captured:Input.MouseModeEnum.Visible;
         if(legend!=null)legend.Text=$"{p.Id}   {p.Title}   {p.District}   {p.Beds} places   {(p.Open?"open":"sealed")}\n← → browse   Q/R turn   F floor   B rear   V walk   WASD + mouse   E door   Esc overview";
         FrameRiver();
+        if(plan)walker.Position=l.Point(p.W*.5f,f*3,-p.D*.52f);
         Adapt(0,true);
         waitFrames=0;
     }
@@ -93,7 +94,7 @@ public partial class PainterlyBenchmark
         float h=p.Storeys*3+p.Lift+1.46f;
         float y=plan?int.Parse(perspective[4..])%p.Storeys*3+.94f:h*.49f-p.Lift;
         var aim=l.Point(p.W/2,y,-p.D*.46f);
-        camera.Size=plan?p.D+2.21f:h*.94f+5.26f;
+        camera.Size=plan?p.D+2.21f:h*.94f+5.63f;
         camera.Position=aim+new Vector3(Sin(heading)*Cos(tilt),Sin(tilt),Cos(heading)*Cos(tilt))*25;
         camera.LookAt(aim);
     }

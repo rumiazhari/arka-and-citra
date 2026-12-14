@@ -20,6 +20,7 @@ public partial class PainterlyBenchmark
         var house=Group("Threshold",p.Threshold-Vector3.Right*p.Entry,assembly);
         var l=new Lot(p.Id,house,p.W,p.D,p.Storeys,p.Roof,p.Paint,40+p.Number);
         RiverFoot(l,p);
+        if(p.Flight)RiverFlight(l,p);
         for(int i=0;i<p.Storeys;i++){
             var floor=Group($"Level{i}",Vector3.Up*(Rise*i),house);
             var slab=Group("Slab",Vector3.Zero,floor);

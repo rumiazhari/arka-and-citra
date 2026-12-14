@@ -28,13 +28,13 @@ public partial class PainterlyBenchmark
                     Spin(bench,new(u,.94f,-2),"#363734",(.119f,0),(.119f,.19f),(.075f,.19f),(.075f,0));
                     bench.Plank(u,1.04f,-1.88f,.112f,.058f,.012f,"#d6ba83");
                 }
-                Bike(room,new(p.W-1.37f,0,-3.69f),.1f);
+                Bike(room,new(p.W-1.37f,0,-3.09f),PI/2);
             }
         }
         float cx=p.W*.52f;
         bench.Beam(new(cx,2.46f,-2.59f),new(cx,3,-2.59f),.009f);
         Spin(bench,new(cx,2.42f,-2.59f),"#66766c",(.18f,0),(.185f,.02f),(.046f,.105f),(0,.108f));
-        room.AddChild(new OmniLight3D{Position=new(cx,2.32f,-2.59f),LightColor=LampTint,LightEnergy=.47f,OmniRange=4.3f});
+        room.AddChild(new OmniLight3D{Position=new(cx,2.32f,-2.59f),LightColor=LampTint,LightEnergy=1.28f,OmniRange=4.3f});
         Place(bench,"#d6bd9c",room,kind:FinishKind.Wood);
     }
 

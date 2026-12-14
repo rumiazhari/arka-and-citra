@@ -24,6 +24,9 @@ public static class RiverCatalogue
         public float Run=>Risers*.29f;
         public float Landing=>District==Zone.Bank?1.24f:.98f;
         public float Entry=>Jamb*.01f;
+        public bool Flight=>Number is 2 or 12 or 22;
+        public float RightReserve=>Flight?1.35f:.15f;
+        public float Drop=>Number is 19 or 20 or 21 or 23?.32f:0;
         public float Rear=>District==Zone.Bank?1.12f:.54f;
         public float Front=>Math.Max(Landing+Run,Awning+.09f);
         public float Awning=>Function is Use.Commerce or Use.Water?1.38f:Landing+(Number%2==0?.045f:.18f);

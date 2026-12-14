@@ -78,16 +78,31 @@ public partial class PainterlyBenchmark
         }
         timber.Plank(middle+.62f,2.32f,-d-.04f,1.38f,.08f,.24f);
         if(bank && level==0){
-            for(int i=0;i<9;i++)timber.Plank(w/2,-.048f,-d-.057f-i*.117f,w-.119f,.096f,.11f);
-            Solid(n,new(w/2,-.055f,-d-.53f),new(w-.12f,.11f,1.06f));
-            foreach(float x in new[]{.19f,w*.5f,w-.19f}){
-                cast.Plank(x,-p.Lift/2,-d-.879f,.192f,p.Lift,.195f);
-                timber.Beam(new(x,-p.Lift+.08f,-d-.88f),new(x,-.10f,-d-.15f),.049f);
-                timber.Plank(x,.49f,-d-.998f,.066f,.98f,.068f);
+            // Sorting side is two risers lower than the dry return at the service door.
+            float split=w*.42f;
+            for(int i=0;i<9;i++){
+                float z=-d-.057f-i*.117f;
+                timber.Plank(split/2,-p.Drop-.048f,z,split-.10f,.096f,.11f);
+                timber.Plank((split+w)/2,-.048f,z,w-split-.10f,.096f,.11f);
+                timber.Plank(split,-.048f,z,.103f,.096f,.11f);
+                if(p.Drop>0)timber.Plank(split-.194f,-.203f,z,.285f,.086f,.11f);
+            }
+            Solid(n,new(split/2-.20f,-p.Drop-.055f,-d-.53f),new(split-.52f,.11f,1.06f));
+            Solid(n,new((split+w)/2,-.055f,-d-.53f),new(w-split-.02f,.11f,1.06f));
+            if(p.Drop>0){
+                var step=Group("WashStep",new(split,-.16f,-d-.53f),n);
+                step.RotateY(-Mathf.Pi/2);
+                Solid(step,new(0,-.047f,.18f),new(1.03f,.08f,.57f),.727f);
+            }else Solid(n,new(split-.22f,-.055f,-d-.53f),new(.48f,.11f,1.06f));
+            foreach(float x in new[]{.19f,split,w-.19f}){
+                float drop=x<split?p.Drop:0;
+                cast.Plank(x,-(p.Lift+drop)/2,-d-.879f,.192f,p.Lift-drop,.195f);
+                timber.Beam(new(x,-p.Lift+.08f,-d-.88f),new(x,-.10f-drop,-d-.15f),.049f);
+                timber.Plank(x,.49f-drop/2,-d-.998f,.066f,.98f+drop,.068f);
             }
             foreach(float y in new[]{.38f,.93f})timber.Plank(w/2,y,-d-1,w-.20f,.055f,.075f);
             Solid(n,new(w/2,.48f,-d-1),new(w-.2f,.96f,.08f));
-            if(p.Number%2==0)Laundry(n,new(.24f,0,-d-.91f),new(w-.22f,0,-d-.91f));
+            if(p.Number%2==0)Laundry(n,new(split+.1f,0,-d-.91f),new(w-.22f,0,-d-.91f));
         }
         Place(render,p.Paint,n,bank?.74f:.45f,FinishKind.Limewash);
         Place(cast,"#ddd4c1",n,.66f,FinishKind.Concrete);
