@@ -16,7 +16,7 @@ public partial class PainterlyBenchmark
             ("bed",bed.Floor.ToGlobal(new(.56f,.02f,bed.Depth-.33f)),-.4f,-.32f),
             ("warung",lots[1].Point(2.32f,.02f,-.85f),-.75f,-.22f),
             ("bend",new(-15,.02f,12.48f),-1.66f,-.09f),
-            ("roof",lots[0].Point(3.2f,6.02f,-1.04f),.59f,.48f)
+            ("roof",lots[0].Point(3.2f,6.02f,-4.55f),-2.548f,.61f)
         };
         var pose=stopsAt[worldShot/2];
         if(++frames==1){

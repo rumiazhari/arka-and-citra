@@ -32,6 +32,9 @@ public partial class PainterlyBenchmark
         env.AmbientLightEnergy=(.075f+.245f*day)*(.86f+cloud*.34f);
         env.FogLightColor=new Color("#6b7088").Lerp(new Color("#d6e2ec"),day);
         env.FogDensity=.12f+.12f*cloud;
+        // The sky already integrates haze along the ray. Limit the second depth-fog pass.
+        env.FogSkyAffect=.12f;
+        env.VolumetricFogSkyAffect=.25f;
         env.VolumetricFogDensity=.00072f+.0015f*cloud;
         GD.Print($"P10 altitude={altitude} azimuth={azimuth} cloud={cloud} energy={Sun.LightEnergy}");
     }
