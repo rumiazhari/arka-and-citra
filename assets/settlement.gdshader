@@ -123,10 +123,10 @@ void fragment(){
             float erosion=deposit+.103*damp_zone+.12*(wear-.36);
             vec4 brick=masonry(uv,grain,grit,aa);
             float loss=smoothstep(.68,.79,erosion);
-            float breach=smoothstep(.83,.89,erosion);
-            vec3 cement=mix(vec3(.123,.128,.131),vec3(.48,.471,.455),grain);
+            float breach=smoothstep(.83,.93,erosion);
+            vec3 cement=mix(vec3(.185,.178,.152),vec3(.53,.506,.47),grain);
             vec3 coat=mix(pigment.rgb,vec3(.65,.608,.526),.14);
-            coat*=.79+.38*seep+.17*(grain-.5);
+            coat*=.86+.25*seep+.12*(grain-.5);
             if(substrate==1){
                 coat=vec3(.735,.73,.702);
                 loss=smoothstep(.27,.37,deposit);
@@ -157,11 +157,11 @@ void fragment(){
         bool timber=surface_id==8;
         if(timber || substrate==1 || substrate==2 || surface_id==3 || surface_id==5){
             vec2 stroke=timber?uv.yx:uv;
-            stroke.y+=stroke.x*(timber?.024:.21)+.053*(grain-.5);
-            vec2 drag=texture(stock,stroke*vec2(.72,timber?8.:3.6)).rg;
+            stroke.y+=stroke.x*(timber?.024:.21)+.082*(grain-.5);
+            vec2 drag=texture(stock,stroke*vec2(.57,timber?4.5:2.15)).rg;
             float pickup=smoothstep(.27,.73,.7*drag.x+.3*drag.y)-.5;
             float edge=1.-smoothstep(.014,.093,aa);
-            base*=1.+pickup*edge*(timber?vec3(.33,.42,.46):vec3(.22,.14,.065));
+            base*=1.+pickup*edge*(timber?vec3(.19,.25,.28):vec3(.14,.10,.042));
             relief+=.00032*edge*pickup;
         }
         // Broken cool and warm planes, no screen-space marks.

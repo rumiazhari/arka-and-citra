@@ -61,7 +61,7 @@ public partial class PainterlyBenchmark
             MaterialOverride=new StandardMaterial3D{EmissionEnabled=true,Emission=new Color("#ffedcb"),EmissionEnergyMultiplier=2.2f}
         });
         unit.AddChild(new OmniLight3D{Position=new(0,0,.21f),LightColor=new Color("#ffedcb"),
-            LightEnergy=1.65f,OmniRange=3.3f,OmniAttenuation=1.5f,ShadowEnabled=true,
+            LightEnergy=1.43f,OmniRange=3.3f,OmniAttenuation=1.21f,ShadowEnabled=true,
             LightVolumetricFogEnergy=.04f,ShadowNormalBias=.6f});
     }
 
