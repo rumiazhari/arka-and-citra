@@ -29,7 +29,7 @@ public partial class PainterlyBenchmark
         env.BackgroundMode=Godot.Environment.BGMode.Sky;
         env.AmbientLightSource=Godot.Environment.AmbientSource.Color;
         env.AmbientLightColor=new Color("#8498c1").Lerp(new Color("#bfd3e4"),warmth);
-        env.AmbientLightEnergy=(.075f+.245f*day)*(.86f+cloud*.34f);
+        env.AmbientLightEnergy=(.132f+.188f*day)*(.86f+cloud*.34f);
         env.FogLightColor=new Color("#6b7088").Lerp(new Color("#d6e2ec"),day);
         env.FogDensity=.12f+.12f*cloud;
         // The sky already integrates haze along the ray. Limit the second depth-fog pass.

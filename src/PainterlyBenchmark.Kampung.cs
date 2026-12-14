@@ -97,6 +97,7 @@ public partial class PainterlyBenchmark
     private void StartKampung(string[] args)
     {
         kampung=true;
+        mobileBudget=RenderingServer.GetCurrentRenderingMethod()=="mobile" || args.Contains("--mobile-budget");
         shader=GD.Load<Shader>("res://assets/settlement.gdshader");
         Daylight();
         GetTree().SetMeta("visit",false);

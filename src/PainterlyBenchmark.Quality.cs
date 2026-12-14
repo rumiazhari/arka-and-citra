@@ -8,12 +8,14 @@ public partial class PainterlyBenchmark
     private enum Tier { Low, Medium, High, Ultra }
     private Tier tier=Tier.High;
     private bool configured;
+    private bool mobileBudget;
     private void Rain(float amount){
         foreach(var m in materials.Values)if(m.Shader==shader)m.SetShaderParameter("rainfall",amount);
     }
     private void Quality(string[] args){
         var value=args.FirstOrDefault(s=>s.StartsWith("--quality="))?.Substring(10);
         if(System.Enum.TryParse<Tier>(value,true,out var requested)&&System.Enum.IsDefined(requested))tier=requested;
+        if(mobileBudget && tier>Tier.Medium)tier=Tier.Medium;
         bool high=tier>=Tier.High, ultra=tier==Tier.Ultra;
         configured=true;
         var filter=ultra?RS.ShadowQuality.SoftUltra:high?RS.ShadowQuality.SoftHigh:RS.ShadowQuality.SoftMedium;
@@ -39,7 +41,7 @@ public partial class PainterlyBenchmark
         }
         var env=Atmosphere;
         env.SsilEnabled=high;
-        env.SsaoEnabled=tier!=Tier.Low;
+        env.SsaoEnabled=!mobileBudget && tier!=Tier.Low;
         env.SsrEnabled=ultra;
         env.AdjustmentEnabled=false;
         env.TonemapMode=Godot.Environment.ToneMapper.Aces;
