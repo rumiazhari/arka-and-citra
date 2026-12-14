@@ -76,6 +76,7 @@ public partial class PainterlyBenchmark
         Place(sill,"#cdc3a7",back,kind:FinishKind.Concrete);
         Place(vent,"#354746",back);
         Place(wood,l.Style%2==1?"#446c69":"#77513c",back,kind:FinishKind.Wood);
+        if(l.Id is "Warung" or "Anggrek")return;
         if(l.Id is not ("Warung" or "Anggrek" or "Biru" or "TukangKayu" or "KosTimur" or "Kios" or "Kenanga" or "Pagar"))return;
         if(level==0)RecordProjection(l,"side",w,w+.37f,-d,-.15f);
         var end=new Joinery();

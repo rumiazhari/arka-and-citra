@@ -108,6 +108,10 @@ public partial class PainterlyBenchmark
         foreach(var lot in lots) House(lot);
         Neighbourhood();
         Additions();
+        foreach(var s in infill){
+            var l=lots.Single(l=>l.Id==s.Id);
+            Infill(l,l.Levels[0].near,s);
+        }
         LivedIn();
         Courts();
         Gardens();
