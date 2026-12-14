@@ -97,6 +97,7 @@ public partial class PainterlyBenchmark
     private void StartKampung(string[] args)
     {
         kampung=true;
+        Scenario(args);
         mobileBudget=RenderingServer.GetCurrentRenderingMethod()=="mobile" || args.Contains("--mobile-budget");
         shader=GD.Load<Shader>("res://assets/settlement.gdshader");
         Daylight();
@@ -118,6 +119,7 @@ public partial class PainterlyBenchmark
         Outfall();
 
         foreach(var lot in lots)Shelter(lot);
+        AgeDistrict();
         BuildSkyField();
         Quality(args);
         Monsoon(args);
