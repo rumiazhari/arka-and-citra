@@ -19,6 +19,17 @@ public partial class PainterlyBenchmark
             ("utility",lots[0].Point(3.08f,6.02f,-4.62f),-.48f,-.38f),
             ("roof",lots[0].Point(3.2f,6.02f,-4.55f),-2.548f,.61f)
         };
+        if(OS.GetCmdlineUserArgs().Contains("--exteriors")){
+            // The last two views survey the roofscape and the district beyond the gate.
+            stopsAt=[
+                ("jamb",new(-5.83f,.02f,.74f),-.82f,.2f),
+                ("awning",new(.24f,.02f,1.73f),-.46f,.27f),
+                ("court",new(4.92f,.02f,-10.18f),2.35f,.26f),
+                ("parapet",lots[0].Point(2.14f,6.02f,-3.94f),-2.45f,-.16f),
+                ("eaves",new(6.3f,6.05f,2.2f),.6f,-.45f),
+                ("strip",new(31,.02f,13.25f),-1.02f,.26f)
+            ];
+        }
         var pose=stopsAt[worldShot/2];
         if(++frames==1){
             walker.Position=pose.point;
