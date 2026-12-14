@@ -36,8 +36,8 @@ public partial class PainterlyBenchmark
         }
         foreach(var (z,y) in new[]{(41f,0f),(60f,Mid)}){
             Retaining(z,y);
-            for(int k=0;k<6;k++)Lane(-55,55,z-2.68f+.31f*k,y,k);
-            for(int k=0;k<4;k++)Lane(-55,55,z+6.14f+.31f*k,y+Mid,k);
+            for(int k=0;k<3;k++)Lane(-55,55,z-2.25f+.31f*k,y,k);
+            for(int k=0;k<2;k++)Lane(-55,55,z+6.14f+.31f*k,y+Mid,k);
         }
         foreach(var flight in District.Stairs)Stair(flight);
         foreach(var ramp in District.Ramps)Switchback(ramp);
@@ -60,6 +60,7 @@ public partial class PainterlyBenchmark
     }
     private void Lane(float x,float end,float z,float y,int row){
         for(float u=x+.28f*(row%2);u<end;u+=.61f)
+            if(Fr((int)(u*10),row,(int)z)>.25f)
             riverPaving.Plank(u,y+.004f,z,.605f,.014f,.305f,Sin(u*31+row)>.4f?"#999887":"#afaa96");
     }
     private static int RailBays(float length)=>(int)Ceiling(length/1.35f);
@@ -82,20 +83,30 @@ public partial class PainterlyBenchmark
         var lip=new Vector3(0,y,z-.1f);
         float start=-56;
         foreach(var s in District.Stairs.Where(s=>s.Top[2]==z)){
-            Rail(lip+Vector3.Right*start,lip+Vector3.Right*(s.Top[0]-s.Width/2));
+            RoughRail(lip+Vector3.Right*start,lip+Vector3.Right*(s.Top[0]-s.Width/2));
             start=s.Top[0]+s.Width/2;
         }
-        Rail(lip+Vector3.Right*start,lip+Vector3.Right*39.45f);
-        Rail(lip+Vector3.Right*41,lip+Vector3.Right*56);
+        RoughRail(lip+Vector3.Right*start,lip+Vector3.Right*39.45f);
+        RoughRail(lip+Vector3.Right*41,lip+Vector3.Right*56);
+        var soil=new Joinery();
         for(int i=-56;i<56;i++){
-            revetment.Plank(i+.5f,y-.13f,z+.018f,.996f,.25f,.085f,"#807662");
-            for(int k=0;k<7;k++)for(int u=0;u<2;u++){
-                float x=i+u*.5f+.25f*(k%2);
-                revetment.Plank(x,y-.43f-.363f*k,z+.015f,.493f,.355f,.074f,
-                    Sin(k*61+x*10)>.1f?"#817767":"#645d50");
+            // Distinct eroded sections and local household repairs, rather than
+            // repeating municipal stonework. Foundations remain at surveyed datum.
+            bool repair=Fr(i,(int)z,4)>.72f;
+            for(int k=0;k<6;k++){
+                float ya=y-k*2.8f/6,yb=y-(k+1)*2.8f/6;
+                float D(float x,int j)=>z+.023f+.12f*Fr((int)x,j,(int)z);
+                soil.Shape.FlatQuad(new(i,ya,D(i,k)),new(i+1,ya,D(i+1,k)),
+                    new(i+1,yb,D(i+1,k+1)),new(i,yb,D(i,k+1)),
+                    new Color(repair?"#85786a":k<2?"#8f7b5c":"#6d5942").Darkened(.12f*Fr(i,k,6)));
             }
-            if(i%4==0)revetment.Plank(i,y-1.4f,z+.046f,.21f,2.8f,.16f,"#97927e");
+            if(repair){
+                for(int k=0;k<4;k++)revetment.Plank(i+.5f,y-1.55f-k*.25f,z+.12f,.94f,.23f,.08f,k%2==0?"#8d6c52":"#a08a6e");
+            }else if(i%3==0){
+                revetment.Beam(new(i,y-.04f,z+.12f),new(i+.14f,y-1.2f,z+.20f),.043f,"#71634b",5);
+            }
         }
+        Place(soil,"#ac9475",districtRoot,.8f,FinishKind.Asphalt);
     }
     // Local +Z descends. Rotate the thickness offset with the slab so
     // both collider end points touch the corresponding level landing.
@@ -104,26 +115,57 @@ public partial class PainterlyBenchmark
         Solid(n,top+new Vector3(0,-fall/2,run/2)+new Basis(Vector3.Right,pitch)*Vector3.Down*.06f,
             new(width,.12f,Sqrt(run*run+fall*fall)),pitch);
     }
+    // Informally worn earthen inclines. Existing surveyed endpoints are
+    // retained; the physical walk plane is now one continuous slope.
     private void Stair(Act1Survey.Flight f){
         var a=Act1Survey.Point(f.Top);
         var n=Group(f.Id,a,districtRoot);
-        for(int j=0;j<2;j++){
-            var top=new Vector3(0,-1.4f*j,3.52f*j);
-            Slope(n,top,f.Width,2.48f,1.4f);
-            for(int k=0;k<8;k++){
-                float h=2.8f+top.Y-.175f*(k+.5f);
-                float z=a.Z+top.Z+.31f*(k+.5f);
-                riverPaving.Plank(a.X,a.Y-2.8f+h/2,z,f.Width,h,.311f,k%3==0?"#98917f":"#bbb398");
-                riverPaving.Plank(a.X,a.Y-2.8f+h,z+.125f,f.Width,.016f,.042f,"#d4c8a6");
+        Slope(n,Vector3.Zero,f.Width,6,2.8f);
+        var dirt=new Joinery();var timber=new Joinery();
+        Vector3 P(float x,float z)=>new(a.X+x,a.Y-z*2.8f/6+.007f,a.Z+z);
+        for(int j=0;j<24;j++){
+            float z=j*.25f;
+            for(int k=0;k<5;k++){
+                float x=-f.Width/2+k*f.Width/5;
+                var c=new Color(k==0||k==4?"#756047":Fr(j,k,(int)a.X)>.6f?"#96836a":"#82705a");
+                dirt.Shape.FlatQuad(P(x,z),P(x+f.Width/5,z),P(x+f.Width/5,z+.25f),P(x,z+.25f),c);
             }
-            foreach(float side in new[]{-1,1}){
-                var p=a+top+Vector3.Right*(side*f.Width/2);
-                Rail(p,p+new Vector3(0,-1.4f,2.48f));
-                if(j==0)Rail(p+new Vector3(0,-1.4f,2.48f),p+new Vector3(0,-1.4f,3.52f));
+            if(j%4==1){
+                float x=(Fr(j,3,(int)a.X)-.5f)*f.Width*.38f;
+                var p=P(x,z);
+                timber.Beam(p-Vector3.Right*f.Width*.27f,p+Vector3.Right*f.Width*.27f,.025f,"#61503d",5);
             }
         }
-        riverPaving.Plank(a.X,a.Y-2.1f,a.Z+3,f.Width,1.4f,1.04f,"#aca694");
-        Solid(n,new(0,-2.1f,3),new(f.Width,1.4f,1.04f));
+        // Soil fill below the ramp, with rough stone and timber at the edges.
+        foreach(float side in new[]{-1f,1f}){
+            float x=side*f.Width/2;
+            for(int j=0;j<12;j++){
+                float z=j*.5f;
+                var p=P(x,z);var q=P(x,z+.5f);
+                dirt.Shape.FlatQuad(p,q,new(q.X,a.Y-2.8f,q.Z),new(p.X,a.Y-2.8f,p.Z),new Color(j%3==0?"#665744":"#796650"));
+            }
+            // Retain the actual edge protection, but use irregular reused poles.
+            var p0=a+Vector3.Right*x;var p1=p0+new Vector3(0,-2.8f,6);
+            RoughRail(p0,p1,.91f);
+        }
+        Place(dirt,"#a18b72",districtRoot,.78f,FinishKind.Asphalt);
+        Place(timber,"#9c8262",districtRoot,.55f,FinishKind.Wood);
+    }
+    private void RoughRail(Vector3 a,Vector3 b,float high=.91f){
+        int n=RailBays(a.DistanceTo(b));
+        for(int i=0;i<=n;i++){
+            var p=a.Lerp(b,i/(float)n);
+            float h=high+.13f*(Fr(i,(int)a.X,5)-.5f);
+            handrails.Beam(p,p+new Vector3(.035f*Sin(i*3),h,.027f*Cos(i*7)),.045f+.02f*Fr(i,6,(int)a.Z),"#6e5740",5);
+        }
+        for(int i=0;i<n;i++){
+            var p=a.Lerp(b,i/(float)n)+Vector3.Up*(high*.83f);
+            var q=a.Lerp(b,(i+1)/(float)n)+Vector3.Up*(high*.83f+.06f*Sin(i*9));
+            handrails.Beam(p,q,.037f,"#82704f",5);
+        }
+        var span=b-a;var guard=Group("RoughGuard",(a+b)/2,districtRoot);
+        guard.RotateY(-Atan2(span.Z,span.X));
+        Solid(guard,new(0,high*.5f,0),new(new Vector2(span.X,span.Z).Length()+.075f,high+Abs(span.Y),.075f));
     }
     private void Switchback(float[][] points){
         var a=Act1Survey.Point(points[0]);
