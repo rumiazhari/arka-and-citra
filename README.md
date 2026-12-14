@@ -56,3 +56,7 @@ See [coupled environment and actual RTX review](docs/JAKARTA-INTEGRATED.md).
 ## Act I riverbank
 
 Follow the three south-side passages from Jalan to the terraces and river. See the [district guide and architecture handoff](docs/ACT1-RIVERBANK.md), [60-plot survey](geography/act1.json), [elevation map](docs/qa/riverbank/elevations.svg) and [paired camera review](docs/qa/riverbank/README.md).
+
+## Act I riverside production district
+
+See [integration, navigation and RTX validation](docs/ACT1-RIVERBANK-INTEGRATED.md).

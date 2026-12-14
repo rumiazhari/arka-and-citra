@@ -1,0 +1,33 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+RIVER rb-01 eye=False ms=3.94 draws=669 rss_mib=698.1
+WORLD_CAPTURE world-rb-01-iso.jpg
+RIVER rb-01 eye=True ms=9.75 draws=11693 rss_mib=719.2
+WORLD_CAPTURE world-rb-01-eye.jpg
+RIVER rb-04 eye=False ms=4.03 draws=959 rss_mib=720.1
+WORLD_CAPTURE world-rb-04-iso.jpg
+RIVER rb-04 eye=True ms=10.35 draws=13290 rss_mib=709.7
+WORLD_CAPTURE world-rb-04-eye.jpg
+RIVER rb-07 eye=False ms=4.13 draws=922 rss_mib=710.0
+WORLD_CAPTURE world-rb-07-iso.jpg
+RIVER rb-07 eye=True ms=6.06 draws=8219 rss_mib=711.8
+WORLD_CAPTURE world-rb-07-eye.jpg
+RIVER rb-08 eye=False ms=3.87 draws=682 rss_mib=712.1
+WORLD_CAPTURE world-rb-08-iso.jpg
+RIVER rb-08 eye=True ms=5.05 draws=5193 rss_mib=712.3
+WORLD_CAPTURE world-rb-08-eye.jpg
+RIVER rb-11 eye=False ms=4.28 draws=837 rss_mib=712.4
+WORLD_CAPTURE world-rb-11-iso.jpg
+RIVER rb-11 eye=True ms=10.39 draws=11705 rss_mib=713.4
+WORLD_CAPTURE world-rb-11-eye.jpg
+RIVER rb-16 eye=False ms=4.37 draws=979 rss_mib=713.9
+WORLD_CAPTURE world-rb-16-iso.jpg
+RIVER rb-16 eye=True ms=8.63 draws=10647 rss_mib=714.5
+WORLD_CAPTURE world-rb-16-eye.jpg
+RIVER rb-17 eye=False ms=4.28 draws=951 rss_mib=714.6
+WORLD_CAPTURE world-rb-17-iso.jpg
+RIVER rb-17 eye=True ms=7.38 draws=8754 rss_mib=717.5
+WORLD_CAPTURE world-rb-17-eye.jpg
+RIVER rb-24 eye=False ms=4.02 draws=644 rss_mib=718.7
+WORLD_CAPTURE world-rb-24-iso.jpg
+RIVER rb-24 eye=True ms=10.50 draws=11362 rss_mib=719.2
+WORLD_CAPTURE world-rb-24-eye.jpg

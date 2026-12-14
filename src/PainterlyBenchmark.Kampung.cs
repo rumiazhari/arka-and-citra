@@ -15,7 +15,7 @@ public partial class PainterlyBenchmark
         public readonly List<(Node3D slab, Node3D walls, Node3D near, Node3D fittings)> Levels = new();
         public Node3D Cap = null!;
         public bool Shop => Id is "Warung" or "Bengkel" or "TukangKayu" or "PosRonda" or "Mushola" or "TambalBan" or "Kios";
-        public float Entry(int level)=>level==0&&Shop?W*.5f:W*(Style%3==1?.63f:.39f);
+        public float Entry(int level)=>Id.StartsWith("ACT1-RB-")?RiverCatalogue.Modules.Single(p=>p.Id==Id).Entry:level==0&&Shop?W*.5f:W*(Style%3==1?.63f:.39f);
         public Vector2[] Plot=>new[]{Point(0,0,0),Point(W,0,0),Point(W,0,-D),Point(0,0,-D)}
             .Select(p=>new Vector2(p.X,p.Z)).ToArray();
         public bool Terrace => Roof=="dak";

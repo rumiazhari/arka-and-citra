@@ -14,9 +14,9 @@ public partial class PainterlyBenchmark
     // Each row drops into a common invert, including the connection
     // from the previous terrace. The lip discharges above the water.
     private Vector3[] FrontDrain(float line,int level){
-        float y=level*Mid,z=level==0?38:level==1?57.52f:75;
+        float y=level*Mid,z=level==0?39.7f:level==1?59.4f:75.9f;
         float wall=level==0?41.21f:level==1?60.21f:District.Bank(line)+.3f;
-        float end=level==0?57.52f:level==1?75:wall+.45f;
+        float end=level==0?59.4f:level==1?75.9f:wall+.45f;
         float bottom=level==2?Low-.57f:y+Mid-.19f;
         return [new(line,y+.015f,z),new(line,y-.26f,z),new(line,y-.34f,wall),
             new(line,bottom,wall),new(line,bottom-.07f,end)];

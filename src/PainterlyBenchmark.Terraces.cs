@@ -41,8 +41,13 @@ public partial class PainterlyBenchmark
         }
         foreach(var flight in District.Stairs)Stair(flight);
         foreach(var ramp in District.Ramps)Switchback(ramp);
-        var review=Group("ReviewEnvelopes",Vector3.Zero,districtRoot);
-        foreach(var plot in District.Plots.Skip(32))ReviewBlock(plot,review);
+        var production=Group("ProductionHouses",Vector3.Zero,districtRoot);
+        foreach(var plot in District.Plots.Skip(32)){
+            var model=RiverCatalogue.Modules.Single(p=>p.Id==plot.Id);
+            var o=plot.Footprint[0];
+            var grade=new Transform3D(new Basis(Vector3.Up,Mathf.DegToRad(plot.Yaw)),new Vector3(o.X,plot.Ground,o.Y));
+            InstallRiverPlot(model,production,grade);
+        }
         RiverReach();
         RiverDrainage();
         RiverGardens();

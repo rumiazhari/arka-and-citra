@@ -25,4 +25,8 @@ try {
     $p03 | Write-Host
     if ($code -ne 0 -or ($p03 -join "`n") -notmatch 'P03_SMOKE_RESULT:PASS failures=0') { throw 'Kampung traversal failed' }
     & ./scripts/verify-population.ps1 -Godot $Godot
+    $atlas = & $Godot --headless --path $root res://scenes/RiverAtlas.tscn --fixed-fps 60 --quit-after 120 -- --river-test 2>&1
+    $code = $LASTEXITCODE
+    $atlas | Write-Host
+    if ($code -ne 0 -or ($atlas -join "`n") -notmatch 'River PASS') { throw 'River architectural atlas failed' }
 } finally { Pop-Location }

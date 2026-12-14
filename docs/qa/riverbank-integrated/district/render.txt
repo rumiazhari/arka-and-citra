@@ -1,0 +1,41 @@
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+RIVER bend eye=False ms=5.49 draws=2530 rss_mib=697.4
+WORLD_CAPTURE world-bend-iso.jpg
+RIVER bend eye=True ms=3.66 draws=545 rss_mib=697.6
+WORLD_CAPTURE world-bend-eye.jpg
+RIVER ridge eye=False ms=5.84 draws=3510 rss_mib=699.9
+WORLD_CAPTURE world-ridge-iso.jpg
+RIVER ridge eye=True ms=4.57 draws=2040 rss_mib=701.3
+WORLD_CAPTURE world-ridge-eye.jpg
+RIVER crossing eye=False ms=3.75 draws=555 rss_mib=702.2
+WORLD_CAPTURE world-crossing-iso.jpg
+RIVER crossing eye=True ms=4.24 draws=2002 rss_mib=703.7
+WORLD_CAPTURE world-crossing-eye.jpg
+RIVER stairs eye=False ms=4.30 draws=968 rss_mib=705.5
+WORLD_CAPTURE world-stairs-iso.jpg
+RIVER stairs eye=True ms=4.06 draws=782 rss_mib=695.1
+WORLD_CAPTURE world-stairs-eye.jpg
+RIVER terrace eye=False ms=4.58 draws=1034 rss_mib=695.1
+WORLD_CAPTURE world-terrace-iso.jpg
+RIVER terrace eye=True ms=5.56 draws=6800 rss_mib=700.7
+WORLD_CAPTURE world-terrace-eye.jpg
+RIVER landing eye=False ms=4.21 draws=813 rss_mib=701.5
+WORLD_CAPTURE world-landing-iso.jpg
+RIVER landing eye=True ms=8.21 draws=10908 rss_mib=712.5
+WORLD_CAPTURE world-landing-eye.jpg
+RIVER switchback eye=False ms=2.78 draws=150 rss_mib=713.4
+WORLD_CAPTURE world-switchback-iso.jpg
+RIVER switchback eye=True ms=11.10 draws=12687 rss_mib=715.9
+WORLD_CAPTURE world-switchback-eye.jpg
+RIVER threshold eye=False ms=3.89 draws=559 rss_mib=716.9
+WORLD_CAPTURE world-threshold-iso.jpg
+RIVER threshold eye=True ms=10.05 draws=10592 rss_mib=717.0
+WORLD_CAPTURE world-threshold-eye.jpg
+RIVER service eye=False ms=4.27 draws=834 rss_mib=717.2
+WORLD_CAPTURE world-service-iso.jpg
+RIVER service eye=True ms=3.55 draws=115 rss_mib=717.2
+WORLD_CAPTURE world-service-eye.jpg
+RIVER skyline eye=False ms=3.84 draws=442 rss_mib=717.2
+WORLD_CAPTURE world-skyline-iso.jpg
+RIVER skyline eye=True ms=7.97 draws=7641 rss_mib=717.3
+WORLD_CAPTURE world-skyline-eye.jpg

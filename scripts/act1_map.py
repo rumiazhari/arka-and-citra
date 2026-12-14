@@ -76,7 +76,7 @@ for r in survey['ramps']:
     path([(40,z-1.6),(40,z),(52.8,z),(52.8,z+3),(40,z+3)],ink,15)
     label(462,z*10+20,'RAMP',12)
 banks = {x:(a,b) for x,a,b in survey['banks'] if -56<=x<=56}
-water = [*[(x,a) for x,(a,b) in banks.items()], *[(x,b) for x,(a,b) in reversed(banks.items())]]
+water = [*[(x,a) for x,(a,b) in banks.items()], *[(x,b) for x,(a,b) in reversed(list(banks.items()))]]
 poly = ' '.join(f'{10*x:g},{10*z:g}' for x,z in water)
 add(f'<polygon points="{poly}" fill="#377683" stroke="#235363" stroke-width="3"/>')
 label(-92,856,'KALI   /   −1.4 m',20,'white')

@@ -11,3 +11,6 @@
 .env
 .env.*
 *.log
+
+# Python survey generator cache
+__pycache__/

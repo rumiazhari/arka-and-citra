@@ -25,19 +25,18 @@ for name,line in re.findall(r'Site\("(\w+)",(.*)\);',source):
     lot(name,x,z,r,w,d,int(parts[5]),entry,use,0 if use in list(uses.values())[:7] else 8 if use=='boarding' else 4,
         'Jalan' if z>10 else 'gang-utara' if z< -10 else 'gang-tengah')
 assert len(plots)==32
-rows=[
-    (-43,[9,8,10,8,9,10,8,9],37,0,'ridge'),
-    (-49,[8,7,9,8,8,7,9,8,7,8],56,-2.8,'terrace'),
-    (-48,[7,8,8,9,8,8,7,8,8,7],74,-5.6,'towpath')]
-for x,widths,z,y,route in rows:
-    for col,w in enumerate(widths):
-        k=len(plots)-31
-        face=z+[0,.35,-.35,.15,-.12][k%5]
-        lot(f'ACT1-RB-{k:02}',x,face,[0,1,-2,0,2][k%5],w,
-            round(face-(z-6.25)+.18*(k%3),3),[2,1,2,3,2][k%5],w*(.31 if k%2 else .64),
-            {3:'shop house',10:'laundry home',14:'boarding',21:'repair home',25:'food stall home'}.get(k,'home'),
-            7 if k==14 else 5,route,y,.30 if k%4==1 else 0)
-        x+=w+[1.65,1.35,1.85][k%3]
+from act1_fit import modules,row_positions
+# Capacity and use are reconciled to the architectural catalogue, not added twice.
+for p in plots:
+    n=p['id']
+    p['capacity']=10 if n in ('Kost','KosTimur') else 2 if n in ('Warung','Kios','Apotek') else 1 if n in ('Bengkel','TambalBan','TukangKayu') else 0 if n in ('Mushola','PosRonda') else 4
+mods=modules()
+for i,(items,y,route) in enumerate([(mods[:8],0,'ridge'),(mods[8:18],-2.8,'terrace'),(mods[18:],-5.6,'towpath')]):
+    xs,z=row_positions(items,i)
+    for x,p in zip(xs,items):
+        lot(f'ACT1-RB-{p["n"]:02}',x,z,0,p['w'],p['d'],p['f'],p['j'],
+            {'F':'home','R':'boarding','S':'shop house','W':'water service','V':'service'}[p['use']],p['beds'],route,y,p['r']*.16)
+assert sum(p['capacity'] for p in plots)==250
 stairs=[dict(id=f'S{i+1:02}',top=[x,y,z],bottom=[x,round(y-2.8,2),z+6],width=1.8 if i%3 else 2)
         for i,(x,y,z) in enumerate([(x,0,41) for x in [-46,-26,-5,15,34]]+
                                    [(x,-2.8,60) for x in [-39,-13,8,31]])]

@@ -114,6 +114,8 @@ public partial class PainterlyBenchmark
         if(ticks==6){
             CheckFirstPerson();
             CheckInteriors();
+            RiverCatalogue.Validate(lots.Select(l=>l.Id));
+            Expect(lots.Count==32,"32 original surveyed IDs retained beside 28 installed modules / 250 planning spaces");
             var shutter=shutters.First();
             ShiftShutter(shutter);
             Expect(shutter.Position.X>0,"jalousie runner moves");
@@ -149,6 +151,7 @@ public partial class PainterlyBenchmark
             CheckCatchment();
             CheckRiverSurvey();
             CheckRiverRoutes();
+            CheckRiver();
             CheckGardens();
             CheckOutfall();
             CheckSanitation();

@@ -10,6 +10,10 @@ public partial class PainterlyBenchmark
     private enum BaseCourse { Tegel, Repointed, Board, Screed }
     private sealed record Build(BaseCourse Base,string Glaze,string Trim,float Exposure);
     private static Build History(Lot l)=>l.Id switch{
+        "ACT1-RB-01" or "ACT1-RB-07" or "ACT1-RB-25" or "ACT1-RB-28"=>new(BaseCourse.Tegel,"#528581","#315258",.22f),
+        "ACT1-RB-04" or "ACT1-RB-24" or "ACT1-RB-15"=>new(BaseCourse.Tegel,"#c89d56","#694328",.31f),
+        "ACT1-RB-03" or "ACT1-RB-11" or "ACT1-RB-16" or "ACT1-RB-19" or "ACT1-RB-23"=>new(BaseCourse.Board,"#86583e","#653f31",.5f),
+        "ACT1-RB-02" or "ACT1-RB-10" or "ACT1-RB-17" or "ACT1-RB-21" or "ACT1-RB-22"=>new(BaseCourse.Repointed,"#b77955","#73463a",.63f),
         "Kulsum" or "Mushola" or "Apotek" =>new(BaseCourse.Tegel,"#558781","#345650",.16f),
         "Warung" or "Melati" or "Paviliun" or "Kios"=>new(BaseCourse.Tegel,"#b98144","#724b35",.39f),
         "Anggrek" or "Biru" or "Kenanga" or "Teras"=>new(BaseCourse.Tegel,"#59768a","#50595b",.26f),

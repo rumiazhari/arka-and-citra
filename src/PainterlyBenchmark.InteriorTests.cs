@@ -44,22 +44,22 @@ public partial class PainterlyBenchmark
             return false;
         }
         int service=0;
-        foreach(var a in approaches){
+        foreach(var a in approaches.Where(a=>lots.Contains(a.Lot))){
             string label=$"{a.Lot.Id} {a.Use}";
             if(Route(a.Point,label) && Walk(a.Point,a.Point,label))service++;
         }
-        Expect(service==approaches.Count && approaches.Count>0,$"fixture approaches {service}/{approaches.Count}");
+        Expect(service==approaches.Count(a=>lots.Contains(a.Lot)) && approaches.Count>0,$"fixture approaches {service}/{approaches.Count(a=>lots.Contains(a.Lot))}");
         int thresholds=0;
-        foreach(var plan in homes){
+        foreach(var plan in homes.Where(h=>lots.Contains(h.Lot))){
             var lot=plan.Lot;
             float x=lot.Entry(plan.Level),y=plan.Level*Rise;
             var start=lot.Point(x,y,plan.Level==0?.53f:.23f);
             var end=lot.Point(x,y,-.92f);
             if(Walk(start,end,lot.Id) && Route(end,lot.Id))thresholds++;
         }
-        Expect(thresholds==homes.Count,$"domestic lane and balcony entries {thresholds}/{homes.Count}");
+        Expect(thresholds==homes.Count(h=>lots.Contains(h.Lot)),$"domestic lane and balcony entries {thresholds}/{homes.Count(h=>lots.Contains(h.Lot))}");
         int returns=0,upper=0;
-        foreach(var plan in homes.Where(h=>h.Level>0)){
+        foreach(var plan in homes.Where(h=>h.Level>0 && lots.Contains(h.Lot))){
             var lot=plan.Lot;
             float y=plan.Level*Rise;
             // A walker must turn off the landing, pass the bed wall and
@@ -74,7 +74,7 @@ public partial class PainterlyBenchmark
         Expect(returns==upper && upper>0,$"upper stair return aisles {returns}/{upper}");
         CheckStairClearance();
         int entries=0,cutaways=0;
-        foreach(var bay in bays){
+        foreach(var bay in bays.Where(b=>lots.Contains(b.Owner))){
             var label=$"{bay.Owner.Id} {bay.Floor.Name} y={bay.Floor.GlobalPosition.Y}";
             Vector3 At(float distance)=>bay.Screen.ToGlobal(bay.Shut+Vector3.Back*distance);
             var inside=At(-.64f);
@@ -88,8 +88,8 @@ public partial class PainterlyBenchmark
             Cutaway(inside,true);
             if(hidden && bay.Screen.IsVisibleInTree())cutaways++;
         }
-        Expect(entries==bays.Count,$"clear room entries and bedside aisles {entries}/{bays.Count}");
-        Expect(cutaways==bays.Count,$"isometric and first-person room visibility {cutaways}/{bays.Count}");
+        Expect(entries==bays.Count(b=>lots.Contains(b.Owner)),$"clear room entries and bedside aisles {entries}/{bays.Count(b=>lots.Contains(b.Owner))}");
+        Expect(cutaways==bays.Count(b=>lots.Contains(b.Owner)),$"isometric and first-person room visibility {cutaways}/{bays.Count(b=>lots.Contains(b.Owner))}");
         walker.Position=saved;
         FrameWalk();
     }
@@ -136,7 +136,7 @@ public partial class PainterlyBenchmark
         var saved=walker.Position;
         Cutaway(saved,true);
         int passed=0;
-        foreach(var bay in bays){
+        foreach(var bay in bays.Where(b=>lots.Contains(b.Owner))){
             Vector3 At(float distance)=>bay.Screen.ToGlobal(bay.Shut+Vector3.Back*distance);
             bool Blocked()=>walker.TestMove(new Transform3D(Basis.Identity,At(.64f)+Vector3.Up*.08f),
                 At(-.64f)-At(.64f),null,.002f,true);
@@ -161,7 +161,7 @@ public partial class PainterlyBenchmark
             else GD.Print($"Door test failed {bay.Owner.Id} {bay.Floor.GetPath()}");
         }
         string stage=phase switch{0=>"sweep guard and close",1=>"closed collision and inside release",_=>"clear passage after reopening"};
-        Expect(passed==bays.Count,$"door {stage} {passed}/{bays.Count}");
+        Expect(passed==bays.Count(b=>lots.Contains(b.Owner)),$"door {stage} {passed}/{bays.Count(b=>lots.Contains(b.Owner))}");
         walker.Position=saved;
         FrameWalk();
     }

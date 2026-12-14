@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using System.Collections.Generic;
 using static System.MathF;
@@ -160,7 +161,7 @@ public partial class PainterlyBenchmark
 
     private void CheckStock()
     {
-        Expect(hangingStock.Count==2 && hangingStock.TrueForAll(entry=>{
+        Expect(hangingStock.Count==2+RiverCatalogue.Modules.Count(p=>p.Open && p.Function==RiverCatalogue.Use.Commerce && p.Trade==RiverCatalogue.Kit.Tea) && hangingStock.TrueForAll(entry=>{
             var (lot,b)=entry;
             return b.Position.X>lot.W-2.49f && b.End.X<lot.W-.41f &&
                 b.Position.Z>-2.37f && b.End.Z< -1.67f &&

@@ -1,0 +1,34 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+RIVER  forward_plus
+P05 tier=High
+P10 altitude=53 azimuth=34 cloud=0.42 energy=1.36
+ACT1-RB-01 instances=125 faces=86340
+ACT1-RB-02 instances=95 faces=28836
+ACT1-RB-03 instances=45 faces=13384
+ACT1-RB-04 instances=123 faces=59132
+ACT1-RB-05 instances=111 faces=27992
+ACT1-RB-06 instances=43 faces=44434
+ACT1-RB-07 instances=87 faces=25760
+ACT1-RB-08 instances=191 faces=65532
+ACT1-RB-09 instances=71 faces=20712
+ACT1-RB-10 instances=67 faces=38080
+ACT1-RB-11 instances=139 faces=78224
+ACT1-RB-12 instances=69 faces=17476
+ACT1-RB-13 instances=43 faces=32736
+ACT1-RB-14 instances=109 faces=28216
+ACT1-RB-15 instances=69 faces=56896
+ACT1-RB-16 instances=119 faces=38024
+ACT1-RB-17 instances=99 faces=53132
+ACT1-RB-18 instances=45 faces=12416
+ACT1-RB-19 instances=67 faces=51532
+ACT1-RB-20 instances=47 faces=15788
+ACT1-RB-21 instances=69 faces=49372
+ACT1-RB-22 instances=97 faces=31940
+ACT1-RB-23 instances=41 faces=29596
+ACT1-RB-24 instances=137 faces=70920
+ACT1-RB-25 instances=37 faces=11772
+ACT1-RB-26 instances=67 faces=53996
+ACT1-RB-27 instances=69 faces=22648
+ACT1-RB-28 instances=47 faces=41006
+River PASS

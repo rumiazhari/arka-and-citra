@@ -121,7 +121,14 @@ public partial class PainterlyBenchmark
             Vector3 last=default;
             for(int k=0;k<7;k++){
                 float x=-48+15*k+1.24f*Sin(k+row);
-                if(row==2)x+=k is 1 or 4 ? 3.7f : 1.6f;
+                                if(row==2){
+                    x+=k is 1 or 4 ? 3.7f : 1.6f;
+                    // Keep posts out of the actual entrance flights and bridge approaches.
+                    var doors=District.Plots.Skip(50).Select(p=>p.Door.X).ToArray();
+                    x=Enumerable.Range(-30,61).Select(i=>x+i*.10f)
+                        .Where(v=>doors.All(d=>Abs(v-d)>1.2f)&&District.Bridges.All(b=>Abs(v-b.X)>b.Width/2+.8f))
+                        .OrderBy(v=>Abs(v-x)).First();
+                }
                 var p=new Vector3(x,y,z);
                 var top=p+new Vector3(.067f*Sin(x),4.8f+.33f*Cos(x),0);
                 lines.Beam(p,top,.068f,"#575653",8);

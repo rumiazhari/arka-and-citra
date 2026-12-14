@@ -126,10 +126,15 @@ public partial class PainterlyBenchmark
                 ("terrace",new(20,Mid+.02f,58.25f),1.48f,-.085f),
                 ("landing",new(-26,-1.38f,44),.04f,.16f),
                 ("switchback",new(52.72f,-1.38f,44),1.53f,-.18f),
-                ("threshold",District.Plots[20+32].Door+new Vector3(0,-.28f,2.1f),0,-.18f),
+                ("threshold",District.Plots[20+32].Door+new Vector3(0,-.46f,2.5f),0,-.18f),
                 ("service",new(-31,Low+.02f,76),3.14f,-.1f),
                 ("skyline",new(-12,Low+.02f,97),-.51f,.015f)
             ];
+            if(options.Contains("--river-interiors"))
+                stopsAt=RiverCatalogue.Modules.Where(p=>p.Open).Select(p=>{
+                    var l=riverLots.Single(l=>l.Id==p.Id);
+                    return ($"rb-{p.Number:D2}",l.Point(p.Entry,.02f,-.95f),-.38f,-.21f);
+                }).ToArray();
             var view=options.FirstOrDefault(a=>a.StartsWith("--view="))?[7..];
             if(view!=null)stopsAt=stopsAt.Where(item=>item.name==view).ToArray();
             if(stopsAt.Length==0){EndWorldRun(1);return;}

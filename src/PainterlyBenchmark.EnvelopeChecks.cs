@@ -19,8 +19,8 @@ public partial class PainterlyBenchmark
     private readonly List<(Lot lot,int floor,float a,float b,float left,float right)> openings=new();
     private void CheckShells()
     {
-        Expect(skirts.Count==lots.Count*2 && skirts.All(s=>{
-            float door=s.owner.Entry(0), half=s.owner.Shop?s.owner.W*.37f:.63f;
+        Expect(skirts.Count==(lots.Count+riverLots.Count)*2 && skirts.All(s=>{
+            float door=s.owner.Entry(0), half=s.owner.Id.StartsWith("ACT1-RB-")?RiverCatalogue.Modules.Single(p=>p.Id==s.owner.Id).Opening/2:s.owner.Shop?s.owner.W*.37f:.63f;
             return s.left>=.2f && s.right<=s.owner.W-.2f &&
                 (s.right<=door-half-.08f || s.left>=door+half+.08f);
         }),"dado returns clear all door reveals");
@@ -49,7 +49,7 @@ public partial class PainterlyBenchmark
         Expect(openings.Count==levels && failures==0,$"jamb, head and window collision checks {levels-failures}/{levels}");
         Expect(bridges.Count==lots.Count-1 && bridges.All(b=>b.a>0 && b.b<b.lot.W && b.b-b.a>=1.4f &&
             Mathf.IsEqualApprox((b.a+b.b)/2,b.lot.Entry(0))),"drain covers centred on entries");
-        Expect(leaders.Count==levels && leaders.All(run=>run.parent.GlobalPosition.IsEqualApprox(run.lot.Point(0,run.level*Rise,0))),
+        Expect(leaders.Count==levels+riverLots.Sum(l=>l.Floors) && leaders.All(run=>run.parent.GlobalPosition.IsEqualApprox(run.lot.Point(0,run.level*Rise,0))),
             "downpipes share the supporting storey transform");
         Expect(gutters.Count>lots.Count && gutters.All(g=>g.high.Y>g.low.Y &&
             g.low.DistanceTo(g.high)/(g.hangers-1)<.79f && g.roof.IsInsideTree()),

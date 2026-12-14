@@ -29,14 +29,24 @@ public partial class PainterlyBenchmark
         int story=lots.Count(l=>Reaches(l.Point(l.Entry(0),0,-.66f)));
         Expect(story==32,$"original story entrances {story}/32");
         Expect(new[]{-25.16f,-4.65f,16.3f}.All(x=>Reaches(new(x,0,25.9f))),"south links from original streets");
-        int doors=plots.Count(l=>Reaches(l.Door+l.Front*.39f));
+        int doors=plots.Count(l=>{var p=RiverCatalogue.Modules.Single(p=>p.Id==l.Id);return Reaches(l.Door+l.Front*(p.Landing*.5f));});
         Expect(doors==28,$"river plot paths {doors}/28");
+        int interiors=0, floors=0;
+        foreach(var model in RiverCatalogue.Modules.Where(p=>p.Open)){
+            var l=riverLots.Single(l=>l.Id==model.Id);
+            for(int i=0;i<model.Storeys;i++){
+                var target=i==0?l.Point(model.Entry,0,-.55f):l.Point(.73f,i*Rise,-Start-Run-.45f);
+                floors++;
+                if(Reaches(target))interiors++;
+            }
+        }
+        Expect(interiors==floors,$"production open interior floors {interiors}/{floors}");
         Expect(plots.All(l=>l.Footprint.All(p=>Mathf.IsEqualApprox(SiteElevation(p.X,p.Y),l.Ground))),
             "level river foundations at all corners");
         var space=GetWorld3D().DirectSpaceState;
         bool Hit(Vector3 a,Vector3 b)=>space.IntersectRay(PhysicsRayQueryParameters3D.Create(a,b)).Count>0;
         Expect(plots.All(l=>{
-            var sill=l.Door+l.Front*.28f;
+            var sill=l.Door+l.Front*.35f;
             return Hit(sill+Vector3.Up*.045f,sill-Vector3.Up*.045f);
         }),"entrance walking planes coincide with sills");
         int goodViews=plots.Count(l=>{
@@ -89,11 +99,13 @@ public partial class PainterlyBenchmark
         Expect(Hit(new(0,Low+.66f,76),new(0,Low+.66f,81)),"bank guard solid");
         Expect(Hit(new(0,Mid+1,42),new(0,Mid+1,40)),
             "retaining wall solid");
-        var (block,_)=reviewBlocks[0];
-        RiverCutaway(block.GlobalPosition-viewAxis*2,false);
-        bool cut=!block.Visible;
-        RiverCutaway(walker.Position,true);
-        Expect(cut&&reviewBlocks.All(v=>v.shell.Visible),"review cutaway and first-person restore");
+        Expect(reviewBlocks.Count==0 && riverLots.Count==28 && riverLots.Select(l=>l.Id).SequenceEqual(plots.Select(p=>p.Id)),
+            "28 production houses, no temporary envelopes");
+        Expect(plots.Zip(riverLots).All(pair=>pair.First.Door.DistanceTo(pair.Second.Point(pair.Second.Entry(0),0,0))<.002f &&
+            pair.First.Footprint.Zip(pair.Second.Plot).All(v=>v.First.DistanceTo(v.Second)<.002f) &&
+            pair.First.Floors==pair.Second.Floors),"production footprint, floor and sill reconciliation");
+        Cutaway(walker.Position,true);
+        Expect(riverLots.All(l=>l.Cap.Visible),"production first-person roof restore");
         Expect(Spill(0).IsEqualApprox(Canal(22))&&Enumerable.Range(0,60).All(i=>Spill(i).Y>Spill(i+1).Y)&&
             Spill(60).Z>District.Bank(82)&&Mathf.IsEqualApprox(Spill(60).Y,District.WaterY),"canal continuation falls to river");
         foreach(var x in DrainLines()){

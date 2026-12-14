@@ -165,11 +165,11 @@ public partial class PainterlyBenchmark
             var delta=panel.GlobalPosition-p;
             panel.Visible=overview||delta.Length()>5.4f||delta.Dot(viewAxis)<0;
         }
-        bool indoors=!overview && lots.Any(l=>{
+        bool indoors=!overview && lots.Concat(riverLots).Any(l=>{
             var pos=l.Root.ToLocal(p);
             return pos.X>0&&pos.X<l.W&&pos.Z<0&&pos.Z>-l.D&&pos.Y<l.Floors*Rise-.1f;
         });
-        foreach(var lot in lots){
+        foreach(var lot in lots.Concat(riverLots)){
             var q=lot.Root.ToLocal(p);
             bool inside=q.X>0&&q.X<lot.W&&q.Z<0&&q.Z>-lot.D;
             // Trace from head and shoulders toward the orthographic eye.
@@ -187,7 +187,7 @@ public partial class PainterlyBenchmark
             }
             if(indoors&&!inside&&q.X> -4.6f&&q.X<lot.W+4.6f&&q.Z> -lot.D-4.6f&&q.Z<4.6f&&
                 (lot.Point(lot.W/2,0,-lot.D/2)-p).Dot(new Vector3(1,0,1))>0){
-                visible=System.Math.Min(visible,Mathf.FloorToInt(p.Y/Rise+.03f));
+                visible=System.Math.Min(visible,Mathf.FloorToInt(q.Y/Rise+.03f));
             }
             lot.Cap.Visible=visible>=lot.Floors;
             for(int i=0;i<lot.Floors;i++){
