@@ -118,6 +118,7 @@ public partial class PainterlyBenchmark
         Gardens();
         Outfall();
 
+        Relays();
         foreach(var lot in lots)Shelter(lot);
         StreetLoss();
         AgeDistrict();

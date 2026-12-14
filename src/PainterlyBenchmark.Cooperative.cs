@@ -80,6 +80,66 @@ public partial class PainterlyBenchmark
         Supported(l.Id,room,kit,new(.355f,-3.01f,.83f,1.49f),.88f,FinishKind.Iron);
     }
 
+    // Small fittings remain readable on foot without spending the same
+    // budget on the far side of the district. Hysteresis prevents flicker.
+    private void Fittings(Joinery mesh,Node3D parent,string tint)
+    {
+        var m=Authored(mesh.Shape,Vector3.Zero,tint,parent,.57f,FinishKind.Iron);
+        m.VisibilityRangeEnd=mobileBudget?39:58;
+        m.VisibilityRangeEndMargin=4;
+        m.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+    }
+
+    private void Relays()
+    {
+        var roof=lots.Single(l=>l.Id=="Pojok");
+        var post=new Joinery();
+        // A shallow spun dish, braces and LNB on the front parapet.
+        var foot=new Vector3(roof.W-1.11f,.842f,-.094f);
+        var hub=foot+Vector3.Up*.84f;
+        post.Plank(foot.X,foot.Y,foot.Z,.22f,.044f,.16f);
+        post.Beam(foot,hub,.036f);
+        post.Beam(foot+Vector3.Left*.48f,hub,.018f);
+        var axis=new Vector3(.18f,.61f,.77f).Normalized();
+        var u=axis.Cross(Vector3.Up).Normalized();var v=axis.Cross(u);
+        Vector3 Dish(int i,float r)=>hub+axis*(.134f*r*r)+
+            (u*Cos(i*Mathf.Tau/24)+v*Sin(i*Mathf.Tau/24))*.414f*r;
+        for(int i=0;i<24;i++){
+            var pigment=new Color(i%6==0?"#a49880":"#bcc4bb");
+            post.Shape.Tri(hub,Dish(i,.5f),Dish(i+1,.5f),pigment);
+            post.Shape.Quad(Dish(i,.5f),Dish(i,1),Dish(i+1,1),Dish(i+1,.5f),pigment);
+            if(i%8==0)post.Beam(Dish(i,1),hub+axis*.46f,.009f);
+        }
+        post.Beam(hub+axis*.42f,hub+axis*.52f,.048f,"#333633");
+        Place(post,"#ded5bb",roof.Cap,kind:FinishKind.Iron);
+
+        foreach(int index in new[]{1,3,7,9}){
+            var p=poleBases[index];
+            var head=Group("Penerangan",new(p.X,4.28f,p.Y));
+            var fixture=new Joinery();
+            var tip=new Vector3(.59f,.26f,.14f);
+            fixture.Beam(Vector3.Zero,tip,.033f);
+            fixture.Beam(Vector3.Down*.24f,tip*.71f,.017f);
+            bool broken=elapsedDays>=30 && index==1;
+            var end=tip+new Vector3(.34f,broken?-.33f:0,0);
+            fixture.Beam(tip,end,.074f,"#6d7167");
+            if(!broken)fixture.Plank(end.X-.16f,end.Y-.071f,end.Z,.274f,.018f,.106f,"#dfdbc7");
+            else fixture.Beam(end,end-Vector3.Up*.216f,.009f,"#3e3530");
+            Fittings(fixture,head,"#b5aa91");
+        }
+        if(elapsedDays<7)return;
+        var home=lots[0];
+        var cable=new Joinery();
+        // Surface-run DC pair, isolated from the utility feed. Follows the corner pier.
+        foreach(float x in new[]{.052f,.089f}){
+            cable.Beam(new(x,1.7f,.166f),new(x,2.974f,.166f),.01f,"#372f26");
+            cable.Beam(new(x,2.974f,.166f),new(x,2.974f,0),.01f,"#372f26");
+        }
+        cable.Plank(.103f,1.56f,.183f,.183f,.29f,.09f,"#b3ae96");
+        for(int j=0;j<3;j++)cable.Plank(.055f+.052f*j,1.56f,.232f,.039f,.073f,.023f,j==0?"#a34328":"#303a36");
+        Fittings(cable,home.Levels[0].near,"#d7c8a5");
+    }
+
     private void CheckAdaptation()
     {
         Expect(harvest.Count==(elapsedDays>=7?3:0) && harvest.All(h=>

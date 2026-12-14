@@ -109,7 +109,7 @@ public partial class PainterlyBenchmark
         var metal=new Joinery();
         // Service bundle along blind spandrel with a drip loop and separate meter tails.
         float h=l.Floors>1?2.43f:2.84f;
-        for(int j=0;j<4;j++){
+        for(int j=0;j<(mobileBudget?2:4);j++){
             Vector3 P(float t)=>new(X(.091f+j*.018f),h+j*.03f-(.11f+j*.017f)*4*t*(1-t),-.16f-t*(l.D-.34f));
             for(int i=0;i<16;i++)metal.Beam(P(i/16f),P((i+1)/16f),.009f,"#302e29");
             foreach(float t in new[]{0,1})metal.Beam(P(t),P(t)-Vector3.Right*side*.15f,.018f);
