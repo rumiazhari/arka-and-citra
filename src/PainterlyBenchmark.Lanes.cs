@@ -91,8 +91,8 @@ public partial class PainterlyBenchmark
             new(-48,0,16.9f),new(28.35f,0,-19.5f),new(-39.25f,0,-28.5f),new(30.75f,0,1.5f),
             new(14,0,26),new(-14,0,24),new(-10,0,25),new(23.25f,0,-22),new(19.75f,0,-22.75f),
             new(41,0,23),new(45.5f,0,-12.75f),new(-56,0,-12.25f),new(-53,0,16.25f)})ShadeTree(p);
-        foreach(var p in new Vector3[]{new(-12.52f,0,.12f),new(13.94f,0,-1.4f),new(-12.88f,0,7.95f),
-            new(5.62f,0,-12.8f),new(-22.75f,0,-2.06f),new(-4.65f,0,17.09f),new(25.4f,0,1.2f),
+        foreach(var p in new Vector3[]{new(-12.52f,0,.12f),new(13.94f,0,-1.4f),new(-13.2f,0,9.93f), // Clear Kebun's sink and landing.
+            new(5.62f,0,-12.8f),new(-21,0,-1.6f),new(-4.65f,0,17.09f),new(25.4f,0,1.2f),
             new(24.8f,0,-10.5f),new(-24,0,-14),new(16.19f,0,17.51f)})ShadeTree(p);
     }
 
@@ -181,7 +181,17 @@ public partial class PainterlyBenchmark
         Solid(pot,Vector3.Up*.25f*scale,Vector3.One*.51f*scale);
     }
 
+    private readonly System.Collections.Generic.List<Vector2> trunks=new();
     private void ShadeTree(Vector3 p){
+        // Keep planted pits out of the crossing, including on rotated frontages.
+        foreach(var lot in lots){
+            var q=lot.Root.ToLocal(p);
+            if(q.Z<0 || q.Z>1.24f || Abs(q.X-lot.Entry(0))>.84f)continue;
+            float side=lot.Entry(0)>lot.W*.5f?.19f:.81f;
+            p=lot.Point(side*lot.W,0,1.04f);
+            break;
+        }
+        trunks.Add(new(p.X,p.Z));
         var tree=Group("FruitTree",p);
         var bark=new Sculpt();var foliage=new Sculpt();
         float h=R(3.4f,5.9f);

@@ -12,7 +12,7 @@ public partial class PainterlyBenchmark
             if(turn)n.RotateY(Mathf.Pi/2);
             var section=lot with{W=turn?length:lot.W,D=turn?lot.W:length,Roof=type,Style=lot.Style+(turn?3:0)};
             section.Cap=n;
-            Roof(section,turn);
+            Roof(section,turn,lift);
             if(lift>0)Box(new(lot.W/2,lift/2,-begin-length/2),new(lot.W,lift,length),lot.Paint,lot.Cap);
         }
         switch(lot.Id){

@@ -3,7 +3,7 @@ using static System.MathF;
 namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
-    private void Roof(Lot l,bool turned=false)
+    private void Roof(Lot l,bool turned=false,float lift=0)
     {
         float w=l.W,d=l.D;
         var cover=new Joinery();
@@ -91,7 +91,7 @@ public partial class PainterlyBenchmark
             gables.Tri(a0,b0,r0,Colors.White);gables.Tri(b1,a1,r1,Colors.White);
             Authored(gables,Vector3.Zero,l.Paint,l.Cap,kind:FinishKind.Limewash);
         }
-        EaveStructure(l,turned,a0,a1,b0,b1,r0,r1);
+        EaveStructure(l,turned,lift,a0,a1,b0,b1,r0,r1);
         ridge.Beam(r0,r1,.13f);
         ridge.Beam(a0,r0,.084f);ridge.Beam(b0,r0,.084f);
         ridge.Beam(a1,r1,.084f);ridge.Beam(b1,r1,.084f);

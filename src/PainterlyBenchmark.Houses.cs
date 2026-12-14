@@ -68,9 +68,9 @@ public partial class PainterlyBenchmark
             Edge(w/2,-.07f,w,.14f);Edge(w/2,-d+.07f,w,.14f);
             Edge(.07f,-d/2,.14f,d);Edge(w-.07f,-d/2,.14f,d);
             Place(rim,l.Paint,l.Cap,kind:FinishKind.Limewash);
+            Dak(l);
             Tank(l.Cap,w-1,-d+1,.093f);
             RoofUtilities(l);
-            Dak(l);
             Laundry(l.Cap,new(1.8f,0,-1),new(w-.5f,0,-1.6f));
         }else RoofProfile(l);
     }

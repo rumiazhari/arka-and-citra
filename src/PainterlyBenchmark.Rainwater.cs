@@ -31,7 +31,7 @@ public partial class PainterlyBenchmark
         gutters.Add((parent,low,high,intervals+1));
     }
 
-    private void EaveStructure(Lot l,bool turned,Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 left,Vector3 right)
+    private void EaveStructure(Lot l,bool turned,float lift,Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 left,Vector3 right)
     {
         float w=l.W;
         var zinc=new Joinery();
@@ -60,7 +60,7 @@ public partial class PainterlyBenchmark
             }
             Trough(l.Cap,zinc,new(.06f,-.133f,a.Z+.052f),new(w-.06f,-.133f,a.Z+.052f));
             zinc.Beam(new(.26f,-.129f,a.Z+.05f),new(.26f,-.196f,.178f),.047f);
-            if(l.Cap.Position.Y>0)zinc.Beam(new(.26f,-.196f,.178f),new(.26f,-l.Cap.Position.Y,.178f),.046f);
+            if(lift>0)zinc.Beam(new(.26f,-.196f,.178f),new(.26f,-lift,.178f),.046f);
         }else{
             // Party-line roofs collect inside the boundary. Do not throw eaves over neighbours.
             bool rearSpan=l.Cap.Position.Z<-.01f;

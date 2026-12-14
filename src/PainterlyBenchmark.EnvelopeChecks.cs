@@ -100,6 +100,9 @@ public partial class PainterlyBenchmark
             }
         }
         Expect(extensions.Count>70 && clashes==0,$"exterior projections clear neighbouring plots {extensions.Count}");
+        Expect(trunks.Count>0 && trunks.All(p=>plots.Values.All(poly=>!Geometry2D.IsPointInPolygon(p,poly) &&
+            Enumerable.Range(0,4).All(i=>Geometry2D.GetClosestPointToSegment(p,poly[i],poly[(i+1)%4]).DistanceTo(p)>.22f))),
+            "tree collider corners clear surveyed foundations");
         Expect(poleBases.All(p=>plots.Values.All(poly=>!Geometry2D.IsPointInPolygon(p,poly) &&
             Enumerable.Range(0,4).All(i=>Geometry2D.GetClosestPointToSegment(p,poly[i],poly[(i+1)%4]).DistanceTo(p)>.15f))),
             "pole stems clear building shells");
