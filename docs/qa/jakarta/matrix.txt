@@ -1,0 +1,134 @@
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+P00_SMOKE_RESULT:PASS failures=0
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+JAKARTA day=365 blackout=False
+P05 tier=High
+P03 PASS fixture approaches 192/192
+P03 PASS exterior projections clear neighbouring plots 114
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS upward gang paving normals 12732 triangles
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 3 aligned and falling
+P03 PASS stock over supports 36/36
+P03 PASS packed surface bindings and budget 332
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=9489
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+JAKARTA day=0 blackout=False
+P05 tier=High
+P03 PASS fixture approaches 192/192
+P03 PASS exterior projections clear neighbouring plots 114
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS upward gang paving normals 12732 triangles
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 0 aligned and falling
+P03 PASS stock over supports 35/35
+P03 PASS packed surface bindings and budget 322
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+JAKARTA day=7 blackout=True
+P05 tier=High
+P03 PASS fixture approaches 192/192
+P03 PASS exterior projections clear neighbouring plots 114
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS upward gang paving normals 12732 triangles
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 3 aligned and falling
+P03 PASS grid disconnected
+P03 PASS stock over supports 36/36
+P03 PASS packed surface bindings and budget 326
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+JAKARTA day=30 blackout=False
+P05 tier=High
+P03 PASS fixture approaches 192/192
+P03 PASS exterior projections clear neighbouring plots 114
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS upward gang paving normals 12732 triangles
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 3 aligned and falling
+P03 PASS stock over supports 36/36
+P03 PASS packed surface bindings and budget 329
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+JAKARTA day=90 blackout=False
+P05 tier=High
+P03 PASS fixture approaches 192/192
+P03 PASS exterior projections clear neighbouring plots 114
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS upward gang paving normals 12732 triangles
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 3 aligned and falling
+P03 PASS stock over supports 36/36
+P03 PASS packed surface bindings and budget 331
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+JAKARTA day=365 blackout=False
+P05 tier=Medium
+P03 PASS fixture approaches 192/192
+P03 PASS exterior projections clear neighbouring plots 114
+P03 PASS local gang route 5.71 to -8
+P03 PASS gang clearance at 5.71 contacts 0/65
+P03 PASS local gang route 5.63 to 8.95
+P03 PASS gang clearance at 5.63 contacts 0/65
+P03 PASS local gang route -12.58 to 6.8
+P03 PASS gang clearance at -12.58 contacts 0/65
+P03 PASS outside loading stair to raised hatch
+P03 PASS upward gang paving normals 12732 triangles
+P03 PASS 160 stable plot dates, zero added wear on day zero
+P03 PASS wall readings bound per plot
+P03 PASS tank connections 3 aligned and falling
+P03 PASS stock over supports 36/36
+P03 PASS packed surface bindings and budget 332
+P03 PASS live room crossings 32/32
+P03_SMOKE_RESULT:PASS failures=0

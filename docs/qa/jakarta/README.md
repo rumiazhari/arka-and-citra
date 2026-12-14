@@ -74,3 +74,15 @@ Across 14 paired district frames the median submitted draw count rises from 6,22
 One cloud mobile-budget headless invocation stopped before its first assertion with a Godot .NET reference-binding fatal diagnostic during shutdown. Three independent reruns of the same command passed. The original cause is unresolved. The software screenshot suite and the headless budget flag do not measure phone performance.
 
 Windows x64 [export and packaged smoke test](https://github.com/rumiazhari/arka-and-citra/actions/runs/49238309789) passed on `1a7f2d5`, which includes all runtime changes. Subsequent review files belong under the ignored QA directory. Keep this branch independent until integration review.
+
+### Mobile Vulkan software diagnostic
+
+Godot 4.8 Forward Mobile on **llvmpipe**, Vulkan 1.4.305, Linux, 480 × 270. Requested High was capped at Medium. Both frames were saved and the process exited successfully. See the [filtered renderer log](mobile/run.txt). This engine path warned that subsurface scattering on the existing population materials requires Forward+. No character edits were made.
+
+| Service path, eye level | Cutaway |
+|---|---|
+| ![Mobile software eye](mobile/world-passage-eye.jpg) | ![Mobile software iso](mobile/world-passage-iso.jpg) |
+
+The gable, hatch and corrected pavers remain readable. The Mobile image has flatter shaded timber and conspicuous highlights on narrow bars. The overhead court has a broad area of flat color. Check those on-device with camera motion before acceptance. Renderer counters cannot be compared directly across APIs.
+
+The final [PowerShell matrix](matrix.txt) passed in a single invocation of `scripts/verify-jakarta.ps1`, including the regular suite and five separate settlement processes. The 46 Compatibility frames form the comparison set. These two additional Mobile frames are a separate diagnostic.
