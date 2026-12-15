@@ -65,7 +65,7 @@ public partial class PainterlyBenchmark
         ResidentAt(5,new(8.42f,0,10.32f),.34f);
         FrameWalk();
         if(shot>=0)Compose();
-        StartMeter(args);
+        StartMeter(args); if(args.Contains("--showcase-export")) ExportShowcase();
     }
 
     private void KampungInput(InputEvent ev)
@@ -229,3 +229,4 @@ public partial class PainterlyBenchmark
         Compose();
     }
 }
+

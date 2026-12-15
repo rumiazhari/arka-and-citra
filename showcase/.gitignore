@@ -1,0 +1,4 @@
+node_modules/
+public/world.glb
+public/world.json
+dist/
