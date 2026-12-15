@@ -65,7 +65,7 @@ public partial class PainterlyBenchmark
         ResidentAt(5,new(8.42f,0,10.32f),.34f);
         FrameWalk();
         if(shot>=0)Compose();
-        StartMeter(args);
+        StartMeter(args); if(args.Contains("--fps-showcase-export")) { CallDeferred(nameof(ExportFpsShowcase)); return; }
         if(args.Contains("--p05-inspect")){inspection=0;shot=0;}
         interiorReview=args.Contains("--interior-review");
         if(interiorReview || args.Contains("--world-review")){
@@ -262,3 +262,4 @@ public partial class PainterlyBenchmark
         Compose();
     }
 }
+
