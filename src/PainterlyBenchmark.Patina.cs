@@ -153,11 +153,16 @@ public partial class PainterlyBenchmark
         RefreshSurface();
         var cell=sanitation.Cells.Single(c=>c.Site.Id=="Jahit");
         var before=patina["Jahit"];
+        float Wear(MeshInstance3D mesh)=>mesh.GetInstanceShaderParameter("decay").AsVector4().X;
+        var finishes=extensionFinishes.Select(s=>s.meshes[0]).ToArray();
+        var startWear=finishes.Select(Wear).ToArray();
         Expect(elapsedDays==30 && before.Y==(float)cell.Read().Wetness &&
             before.Z==(float)cell.PeakFlood && before.W==(float)cell.Read().Contamination &&
             before.Z>0,"hydraulic plot signal drives patina and flood line");
         AdvanceEnvironment(24,0);
         var after=patina["Jahit"];
+        Expect(finishes.Length==115 && finishes.Select((m,i)=>Wear(m)>startWear[i]).All(v=>v),
+            "all extension finishes advance with the district clock");
         Expect(elapsedDays==31 && sanitation.Hours==31*24+1 && after.X>=before.X &&
             after.Y==(float)cell.Read().Wetness && after.Z>=before.Z &&
             Math.Abs(sanitation.WaterError)<1e-6 && Math.Abs(sanitation.WasteError)<1e-6,

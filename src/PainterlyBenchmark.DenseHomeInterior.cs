@@ -151,6 +151,49 @@ public partial class PainterlyBenchmark
             bedL=1.85f;
             bedZ=-d+1.13f;
         }
+        if(infill){
+            // A painted lower lining protects the bed and the work bench.
+            // Hang lightweight storage above the existing table footprint.
+            string accent=site.Paint;
+            float back=-d+.129f;
+            wood.Plank(w/2,.59f,back,w-.25f,1.1f,.025f,accent);
+            wood.Plank(w/2,1.15f,back+.018f,w-.24f,.052f,.034f,"#66533c");
+            float hook=narrow?.56f:w-.61f;
+            for(int i=0;i<2;i++){
+                float py=1.22f+i*.41f;
+                wood.Plank(hook,py,back+.137f,.77f,.049f,.277f,"#856749");
+                foreach(float dx in new[]{-.29f,.29f})
+                    steelBrace(hook+dx,py);
+                if(i==0){
+                    for(int j=-1;j<=1;j++)
+                        Spin(ware,new(hook+j*.202f,py+.025f,back+.132f),j==0?accent:"#aa9469",
+                            (.077f,0),(.082f,.12f+j*.026f),(.067f,.13f+j*.026f),(0,.13f+j*.026f));
+                }else{
+                    for(int j=0;j<3;j++)
+                        fabric.Plank(hook-.121f,py+.054f+.059f*j,back+.139f,.41f,.058f,.24f,
+                            j==1?accent:"#a78c6b");
+                }
+            }
+            void steelBrace(float u,float py)=>ware.Beam(new(u,py-.18f,back+.028f),new(u,py-.02f,back+.24f),.012f,"#54554b");
+            if(site.Signage.Length==0){
+                // A family keepsakes board or a paper wall calendar above the pillow.
+                float u=bedX,v=1.58f;
+                wood.Plank(u,v,back+.03f,.54f,.65f,.045f,"#694832");
+                fabric.Plank(u,v,back+.057f,.49f,.60f,.014f,"#ddd0ac");
+                fabric.Plank(u,v+.19f,back+.069f,.47f,.19f,.014f,accent);
+                if(seed%2==0){
+                    for(int row=0;row<5;row++)for(int col=0;col<7;col++)
+                        fabric.Plank(u+(col-3)*.059f,v+.034f-row*.065f,back+.069f,.031f,.032f,.008f,
+                            col==0?"#9b4936":"#524f41");
+                }else{
+                    for(int j=-1;j<=1;j++){
+                        float cx=u+j*.143f;
+                        fabric.Plank(cx,v-.06f,back+.069f,.124f,.21f,.013f,j==0?"#896a4f":"#527473");
+                        fabric.Plank(cx,v-.217f,back+.071f,.096f,.009f,.012f,"#65594c");
+                    }
+                }
+            }
+        }
         if(site.Signage.Length>0)
             DressTrade(site,bedX,bedZ,furniture,wood,fabric,ware);
         else{
@@ -161,7 +204,7 @@ public partial class PainterlyBenchmark
         fabric.Plank(bedX,DenseHomeDeck+.387f,bedZ,bedW-.043f,.116f,bedL-.08f,"#c6b79d");
         fabric.Plank(bedX,DenseHomeDeck+.463f,bedZ-bedL*.5f+.274f,.64f,.067f,.294f,"#d5c4a3");
         for(int i=0;i<13;i++)
-            fabric.Plank(bedX,DenseHomeDeck+.453f,bedZ-.40f+i*.101f,bedW-.03f,.020f,.104f,i%5 is 0 or 1?"#b09c6e":"#58726a");
+            fabric.Plank(bedX,DenseHomeDeck+.453f,bedZ-.40f+i*.101f,bedW-.03f,.020f,.104f,i%5 is 0 or 1?"#b09c6e":infill?site.Paint:"#58726a");
         Solid(furniture,new(bedX,DenseHomeDeck+.253f,bedZ),new(bedW,.506f,bedL));
 
         }
@@ -212,7 +255,7 @@ public partial class PainterlyBenchmark
         ware.Beam(pendant,pendant+Vector3.Up*.24f,.016f,"#4c4c42",7);
         Spin(ware,pendant,"#b3a47f",(.118f,0),(.115f,.052f),(.058f,.102f),(.01f,.103f));
         furniture.AddChild(new OmniLight3D{Name="BoardHomeLight",Position=pendant-Vector3.Up*.085f,
-            LightColor=new Color("#e9d7a9"),LightEnergy=.45f,OmniRange=3.48f,OmniAttenuation=1.39f});
+            LightColor=new Color("#e9d7a9"),LightEnergy=infill?.86f:.45f,OmniRange=infill?4.2f:3.48f,OmniAttenuation=1.39f});
         Place(wood,"#b3a68e",furniture,.54f,FinishKind.Wood);
         Place(fabric,"#c6bca5",furniture,.36f,FinishKind.Fabric);
         Place(ware,"#a59c86",furniture,.48f,FinishKind.Paint);

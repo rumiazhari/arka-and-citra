@@ -304,7 +304,7 @@ public partial class PainterlyBenchmark
             Adapt((float)GetProcessDeltaTime());
             if(frames==30)sampleStart=Time.GetTicksUsec();
             if(frames<750)return;
-            GD.Print($"ANC_TRACK eye={firstPerson} ms={(Time.GetTicksUsec()-sampleStart)/720000.0:F2} size={GetViewport().GetVisibleRect().Size}");
+            GD.Print($"ANC_TRACK eye={firstPerson} ms={(Time.GetTicksUsec()-sampleStart)/720000.0:F2} output={GetViewport().GetTexture().GetSize()}");
         }
         if(ecology && !sanitationReview && !jakarta){
             bool benchmark=OS.GetCmdlineUserArgs().Contains("--benchmark");
