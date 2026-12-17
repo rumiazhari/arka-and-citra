@@ -1,0 +1,110 @@
+Source: 921ed3cc4def9b3c8c979500cd599860e460a165
+Godot 4.8 stable .NET | Windows | High, 1280x720 | overcast, day 0, still
+Actual fixed review cameras in the unchanged Act I scene: Kali 1-20 one-room house, RB09 upper bedroom isometric cutaway, RB25 public washhouse privacy doors. Not a moving-play benchmark.
+--kampung --world-review --river-review --interior-pilot --still --day=0 --weather=overcast --quality=high
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+Verification excerpts:
+P00_SMOKE_RESULT:PASS failures=0
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+P03 PASS standard wet fixtures clear door reservations
+P03 PASS continuous 176 m river survey
+P03 PASS original story entrances 32/32
+P03 PASS river plot paths 28/28
+P03 PASS production open interior floors 15/15
+P03 PASS first-person door sight lines 28/28
+P03 PASS river entrance capsule sweeps 28/28
+P03 PASS switchback bidirectional landings
+P03 PASS switchback bidirectional landings
+P03 PASS Jalan to S03 continuous route
+P03 PASS S03 widened grade shoulder both ways
+P03 PASS Jalan to S08 continuous route
+P03 PASS S08 widened grade shoulder both ways
+P03 PASS principal bridge on foot
+P03 PASS principal bridge shoulder -0.65m both ways
+P03 PASS principal bridge shoulder 0.65m both ways
+P03 PASS service bridge on foot
+P03 PASS service bridge shoulder -0.4m both ways
+P03 PASS service bridge shoulder 0.4m both ways
+P03 PASS Act I Kulsum–L300–both bridges–L300 nav itinerary 19/19, 299.4m
+P03 PASS pilot retains eight original published interiors
+P03 PASS pilot access only RB06, RB09 and RB25 in surveyed plots
+P03 PASS Kali-1-20 door parked open for nav bake
+P03 PASS Kali-1-20 bedside: baked nav both ways
+P03 PASS Kali-1-20 bedside: walk points supported by interior floor
+P03 PASS Kali-1-20 bedside: capsule out and back without relocation
+P03 PASS Kali-1-20 table side: baked nav both ways
+P03 PASS Kali-1-20 table side: walk points supported by interior floor
+P03 PASS Kali-1-20 table side: capsule out and back without relocation
+P03 PASS ACT1-RB-06 exterior stair to interior: baked nav both ways
+P03 PASS ACT1-RB-06 exterior stair to interior: walk points supported by interior floor
+P03 PASS ACT1-RB-06 exterior stair to interior: capsule out and back without relocation
+P03 PASS ACT1-RB-06: one bedroom and one WC
+P03 PASS ACT1-RB-06 ground WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-06 ground WC: destination on the intended interior floor
+P03 PASS ACT1-RB-06 ground WC: capsule out and back without relocation
+P03 PASS ACT1-RB-06 bed on designed floor 0
+P03 PASS ACT1-RB-06 ground bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-06 ground bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-06 ground bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-09 exterior stair to interior: baked nav both ways
+P03 PASS ACT1-RB-09 exterior stair to interior: walk points supported by interior floor
+P03 PASS ACT1-RB-09 exterior stair to interior: capsule out and back without relocation
+P03 PASS ACT1-RB-09: one bedroom and one WC
+P03 PASS ACT1-RB-09 ground WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-09 ground WC: destination on the intended interior floor
+P03 PASS ACT1-RB-09 ground WC: capsule out and back without relocation
+P03 PASS ACT1-RB-09 bed on designed floor 1
+P03 PASS ACT1-RB-09 upper landing and return: baked nav both ways
+P03 PASS ACT1-RB-09 upper landing and return: walk points supported by interior floor
+P03 PASS ACT1-RB-09 upper landing and return: capsule out and back without relocation
+P03 PASS ACT1-RB-09 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-09 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-09 upper bedside: capsule out and back without relocation
+P03 PASS RB25 only communal MCK pilot
+P03 PASS RB25 distinct entrance, wash and bathing stands
+P03 PASS RB25 wash: baked nav both ways
+P03 PASS RB25 wash: walk points supported by interior floor
+P03 PASS RB25 wash: capsule out and back without relocation
+P03 PASS RB25 bathing: baked nav both ways
+P03 PASS RB25 bathing: walk points supported by interior floor
+P03 PASS RB25 bathing: capsule out and back without relocation
+P03 PASS RB25 two separate toilet booths
+P03 PASS RB25 WC 1: baked nav both ways
+P03 PASS RB25 WC 1: walk points supported by interior floor
+P03 PASS RB25 WC 1: capsule out and back without relocation
+P03 PASS RB25 WC 2: baked nav both ways
+P03 PASS RB25 WC 2: walk points supported by interior floor
+P03 PASS RB25 WC 2: capsule out and back without relocation
+P03 PASS dense infill approach routes 33/33
+River PASS
+P03 PASS Kali-1-20 E handler: upper floor out of range
+P03 PASS Kali-1-20 E handler: off-axis wall position refused
+P03 PASS Kali-1-20 E handler: occupied jamb refuses closing
+P03 PASS Kali-1-20 E handler: close from inside
+P03 PASS RB25 west and east rooms use registered live toilet sliders
+P03 PASS RB25 WC 1 E handler: occupied jamb refuses closing
+P03 PASS RB25 WC 1 E handler: closes from hall
+P03 PASS RB25 WC 2 E handler: occupied jamb refuses closing
+P03 PASS RB25 WC 2 E handler: closes from hall
+P03 PASS Kali-1-20 roof cutaway and perspective restore
+P03 PASS Kali-1-20 closed leaf blocks capsule in both cutaways
+P03 PASS Kali-1-20 E handler: reopen from land
+P03 PASS RB25 WC 1 closed leaf blocks capsule in both cutaways
+P03 PASS RB25 WC 1 E handler: reopens from inside
+P03 PASS RB25 WC 2 closed leaf blocks capsule in both cutaways
+P03 PASS RB25 WC 2 E handler: reopens from inside
+P03 PASS Kali-1-20 reopened leaf permits both directions and cutaways
+P03 PASS RB25 WC 1 reopened leaf permits both directions and cutaways
+P03 PASS RB25 WC 2 reopened leaf permits both directions and cutaways
+P03_SMOKE_RESULT:PASS failures=0
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=1240
+River PASS
+
+Selected unmodified frames, SHA256:
+5113250bbae7c1379868af7ee50ffb4cc16ade0bdd137c5716026d71d022ebe2  world-pilot-kali-1-20-bed-eye.jpg
+582c60b29b356729d3dd08f89017d8c1cce7a82895fd281f75562b43fb3f14c0  world-pilot-rb-09-upper-iso.jpg
+28336ecfa147e15e02d346e4fa8120422ac77901040e30438b8af252d0990ddc  world-pilot-rb-25-eye.jpg
