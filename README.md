@@ -66,3 +66,9 @@ See [integration, navigation and RTX validation](docs/ACT1-RIVERBANK-INTEGRATED.
 ## Act I dense art experiment
 
 See [infill catalogue and RTX QA](docs/ACT1-DENSE-ART.md).
+
+## AnC · Act I from the slope to the kali
+
+Enter the kampung with **F3** or launch with `-- --kampung`. Walk south from Jalan. Follow the tiled landings down toward the water. The smaller western bridge carries a water main. The wider crossing leads toward the washing court. Press **E** beside a sliding door and **V** to change cameras.
+
+[Entrance map](docs/qa/anc/entrances.svg) · [Live plot inventory](docs/qa/anc/act1-inventory.csv) · [District notes](docs/ACT1-ANC.md)
