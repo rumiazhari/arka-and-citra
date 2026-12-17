@@ -49,7 +49,7 @@ public partial class PainterlyBenchmark
             camera.Projection=Camera3D.ProjectionType.Perspective;
             camera.Fov=75;
             camera.Near=.05f;
-            Cutaway(walker.Position,true);
+            if(!kota)Cutaway(walker.Position,true);
         }else{
             foreach(var pair in selfShadows)pair.Key.CastShadow=pair.Value;
             selfShadows.Clear();
@@ -57,7 +57,7 @@ public partial class PainterlyBenchmark
             camera.Near=isoNear;
         }
         if(worldShot<0 && DisplayServer.GetName()!="headless") Input.MouseMode=enabled?Input.MouseModeEnum.Captured:Input.MouseModeEnum.Visible;
-        FrameWalk();
+        if(kota)KotaCamera();else FrameWalk();
         UpdateViewHelp();
     }
 

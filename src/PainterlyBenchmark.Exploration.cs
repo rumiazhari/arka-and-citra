@@ -95,6 +95,7 @@ public partial class PainterlyBenchmark
 
     public override void _PhysicsProcess(double delta)
     {
+        if(kota){KotaStep((float)delta);return;}
         if(!kampung||shot>=0)return;
         EnvironmentalPhysics(delta);
         Vector3 dir=Vector3.Zero;

@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="geography/act1.json" LogicalName="Act1Survey" />
+    <EmbeddedResource Include="geography/kelurahan.json" LogicalName="Kelurahan" />
   </ItemGroup>
 </Project>
