@@ -43,7 +43,8 @@ void fragment() {
     float micro=value_noise(p*24.0);
     float retained=clamp(wet*(.55+.63*patch),0.0,1.0);
     vec3 tint=clamp(site_tint.rgb+.40,vec3(.46),vec3(1.01));
-    vec3 tone=scan*tint*(.91+.18*value_noise(p*.73));
+    vec3 grain_tint=clamp(COLOR.rgb+.42,vec3(.68),vec3(1.18));
+    vec3 tone=scan*tint*mix(vec3(1.0),grain_tint,.28)*(.91+.18*value_noise(p*.73));
     tone*=mix(1.0,ground_kind==5 ? .58 : .70,retained);
     ALBEDO=clamp(tone,vec3(0.0),vec3(.95));
     float rough=ground_kind==1 ? .89 : .82;
@@ -56,8 +57,11 @@ void fragment() {
             bump=mix(bump,vec2(n2.y,-n2.x),breaks*.72);
         }
     } else if(detail_budget) {
-        float grey=dot(scan,vec3(.299,.587,.114));
-        bump=clamp(vec2(dFdx(grey),-dFdy(grey))*2.0,vec2(-.22),vec2(.22));
+        vec3 luma=vec3(.299,.587,.114);
+        float grey=dot(texture(albedo_map,uv).rgb,luma);
+        float x_grey=dot(texture(albedo_map,uv+vec2(.007,0.0)).rgb,luma);
+        float z_grey=dot(texture(albedo_map,uv+vec2(0.0,.007)).rgb,luma);
+        bump=clamp(vec2(grey-x_grey,z_grey-grey)*1.5,vec2(-.22),vec2(.22));
     }
     vec3 nx=(VIEW_MATRIX*vec4(1.0,0.0,0.0,0.0)).xyz;
     vec3 nz=(VIEW_MATRIX*vec4(0.0,0.0,-1.0,0.0)).xyz;

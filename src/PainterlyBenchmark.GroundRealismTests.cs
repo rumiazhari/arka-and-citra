@@ -30,7 +30,7 @@ public partial class PainterlyBenchmark
                 if(hit.Count==0){Expect(false,$"ground {label}: no support at {stand}");continue;}
                 var contact=hit["position"].AsVector3();
                 var normal=hit["normal"].AsVector3();
-                var actual=ClassifyGround(contact,out float moisture);
+                var actual=ClassifyGround(contact,out float moisture,out float surfaceY);
                 bool mud=expected==GroundKind.Mud;
                 Expect(normal.Y>.76f&&actual==expected&&float.IsFinite(moisture)&&
                     moisture is >=0 and <=1&&(!mud||moisture>=.50f),
@@ -47,7 +47,9 @@ public partial class PainterlyBenchmark
                 positive++;
                 bool registered=fresh.Length==1&&fresh[0].GetMeta("left").AsBool()==left&&
                     fresh[0].GetMeta("contact").AsVector3().DistanceTo(contact)<.035f&&
-                    fresh[0].GetMeta("normal").AsVector3().Dot(normal)>.985f;
+                    fresh[0].GetMeta("normal").AsVector3().Dot(normal)>.985f&&
+                    fresh[0].GlobalPosition.Y>surfaceY+.003f&&
+                    fresh[0].GlobalPosition.Y<Mathf.Max(surfaceY,contact.Y)+.014f;
                 Expect(printed&&after.Length==before.Length+1&&registered,$"footprint {label}: exactly one distinct {(left?"left":"right")} mark on physical contact");
             }
             int live=LiveMarks().Length;

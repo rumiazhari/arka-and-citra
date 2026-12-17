@@ -28,7 +28,7 @@ public partial class PainterlyBenchmark
     // gaps for treads, soft alpha edges. The geometry is shared by every mark.
     private static ArrayMesh MudSole(bool left){
         using var tool=new SurfaceTool();
-        tool.Begin(Mesh.PrimitiveType.Triangles);
+        tool.Begin(Godot.Mesh.PrimitiveType.Triangles);
         (float z,float half)[] profile=[
             (-.127f,.021f),(-.116f,.033f),(-.086f,.038f),(-.055f,.035f),
             (-.032f,.029f),(-.006f,.029f),(.025f,.041f),(.056f,.049f),
@@ -90,7 +90,7 @@ public partial class PainterlyBenchmark
         var normal=hit["normal"].AsVector3().Normalized();
         float rise=contact.Y-sole.Y;
         if(normal.Y<.66f||rise is < -.17f or > .15f||
-            ClassifyGround(contact,out float moisture)!=GroundKind.Mud||!float.IsFinite(moisture)||moisture<.5f)
+            ClassifyGround(contact,out float moisture,out float surfaceY)!=GroundKind.Mud||!float.IsFinite(moisture)||moisture<.5f)
             return false;
         var front=shoeForward-normal*shoeForward.Dot(normal);
         if(front.LengthSquared()<.00001f)return false;
@@ -124,7 +124,8 @@ public partial class PainterlyBenchmark
         mark.Opacity=Mathf.Lerp(.58f,.79f,Mathf.Clamp((moisture-.5f)*2f,0,1));
         mark.Node.Mesh=mesh;
         // Lift along the physical normal, not world Y. Never add collision.
-        mark.Node.GlobalTransform=new Transform3D(basis,contact+normal*.010f);
+        var draw=new Vector3(contact.X,Mathf.Max(contact.Y,surfaceY),contact.Z)+normal*.007f;
+        mark.Node.GlobalTransform=new Transform3D(basis,draw);
         mark.Node.SetMeta("left",left);
         mark.Node.SetMeta("contact",contact);
         mark.Node.SetMeta("normal",normal);

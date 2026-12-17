@@ -79,6 +79,9 @@ public partial class PainterlyBenchmark
     }
 
     private GroundKind ClassifyGround(Vector3 contact,out float moisture)
+        => ClassifyGround(contact,out moisture,out _);
+
+    private GroundKind ClassifyGround(Vector3 contact,out float moisture,out float surfaceY)
     {
         const float heightTolerance=.095f;
         var kind=GroundKind.Unknown;
@@ -113,6 +116,7 @@ public partial class PainterlyBenchmark
                 moisture=GroundMoisture(kind,patch.Bias,groundRain);
             }
         }
+        surfaceY=kind==GroundKind.Unknown?contact.Y:top;
         return kind;
     }
 }
