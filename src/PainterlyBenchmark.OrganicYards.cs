@@ -173,6 +173,7 @@ public partial class PainterlyBenchmark
         foreach(var b in District.Bridges)result.Add((new Rect2(b.X-b.Width/2-1.2f,73,b.Width+2.4f,27),Low));
         if(shoreApproaches is not null)
             foreach(var corridor in shoreApproaches)result.Add((corridor,Low));
+        result.AddRange(AlleyFormReservations());
         return result;
     }
     // A dry work surface upstairs; close to the water the same work happens

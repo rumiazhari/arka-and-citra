@@ -267,12 +267,27 @@ public partial class PainterlyBenchmark
                     ("place-bridge",new(13,Low+.02f,76.92f),3.14f,.025f),
                     ("place-far-wash",new(-15.2f,Low+.02f,96.25f),2.15f,-.14f)
                 ];
+            if(options.Contains("--settlement-form"))
+                stopsAt=[
+                    ("form-north",new(5.48f,.02f,-15.03f),1.37f,-.09f),
+                    ("form-core",new(5.26f,.02f,.28f),1.35f,-.08f),
+                    ("form-jalan",new(10.8f,.02f,14.45f),-1.04f,-.12f),
+                    ("form-ridge",new(-35.6f,.02f,39.02f),1.09f,-.14f),
+                    ("form-middle",new(20.7f,Mid+.02f,50.9f),.19f,-.17f),
+                    ("form-alley",new(8.0f,Mid+.02f,58.55f),3.10f,-.13f),
+                    ("form-near",new(13,Low+.02f,76.92f),3.14f,.02f),
+                    ("form-near-west",new(-38.8f,Low+.02f,75.60f),.48f,-.16f),
+                    ("form-near-east",new(31.3f,Low+.02f,75.60f),2.2f,-.18f),
+                    ("form-far",new(-18.05f,Low+.02f,96.92f),2.82f,-.18f),
+                    ("form-far-east",new(23.0f,Low+.02f,96.7f),2.63f,-.13f)
+                ];
             var view=options.FirstOrDefault(a=>a.StartsWith("--view="))?[7..];
             if(view!=null)stopsAt=stopsAt.Where(item=>item.name==view).ToArray();
             if(stopsAt.Length==0){EndWorldRun(1);return;}
         }
         var pose=stopsAt[worldShot/2];
         if(river)viewSize=pose.name switch{"kali-bridge" or "kali-west" or "kali-upper" or "kali-water"=>33,"market" or "waste"=>10,"wet-lane"=>16,"roof-up"=>14,"packed-overview"=>48,"packed-mid" or "packed-bank"=>24,"dense-river"=>52,"ridge-west" or "ridge-east" or "mid-west" or "mid-east" or "bank-west" or "bank-east"=>23,"bend"=>40,"skyline"=>32,"crossing" or "service"=>21,"ridge"=>27,_=>13};
+        if(pose.name.StartsWith("form-"))viewSize=pose.name.StartsWith("form-near")?28f:22f;
         if(pose.name.StartsWith("place-"))viewSize=pose.name=="place-uphill"?21f:pose.name=="place-bridge"?23f:17f;
         if(pose.name.StartsWith("pilot-"))viewSize=pose.name.EndsWith("-land")?10f:6.8f;
         if(jakarta)viewSize=pose.name switch{"roofs"=>30,"home" or "warung"=>8,_=>13};

@@ -121,6 +121,9 @@ public partial class PainterlyBenchmark
         PlaceUphillVariation();
         PlaceThresholdVariation();
         PlaceBridgeVariation();
+        PlaceCoreSettlementForm();
+        PlaceUpperSettlementForm();
+        PlaceMiddleSettlementForm();
         CityEdge();
     }
     private void CityEdge(){
@@ -233,20 +236,35 @@ public partial class PainterlyBenchmark
                 float p=a+.67f+.45f*Fr(seed,1,2),q=b-.66f-.59f*Fr(seed,1,3);
                 float nearZ=98.48f+.42f*Fr(seed,1,4),backZ=z+.13f;
                 float low=Low+2.28f+.23f*Fr(seed,4,2),high=low+.55f;
+                bool marketEdge=x>17f&&x<41f;
+                bool repairEdge=x< -26f;
+                // In the east a deep, open apron is framed by uneven shop
+                // noses. West uses the shallow, repeated repair-bay rhythm.
+                // Supports remain behind the surveyed boundary guard.
+                float Nose(float u){
+                    float t=Mathf.Clamp((u-p)/(q-p),0,1);
+                    if(marketEdge)return nearZ-.74f*Sin(t*PI)-.22f*t;
+                    if(repairEdge)return nearZ+.20f*(1-Abs(2*t-1));
+                    return nearZ;
+                }
                 int panels=(int)Ceiling((q-p)/.46f);
                 for(int j=0;j<panels;j++){
                     float left=Mathf.Lerp(p,q,j/(float)panels),right=Mathf.Lerp(p,q,(j+1f)/panels);
                     float raise=.026f*(j%2)-.035f*Sin(j*1.55f+seed);
                     var col=new Color(Pick(steel,seed+j/3+(v==1?1:0)));
-                    roof.Shape.FlatQuad(new(left,low+raise,nearZ),new(right,low+raise,nearZ),
+                    roof.Shape.FlatQuad(new(left,low+raise,Nose(left)),new(right,low+raise,Nose(right)),
                         new(right,high,backZ),new(left,high,backZ),col);
-                    roof.Beam(new(right,low+raise,nearZ),new(right,high,backZ),.023f,Pick(steel,seed+j/3),4);
+                    roof.Beam(new(right,low+raise,Nose(right)),new(right,high,backZ),.023f,Pick(steel,seed+j/3),4);
                 }
                 foreach(float px in new[]{p+.12f,q-.12f}){
                     joinery.Beam(new(px,Low+.34f,100.21f),new(px,low+.16f,100.21f),.105f,Pick(timber,seed),6);
-                    joinery.Beam(new(px,low-.12f,100.21f),new(px,low+.06f,nearZ+.12f),.081f,Pick(timber,seed+2),5);
+                    joinery.Beam(new(px,low-.12f,100.21f),new(px,low+.06f,Nose(px)+.12f),.081f,Pick(timber,seed+2),5);
                 }
-                joinery.Beam(new(p,low-.02f,nearZ+.035f),new(q,low-.02f,nearZ+.035f),.069f,Pick(timber,seed+1),5);
+                for(int i=0;i<7;i++){
+                    float u=Mathf.Lerp(p,q,i/7f),v=Mathf.Lerp(p,q,(i+1f)/7f);
+                    joinery.Beam(new(u,low-.02f,Nose(u)+.035f),new(v,low-.02f,Nose(v)+.035f),
+                        .069f,Pick(timber,seed+1),5);
+                }
             }
             // Scuffed microcourts and mixed brick fragments, deliberately
             // overlapping the broad surface visually but not its collisions.
