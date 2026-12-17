@@ -149,6 +149,7 @@ public partial class PainterlyBenchmark
             }
             CheckInteriorBatch2Paths(CheckManual,CheckBaked);
             CheckStandardHomePaths(CheckManual,CheckBaked);
+            CheckShoreCohortAPaths(CheckManual);
         }finally {probe.QueueFree();}
     }
 
@@ -227,6 +228,7 @@ public partial class PainterlyBenchmark
             }
             CheckInteriorBatch2Doors(stage,Interact,HitsDoor,Clear);
             CheckStandardWetDoors(stage,Interact,HitsDoor,Clear);
+            CheckShoreCohortADoors(stage,Interact,HitsDoor,Clear);
         }finally {
             walker.GlobalPosition=saved;
             Cutaway(saved,true);

@@ -11,8 +11,8 @@ public partial class PainterlyBenchmark
 
     private void CheckInteriorBatch2Paths(Action<string,Node3D,Vector3[],int> grounded,
         Action<string,Node3D,Vector3[]> baked){
-        Expect(ShoreInteriorRoutes.Keys.OrderBy(s=>s,StringComparer.Ordinal)
-            .SequenceEqual(new[]{"Kali-1-19","Kali-1-20","Kali-2-37"}),"exact three live shore homes after batch 2");
+        Expect(new[]{"Kali-1-19","Kali-1-20","Kali-2-37"}.All(ShoreInteriorRoutes.ContainsKey),
+            "the three pilot shore homes retain their surveyed registrations");
         foreach(var id in Batch2ShoreIds){
             if(!ShoreInteriorRoutes.TryGetValue(id,out var shore)){
                 Expect(false,$"{id}: registered home");continue;

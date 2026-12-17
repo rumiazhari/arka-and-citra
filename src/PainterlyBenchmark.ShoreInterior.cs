@@ -8,7 +8,7 @@ public partial class PainterlyBenchmark
 {
     private const float PilotRailX=.62f, PilotRailOpening=PilotRailX+.044f, PilotHead=2.10f, PilotLandingZ=.30f;
     private sealed record ShoreInteriorSpec(string Id,int Side,int Serial,bool Compact,float? Depth,float? Lift,int? Yaw,
-        float DoorX,float DoorWidth,float ToeZ);
+        float DoorX,float DoorWidth,float ToeZ,float PocketExtra=.072f,bool Adaptive=false);
     private readonly record struct ShoreGate(ShoreInteriorSpec Spec,ShorePlacement Site);
 
     // Stable authored IDs. Serial is only the original visual slot binding; it is
@@ -16,13 +16,36 @@ public partial class PainterlyBenchmark
     private static readonly ShoreInteriorSpec[] AuthoredShoreInteriors=[
         new("Kali-1-19",1,19,true,2.24f,.10f,6,.64f,.96f,.98f),
         new("Kali-1-20",1,20,false,null,null,null,0,1.06f,1.06f),
-        new("Kali-2-37",2,37,true,null,.12f,null,.70f,.96f,1.52f)
+        new("Kali-2-37",2,37,true,null,.12f,null,.70f,.96f,1.52f),
+        // Cohort A: protected rail/terrain candidates, kept separate from B/C/D.
+        new("Kali-1-02",1,2,true,2.235f,null,10,0.69f,0.96f,0.94f,.05f,true),
+        new("Kali-1-04",1,4,true,null,0.06f,null,0.69f,0.96f,1.14f,.05f,true),
+        new("Kali-1-07",1,7,true,2.235f,0.06f,10,0.69f,0.96f,1.14f,.05f,true),
+        new("Kali-1-10",1,10,true,null,null,null,0.69f,0.96f,1.26f,.05f,true),
+        new("Kali-1-11",1,11,false,null,0.06f,null,1.8411f,1.06f,1.14f,.05f,true),
+        new("Kali-1-15",1,15,false,null,null,null,2.0907f,1.06f,0.72f,.05f,true),
+        new("Kali-1-22",1,22,true,2.235f,null,13,0.69f,0.96f,1.16f,.05f,true),
+        new("Kali-1-23",1,23,false,null,0.06f,null,1.7169f,1.06f,0.7f,.05f,true),
+        new("Kali-1-25",1,25,false,null,null,null,1.9488f,1.06f,1.22f,.05f,true),
+        new("Kali-1-26",1,26,true,null,0.06f,null,0.69f,1.06f,1.4f,.05f,true),
+        new("Kali-1-27",1,27,true,null,null,null,0.69f,1.06f,1f,.05f,true),
+        new("Kali-2-31",2,31,true,2.235f,0.06f,-6,0.69f,0.96f,1.34f,.05f,true),
+        new("Kali-2-34",2,34,true,null,null,null,0.69f,1.06f,1.36f,.05f,true),
+        new("Kali-2-36",2,36,true,null,null,null,0.69f,1.06f,1.28f,.05f,true),
+        new("Kali-2-38",2,38,false,null,null,null,2.1491f,1.06f,1f,.05f,true),
+        new("Kali-2-40",2,40,true,null,null,null,0.69f,0.96f,1.1f,.05f,true),
+        new("Kali-2-46",2,46,false,null,null,null,1.9584f,1.06f,1.32f,.05f,true),
+        new("Kali-2-47",2,47,true,null,null,null,0.69f,1.06f,0.98f,.05f,true),
+        new("Kali-2-48",2,48,true,null,0.06f,null,0.69f,0.96f,1.44f,.05f,true),
+        new("Kali-2-49",2,49,true,null,null,null,0.69f,1.06f,1.24f,.05f,true),
+        new("Kali-2-51",2,51,false,null,null,null,1.6309f,1.06f,1.3f,.05f,true),
+        new("Kali-2-54",2,54,true,null,0.06f,null,0.69f,1.06f,0.88f,.05f,true),
     ];
 
     private sealed record ShorePilotInterior(
         string Id,Node3D Plan,Node3D Door,Node3D Cap,Node3D RearWall,
         Vector3 Open,Vector3 Closed,Vector3 Lane,Vector3 Toe,Vector3 Landing,
-        Vector3 Entry,Vector3 Bedside,Vector3 TableSide,float Width,float Depth,float WallHeight);
+        Vector3 Entry,Vector3 Bedside,Vector3 TableSide,float Width,float Depth,float WallHeight,Vector3 Hall,float DoorWidth);
 
     private readonly Dictionary<string,ShorePilotInterior> shoreInteriors=new();
     private IReadOnlyDictionary<string,ShorePilotInterior> ShoreInteriorRoutes=>shoreInteriors;
@@ -34,7 +57,7 @@ public partial class PainterlyBenchmark
     private static ShoreBay RealizeShoreBay(ShoreBay bay,ShoreInteriorSpec? spec)=>
         spec is null?bay:bay with {Depth=spec.Depth??bay.Depth,Lift=spec.Lift??bay.Lift,Yaw=spec.Yaw??bay.Yaw};
 
-    private static float ShoreDoorX(ShoreInteriorSpec spec,float width)=>spec.Compact?spec.DoorX:width/2;
+    private static float ShoreDoorX(ShoreInteriorSpec spec,float width)=>(spec.Adaptive||spec.Compact)?spec.DoorX:width/2;
 
     // Clip only intervals for protected paths from the land. In the plan frame
     // the opening lies on local X, so this also works for the mirrored far bank.
@@ -116,7 +139,7 @@ public partial class PainterlyBenchmark
         Place(frame,"#b6a48c",rear,.53f,FinishKind.Wood);
 
         var closed=new Vector3(x,0,-.115f);
-        var open=closed+Vector3.Right*(opening+.072f);
+        var open=closed+Vector3.Right*(opening+spec.PocketExtra);
         var door=Group("PintuGeser",open,plan);
         var leaf=new Joinery();var track=new Joinery();
         for(int j=0;j<8;j++)
@@ -161,15 +184,81 @@ public partial class PainterlyBenchmark
         }
         Place(timber,"#b4a688",access,.62f,FinishKind.Wood);
 
-        if(spec.Compact)DressCompactShoreHome(plan,w,d,seed,spec.Id);
-        else DressFamilyShoreHome(plan,w,seed);
-
-        var bedside=spec.Compact?new Vector3(w<2.4f?.94f:1.12f,0,-1.17f):new Vector3(1.65f,0,-1.98f);
-        var tableSide=spec.Compact?new Vector3(w<2.4f?.73f:.88f,0,-1.68f):new Vector3(2.78f,0,-2.55f);
-        float laneZ=spec.Compact?toe+.34f:1.40f;
+        var entry=new Vector3(x,0,-.60f);
+        Vector3 hall=entry,bedside,tableSide;
+        if(spec.Adaptive){
+            (hall,bedside,tableSide)=DressAdaptedShoreHome(plan,w,d,x,spec,seed);
+        }else{
+            if(spec.Compact)DressCompactShoreHome(plan,w,d,seed,spec.Id);
+            else DressFamilyShoreHome(plan,w,seed);
+            bedside=spec.Compact?new Vector3(w<2.4f?.94f:1.12f,0,-1.17f):new Vector3(1.65f,0,-1.98f);
+            tableSide=spec.Compact?new Vector3(w<2.4f?.73f:.88f,0,-1.68f):new Vector3(2.78f,0,-2.55f);
+        }
+        float laneZ=spec.Adaptive||spec.Compact?toe+.34f:1.40f;
         shoreInteriors.Add(spec.Id,new(spec.Id,plan,door,cap,rear,open,closed,
             new(x,-lift,laneZ),new(x,-lift,toe),new(x,0,PilotLandingZ),
-            new(x,0,-.60f),bedside,tableSide,w,d,height));
+            entry,bedside,tableSide,w,d,height,hall,spec.DoorWidth));
+    }
+
+    private (Vector3 Hall,Vector3 Bedside,Vector3 TableSide) DressAdaptedShoreHome(
+        Node3D plan,float w,float d,float entryX,ShoreInteriorSpec spec,int seed)
+    {
+        var room=Group("Furnishings",Vector3.Zero,plan);
+        var timber=new Joinery();var fabric=new Joinery();var ware=new Joinery();
+        bool family=!spec.Compact;
+        int pattern=(spec.Serial+spec.Side*2)%3;
+        float bedW=family?.93f:w<2.43f?.84f:.88f;
+        float bedL=family?1.96f:1.90f,bedH=pattern==0?.375f:pattern==1?.465f:.425f;
+        float bx=w-.09f-bedW*.5f,bz=-d+.126f+bedL*.5f;
+        float edge=bx-bedW*.5f;
+        foreach(float sx in new[]{-.5f,.5f})foreach(float sz in new[]{-.5f,.5f})
+            timber.Plank(bx+sx*(bedW-.13f),(bedH-.11f)*.47f,bz+sz*(bedL-.14f),.065f,(bedH-.11f)*.94f,.073f,Pick(ScrapWood,seed+5));
+        timber.Plank(bx,bedH-.155f,bz,bedW,.11f,bedL,Pick(ScrapWood,seed+11));
+        fabric.Plank(bx,bedH-.048f,bz,bedW-.02f,.096f,bedL-.02f,"#b9b59d");
+        var quilt=Pick(new[]{"#95816a","#536f74","#8b5e53","#807453","#64796a"},seed);
+        fabric.Plank(bx,bedH+.007f,bz+.21f,bedW-.016f,.023f,bedL*.62f,quilt);
+        fabric.Plank(bx,bedH+.042f,bz-bedL*.35f,bedW*.69f,.054f,.29f,"#c6b699");
+        for(int j=0;j<7;j++)
+            fabric.Plank(bx,bedH+.024f,bz-.24f+j*.142f,bedW-.042f,.008f,.025f,
+                j%2==0?"#b3a486":quilt);
+        Solid(room,new(bx,bedH*.54f,bz),new(bedW,bedH*1.08f,bedL));
+
+        float tw=family?.54f:w<2.43f?.31f:.42f;
+        float td=family?.72f:pattern==0?.59f:.66f;
+        float th=family&&pattern==0?.42f:pattern==1?.73f:.77f;
+        float tx=.085f+tw*.5f,tz=Max(-d+.45f,-1.69f-(pattern==2?.21f:0));
+        float tableEdge=tx+tw*.5f;
+        timber.Plank(tx,th-.035f,tz,tw,.07f,td,Pick(ScrapWood,seed+2));
+        // Compact rooms use either braced side tables or raised two-leg desks;
+        // larger rooms get a low tikar table or four-leg shared work surface.
+        foreach(float sign in new[]{-1f,1f}){
+            float z=tz+sign*(td*.5f-.059f);
+            if(!family&&pattern==2)
+                timber.Beam(new(.09f,th*.56f,z),new(tableEdge-.03f,th-.059f,z),.034f,Pick(ScrapWood,seed+4));
+            else for(int j=0;j<(family?2:1);j++)
+                timber.Plank(j==0?tableEdge-.06f:.13f,th*.5f,z,.051f,th,.055f,Pick(ScrapWood,seed+2));
+        }
+        Solid(room,new(tx,th*.5f,tz),new(tw,th,td));
+
+        float right=tableEdge+.35f,left=edge-.35f;
+        float middle=(right+left)*.5f;
+        if(family){
+            fabric.Plank(middle,.012f,-1.02f,Min(.83f,edge-tableEdge-.13f),.016f,1.08f,"#918460");
+            timber.Plank(.18f,1.37f,-2.48f,.225f,.077f,.74f,Pick(ScrapWood,seed+13));
+            Spin(ware,new(.17f,1.408f,-2.62f),"#8a9c8f",(.060f,0),(.068f,.035f),(.063f,.087f),(.045f,.09f));
+        }
+        var lamp=new Vector3(.19f,2.122f,tz);
+        ware.Beam(lamp,lamp+Vector3.Up*.11f,.011f,"#61523f");
+        Spin(ware,lamp,"#81948b",(.087f,0),(.085f,.029f),(.033f,.076f),(0,.079f));
+        room.AddChild(new OmniLight3D{Name="TaskLamp",Position=lamp-Vector3.Up*.083f,
+            LightColor=new Color("#f9d7ab"),LightEnergy=.47f,OmniRange=2.71f});
+        Place(timber,"#b8ab92",room,.55f,FinishKind.Wood);
+        Place(fabric,"#c2b8a2",room,.38f,FinishKind.Paint);
+        Place(ware,"#b5aa8b",room,.47f,FinishKind.Iron);
+        ShoreDomesticDetail(room,spec.Id,new(tx,th,tz),new(tw,td));
+        // Turn while still between room front and fixed furniture.
+        float hallX=Mathf.Lerp(entryX,middle,.74f);
+        return (new(hallX,0,-.92f),new(left,0,bz),new(right,0,tz));
     }
 
     private void DressFamilyShoreHome(Node3D plan,float w,int seed)
@@ -277,7 +366,7 @@ public partial class PainterlyBenchmark
         }
         if(candidate is not {} room)return false;
         const float capsuleRadius=.265f;
-        float half=(room.Open.X-room.Closed.X-.072f)/2;
+        float half=room.DoorWidth/2;
         bool sweptX=actor.X>=room.Closed.X-half-capsuleRadius &&
             actor.X<=room.Open.X+half+capsuleRadius;
         if(sweptX&&Abs(actor.Z-room.Closed.Z)<capsuleRadius+.041f+.025f)return true;

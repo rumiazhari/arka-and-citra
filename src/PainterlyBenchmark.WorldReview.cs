@@ -187,7 +187,8 @@ public partial class PainterlyBenchmark
                     return ($"rb-{p.Number:D2}",l.Point(p.Entry,.02f,-.95f),-.38f,-.21f);
                 }).ToArray();
             bool batch2=options.Contains("--interior-batch2");
-            if(options.Contains("--interior-pilot")||batch2){
+            bool shoreCohort=options.Contains("--shore-cohort-a");
+            if(options.Contains("--interior-pilot")||batch2||shoreCohort){
                 (string name,Vector3 point,float yaw,float pitch) Aim(string name,Vector3 feet,Vector3 target){
                     Vector3 sight=target-(feet+Vector3.Up*1.5624f);
                     return (name,feet,Mathf.Atan2(-sight.X,-sight.Z),
@@ -227,6 +228,16 @@ public partial class PainterlyBenchmark
                     if(denseHomePilot is {} dense)poses.Add(Aim("pilot-di-19",
                         dense.Plan.ToGlobal(dense.Entry)+Vector3.Up*.02f,
                         dense.Plan.ToGlobal((dense.Bedside+dense.TableSide)*.5f)+Vector3.Up*.55f));
+                }
+
+                if(shoreCohort){
+                    poses.Clear();
+                    foreach(var id in new[]{"Kali-1-02","Kali-2-31","Kali-2-38"})
+                        if(ShoreInteriorRoutes.TryGetValue(id,out var room)){
+                            Vector3 World(Vector3 local)=>room.Plan.ToGlobal(local);
+                            var zone=World((room.Bedside+room.TableSide)*.5f)+Vector3.Up*.54f;
+                            poses.Add(Aim("pilot-a-"+id.ToLowerInvariant(),World(room.Entry)+Vector3.Up*.02f,zone));
+                        }
                 }
                 stopsAt=poses.ToArray();
             }
