@@ -8,6 +8,7 @@ public partial class PainterlyBenchmark
     {
         var place=Group("NearBankLandingClusters",Vector3.Zero,districtRoot);
         var earth=new Joinery();var masonry=new Joinery();var edging=new Joinery();
+        var principalApron=new Joinery();
         var benchTimber=new Joinery();
         int hardEdges=0;
 
@@ -78,7 +79,7 @@ public partial class PainterlyBenchmark
         // shared routes together in a flared, unobstructed paved forecourt,
         // stopping before the bridge's own deck begins.
         Vector2 BridgeSide(float x,float z)=>new(x,Mathf.Min(z,District.Bank(x)-.96f));
-        Patch(earth,[new(7.81f,75.48f),new(9.10f,75.18f),new(17.47f,75.17f),
+        Patch(principalApron,[new(7.81f,75.48f),new(9.10f,75.18f),new(17.47f,75.17f),
             new(18.02f,75.57f),BridgeSide(15.62f,78.12f),BridgeSide(13f,78.52f),
             BridgeSide(10.56f,78.17f)],.019f,"#a99a80",320);
         for(int row=0;row<4;row++){
@@ -124,6 +125,9 @@ public partial class PainterlyBenchmark
                 .014f,i< -23?"#90816a":i<18?"#a49883":"#9c8268",830+i);
         }
 
+        var apron=Authored(principalApron.Shape,Vector3.Zero,"#a99d88",place,.61f,FinishKind.Concrete);
+        apron.Name="MckPrincipalConcreteApron";
+        GroundSurface(apron,GroundKind.Concrete,"#a99d88",.06f);
         Place(earth,"#b6a489",place,.63f,FinishKind.Asphalt);
         Place(masonry,"#c2b29a",place,.54f,FinishKind.Concrete);
         Place(edging,"#af9881",place,.62f,FinishKind.Concrete);

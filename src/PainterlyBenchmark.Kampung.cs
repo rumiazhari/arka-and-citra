@@ -108,6 +108,7 @@ public partial class PainterlyBenchmark
         Survey();
         foreach(var lot in lots) House(lot);
         Neighbourhood();
+        PlaceUpperGroundRealism();
         Additions();
         foreach(var s in infill){
             var l=lots.Single(l=>l.Id==s.Id);

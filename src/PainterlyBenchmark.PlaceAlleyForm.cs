@@ -57,7 +57,7 @@ public partial class PainterlyBenchmark
             root.AddChild(floor);
             floor.AddChild(new CollisionShape3D{Shape=new ConcavePolygonShape3D{
                 Data=faces.ToArray(),BackfaceCollision=true}});
-            Place(paving,"#a69980",root,.69f,FinishKind.Concrete);
+            GroundSurface(Authored(paving.Shape,Vector3.Zero,"#a69980",root,.69f,FinishKind.Concrete),GroundKind.Concrete,baseColor,-.11f);
 
             // Build diagonal mass on the east side only. Both ends of each
             // court stay open to the existing landward route.

@@ -11,6 +11,7 @@ public partial class PainterlyBenchmark
         using var river=new SurfaceTool();
         river.Begin(Godot.Mesh.PrimitiveType.Triangles);
         var bank=new Sculpt();
+        var nearGround=new Sculpt();var farGround=new Sculpt();
         var gates=ShoreHomeGates();
         float water=District.WaterY;
         Vector3 Edge(int i,int side)=>new(District.Banks[i][0],Low,District.Banks[i][side]);
@@ -34,8 +35,10 @@ public partial class PainterlyBenchmark
                 var col=new Color("#927957").Darkened(.055f*Sin(i*1.28f)+.065f);
                 void Strip(Vector3 p,Vector3 q,Vector3 r,Vector3 s,Color tint,bool floor=false){
                     if(side==2){(p,q)=(q,p);(s,r)=(r,s);}
-                    bank.Quad(p,q,r,s,tint);
-                    if(floor)bankFaces.AddRange([p,q,r,p,r,s]);
+                    if(floor){
+                        (side==1?nearGround:farGround).Quad(p,q,r,s,tint);
+                        bankFaces.AddRange([p,q,r,p,r,s]);
+                    }else bank.Quad(p,q,r,s,tint);
                 }
                 bool mouth=side==1&&u.X>=79&&u.X<85;
                 if(mouth)continue;
@@ -79,6 +82,15 @@ public partial class PainterlyBenchmark
         var floor=new StaticBody3D{Name="RiparianGround"};districtRoot.AddChild(floor);
         floor.AddChild(new CollisionShape3D{Shape=new ConcavePolygonShape3D{Data=bankFaces.ToArray()}});
         Authored(bank,Vector3.Zero,"#b2a486",districtRoot,.77f,FinishKind.Concrete);
+        // Give the surveyed horizontal land two independent surfaces. The
+        // revetment, mud slope, channel and original collision remain separate.
+        var nearSoil=Authored(nearGround,Vector3.Zero,"#ab9b82",districtRoot,.77f,FinishKind.Asphalt);
+        nearSoil.Name="NearBankGround";
+        GroundSurface(nearSoil,GroundKind.Dirt,"#ab9b82",-.15f);
+        var farSoil=Authored(farGround,Vector3.Zero,"#a7957e",districtRoot,.77f,FinishKind.Asphalt);
+        farSoil.Name="FarBankGround";
+        GroundSurface(farSoil,GroundKind.Dirt,"#a7957e",.08f);
+        PlaceBankGroundTransition(gates);
         authoredMeshes++;
         var waterMesh=Mesh(river.Commit(),Vector3.Zero,"#786542",districtRoot);
         waterMesh.MaterialOverride=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/kali.gdshader")};

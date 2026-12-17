@@ -144,6 +144,7 @@ public partial class PainterlyBenchmark
             if(actor==walker && distance>.0001f)actor.Pose(Activity.Walk,walkPhase);
             else actor.Pose(Activity.Stand,idleTime+actor.Person.Id*.37f);
         }
+        UpdateMudFootprints((float)delta,distance,motion);
         FrameWalk();
     }
 

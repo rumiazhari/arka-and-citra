@@ -115,7 +115,7 @@ public partial class PainterlyBenchmark
         Place(masonry,"#b4a48d",root,.69f,FinishKind.Concrete);
         Place(timber,"#a99a81",root,.57f,FinishKind.Wood);
         Place(roof,"#a3a79a",root,.48f,FinishKind.Zinc);
-        Place(paving,"#b2a38e",root,.59f,FinishKind.Ceramic);
+        GroundSurface(Authored(paving.Shape,Vector3.Zero,"#b2a38e",root,.59f,FinishKind.Ceramic),GroundKind.Concrete,"#b2a38e",.12f);
         GD.Print($"COURT FORM west and rear returns with roof, bounds={r} clear_mouth={mouth} stand={P(0,0,-.21f)}");
     }
 }

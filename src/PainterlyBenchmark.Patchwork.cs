@@ -135,5 +135,6 @@ public partial class PainterlyBenchmark
         Path(1.62f,10,z=>new(-12.55f+.12f*Cos(z),.007f,z),Vector3.Right,6);
         Authored(moss,Vector3.Zero,"#78864f",world);
         paving=Authored(lane.Shape,Vector3.Zero,"#999887",world,.52f,FinishKind.Concrete);
+        paving.Name="GangConcretePavers"; GroundSurface(paving,GroundKind.Concrete,"#9e9987",-.12f);
     }
 }

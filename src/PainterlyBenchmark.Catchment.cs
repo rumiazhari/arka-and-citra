@@ -70,7 +70,7 @@ public partial class PainterlyBenchmark
     private void Catchment()
     {
         foreach(var lot in lots)pads.Add((lot.Root.GlobalTransform.AffineInverse(),lot.W,lot.D));
-        var land=new Sculpt();
+        var land=new Sculpt();var grass=new Sculpt();var mud=new Sculpt();var blades=new Sculpt();
         var faces=new List<Vector3>(NX*NZ*6);
         for(int i=0;i<=NX;i++)for(int j=0;j<=NZ;j++)
             levels[i,j]=Relief(i*.5f-East,j*.5f-South);
@@ -85,11 +85,42 @@ public partial class PainterlyBenchmark
             var turf=earth.Lerp(new("#777d41"),Mathf.SmoothStep(.3f,1.45f,path+noise)*(.5f+noise));
             var gravel=new Color("#777168").Lerp(new("#b3a58b"),.45f+noise);
             var tint=gravel.Lerp(turf,Mathf.SmoothStep(.07f,.87f,Min(verge,path)+noise));
-            land.Quad(a,b,c,d,tint);
+            bool northGarden=x>6.50f&&x<7.95f&&z>-21.30f&&z<-15.25f;
+            bool fringe=(x>25.05f&&x<27.65f&&z>-19.2f&&z<7.7f)||
+                (x>-27.7f&&x<-24.7f&&z>-19.4f&&z<5.9f);
+            bool grassCell=(northGarden||fringe)&&path>.22f&&verge>.82f;
+            float rill=x-24.35f-.62f*Sin(.61f*z);
+            bool wetPocket=!grassCell&&wet>.71f&&Abs(rill)<.30f&&path>.28f&&verge>1.1f&&
+                z>-.9f&&z<7.1f&&BasinGrade(x,z)-GroundY(x,z)>.028f;
+            var bed=grassCell?grass:wetPocket?mud:land;
+            var shade=grassCell?tint.Lerp(new Color("#829161"),.31f):wetPocket?tint.Darkened(.18f):tint;
+            bed.Quad(a,b,c,d,shade);
+            if(grassCell&&(i*17+j*19)%7==0){
+                float xx=x+.13f*(Fr(i,j,2)-.5f),zz=z+.13f*(Fr(i,j,3)-.5f);
+                var root=new Vector3(xx,GroundY(xx,zz)-.004f,zz);
+                for(int k=0;k<6;k++){
+                    float angle=k*2.4f+Fr(i,j,k)*.7f;
+                    float stem=.057f+.081f*Fr(i,j,k+10);
+                    var tip=root+new Vector3(.086f*Cos(angle),stem,.086f*Sin(angle));
+                    blades.Leaf(root,tip,.019f,new Color(k%3==0?"#9a9360":"#728556"));
+                }
+            }
             faces.AddRange([a,b,c,a,c,d]);
         }
-        var surface=Authored(land,Vector3.Down*.009f,"#f6edd5",world,.78f,FinishKind.Concrete);
-        surface.Name="LaneBase";
+        void FinishGround(Sculpt mesh,string name,GroundKind kind,string tint,float bias){
+            if(mesh.Triangles==0)return;
+            var part=Authored(mesh,Vector3.Down*.009f,"#f6edd5",world,.78f,FinishKind.Concrete);
+            part.Name=name;
+            GroundSurface(part,kind,tint,bias);
+        }
+        FinishGround(land,"LaneBase",GroundKind.Dirt,"#947b61",-.24f);
+        FinishGround(grass,"UpperGroundGrass",GroundKind.Grass,"#788958",-.04f);
+        FinishGround(mud,"UpperGroundRillMud",GroundKind.Mud,"#66564a",.73f);
+        if(blades.Triangles>0){
+            var growth=Authored(blades,Vector3.Zero,"#a6a580",world,.25f,FinishKind.Leaf);
+            growth.Name="NorthGardenGrassBlades";
+            growth.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+        }
         var ground=new StaticBody3D{Name="SurveyGround"};
         world.AddChild(ground);
         ground.AddChild(new CollisionShape3D{Shape=new ConcavePolygonShape3D{Data=faces.ToArray()}});

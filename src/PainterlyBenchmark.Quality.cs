@@ -10,6 +10,7 @@ public partial class PainterlyBenchmark
     private bool configured;
     private bool mobileBudget;
     private void Rain(float amount){
+        GroundRain(amount);
         foreach(var m in materials.Values)if(m.Shader==shader)m.SetShaderParameter("rainfall",amount);
     }
     private void Quality(string[] args){

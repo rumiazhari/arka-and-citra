@@ -155,6 +155,7 @@ public partial class PainterlyBenchmark
             CheckRiverSurvey();
             CheckRiverRoutes();
             CheckSettlementFormRoutes();
+            CheckGroundRealism();
             CheckDenseDistrict();
             CheckInformalBank();
             CheckOrganicYards();

@@ -53,8 +53,11 @@ public partial class PainterlyBenchmark
                 float cx=x+(a+b)*.5f;
                 for(int row=0;row<rows;row++){
                     float offset=(row%2==0?0:.036f);
-                    pavers.Plank(cx+offset,y+.052f,z+.19f+row*.28f,(b-a)-.012f,.012f,.267f,
-                        fired[(row*2+i+style)%fired.Length]);
+                    float px=cx+offset,pz=z+.19f+row*.28f,py=y+.058f;
+                    float h=((b-a)-.012f)*.5f;
+                    pavers.Shape.FlatQuad(new(px-h,py,pz-.1335f),new(px+h,py,pz-.1335f),
+                        new(px+h,py,pz+.1335f),new(px-h,py,pz+.1335f),
+                        new Color(fired[(row*2+i+style)%fired.Length]));
                 }
             }
             if(style==3){
@@ -70,7 +73,10 @@ public partial class PainterlyBenchmark
                 brackets.Beam(anchor,Edge(u)-Vector3.Back*.13f,.039f,"#665347",6);
             }
         }
-        Place(pavers,"#b2a18d",districtRoot,.72f,FinishKind.Concrete);
+        if(pavers.Shape.Triangles>0){
+            var ground=Authored(pavers.Shape,Vector3.Zero,"#a59a86",districtRoot,.72f,FinishKind.Concrete);
+            GroundSurface(ground,GroundKind.Concrete,"#a59a86",-.20f);
+        }
         Place(plaster,"#a99b84",districtRoot,.72f,FinishKind.Limewash);
         Place(eaves,"#a5a492",districtRoot,.57f,FinishKind.Zinc);
         Place(brackets,"#a48d70",districtRoot,.64f,FinishKind.Wood);

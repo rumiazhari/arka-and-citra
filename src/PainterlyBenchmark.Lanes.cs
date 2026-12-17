@@ -27,7 +27,8 @@ public partial class PainterlyBenchmark
                 lip.Beam(a,b,.075f,"#c8bc99",4);
             }
         }
-        Place(asphalt,"#464f51",street,.48f,kind:FinishKind.Asphalt);
+        var jalanMesh=Authored(asphalt.Shape,Vector3.Zero,"#464f51",street,.48f,FinishKind.Asphalt);
+        jalanMesh.Name="JalanAsphalt"; GroundSurface(jalanMesh,GroundKind.Asphalt,"#55534d",-.18f);
         // Twin concrete lips enclose a silt-dark channel; doorways get footbridges.
         foreach(var l in lots){
             if(l.Id=="PosRonda")continue;
@@ -59,7 +60,7 @@ public partial class PainterlyBenchmark
                 grate.Beam(new(drain+bar*.074f,.083f,.18f),new(drain+bar*.074f,.083f,.51f),.016f);
             FrontDrain(l);
             Place(grate,"#485651",gutter,kind:FinishKind.Iron);
-            Place(g,"#837e70",gutter,kind:FinishKind.Concrete);
+            GroundSurface(Authored(g.Shape,Vector3.Zero,"#837e70",gutter,.48f,FinishKind.Concrete),GroundKind.Concrete,"#837e70",.04f);
 
             if(l.Style%3!=2){
                 bool swap=l.W-1.2f<b || l.Id is "Kulsum" or "Apotek" or "Kios";
