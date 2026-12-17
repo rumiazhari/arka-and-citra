@@ -7,8 +7,10 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private const float PilotRailX=.62f, PilotRailOpening=PilotRailX+.044f, PilotHead=2.10f, PilotLandingZ=.30f;
+    private enum ShoreFitProfile { Standard, PocketCompact, PocketFamily }
     private sealed record ShoreInteriorSpec(string Id,int Side,int Serial,bool Compact,float? Depth,float? Lift,int? Yaw,
-        float DoorX,float DoorWidth,float ToeZ,float PocketExtra=.072f,bool Adaptive=false);
+        float DoorX,float DoorWidth,float ToeZ,float PocketExtra=.072f,bool Adaptive=false,
+        ShoreFitProfile Fit=ShoreFitProfile.Standard,float LaneExtra=.34f);
     private readonly record struct ShoreGate(ShoreInteriorSpec Spec,ShorePlacement Site);
 
     // Stable authored IDs. Serial is only the original visual slot binding; it is
@@ -40,6 +42,24 @@ public partial class PainterlyBenchmark
         new("Kali-2-49",2,49,true,null,null,null,0.69f,1.06f,1.24f,.05f,true),
         new("Kali-2-51",2,51,false,null,null,null,1.6309f,1.06f,1.3f,.05f,true),
         new("Kali-2-54",2,54,true,null,0.06f,null,0.69f,1.06f,0.88f,.05f,true),
+        // Cohort B: measured sliding-leaf pockets and tight living circulation.
+        new("Kali-1-01",1,1,false,null,null,null,1.3751f,1.06f,0.92f,0.05f,true,ShoreFitProfile.PocketFamily),
+        new("Kali-1-05",1,5,true,2.515f,null,-5,0.6797f,0.92f,0.84f,0.05f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-1-06",1,6,true,2.24f,null,4,0.6544f,0.92f,1.34f,0.05f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-1-12",1,12,true,2.585f,null,-2,0.6466f,0.92f,1.28f,0.05f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-1-14",1,14,true,2.235f,null,-2,0.6588f,0.92f,1.42f,0.05f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-1-16",1,16,true,null,null,null,0.6298f,0.92f,1.28f,0.028f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-1-17",1,17,true,2.235f,0.06f,4,0.6615f,0.96f,1.14f,0.05f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-1-21",1,21,true,null,null,null,0.6367f,0.92f,1.36f,0.05f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-1-24",1,24,true,null,null,null,0.5945f,0.92f,1.64f,0.028f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-2-32",2,32,false,null,null,null,1.1516f,1.06f,0.82f,0.05f,true,ShoreFitProfile.PocketFamily),
+        new("Kali-2-33",2,33,true,2.235f,null,2,0.6588f,0.92f,1.2f,0.05f,true,ShoreFitProfile.PocketCompact,.25f),
+        new("Kali-2-35",2,35,true,2.235f,null,4,0.6548f,0.92f,1.14f,0.05f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-2-39",2,39,true,2.235f,null,-9,0.65f,0.96f,1.36f,0.05f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-2-45",2,45,true,2.235f,0.06f,-3,0.6813f,0.92f,1.12f,0.05f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-2-50",2,50,true,2.235f,null,-11,0.6671f,0.96f,0.74f,0.05f,true,ShoreFitProfile.PocketCompact),
+        new("Kali-2-52",2,52,false,null,null,null,1.3821f,1.06f,1.16f,0.05f,true,ShoreFitProfile.PocketFamily),
+        new("Kali-2-53",2,53,false,null,null,null,0.9728f,0.96f,1.14f,0.05f,true,ShoreFitProfile.PocketFamily),
     ];
 
     private sealed record ShorePilotInterior(
@@ -194,7 +214,7 @@ public partial class PainterlyBenchmark
             bedside=spec.Compact?new Vector3(w<2.4f?.94f:1.12f,0,-1.17f):new Vector3(1.65f,0,-1.98f);
             tableSide=spec.Compact?new Vector3(w<2.4f?.73f:.88f,0,-1.68f):new Vector3(2.78f,0,-2.55f);
         }
-        float laneZ=spec.Adaptive||spec.Compact?toe+.34f:1.40f;
+        float laneZ=spec.Adaptive||spec.Compact?toe+spec.LaneExtra:1.40f;
         shoreInteriors.Add(spec.Id,new(spec.Id,plan,door,cap,rear,open,closed,
             new(x,-lift,laneZ),new(x,-lift,toe),new(x,0,PilotLandingZ),
             entry,bedside,tableSide,w,d,height,hall,spec.DoorWidth));
@@ -207,7 +227,8 @@ public partial class PainterlyBenchmark
         var timber=new Joinery();var fabric=new Joinery();var ware=new Joinery();
         bool family=!spec.Compact;
         int pattern=(spec.Serial+spec.Side*2)%3;
-        float bedW=family?.93f:w<2.43f?.84f:.88f;
+        bool tight=spec.Fit!=ShoreFitProfile.Standard;
+        float bedW=tight?(family?.90f:.84f):family?.93f:w<2.43f?.84f:.88f;
         float bedL=family?1.96f:1.90f,bedH=pattern==0?.375f:pattern==1?.465f:.425f;
         float bx=w-.09f-bedW*.5f,bz=-d+.126f+bedL*.5f;
         float edge=bx-bedW*.5f;
@@ -223,8 +244,11 @@ public partial class PainterlyBenchmark
                 j%2==0?"#b3a486":quilt);
         Solid(room,new(bx,bedH*.54f,bz),new(bedW,bedH*1.08f,bedL));
 
-        float tw=family?.54f:w<2.43f?.31f:.42f;
-        float td=family?.72f:pattern==0?.59f:.66f;
+        // An elongated wall worktop gives the narrow rooms usable domestic
+        // frontage without consuming the entire return aisle. No chair/cupboard.
+        float tw=tight?(family?Min(.48f,w*.161f):Mathf.Clamp(w-1.81f,.235f,.283f)):
+            family?.54f:w<2.43f?.31f:.42f;
+        float td=tight?(family?.75f:.78f):family?.72f:pattern==0?.59f:.66f;
         float th=family&&pattern==0?.42f:pattern==1?.73f:.77f;
         float tx=.085f+tw*.5f,tz=Max(-d+.45f,-1.69f-(pattern==2?.21f:0));
         float tableEdge=tx+tw*.5f;

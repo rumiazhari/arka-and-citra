@@ -257,8 +257,8 @@ public partial class PainterlyBenchmark
         // not as an apparently working second exterior door.
         float vent=w*.47f;
         posts.Plank(vent,1.41f,.012f,1.26f,.61f,.057f,"#45493e");
-        foreach(float y in new[]{1.10f,1.75f})
-            posts.Plank(vent,y,.038f,1.36f,.082f,.098f,"#796447");
+        foreach(float ventY in new[]{1.10f,1.75f})
+            posts.Plank(vent,ventY,.038f,1.36f,.082f,.098f,"#796447");
         for(int j=0;j<6;j++)
             posts.Plank(vent,1.16f+j*.104f,.054f,1.17f,.066f,.059f,j%2==0?"#a99367":"#998760");
         Place(siding,"#bbab87",walls,.58f,FinishKind.Wood);

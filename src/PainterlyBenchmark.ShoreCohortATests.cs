@@ -17,12 +17,16 @@ public partial class PainterlyBenchmark
     private static readonly string[] ShoreCohortADoorSamples=["Kali-1-02","Kali-2-31","Kali-2-38"];
 
     private void CheckShoreCohortAPaths(Action<string,Node3D,Vector3[],int> grounded){
-        var expected=PreviouslyVerifiedShoreIds.Concat(ShoreCohortAIds).OrderBy(s=>s,StringComparer.Ordinal);
-        Expect(ShoreInteriorRoutes.Keys.OrderBy(s=>s,StringComparer.Ordinal).SequenceEqual(expected),
-            "exact 25 inhabited shoreline IDs including all three earlier homes; wash decks do not count");
-        foreach(var id in ShoreCohortAIds){
+        var expected=PreviouslyVerifiedShoreIds.Concat(ShoreCohortAIds);
+        Expect(expected.All(ShoreInteriorRoutes.ContainsKey),
+            "all 25 named cohort A/earlier shoreline homes remain registered");
+        CheckNamedShorePaths(ShoreCohortAIds,"A",grounded);
+    }
+
+    private void CheckNamedShorePaths(string[] ids,string cohort,Action<string,Node3D,Vector3[],int> grounded){
+        foreach(var id in ids){
             if(!ShoreInteriorRoutes.TryGetValue(id,out var home)){
-                Expect(false,$"{id} Cohort A missing home");continue;
+                Expect(false,$"{id} Cohort {cohort} missing home");continue;
             }
             Expect(home.Id==id&&home.Plan.GetParent<Node3D>().Name.ToString()==id,
                 $"{id} preserves its stable shoreline registration");
@@ -39,10 +43,14 @@ public partial class PainterlyBenchmark
     }
 
     private void CheckShoreCohortADoors(int stage,Action<Vector3> interact,
+        Func<Node3D,Vector3,Vector3,bool> hitLeaf,Func<Vector3,Vector3,bool> clear)=>
+        CheckNamedShoreDoors(ShoreCohortADoorSamples,stage,interact,hitLeaf,clear);
+
+    private void CheckNamedShoreDoors(string[] ids,int stage,Action<Vector3> interact,
         Func<Node3D,Vector3,Vector3,bool> hitLeaf,Func<Vector3,Vector3,bool> clear){
         // Compact near and far doors plus the adaptive family room. Test on
         // adjacent physics ticks so a moved StaticBody is actually synchronized.
-        foreach(var id in ShoreCohortADoorSamples){
+        foreach(var id in ids){
             if(!ShoreInteriorRoutes.TryGetValue(id,out var house))continue;
             var outside=house.Plan.ToGlobal(house.Landing);
             var inside=house.Plan.ToGlobal(house.Entry);
