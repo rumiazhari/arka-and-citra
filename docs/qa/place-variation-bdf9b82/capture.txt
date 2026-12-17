@@ -1,0 +1,28 @@
+Source: bdf9b82ef6d5500799bce5d46734868899c6854c
+Godot 4.8 stable .NET | Windows | 1280x720 High | overcast, day 0, still
+Native fixed camera views of this exact build: uphill isometric, principal bridge eye-level, and far wash court eye-level. Not matched before/after comparisons or a moving-play benchmark.
+--kampung --world-review --river-review --place-variation --still --day=0 --weather=overcast --quality=high
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+FAR WASH NOOK existing court=(-20.34, 97.9536), (3.08, 1.6066055) stand=(-18.8, -5.58, 98.41951)
+
+Local Windows compile and asset import completed; P03 verified:
+FAR YARD APPROACHES kept=7 displaced=1 relocated=1
+P03 PASS S03 widened grade shoulder both ways
+P03 PASS S08 widened grade shoulder both ways
+P03 PASS principal lower lane and both bridge mouths
+P03 PASS principal bridge shoulder -0.65m both ways
+P03 PASS principal bridge shoulder 0.65m both ways
+P03 PASS service lower lane and both bridge mouths
+P03 PASS service bridge shoulder -0.4m both ways
+P03 PASS service bridge shoulder 0.4m both ways
+P03 PASS Act I Kulsum–L300–both bridges–L300 nav itinerary 19/19, 316.3m
+P03 PASS all 54 named shoreline houses are live; attachments are not dwellings
+P03 PASS working yards on the far bank
+P03 PASS household frontage clear of the far-bank through lane and rear boundary
+P03 PASS interior bay routes 108/108
+P03_SMOKE_RESULT:PASS failures=0
+
+Selected unmodified production frames, SHA256:
+02b181f321d0ba6d594342de070fddc7a8ee6bdb57db372a7ec8e1aebc8ad20e  world-place-uphill-iso.jpg
+267042cf1dfcf55ec1de07892cd9cbfa6f6b75cf7aba765d73d5dc307d3c90b3  world-place-bridge-eye.jpg
+7981336628c843c7e5a0f1d4a7618dbfb4ce547bcb6c5f178509b5f8bcaab264  world-place-far-wash-eye.jpg
