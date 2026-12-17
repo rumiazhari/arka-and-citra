@@ -130,7 +130,10 @@ public partial class PainterlyBenchmark
             Expect(bath.Leaf.Position.IsEqualApprox(bath.Open),"reopen WC screen");
             walker.Position=saved;
             FrameWalk();
-            Expect(placedKits==2*bays.Count(b=>b.Wet) && placedKits>0,"wet fixtures clear door reservations");
+            // DressBay increments placedKits only for standard domestic suites.
+            // The authored RB25 fixtures and both door sweeps are checked by the pilot suite.
+            int standardWetBays=bays.Count(b=>b.Wet && !mckRoutes.Any(m=>m.lot.Id==b.Owner.Id));
+            Expect(placedKits==2*standardWetBays && placedKits>0,"standard wet fixtures clear door reservations");
             Expect(bays.Count>20 && bays.Any(b=>b.Wet) && bays.All(b=>b.Open.X-b.Shut.X>.8f),"privacy doors and service bays");
             int reached=0,goals=0;
             int overlaps=0;
