@@ -3,6 +3,14 @@
 
 Narrative-driven family survival RPG, with painterly 2.5D presentation in a fully 3D world.
 
+## Act I · Kelurahan Kali Anyar
+
+Kampung utama kini memakai denah baru seluas 47,83 ha. Buka dengan **F3** dari klinik atau jalankan `-- --kelurahan`. Tekan **M** untuk peta, **V** untuk kamera dan **Tab** untuk berpindah lokasi.
+
+[Peta](assets/kali-anyar.png) · [Panduan dan riset Jakarta](docs/KALI-ANYAR.md)
+
+The milestone notes below describe earlier builds. Use `-- --kampung --kampung-lama` for the previous settlement.
+
 ## P00
 Godot 4.8 stable .NET, SDK 10.0.404, C#, Forward+, Windows x64. Open project.godot with the .NET editor. Validate using `pwsh -File scripts/verify.ps1 -Godot <console-executable>`. GitHub Actions validates compilation, imports and smoke tests. See [foundation](docs/FOUNDATION.md) and [agent contract](AGENTS.md). Bootstrap scene is a technical placeholder, not the P01 visual prototype.
 

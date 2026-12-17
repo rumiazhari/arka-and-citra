@@ -73,6 +73,7 @@ public partial class PainterlyBenchmark
 
     private void StreetTrade(Persil h,Node3D owner){
         var pos=h.Door;float w=h.Width;
+        h.Fixture=null;
         if(w<2.55f)return;
         var root=Group("Serambi",GroundAt(pos,.063f),owner);
         root.Rotation=new(0,Atan2(h.Out.X,h.Out.Y),0);
@@ -109,6 +110,17 @@ public partial class PainterlyBenchmark
                 pieces.Shape.Leaf(new(x,.37f,.247f),new(x+.29f*Sin(angle),.62f+.039f*j,.34f+.21f*Cos(angle)),.092f,new(j%2==0?"#718949":"#45654b"));
             }
         }
+        if(h.RoadWidth>=4.2f && w>4.55f && (h.Key%4!=0||h.Use>0)){
+            float cx=(h.Use>0?-Mathf.Sign(x):1)*(w*.5f-1.06f);
+            float cz=.74f;
+            h.Fixture=h.Door+h.Out*cz-h.V[0].DirectionTo(h.V[1])*cx;
+            if(h.Key%3==0 || h.Use==14)Pushcart(root,cx,cz,h.Key);
+            else Bike(root,new(cx,0,cz),PI/2+.17f*Sin(h.Key));
+        }
+        if(h.Families>0){
+            pieces.Plank(.958f,1.72f,.047f,.51f,.228f,.073f,"#345e59");
+            Sign(root,$"RT {h.RT:00}",new(.958f,1.72f,.095f),.105f);
+        }
         pieces.Plank(-.86f,1.8f,.08f,.27f,.36f,.14f,"#747468");
         pieces.Plank(-.86f,1.83f,.16f,.18f,.11f,.032f,"#363b36");
         pieces.Beam(new(-.86f,1.96f,.05f),new(-.86f,2.88f,.05f),.016f,"#383732");
@@ -121,5 +133,37 @@ public partial class PainterlyBenchmark
             }
         }
         Place(pieces,"#d2bd9f",root,.43f,FinishKind.Paint);
+    }
+
+    private void Pushcart(Node3D root,float x,float z,int seed){
+        var n=Group("Gerobak",new(x,0,z),root);
+        var wood=new Joinery();var iron=new Joinery();var shade=new Joinery();
+        string dye=Awnings[seed%6];
+        foreach(int side in new[]{-1,1}){
+            for(int k=0;k<18;k++){
+                Vector3 Rim(int j)=>new(-.22f+.285f*Cos(j*Tau/18),.3f+.285f*Sin(j*Tau/18),side*.34f);
+                iron.Beam(Rim(k),Rim(k+1),.029f,"#272624",5);
+                if(k%2==0)iron.Beam(new(-.22f,.3f,.34f*side),Rim(k),.009f,"#958c71",4);
+            }
+            wood.Plank(.48f,.25f,.24f*side,.044f,.5f,.046f,"#64462b");
+            wood.Plank(0,.62f,.29f*side,1.28f,.42f,.053f,dye);
+            wood.Plank(.46f,.73f,.26f*side,.78f,.046f,.056f,"#875637");
+            foreach(float u in new[]{-.61f,.09f})wood.Plank(u,1.135f,.26f*side,.048f,.6f,.045f,"#886447");
+        }
+        wood.Plank(0,.849f,0,1.29f,.055f,.67f,"#a37a4c");
+        wood.Plank(-.25f,1.39f,0,.803f,.058f,.69f,dye);
+        wood.Plank(-.25f,1.11f,0,.71f,.027f,.57f,"#a59274");
+        for(int i=0;i<4;i++)for(int j=0;j<2;j++)
+            Spin(iron,new(-.51f+i*.17f,.88f+j*.25f,.11f),"#c59c62",(.063f,0),(.073f,.054f),(.042f,.095f),(0,.105f));
+        Spin(iron,new(.366f,.88f,0),"#b9aea2",(.19f,0),(.211f,.244f),(.23f,.26f),(.043f,.34f),(0,.37f));
+        wood.Beam(new(-.5f,.83f,-.2f),new(-.5f,2.26f,-.2f),.023f,"#705342");
+        for(int j=0;j<12;j++){
+            Vector3 Edge(int i)=>new(-.5f+.883f*Cos(i*Tau/12),1.95f,-.2f+.794f*Sin(i*Tau/12));
+            shade.Shape.FlatTri(new(-.5f,2.26f,-.2f),Edge(j),Edge(j+1),new(j%2==0?dye:"#d5bb83"));
+        }
+        Sign(n,seed%2==0?"BAKSO":"SIOMAY",new(0,.63f,.324f),.181f);
+        Place(wood,"#bf996d",n,.41f,FinishKind.Wood);
+        Place(iron,"#b8a997",n,.29f,FinishKind.Iron);
+        Place(shade,"#ddba91",n,.37f,FinishKind.Fabric);
     }
 }

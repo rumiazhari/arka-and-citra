@@ -34,6 +34,8 @@ public partial class PainterlyBenchmark
         public Vector2 Out=>(V[1]-V[0]).Normalized().Orthogonal();
         public Node3D? Shell,Inside;
         public bool Open,Detail;
+        public float RoadWidth;
+        public Vector2? Fixture;
         public int RW,RT,People,Families;
         public float Width=>V[0].DistanceTo(V[1]);
     }
@@ -106,7 +108,13 @@ public partial class PainterlyBenchmark
         GD.Print($"KELURAHAN bangunan={parcels.Count} ruas={paths.Count} warga_aktif={neighbours.Count}");
         if(args.Contains("--gambar-kelurahan")){captureTown=true;guide.Visible=false;worldShot=0;}
         if(args.Contains("--cek-kelurahan")){
-            foreach(int k in Enumerable.Range(0,destinations.Count))Arrive(k);
+            if(community.Sum()!=31317 || parcels.Sum(p=>p.Families)!=10408 ||
+                parcels.Where(p=>p.People>0).Select(p=>(p.RW,p.RT)).Distinct().Count()!=106)
+                throw new InvalidOperationException("Data penduduk tidak lengkap");
+            foreach(int k in Enumerable.Range(0,destinations.Count)){
+                Arrive(k);
+                if(!CanWalk(feet))throw new InvalidOperationException($"Akses tertutup di titik {k}");
+            }
             GD.Print("KELURAHAN semua titik kunjungan dibangun");GetTree().Quit();
         }
     }
@@ -149,6 +157,12 @@ public partial class PainterlyBenchmark
             float distance=feet.DistanceTo(h.Centre);
             if(distance>94){DropHouse(h);continue;}
             bool detail=distance<(h.Detail?35:30);
+            if(detail && h.RoadWidth==0){
+                var probe=h.Door+h.Out*.35f;
+                h.RoadWidth=paths.Where(p=>p.width>3 && p.a.DistanceSquaredTo(probe)<144 &&
+                    Geometry2D.GetClosestPointToSegment(probe,p.a,p.b).DistanceTo(probe)<p.width*.5f)
+                    .Select(p=>p.width).DefaultIfEmpty(1).Max();
+            }
             if(h.Shell!=null && h.Detail==detail)continue;
             DropHouse(h);h.Detail=detail;RaiseHouse(h);
         }
@@ -162,6 +176,10 @@ public partial class PainterlyBenchmark
         if(u<.22f&&u> -25.22f&&Abs(pos.Y-224)>1.34f&&Abs(pos.Y-601)>1.34f)return false;
         foreach(var h in around){
             if(pos.DistanceSquaredTo(h.Centre)>625)continue;
+            if(h.Fixture is {} fixture){
+                var local=pos-fixture;
+                if(Abs(local.Dot(h.Out))<.55f && Abs(local.Dot(h.Out.Orthogonal()))<1.04f)return false;
+            }
             for(int i=0;i<h.V.Length;i++){
                 var a=h.V[i];var b=h.V[(i+1)%h.V.Length];
                 if(i==0&&h.Open&&Abs((pos-h.Door).Dot((b-a).Normalized()))<.44f)continue;

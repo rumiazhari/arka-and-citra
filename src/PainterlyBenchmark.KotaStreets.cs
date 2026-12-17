@@ -80,6 +80,30 @@ public partial class PainterlyBenchmark
                         road.FlatQuad(P(s+.07f,d-wide,.007f),P(s+.23f,d+wide,.007f),P(t,d+wide*.72f,.007f),P(t-.06f,d-wide*.71f,.007f),
                             new Color(pigment).Darkened(.16f));
                     }
+                    if(asphalt){
+                        // Gravel carried in at the outer wheel track and a
+                        // crumbling shoulder along the unkerbed side.
+                        float Width(float q)=>.105f+.068f*Sin(q*3.12f)+.051f*Cos(q*1.71f)+.13f*(1+Sin(q*.87f));
+                        for(int part=0;part<4;part++){
+                            float sa=Mathf.Lerp(s,t,part*.25f),sb=Mathf.Lerp(s,t,(part+1)*.25f);
+                            road.FlatQuad(P(sa,-r,.008f),P(sa,-r+Width(sa),.008f),
+                                P(sb,-r+Width(sb),.008f),P(sb,-r,.008f),new("#9b8462"));
+                        }
+                        if((k+serial+j)%5==1 && t-s>.62f){
+                            float d=r*.52f*Sin(k+serial);
+                            for(int m=0;m<11;m++){
+                                Vector3 Rim(int edge){
+                                    float angle=Tau*(edge%11)/11f;
+                                    return P((s+t)*.5f+Cos(angle)*.39f*(t-s),d+Sin(angle)*(.34f+.087f*Sin(edge*2.43f)),.014f);
+                                }
+                                road.FlatTri(P((s+t)*.5f,d,.014f),Rim(m),Rim(m+1),new("#353b3c"));
+                            }
+                            for(int m=0;m<5;m++){
+                                float v=s+(t-s)*m/5;
+                                sides.Beam(P(v,d+.3f+.09f*Sin(m*7),.016f),P(v+(t-s)/5,d+.3f+.09f*Sin((m+1)*7),.016f),.012f,"#39372c",4);
+                            }
+                        }
+                    }
                     if(w>2.2f){
                         road.FlatQuad(P(s,r-.21f,.009f),P(s,r,.009f),P(t,r,.009f),P(t,r-.21f,.009f),new("#474541"));
                         for(int m=0;m<3;m++)sides.Beam(P(s+(t-s)*m/3,r-.22f,.014f),P(s+(t-s)*m/3,r,.014f),.018f,"#89806c",4);
@@ -90,15 +114,25 @@ public partial class PainterlyBenchmark
                     road.FlatTri(P(0,0,.002f),P(r*Cos(m*Tau/10),r*Sin(m*Tau/10),.002f),
                         P(r*Cos((m+1)*Tau/10),r*Sin((m+1)*Tau/10),.002f),new(pigment));
                 }
+                if(asphalt && w>3.4f){
+                    float edge=-w*.46f;
+                    for(int wire=0;wire<3;wire++){
+                        Vector3 Tip(float v)=>P(L*v,edge+.09f*wire,5.74f-.19f*wire-Min(.41f,L*.028f)*Sin(v*PI));
+                        for(int m=0;m<5;m++)sides.Beam(Tip(m/5f),Tip((m+1)/5f),.017f,"#34322d",4);
+                    }
+                }
                 if(asphalt && w>3.4f && j%3==1){
                     float r=-w*.46f;
                     var pole=P(0,r);var other=P(L,r);
                     sides.Beam(pole,pole+Vector3.Up*6.3f,.093f,"#796f62",7);
                     sides.Beam(pole+Vector3.Up*5.9f,P(0,r+1.08f,6.08f),.041f,"#574e47");
                     sides.Plank(pole.X,pole.Y+2.4f,pole.Z,.27f,.43f,.27f,"#696e63");
-                    for(int wire=0;wire<4;wire++){
-                        Vector3 Tip(float v)=>P(L*v,r+.09f*wire,5.8f-.16f*wire-.39f*Sin(v*PI));
-                        for(int m=0;m<5;m++)sides.Beam(Tip(m/5f),Tip((m+1)/5f),.014f,"#3c3933",4);
+                    if(pole.Y< -3.5f){
+                        for(int tick=0;tick<=20;tick++){
+                            sides.Plank(pole.X,pole.Y+.10f*tick,pole.Z,.203f,.043f,.203f,
+                                tick%5==0?"#b63723":"#e0dfbb");
+                        }
+                        Sign(world,"200",pole+new Vector3(0,2,.115f),.09f);
                     }
                     sides.Beam(other,other+Vector3.Up*6,.075f,"#716854",6);
                 }
