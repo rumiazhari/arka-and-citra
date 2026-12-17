@@ -10,7 +10,7 @@ public partial class PainterlyBenchmark
     // Cite Ellisa, Coping with Crowding (Cikini field cases, plans pp. 204–206):
     // shared multipurpose and storage surfaces, not a decorative object count.
     // Kits are invented composites, not claims about named residents.
-    private enum ShoreDomesticUse { Everyday, ClothCare, WaterAndMeals }
+    private enum ShoreDomesticUse { Everyday, ClothCare, WaterAndMeals, Lessons, Tailoring, Tea, Packing, Refill }
 
     private void ShoreDomesticDetail(Node3D room,string id,Vector3 tableTop,Vector2 tableSize,
         Vector3? shelfTop=null,Vector2? shelfSize=null)
@@ -18,9 +18,16 @@ public partial class PainterlyBenchmark
         // Keep the baseline render and existing furnishings of this hand-built
         // room. The other pilots deliberately use different tabletop functions.
         if(id=="Kali-1-20")return;
+        // The two banks and the upper alleys share trades. Assign each
+        // surface explicitly so changing construction order cannot move a kit.
         var use=id switch {
-            "Kali-1-19"=>ShoreDomesticUse.ClothCare,
-            "Kali-2-37"=>ShoreDomesticUse.WaterAndMeals,
+            "Kali-1-02" or "Kali-1-08" or "Kali-1-14" or "Kali-1-23" or "Kali-2-31" or "Kali-2-38" or "Kali-2-47" or "Kali-2-50" or "DI-04" or "DI-13" or "DI-29" => ShoreDomesticUse.Lessons,
+            "Kali-1-03" or "Kali-1-06" or "Kali-1-11" or "Kali-1-16" or "Kali-1-25" or "Kali-2-29" or "Kali-2-36" or "Kali-2-42" or "Kali-2-51" or "DI-02" or "DI-15" or "DI-27" => ShoreDomesticUse.Tailoring,
+            "Kali-1-01" or "Kali-1-12" or "Kali-1-19" or "Kali-1-22" or "Kali-2-30" or "Kali-2-35" or "Kali-2-44" or "Kali-2-52" or "DI-07" or "DI-24" => ShoreDomesticUse.ClothCare,
+            "Kali-1-04" or "Kali-1-09" or "Kali-1-15" or "Kali-1-26" or "Kali-2-28" or "Kali-2-37" or "Kali-2-45" or "Kali-2-53" or "DI-11" or "DI-18" or "DI-31" => ShoreDomesticUse.WaterAndMeals,
+            "Kali-1-05" or "Kali-1-13" or "Kali-1-21" or "Kali-1-27" or "Kali-2-34" or "Kali-2-43" or "Kali-2-49" or "DI-05" or "DI-16" or "DI-32" => ShoreDomesticUse.Tea,
+            "Kali-1-07" or "Kali-1-17" or "Kali-1-24" or "Kali-2-32" or "Kali-2-40" or "Kali-2-46" or "Kali-2-54" or "DI-09" or "DI-25" or "DI-33" => ShoreDomesticUse.Packing,
+            "Kali-1-10" or "Kali-1-18" or "Kali-2-33" or "Kali-2-39" or "Kali-2-41" or "Kali-2-48" or "DI-22" or "DI-28" => ShoreDomesticUse.Refill,
             _=>ShoreDomesticUse.Everyday
         };
         int seed=0;
@@ -110,6 +117,48 @@ public partial class PainterlyBenchmark
                 return;
             }
             switch(use){
+                case ShoreDomesticUse.Lessons:
+                    var paper=At(0,-.12f);
+                    float pw=Min(.225f,size.X*.77f),pd=Min(.183f,size.Y*.56f);
+                    if(Reserve(paper,pw,pd)){
+                        cloth.Plank(paper.X,paper.Y+.008f,paper.Z,pw,.016f,pd,"#486161");
+                        cloth.Plank(paper.X,paper.Y+.019f,paper.Z,pw*.94f,.009f,pd*.95f,"#d6c7a4");
+                        for(int j=0;j<6;j++)
+                            cloth.Plank(paper.X-pw*.13f,paper.Y+.024f,paper.Z+(j-3)*pd*.12f,
+                                pw*(j==5?.21f:.53f),.002f,.003f,"#787364");
+                        metal.Beam(paper+new Vector3(pw*.27f,.028f,-pd*.4f),
+                            paper+new Vector3(pw*.38f,.028f,pd*.37f),.005f,"#b47640");
+                    }
+                    Tin(At(.09f,.32f),Min(.046f,size.Y*.11f));
+                    break;
+                case ShoreDomesticUse.Tailoring:
+                    Fold(At(.06f,-.21f),Min(.21f,size.X*.7f),Min(.17f,size.Y*.4f),true);
+                    for(int j=-1;j<=1;j++){
+                        var spool=At(.24f*j,.21f);
+                        float r=Min(.026f,size.X*.09f);
+                        if(Reserve(spool,2*r,2*r))
+                            Spin(ware,spool,Pick(textile,seed+j+1),(r,0),(r,.008f),(r*.73f,.01f),
+                                (r*.73f,.058f),(r,.06f),(r,.068f),(0,.068f));
+                    }
+                    break;
+                case ShoreDomesticUse.Tea:
+                    Bottle(At(.08f,-.20f),Min(.064f,size.X*.25f),.205f,"#866345");
+                    Cup(At(-.20f,.23f),Min(.052f,size.X*.18f),1);
+                    Cup(At(.20f,.23f),Min(.052f,size.X*.18f),2);
+                    break;
+                case ShoreDomesticUse.Packing:
+                    for(int j=-1;j<=1;j++){
+                        var box=At(.06f*j,.26f*j);
+                        float bw=Min(size.X*.62f,.18f),bd=Min(.12f,size.Y*.21f);
+                        if(!Reserve(box,bw,bd))continue;
+                        cloth.Plank(box.X,box.Y+.034f,box.Z,bw,.068f,bd,j==1?"#9d724a":"#a79462");
+                        cloth.Plank(box.X,box.Y+.035f,box.Z,.009f,.072f,bd+.002f,"#d2be89");
+                    }
+                    break;
+                case ShoreDomesticUse.Refill:
+                    Bottle(At(0,-.16f),Min(.102f,Min(size.X*.39f,size.Y*.26f)),.29f,"#578483");
+                    Tin(At(-.08f,.29f),Min(.065f,size.Y*.13f));
+                    break;
                 case ShoreDomesticUse.ClothCare:
                     // Near-bank wash deck's dry folding and cloth-care area.
                     Fold(At(-.035f,-.23f),Min(.217f,size.X*.77f),Min(.221f,size.Y*.34f),true);

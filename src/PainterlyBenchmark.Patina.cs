@@ -65,10 +65,36 @@ public partial class PainterlyBenchmark
         }
     }
     private readonly Dictionary<string,List<MeshInstance3D>> patinaMeshes=new();
+    // Keep a separate index. The 32 original lots have hydraulic cells;
+    // terrace and bank plots receive age and only their own sampled water.
+    private readonly List<(string id,Vector3 point,float exposure,MeshInstance3D[] meshes)> extensionFinishes=new();
+    private void RegisterExtensionFinishes(){
+        void Register(string id,Node3D root,Vector3 point,float exposure){
+            var meshes=root.FindChildren("*","MeshInstance3D",true,false).OfType<MeshInstance3D>()
+                .Where(m=>m.MaterialOverride is ShaderMaterial sm && sm.Shader==shader).ToArray();
+            extensionFinishes.Add((id,point,exposure,meshes));
+        }
+        foreach(var l in riverLots){
+            var plot=RiverCatalogue.Modules.Single(p=>p.Id==l.Id);
+            Register(l.Id,l.Root,l.Point(plot.Entry,0,.35f),plot.Enterable?.32f:.78f);
+        }
+        foreach(var (p,n) in denseBuildings)
+            Register(p.Id,n,n.ToGlobal(new(p.W/2,0,.2f)),p.Y==Low?.54f:.33f);
+        foreach(var h in shoreInteriors.Values)
+            Register(h.Id,h.Plan.GetParent<Node3D>(),h.Plan.ToGlobal(h.Landing),h.Id.StartsWith("Kali-1-")?.74f:.65f);
+        RefreshPatina();
+    }
+
     private void RefreshPatina()
     {
         elapsedDays=Math.Clamp((sanitation.Hours-1)/24,0,365);
         var input=ExteriorReadings??new HydraulicExterior(this);
+        float dose=Log(1+elapsedDays/10f)/Log(37.5f);
+        foreach(var (id,point,exposure,meshes) in extensionFinishes){
+            var sample=ReadSite(input,id,point,elapsedDays,0);
+            var state=new Vector4(dose*exposure,sample.Wetness,sample.DepthMetres,sample.Contamination);
+            foreach(var mesh in meshes)mesh.SetInstanceShaderParameter("decay",state);
+        }
         foreach(var lot in lots){
             var point=lot.Point(lot.Entry(0),0,.35f);
             // No fictional residual flood line when the hydraulic system has no frontage.

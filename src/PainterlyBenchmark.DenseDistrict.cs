@@ -220,6 +220,8 @@ public partial class PainterlyBenchmark
         }
     }
     private void CheckDenseDistrict(){
+        Expect(extensionFinishes.Count==115 && extensionFinishes.Select(s=>s.id).Distinct().Count()==115 &&
+            extensionFinishes.All(s=>s.meshes.Length>0),"28 river plots, 33 infill plots and 54 named bank homes indexed for weathering");
         var interiors=lots.Concat(riverLots).Select(l=>(l.Id,center:l.Point(l.W/2,0,-l.D/2)))
             .Concat(shoreInteriors.Values.Select(h=>(h.Id,h.Plan.ToGlobal(new(h.Width/2,0,-h.Depth/2)))))
             .Concat(denseHomeInteriors.Select(h=>(h.Id,h.Plan.ToGlobal(new(h.Width/2,0,-h.Depth/2))))).ToArray();

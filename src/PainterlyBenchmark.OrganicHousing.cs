@@ -177,7 +177,15 @@ public partial class PainterlyBenchmark
         for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){
             float a=-.035f+(w+.07f)*i/nx,b=-.035f+(w+.07f)*(i+1)/nx;
             float c=j==0?-d-.08f:-d*ridge,e=nz==1||j==1?.07f:-d*ridge;
-            var col=new Color(Pick(ScrapMetal,seed+i/7+j*3));
+            // Sheet replacement happens in contiguous runs, with occasional
+            // clean galvanised ridges and older red primer showing at the eave.
+            int sheet=i/7;
+            var col=new Color((seed%7) switch {
+                0 or 4=>sheet%5==2?"#8c9998":"#a5afab",
+                2=>sheet%4==1?"#795447":"#996452",
+                5=>sheet%3==0?"#687878":"#728489",
+                _=>Pick(ScrapMetal,seed+sheet+j*3)
+            });
             var lift=Vector3.Up*(.012f*(i%2)+.013f*Fr(seed,i/7,j));
             roof.Shape.FlatQuad(P(a,c)+lift,P(b,c)+Vector3.Up*.008f,P(b,e)+Vector3.Up*.008f,P(a,e)+lift,col);
         }

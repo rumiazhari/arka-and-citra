@@ -50,6 +50,13 @@ public partial class PainterlyBenchmark
                 }
                 var end=points[^1];
                 handrails.Shape.Tube(points,[.078f,.078f,.078f,.078f,.078f],new("#817964"),9,0);
+                // Bolted inspection covers at the head of each step drain.
+                for(int i=-1;i<=1;i++){
+                    float u=line-.48f+i*.12f;
+                    handrails.Plank(u,y+.052f,z,.112f,.015f,.23f,"#596562");
+                    foreach(float dz in new[]{-.08f,.08f})
+                        handrails.Plank(u,y+.062f,z+dz,.024f,.011f,.025f,"#a0957e");
+                }
                 if(level!=2)continue;
                 var lip=end+Vector3.Back*.36f;
                 handrails.Beam(end-Vector3.Back*1.2f,lip,.16f,"#877d66",12);

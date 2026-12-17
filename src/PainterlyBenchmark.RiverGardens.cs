@@ -132,8 +132,23 @@ public partial class PainterlyBenchmark
             float h=10+Abs(Sin(i*5.44f))*18,w=5.1f+Abs(Cos(i*3.7f))*3.1f;
             distant.Plank(x,Low+h/2,z,w,h,7,i%2==0?"#929b98":"#818c8d");
             distant.Plank(x+w*.11f,Low+h,z,w*.46f,1.8f,3.7f,"#788282");
-            for(float y=3.7f;y<h-.9f;y+=3.05f)
-                distant.Plank(x,Low+y,z-3.54f,w*.79f,.81f,.12f,"#53656b");
+            // Split slab towers into recessed bays and open stair cores.
+            int bays=3+System.Math.Abs(i%3);
+            float pitch=w/(bays+1);
+            for(float y=3.7f;y<h-.9f;y+=3.05f){
+                for(int k=0;k<bays;k++){
+                    float u=x+(k-(bays-1)*.5f)*pitch;
+                    distant.Plank(u,Low+y,z-3.54f,pitch*.75f,1.23f,.12f,
+                        (i+k+(int)y)%4==0?"#829093":"#516168");
+                    if(k==0 || i%3==1)
+                        distant.Plank(u,Low+y-.69f,z-3.86f,pitch,.17f,.83f,"#909389");
+                }
+            }
+            if(i%2==0){
+                float u=x-w*.41f;
+                distant.Plank(u,Low+h*.52f,z-3.49f,w*.17f,h*1.04f,.88f,"#828887");
+                distant.Beam(new(u,Low+h,z-3.52f),new(u,Low+h+3.6f,z-3.52f),.062f,"#646b69");
+            }
         }
         FarBankStreetwall();
         // Protect the non-playable edges with visible masonry.

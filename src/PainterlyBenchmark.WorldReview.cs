@@ -261,6 +261,14 @@ public partial class PainterlyBenchmark
                 }
                 stopsAt=poses.ToArray();
             }
+            if(options.Contains("--anc-review")){
+                var rooms=denseHomeInteriors.Where(h=>h.Id is "DI-05" or "DI-13" or "DI-29")
+                    .Select(h=>("pilot-"+h.Id,h.Plan.ToGlobal(h.Entry),0f,-.48f));
+                stopsAt=stopsAt.Where(v=>v.name is "ridge" or "stairs" or "terrace" or "bend" or "service")
+                    .Concat(rooms).Append(("place-far-wash",new Vector3(-15.2f,Low+.02f,96.25f),2.15f,-.14f)).ToArray();
+            }
+            if(options.Contains("--anc-motion"))
+                stopsAt=[("moving-crossing",new(13,Low+.02f,77),Mathf.Pi,-.09f)];
             if(options.Contains("--place-variation"))
                 stopsAt=[
                     ("place-uphill",new(8.0f,Mid+.02f,58.55f),3.10f,-.11f),
@@ -288,6 +296,16 @@ public partial class PainterlyBenchmark
             FrameWalk();
             Adapt(0,true);
         }
+        if(pose.name=="moving-crossing"){
+            // Deterministic tracking shot, 30 warmup frames + 720 intervals.
+            // Keep the character on the actual centre line in both cameras.
+            walker.Position=pose.point+Vector3.Back*(Mathf.Clamp(frames-30,0,720)/40f);
+            FrameWalk();
+            Adapt((float)GetProcessDeltaTime());
+            if(frames==30)sampleStart=Time.GetTicksUsec();
+            if(frames<750)return;
+            GD.Print($"ANC_TRACK eye={firstPerson} ms={(Time.GetTicksUsec()-sampleStart)/720000.0:F2} size={GetViewport().GetVisibleRect().Size}");
+        }
         if(ecology && !sanitationReview && !jakarta){
             bool benchmark=OS.GetCmdlineUserArgs().Contains("--benchmark");
             int sampleBegin=benchmark?30:2;
@@ -297,7 +315,7 @@ public partial class PainterlyBenchmark
             GD.Print($"ECO_MS {pose.name} eye={firstPerson} {(Time.GetTicksUsec()-sampleStart)/((sampleEnd-sampleBegin)*1000.0):F2} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
         }
         if(frames<(RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3))return;
-        if(river || sanitationReview || (jakarta && options.Contains("--benchmark"))){
+        if(pose.name!="moving-crossing" && (river || sanitationReview || (jakarta && options.Contains("--benchmark")))){
             bool longSample=options.Contains("--benchmark");
             int start=longSample?30:RenderingServer.GetCurrentRenderingMethod()=="forward_plus"?12:3;
             if(frames==start)sampleStart=Time.GetTicksUsec();

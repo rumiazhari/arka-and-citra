@@ -24,6 +24,11 @@ void vertex(){
     local_pos=(inverse(MODEL_MATRIX)*vec4(VERTEX,1.)).xyz + masonry_origin;
     axis=abs(transpose(mat3(MODEL_MATRIX))*NORMAL);
     elevation=VERTEX.y;
+    if (VERTEX.z>26.) {
+        vec2 cell=floor(( (VERTEX.xz-vec2(0.,40.))/160.+.5)*2048.);
+        float base=textureLod(sky_access,(cell+.5)/2048.,0.).a*255.;
+        if(base<254.5) elevation-=(base-128.)*.08;
+    }
     float flex=UV2.x;
     if(surface_id==11) flex+=.013*clamp(local_pos.y,0.,3.);
     if(flex!=0. && breeze.y!=0.){

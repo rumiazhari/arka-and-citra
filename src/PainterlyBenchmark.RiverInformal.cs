@@ -188,10 +188,23 @@ public partial class PainterlyBenchmark
                 }
                 // Most roofs are lower than the adjacent permanent houses.
                 OrganicRoof(roof,capBoards,0,0,w,d,h,seed,seed%3);
+                float ledge=.24f+.34f*Fr(seed,3,11);
+                // River-facing runoff from patched roofs. Build into existing
+                // batches, clear of the landward stairs and every door sweep.
+                if(seed%3!=0){
+                    float edge=seed%2==0?.095f:w-.095f;
+                    float lip=h-.54f;
+                    float Fall(float u)=>lip+.047f*Abs(u-edge)/w;
+                    tin.Beam(new(.04f,Fall(.04f),ledge),new(w-.04f,Fall(w-.04f),ledge),.049f,"#626f6b",8);
+                    tin.Beam(new(edge,lip,ledge),new(edge,lip-.18f,.12f),.044f,"#768080",8);
+                    tin.Beam(new(edge,lip-.18f,.12f),new(edge,-.31f,.12f),.043f,"#75817e",8);
+                    tin.Beam(new(edge,-.31f,.12f),new(edge,-.42f,.39f),.043f,"#535f5b",8);
+                    for(int band=0;band<3;band++)
+                        frame.Plank(edge,.21f+band*.47f,.08f,.105f,.031f,.17f,"#775d47");
+                }
                 if(seed%3!=0)SalvageTarp(n,w,h-.08f,seed);
                 // Secondary mismatched roof panels over the river-facing ledge,
                 // like a lean-to added after the original shack was built.
-                float ledge=.24f+.34f*Fr(seed,3,11);
                 float start=.03f+.12f*Fr(seed,5,11),stop=w-.05f;
                 for(int j=0;j<(int)((stop-start)/.12f);j++){
                     float xx=start+j*.12f;
