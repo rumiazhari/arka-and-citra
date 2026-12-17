@@ -1,0 +1,61 @@
+Source: d4bdd0bab0c44459171e2c5ca20bdd82799cd00a
+Godot 4.8 stable .NET | Windows | High, 1280x720 | overcast, day 0, still
+Actual fixed cameras in the Act I scene. Not a moving-play benchmark. Two matched isometrics use world-review. The external QA camera captures the same unchanged engine scene at eye level: (−11.2, −4.06, 95.4) aimed at (−16.8, −4.78, 99.9), FOV 75 degrees. UI hidden solely for capture.
+--kampung --world-review --river-review [--organic-review or --dense-review] --still --day=0 --weather=overcast --quality=high
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+Verification excerpts:
+P00_SMOKE_RESULT:PASS failures=0
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+FAR BANK COURTS wash=5 repair=5 baskets=4 water=4 m2=87.33
+P03 PASS continuous 176 m river survey
+P03 PASS original story entrances 32/32
+P03 PASS river plot paths 28/28
+P03 PASS production open interior floors 15/15
+P03 PASS first-person door sight lines 28/28
+P03 PASS river entrance capsule sweeps 28/28
+P03 PASS switchback bidirectional landings
+P03 PASS switchback bidirectional landings
+P03 PASS Jalan to S03 continuous route
+P03 PASS S03 widened grade shoulder both ways
+P03 PASS Jalan to S08 continuous route
+P03 PASS S08 widened grade shoulder both ways
+P03 PASS principal bridge on foot
+P03 PASS principal bridge shoulder -0.65m both ways
+P03 PASS principal bridge shoulder 0.65m both ways
+P03 PASS service bridge on foot
+P03 PASS service bridge shoulder -0.4m both ways
+P03 PASS service bridge shoulder 0.4m both ways
+ACT1_ITINERARY PASS Kulsum porch to roadside L300, nav distance 26.81m
+ACT1_ITINERARY PASS L300 to original south passage, nav distance 11.69m
+ACT1_ITINERARY PASS through south passage, nav distance 3.60m
+ACT1_ITINERARY PASS ridge to upper slope, nav distance 12.10m
+ACT1_ITINERARY PASS down upper slope S03, nav distance 8.33m
+ACT1_ITINERARY PASS middle terrace to lower slope, nav distance 22.31m
+ACT1_ITINERARY PASS down lower slope S08, nav distance 7.53m
+ACT1_ITINERARY PASS near towpath to principal bridge, nav distance 15.00m
+ACT1_ITINERARY PASS across principal bridge, nav distance 14.43m
+ACT1_ITINERARY PASS far path to survey limit, nav distance 6.09m
+ACT1_ITINERARY PASS far path to service bridge without recrossing, nav distance 45.86m
+ACT1_ITINERARY PASS back across service bridge, nav distance 14.57m
+ACT1_ITINERARY PASS near towpath back to lower slope, nav distance 46.45m
+ACT1_ITINERARY PASS up lower slope S08, nav distance 7.53m
+ACT1_ITINERARY PASS middle terrace to upper slope, nav distance 22.14m
+ACT1_ITINERARY PASS up upper slope S03, nav distance 7.53m
+ACT1_ITINERARY PASS ridge back to south passage, nav distance 12.10m
+ACT1_ITINERARY PASS return through south passage, nav distance 3.60m
+ACT1_ITINERARY PASS return to roadside L300, nav distance 11.69m
+P03 PASS Act I Kulsum–L300–both bridges–L300 nav itinerary 19/19, 299.4m
+P03 PASS dense infill approach routes 33/33
+River PASS
+P03_SMOKE_RESULT:PASS failures=0
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=1202
+River PASS
+
+Selected unmodified frames, SHA256:
+7d1b1b7831ca9111b9aec806aa31912de161df575dd137eaa559ea4d98ace9e8  world-packed-overview-iso.jpg
+73871dfd03f6dc0e4d63a8582da14d125b13b4efdf11fef7a6f4f213d6f44c47  world-kali-upper-iso.jpg
+2da49f59272e2773ea3bff47deed1fdb24acc3a3fa73b31ec86b8595cbf4e01a  world-far-court-west-eye.jpg
