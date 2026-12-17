@@ -240,11 +240,30 @@ public partial class PainterlyBenchmark
                 // For the six surveyed standard homes, the old deep corner
                 // targets a fixture in narrow rooms. Check the authored use
                 // stand from the same spawn, plus the separate capsule walks.
-                bool standard=RiverCatalogue.Modules.Any(q=>q.StandardResidential&&q.Id==b.Owner.Id);
-                var goal=standard
-                    ? (b.Wet?b.Screen.ToGlobal(b.Shut+Vector3.Forward*.62f)
-                        :b.Floor.ToGlobal(new(b.Shut.X,0,1.12f)))
-                    : b.Floor.ToGlobal(new(.53f,0,b.Depth-.37f));
+                var surveyed=RiverCatalogue.Modules.FirstOrDefault(q=>q.StandardResidential&&q.Id==b.Owner.Id);
+                if(surveyed is not null){
+                    var lot=b.Owner;
+                    var approach=lot.Point(surveyed.Entry,-surveyed.Lift,surveyed.Landing+surveyed.Run+.25f);
+                    var entry=lot.Point(surveyed.Entry,0,-.58f);
+                    var use=b.Wet?b.Screen.ToGlobal(b.Shut+Vector3.Forward*.62f)
+                        :b.Floor.ToGlobal(new(b.Shut.X,0,1.12f));
+                    var segments=new System.Collections.Generic.List<Vector3>{walker.Position,approach,entry};
+                    if(!b.Wet&&surveyed.Storeys>1){
+                        segments.Add(lot.Point(.73f,0,-Start+.50f));
+                        segments.Add(lot.Point(.73f,Rise,-Start-Run-.50f));
+                        segments.Add(lot.Point(1.89f,Rise,-Start-Run-.50f));
+                    }
+                    segments.Add(use);
+                    bool linked=true;
+                    for(int i=1;i<segments.Count;i++){
+                        if(PilotNav(segments[i-1],segments[i],out var leg))continue;
+                        GD.Print($"Bay chain miss {b.Owner.Id} wet={b.Wet} leg={i}/{segments.Count-1} start={segments[i-1]} goal={segments[i]} end={leg.LastOrDefault()}");
+                        linked=false;break;
+                    }
+                    if(linked)bayRoutes++;
+                    continue;
+                }
+                var goal=b.Floor.ToGlobal(new(.53f,0,b.Depth-.37f));
                 var path=NavigationServer3D.MapGetPath(map,walker.Position,goal,true);
                 if(path.Length>0 && path[^1].DistanceTo(goal)<.38f)bayRoutes++;
                 else GD.Print($"Bay miss {b.Owner.Id} wet={b.Wet} goal={goal} end={path.LastOrDefault()}");
