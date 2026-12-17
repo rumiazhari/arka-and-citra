@@ -88,6 +88,17 @@ public partial class PainterlyBenchmark
         // Walls stay within the prior collision envelope. The front lintel
         // is the only section across the real opening, at 2.10 m above deck.
         Panel(.052f,w-.052f,-d+.056f,-d+.056f,DenseHomeDeck,h);
+        // Inset occluders in full panels only. The camera can still see out
+        // through the slider and through the DI-21 side opening.
+        void Occlude(float u,float v,float width,float depth){
+            walls.AddChild(new OccluderInstance3D{
+                Position=new(u,h/2,v),
+                Occluder=new BoxOccluder3D{Size=new(width,h-.18f,depth)}
+            });
+        }
+        Occlude(w/2,-d+.056f,w-.24f,.042f);
+        Occlude(.056f,-d/2,.042f,d-.24f);
+        if(kitchen==null)Occlude(w-.056f,-d/2,.042f,d-.24f);
         Panel(.056f,.056f,-d+.060f,-.059f,DenseHomeDeck,h);
         if(kitchen==null)Panel(w-.056f,w-.056f,-d+.06f,-.059f,DenseHomeDeck,h);
         else{

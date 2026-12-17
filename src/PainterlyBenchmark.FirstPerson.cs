@@ -37,6 +37,7 @@ public partial class PainterlyBenchmark
     {
         if(firstPerson==enabled)return;
         firstPerson=enabled;
+        GetViewport().UseOcclusionCulling=enabled && !mobileBudget && DisplayServer.GetName()!="headless";
         if(enabled){
             // Figure faces local +Z; Camera3D looks along local -Z.
             lookYaw=walker.Rotation.Y+Mathf.Pi;
