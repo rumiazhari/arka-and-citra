@@ -28,7 +28,8 @@ public partial class PainterlyBenchmark
         var plots=District.Plots.Skip(32).ToArray();
         int story=lots.Count(l=>Reaches(l.Point(l.Entry(0),0,-.66f)));
         Expect(story==32,$"original story entrances {story}/32");
-        Expect(new[]{-25.16f,-4.65f,16.3f}.All(x=>Reaches(new(x,0,25.9f))),"south links from original streets");
+        float[] southBreaches=[-25.16f,-4.65f,16.3f];
+        Expect(southBreaches.All(x=>Reaches(new(x,0,25.9f))),"south links from original streets");
         int doors=plots.Count(l=>{var p=RiverCatalogue.Modules.Single(p=>p.Id==l.Id);return Reaches(l.Door+l.Front*(p.Landing*.5f));});
         Expect(doors==28,$"river plot paths {doors}/28");
         int interiors=0, floors=0;
@@ -94,7 +95,7 @@ public partial class PainterlyBenchmark
             return false;
         }
         bool Both(Vector3 a,Vector3 b)=>Traverse(a,b)&&Traverse(b,a);
-        foreach(float x in new[]{-25.16f,-4.65f,16.3f})
+        foreach(float x in southBreaches)
             Expect(Both(new(x,0,24.9f),new(x,0,28.5f)),$"core pedestrian breach {x}");
         foreach(var f in District.Stairs){
             var a=Act1Survey.Point(f.Top);var b=Act1Survey.Point(f.Bottom);
@@ -115,7 +116,7 @@ public partial class PainterlyBenchmark
         }
         // One connected itinerary, not just isolated reachable endpoints.
         // These shoulder lines lie outside the former S03/S08 stair widths.
-        var link=new Vector3(-4.65f,0,25.9f);
+        var link=new Vector3(southBreaches[1],0,25.9f);
         bool Routed(Vector3 a,Vector3 b){
             var path=NavigationServer3D.MapGetPath(map,a,b,true);
             if(path.Length>1&&path[0].DistanceTo(a)<.49f&&path[^1].DistanceTo(b)<.49f)return true;
@@ -145,6 +146,7 @@ public partial class PainterlyBenchmark
             }
         }
         probe.QueueFree();
+        CheckAct1Itinerary(southBreaches[1]);
         Expect(Hit(new(0,Low+.66f,76),new(0,Low+.66f,81)),"bank guard solid");
         Expect(Hit(new(0,Mid+1,42),new(0,Mid+1,40)),
             "retaining wall solid");
@@ -168,5 +170,93 @@ public partial class PainterlyBenchmark
         var repeat=Act1Survey.Load();
         Expect(District.Plots.Select(p=>p.Door).SequenceEqual(repeat.Plots.Select(p=>p.Door)) &&
             District.Banks.SelectMany(row=>row).SequenceEqual(repeat.Banks.SelectMany(row=>row)),"repeatable survey");
+    }
+    // Ordered route through the actual baked district, not a story/departure simulation.
+    // Vehicle waypoint is on the kerb-side pavement; its collider remains closed.
+    private void CheckAct1Itinerary(float southX){
+        var home=lots.Single(l=>l.Id=="Kulsum");
+        var van=parked.SingleOrDefault(p=>p.body.Name.ToString()=="Hendra_L300");
+        if(van.body is null){
+            Expect(false,"Act I itinerary: parked L300 source");
+            return;
+        }
+        var doorstep=home.Point(home.Entry(0),0,.55f);
+        var vanSide=van.body.ToGlobal(new Vector3(0,0,van.radius.Y+.41f));
+        var square=new Vector3(southX,0,24.9f);
+        var ridge=new Vector3(southX,0,28.5f);
+        var s03=District.Stairs.Single(f=>f.Id=="S03");
+        var s08=District.Stairs.Single(f=>f.Id=="S08");
+        Vector3 Rim(Act1Survey.Flight f)=>Act1Survey.Point(f.Top)+Vector3.Right*1.22f+Vector3.Forward*.43f;
+        Vector3 Foot(Act1Survey.Flight f)=>Act1Survey.Point(f.Bottom)+Vector3.Right*1.22f+Vector3.Back*.45f;
+        bool Breach(Vector3 p)=>Mathf.Abs(p.X-southX)<1.25f&&Mathf.Abs(p.Y)<.34f;
+        bool Grade(Act1Survey.Flight f,Vector3 p)=>Mathf.Abs(p.X-f.Top[0]-CutShift(f))<CutWidth(f)*.5f+.10f&&
+            p.Z>=f.Top[2]-.9f&&p.Z<=f.Bottom[2]+.9f;
+        var principal=District.Bridges.Single(b=>b.Id=="principal");
+        var service=District.Bridges.Single(b=>b.Id=="service");
+        Vector3 Mouth(Act1Survey.Crossing b,bool far)=>new(b.X,Low,far?District.Bank(b.X,2)+1.12f:District.Bank(b.X)-1.12f);
+        bool Bridge(Act1Survey.Crossing b,Vector3 p)=>Mathf.Abs(p.X-b.X)<b.Width*.5f&&Mathf.Abs(p.Y-Low)<.42f;
+        bool Near(Vector3 p)=>p.Z<=District.Bank(p.X)+.03f&&Mathf.Abs(p.Y-Low)<.57f;
+        bool Far(Vector3 p)=>p.Z>=District.Bank(p.X,2)-.03f&&p.Z<100f&&Mathf.Abs(p.Y-Low)<.42f;
+        using var surveyStream=typeof(Act1Survey).Assembly.GetManifestResourceStream("Act1Survey")!;
+        using var survey=System.Text.Json.JsonDocument.Parse(surveyStream);
+        var egress=survey.RootElement.GetProperty("exits").GetProperty("farBank");
+        var endOfPath=new Vector3(egress[0].GetSingle(),egress[1].GetSingle(),egress[2].GetSingle());
+        (string title,Vector3 target,System.Func<Vector3,bool>? stayOn)[] route=[
+            ("Kulsum porch to roadside L300",vanSide,null),
+            ("L300 to original south passage",square,null),
+            ("through south passage",ridge,Breach),
+            ("ridge to upper slope",Rim(s03),null),
+            ("down upper slope S03",Foot(s03),p=>Grade(s03,p)),
+            ("middle terrace to lower slope",Rim(s08),null),
+            ("down lower slope S08",Foot(s08),p=>Grade(s08,p)),
+            ("near towpath to principal bridge",Mouth(principal,false),Near),
+            ("across principal bridge",Mouth(principal,true),p=>Bridge(principal,p)),
+            ("far path to survey limit",endOfPath,Far),
+            ("far path to service bridge without recrossing",Mouth(service,true),Far),
+            ("back across service bridge",Mouth(service,false),p=>Bridge(service,p)),
+            ("near towpath back to lower slope",Foot(s08),Near),
+            ("up lower slope S08",Rim(s08),p=>Grade(s08,p)),
+            ("middle terrace to upper slope",Foot(s03),null),
+            ("up upper slope S03",Rim(s03),p=>Grade(s03,p)),
+            ("ridge back to south passage",ridge,null),
+            ("return through south passage",square,Breach),
+            ("return to roadside L300",vanSide,null)
+        ];
+        var map=GetWorld3D().NavigationMap;
+        var from=doorstep;
+        int passed=0;
+        float length=0f;
+        foreach(var (title,target,stayOn) in route){
+            var path=NavigationServer3D.MapGetPath(map,from,target,true);
+            bool ok=path.Length>1&&path[0].DistanceTo(from)<.49f&&path[^1].DistanceTo(target)<.49f;
+            Vector3? drift=null;
+            float legLength=0f;
+            for(int i=1;i<path.Length&&ok;i++){
+                var a=path[i-1];var b=path[i];
+                float span=a.DistanceTo(b);
+                legLength+=span;
+                if(stayOn is null)continue;
+                int n=System.Math.Max(1,(int)Mathf.Ceil(span/.2f));
+                for(int j=0;j<=n;j++){
+                    var p=a.Lerp(b,j/(float)n);
+                    if(stayOn(p))continue;
+                    ok=false;drift=p;break;
+                }
+            }
+            if(ok){
+                GD.Print($"ACT1_ITINERARY PASS {title}, nav distance {legLength:F2}m");
+                passed++;length+=legLength;
+            }else{
+                GD.Print($"ACT1_ITINERARY FAIL {title}, planned {from} to {target}, actual {path.FirstOrDefault()} to {path.LastOrDefault()}, left intended corridor at {drift?.ToString()??"n/a"}");
+            }
+            from=target;
+        }
+        Expect(passed==route.Length,$"Act I Kulsum–L300–both bridges–L300 nav itinerary {passed}/{route.Length}, {length:F1}m");
+        // Reaching the survey waypoint does not open a transition beyond the guard.
+        var eye=endOfPath+Vector3.Up*.66f;
+        using var ray=PhysicsRayQueryParameters3D.Create(eye,eye+Vector3.Back*2f,1);
+        var guard=GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        Expect(guard.Count>0&&Mathf.Abs(guard["position"].AsVector3().Z-100f)<.12f,
+            "Act I far path retains the closed boundary beyond its survey waypoint");
     }
 }
