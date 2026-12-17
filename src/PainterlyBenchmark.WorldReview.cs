@@ -245,13 +245,13 @@ public partial class PainterlyBenchmark
                 if(shoreFinal){
                     poses.Clear();
                     foreach(var id in new[]{"Kali-1-08","Kali-2-43"})
-                        if(ShoreInteriorRoutes.TryGetValue(id,out var home)){
-                            Vector3 Wp(Vector3 local)=>home.Plan.ToGlobal(local);
+                        if(ShoreInteriorRoutes.TryGetValue(id,out var finalHome)){
+                            Vector3 Wp(Vector3 local)=>finalHome.Plan.ToGlobal(local);
                             string name="pilot-final-"+id.ToLowerInvariant();
                             poses.Add(id=="Kali-2-43"
-                                ?Aim(name+"-land",Wp(home.Lane)+Vector3.Up*.02f,Wp(home.Entry)+Vector3.Up*1.25f)
-                                :Aim(name,Wp(home.Entry)+Vector3.Up*.02f,
-                                    Wp((home.Bedside+home.TableSide)*.5f)+Vector3.Up*.53f));
+                                ?Aim(name+"-land",Wp(finalHome.Lane)+Vector3.Up*.02f,Wp(finalHome.Entry)+Vector3.Up*1.25f)
+                                :Aim(name,Wp(finalHome.Entry)+Vector3.Up*.02f,
+                                    Wp((finalHome.Bedside+finalHome.TableSide)*.5f)+Vector3.Up*.53f));
                         }
                     var bamboo=denseHomeInteriors.FirstOrDefault(d=>d.Id=="DI-21");
                     if(bamboo is not null&&bamboo.KitchenRoute.Length>=5)
