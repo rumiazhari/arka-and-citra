@@ -9,7 +9,14 @@ public partial class PainterlyBenchmark
 
     private void CheckDenseBatch2ResidencePaths(Action<string,Node3D,Vector3[],int> grounded){
         Expect(denseHomeInteriors.Select(h=>h.Id).OrderBy(s=>s,StringComparer.Ordinal)
-            .SequenceEqual(new[]{"DI-19","DI-21","DI-23"}),"exact three live infill residences; sealed wings do not count");
+            .SequenceEqual(DenseSites.Where(s=>s.Signage.Length==0).Select(s=>s.Id)),
+            "all 22 residential plots have a single live main dwelling");
+        foreach(var h in denseHomeInteriors.Where(h=>!IsDenseHomeInterior(h.Id))){
+            Vector3 World(Vector3 p)=>h.Plan.ToGlobal(p);
+            var start=new[]{World(h.Lane),World(h.Entry),World(h.Aisle)};
+            grounded(h.Id+" sleeping area",h.Floor,[..start,World(h.Bedside)],1);
+            grounded(h.Id+" work surface",h.Floor,[..start,World(h.TableSide)],1);
+        }
         foreach(var id in DenseBatch2ResidenceIds){
             var home=denseHomeInteriors.SingleOrDefault(h=>h.Id==id);
             if(home is null){Expect(false,$"{id}: live residence registration");continue;}
@@ -56,9 +63,8 @@ public partial class PainterlyBenchmark
 
     private void CheckDenseBatch2ResidenceDoors(int stage,Action<Vector3> interact,
         Func<Node3D,Vector3,Vector3,bool> hitLeaf,Func<Vector3,Vector3,bool> pass){
-        foreach(var id in DenseBatch2ResidenceIds){
-            var home=denseHomeInteriors.SingleOrDefault(h=>h.Id==id);
-            if(home is null)continue;
+        foreach(var home in denseHomeInteriors.Where(h=>h.Id!=DenseHomePilotId)){
+            string id=home.Id;
             var inside=home.Plan.ToGlobal(home.Entry);
             var outside=home.Plan.ToGlobal(new Vector3(home.Entry.X,0,.46f));
             if(stage==0){

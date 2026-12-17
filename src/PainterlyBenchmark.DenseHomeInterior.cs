@@ -14,6 +14,7 @@ public partial class PainterlyBenchmark
     private sealed record DenseKitchenSpec(float X,float Z,float W,float D,float Height,int Seed,int RoofKind);
     private sealed record DenseKitchenInterior(Node3D Plan,Node3D Walls,Node3D Roof,Node3D Floor,Node3D Furnishings,Aabb Bounds);
     private readonly List<DenseHomeInterior> denseHomeInteriors=new();
+    private readonly Dictionary<Node3D,DenseHomeInterior> denseByOwner=new();
     private DenseHomeInterior? denseHomePilot;
     private static bool IsDenseHomeInterior(string id)=>id is DenseHomePilotId or "DI-21" or "DI-23";
 
@@ -21,6 +22,7 @@ public partial class PainterlyBenchmark
     // Retain both masses; hollow only the existing primary volume, not the wing.
     private void BuildDenseHomeInterior(string id,Node3D house,float x,float z,float w,float d,float h,int seed,int roofKind,DenseKitchenSpec? kitchen)
     {
+        bool infill=!IsDenseHomeInterior(id), narrow=w<3.15f;
         bool brickHome=id=="DI-21", petak=id=="DI-23";
         float head=Min(DenseHomeHead,h-DenseHomeDeck-.045f);
         const float portal=-2.20f,portalHalf=.57f;
@@ -29,7 +31,7 @@ public partial class PainterlyBenchmark
         var walls=Group("BoardHomeWalls",Vector3.Zero,plan);
         var roof=Group("BoardHomeRoof",Vector3.Zero,plan);
         var furniture=Group("BoardHomeFurnishings",Vector3.Zero,plan);
-        float doorX=w*.48f,left=doorX-DenseHomeOpening/2,right=doorX+DenseHomeOpening/2;
+        float doorX=infill?(narrow?.63f:id=="DI-29"?1.22f:w*.46f):w*.48f,left=doorX-DenseHomeOpening/2,right=doorX+DenseHomeOpening/2;
 
         // A modest raised plank floor, with its top above the terrain collider
         // so support checks can distinguish the deck from its foundation.
@@ -64,13 +66,13 @@ public partial class PainterlyBenchmark
                 float offset=len*((i+.5f)/count-.5f),panelW=len/count-.003f;
                 var p=center+(parallelX?Vector3.Right:Vector3.Back)*offset;
                 string paint=Pick(ScrapWood,seed+i*3+(int)(center.Z*59)+(int)(center.X*8));
-                if(brickHome && bot<.86f){
+                if((brickHome || infill && seed%3==2) && bot<.86f){
                     float upper=Min(top,.86f);
                     finish.Plank(p.X,(bot+upper)*.5f,p.Z,parallelX?panelW+.0015f:.104f,upper-bot,
                         parallelX?.104f:panelW+.0015f, i%5==0?"#9c735e":"#8b7967");
                     if(top>upper)
                         body.Plank(p.X,(upper+top)*.5f,p.Z,parallelX?panelW:.103f,top-upper,parallelX?.103f:panelW,paint);
-                }else if(petak){
+                }else if(petak || infill && seed%3==1){
                     for(int rib=0;rib<4;rib++){
                         var at=p+(parallelX?Vector3.Right:Vector3.Back)*((rib-1.5f)*panelW/4);
                         float thickness=.092f+(rib%2)*.024f;
@@ -103,7 +105,7 @@ public partial class PainterlyBenchmark
             frame.Plank(jamb,(head+DenseHomeDeck)/2,.005f,.065f,head+DenseHomeDeck,.14f,"#a68b6b");
         frame.Plank(doorX,head+DenseHomeDeck+.036f,.003f,DenseHomeOpening+.145f,.072f,.15f,"#8f7351");
         // Retain the original dark, louvred wash-side window and framing.
-        float sash=w*.20f;
+        float sash=infill?(narrow?w-.55f:w*.16f):w*.20f;
         body.Plank(sash,1.385f,.010f,.66f,.69f,.033f,"#404941");
         for(int j=0;j<7;j++)
             frame.Plank(sash,1.105f+j*.093f,.039f,.622f,.066f,.065f,Pick(ScrapWood,seed+3+j));
@@ -112,7 +114,7 @@ public partial class PainterlyBenchmark
         foreach(float jamb in new[]{sash-.36f,sash+.36f})
             frame.Plank(jamb,1.38f,.04f,.078f,.74f,.092f,"#857051");
         Place(body,"#b4a188",walls,.49f,FinishKind.Wood);
-        if(brickHome || petak)Place(finish,brickHome?"#b5a393":"#c1b5a1",walls,.53f,brickHome?FinishKind.Concrete:FinishKind.Zinc);
+        if(brickHome || petak || infill && seed%3!=0)Place(finish,(brickHome || infill && seed%3==2)?"#b5a393":"#c1b5a1",walls,.53f,brickHome?FinishKind.Concrete:FinishKind.Zinc);
         Place(frame,"#a89980",walls,.51f,FinishKind.Wood);
         Place(baseboards,"#a18b70",plan,.47f,FinishKind.Wood);
 
@@ -142,6 +144,12 @@ public partial class PainterlyBenchmark
         var wood=new Joinery();var fabric=new Joinery();var ware=new Joinery();
         float bedX=brickHome?.63f:petak?.69f:.72f,bedZ=brickHome?-2.76f:petak?-2.12f:-3.12f;
         float bedW=brickHome?.91f:petak?.94f:1f,bedL=brickHome?1.84f:petak?1.78f:1.96f;
+        if(infill){
+            bedX=narrow?w-.58f:id=="DI-29"?.535f:.59f;
+            bedW=id=="DI-29"?.74f:.81f;
+            bedL=1.85f;
+            bedZ=-d+1.13f;
+        }
         foreach(float sx in new[]{-1f,1f})foreach(float sz in new[]{-1f,1f})
             wood.Plank(bedX+sx*(bedW*.5f-.079f),DenseHomeDeck+.145f,bedZ+sz*(bedL*.5f-.100f),.09f,.29f,.09f,"#74604a");
         wood.Plank(bedX,DenseHomeDeck+.281f,bedZ,bedW,.133f,bedL,"#826d51");
@@ -154,26 +162,39 @@ public partial class PainterlyBenchmark
 
         if(kitchen==null){
         float tableX=petak?2.88f:3.42f,tableZ=petak?-2.34f:-2.82f;
+        if(infill){
+            tableX=narrow?.57f:w-.62f;
+            tableZ=-d+.63f;
+        }
         const float tableW=.72f,tableD=.66f,th=.72f;
         foreach(float sx in new[]{-1f,1f})foreach(float sz in new[]{-1f,1f})
             wood.Plank(tableX+sx*.303f,DenseHomeDeck+.323f,tableZ+sz*.277f,.057f,.65f,.057f,"#65523d");
         for(int j=0;j<5;j++)
             wood.Plank(tableX,DenseHomeDeck+th-.041f,tableZ+(j-2)*.132f,tableW,.082f,.129f,Pick(ScrapWood,seed+j));
         Solid(furniture,new(tableX,DenseHomeDeck+th/2,tableZ),new(tableW,th,tableD));
+        if(infill)ShoreDomesticDetail(furniture,id,new(tableX,DenseHomeDeck+th,tableZ),new(tableW,tableD));
+        else{
         var cup=new Vector3(tableX-.19f,DenseHomeDeck+th,tableZ-.112f);
         Spin(ware,cup,"#59746d",(.043f,0),(.051f,.101f),(.043f,.104f),(.037f,.014f),(.005f,.014f));
         wood.Plank(tableX+.103f,DenseHomeDeck+th+.016f,tableZ+.14f,.191f,.030f,.176f,"#c7b28c");
         fabric.Plank(tableX+.103f,DenseHomeDeck+th+.035f,tableZ+.126f,.186f,.009f,.167f,"#8b785a");
 
+        }
         // Household storage chest kept under the rear wall, off the turn.
         float chestX=petak?2.92f:1.77f,chestZ=petak?-1.06f:-3.98f;
+        if(infill){
+            chestX=tableX;
+            chestZ=tableZ+.63f;
+        }
         const float chestW=.67f,chestD=.42f,chestH=.48f;
+        if(!narrow){
         wood.Plank(chestX,DenseHomeDeck+chestH*.5f,chestZ,chestW,chestH,chestD,"#71634d");
         wood.Plank(chestX,DenseHomeDeck+chestH,chestZ,chestW+.032f,.051f,chestD+.053f,"#a38b65");
         ware.Plank(chestX,DenseHomeDeck+.321f,chestZ+.22f,.057f,.084f,.032f,"#9d9277");
         Solid(furniture,new(chestX,DenseHomeDeck+chestH*.5f,chestZ),new(chestW,chestH,chestD));
         }
 
+        }
         // Thin printed/woven mat follows the walkable deck, no new collider.
         float runnerX=doorX;
         fabric.Plank(runnerX,DenseHomeDeck+.009f,-1.48f,.95f,.018f,1.23f,"#8c775a");
@@ -182,6 +203,7 @@ public partial class PainterlyBenchmark
                 j%2==0?"#6f7c67":"#a58f65");
 
         var pendant=new Vector3(brickHome?1.82f:petak?2.30f:2.80f,brickHome?1.86f:1.99f,-2.31f);
+        if(infill)pendant=new(doorX,h-.24f,-d*.5f);
         ware.Beam(pendant,pendant+Vector3.Up*.24f,.016f,"#4c4c42",7);
         Spin(ware,pendant,"#b3a47f",(.118f,0),(.115f,.052f),(.058f,.102f),(.01f,.103f));
         furniture.AddChild(new OmniLight3D{Name="BoardHomeLight",Position=pendant-Vector3.Up*.085f,
@@ -202,7 +224,17 @@ public partial class PainterlyBenchmark
             new(doorX,0,1.02f),new(doorX,DenseHomeDeck,-.66f),new(brickHome?1.55f:doorX,DenseHomeDeck,brickHome?-1.46f:petak?-1.36f:-1.58f),
             brickHome?new(1.48f,DenseHomeDeck,-2.78f):petak?new(1.54f,DenseHomeDeck,-2.19f):new(1.66f,DenseHomeDeck,-3.06f),
             tableSide,w,d,h,id,wing,kitchenRoute);
+        if(infill){
+            float walkX=narrow?.71f:doorX,tableZ=-d+.63f;
+            home=home with {
+                Lane=new(doorX,0,.67f-z),
+                Aisle=new(walkX,DenseHomeDeck,-1.05f),
+                Bedside=new(narrow?walkX:1.42f,DenseHomeDeck,narrow?bedZ+.34f:bedZ),
+                TableSide=new(narrow?walkX:w-1.44f,DenseHomeDeck,narrow?tableZ+.67f:tableZ)
+            };
+        }
         denseHomeInteriors.Add(home);
+        denseByOwner.Add(house,home);
         if(id==DenseHomePilotId)denseHomePilot=home;
     }
 
@@ -352,24 +384,20 @@ public partial class PainterlyBenchmark
 
     private void DenseHomeCutaway(Node3D owner,Vector3 actor,bool overview,bool show)
     {
-        foreach(var home in denseHomeInteriors){
-            if(home.Plan.GetParent<Node3D>()!=owner)continue;
-            var q=home.Plan.ToLocal(actor);
-            bool inside=q.X>.04f && q.X<home.Width-.04f && q.Z<.04f &&
-                q.Z> -home.Depth-.04f && q.Y>-.10f && q.Y<home.Height+.04f;
-            if(home.Kitchen is {} wing)inside|=wing.Bounds.HasPoint(q);
-            bool shell=overview || (!inside && show);
-            home.Roof.Visible=shell;
-            home.Walls.Visible=shell;
-            if(home.Kitchen is {} kitchen){
-                kitchen.Roof.Visible=shell;
-                kitchen.Walls.Visible=shell;
-            }
-            foreach(var mesh in home.Door.GetChildren())
-                if(mesh is MeshInstance3D visibleLeaf)visibleLeaf.Visible=shell;
-            RefreshDenseHomeDoorCue(home);
+        if(!denseByOwner.TryGetValue(owner,out var home))return;
+        var q=home.Plan.ToLocal(actor);
+        bool inside=q.X>.04f && q.X<home.Width-.04f && q.Z<.04f &&
+            q.Z> -home.Depth-.04f && q.Y>-.10f && q.Y<home.Height+.04f;
+        if(home.Kitchen is {} wing)inside|=wing.Bounds.HasPoint(q);
+        bool shell=overview || (!inside && show);
+        home.Roof.Visible=shell;
+        home.Walls.Visible=shell;
+        if(home.Kitchen is {} kitchen){
+            kitchen.Roof.Visible=shell;
+            kitchen.Walls.Visible=shell;
         }
+        foreach(var mesh in home.Door.GetChildren())
+            if(mesh is MeshInstance3D visibleLeaf)visibleLeaf.Visible=shell;
+        RefreshDenseHomeDoorCue(home);
     }
 }
-
-

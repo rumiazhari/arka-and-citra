@@ -26,6 +26,10 @@ public partial class PainterlyBenchmark
             denseBuildings.Add((p,n)); builtShackPlans.Add(plan.Name);
             float w=p.W,d=p.D;
             float split=w*(.38f+.19f*Fr(i,3,7));
+            bool infill=p.Signage.Length==0 && !IsDenseHomeInterior(p.Id);
+            // Keep a separate service bay on broad plots. Narrow plots
+            // need their full surveyed width for the slider and bedding.
+            if(infill)split=w<4.9f?w:Min(w-1.26f,3.48f+1.21f*Fr(i,6,2));
             // Make the frontage center a real wall, while corner recesses are
             // useful for storage and washing. No oversized phantom collider.
             float leftFront=split>w*.5f?0:-(.07f+.23f*Fr(i,1,4));
@@ -33,11 +37,16 @@ public partial class PainterlyBenchmark
             float leftDepth=d-.12f-.50f*Fr(i,5,3);
             float rightDepth=d-.12f-.57f*Fr(i,7,6);
             float h=2.03f+.32f*Fr(i,4,5);
+            if(infill){
+                h=2.26f+.32f*Fr(i,4,5);
+                leftDepth=Max(leftDepth,d-.13f);
+                leftFront=-Min(.24f*Fr(i,3,6),d-2.82f);
+            }
             float h2=plan.Mass==1?h+.03f:h-.20f+.25f*Fr(i,6,8);
             if(plan.Mass==3)h2=h-.30f;
             var boards=new Joinery();var tin=new Joinery();var frame=new Joinery();var brick=new Joinery();var roofs=new Joinery();
             void Room(float x,float z,float ww,float dd,float hh,int seed,int fabric,int roofKind,bool main){
-                if(main && IsDenseHomeInterior(p.Id)){
+                if(main && (infill || IsDenseHomeInterior(p.Id))){
                     var kitchen=p.Id=="DI-21"
                         ? new DenseKitchenSpec(split,rightFront,w-split,rightDepth+rightFront,h2,i*19+7,(plan.Roof+1)%3)
                         : null;
@@ -106,7 +115,7 @@ public partial class PainterlyBenchmark
                 }
             }
             Room(0,leftFront,split,leftDepth+leftFront,h,i*19,plan.Fabric,plan.Roof,true);
-            Room(split,rightFront,w-split,rightDepth+rightFront,h2,i*19+7,(plan.Fabric+1)%3,(plan.Roof+1)%3,false);
+            if(split<w)Room(split,rightFront,w-split,rightDepth+rightFront,h2,i*19+7,(plan.Fabric+1)%3,(plan.Roof+1)%3,false);
             if(p.Floors>=2 && (plan.Mass==1||plan.Mass==4||i%5==0)){
                 // Loft rests on the primary room. It has a smaller mass and
                 // independent support beams, never a full-height metal tower.
@@ -124,12 +133,12 @@ public partial class PainterlyBenchmark
                 Sign(n,p.Signage,new(w*.48f,1.99f,.06f),Min(.15f,w/p.Signage.Length));
             }
             var tarp=new Joinery();float a=.11f,b=Min(w-.11f,split+.12f),reach=.32f+.20f*Fr(i,4,8);
-            bool homePilot=IsDenseHomeInterior(p.Id);
+            bool homePilot=infill || IsDenseHomeInterior(p.Id);
             Vector3 T(float x,float z)=>new(x,p.Id=="DI-21"
                 ? h+.035f-.052f*z/reach-.022f*Sin((x-a)/(b-a)*PI)
                 : homePilot
                     ? h-.048f-.105f*z/reach-.041f*Sin((x-a)/(b-a)*PI)
-                    : h-.12f-.18f*z/reach-.08f*Sin((x-a)/(b-a)*PI),z);
+                    : h-.12f-.18f*z/reach-.08f*Sin((x-a)/(b-a)*PI),infill?z+leftFront:z);
             for(int k=0;k<8;k++){
                 float u=Mathf.Lerp(a,b,k/8f),v=Mathf.Lerp(a,b,(k+1)/8f);
                 tarp.Shape.FlatQuad(T(u,0),T(v,0),T(v,reach),T(u,reach),new Color(Pick(ScrapCloth,i)));
@@ -143,7 +152,7 @@ public partial class PainterlyBenchmark
             // Keep the known cutaway representation, now with rough flooring.
             var cut=Group("CutFootprint",Vector3.Zero,n);
             // Both halves of DI-21 now have real floors and standing collision.
-            if(p.Id=="DI-21"){cut.Visible=false;renovatedDense++;continue;}
+            if(p.Id=="DI-21" || split==w){cut.Visible=false;renovatedDense++;continue;}
             var cm=new Joinery();
             // The real home already has floor and a partial-wall cue.
             // Keep the abstract outline for its existing sealed kitchen wing only.

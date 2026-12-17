@@ -239,6 +239,8 @@ public partial class PainterlyBenchmark
             var path=NavigationServer3D.MapGetPath(map,walker.Position,goal,true);
             if(path.Length>0&&path[^1].DistanceTo(goal)<.40f)paths++;
             else GD.Print($"Dense route miss {p.Id} {goal} end={path.LastOrDefault()}");
+            // Probe the left return on working doors, not the open aperture.
+            if(p.Signage.Length==0)goal.X=p.X+.08f;
             using var ray=PhysicsRayQueryParameters3D.Create(goal+Vector3.Up,goal+Vector3.Up-Vector3.Back*1.1f);
             if(space.IntersectRay(ray).Count>0)solid++;
         }
