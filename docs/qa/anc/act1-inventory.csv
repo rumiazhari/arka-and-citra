@@ -1,0 +1,148 @@
+id,area,use,x_m,y_m,z_m,accessible_storeys,detail
+ACT1-RB-01,Approach,Gapura onderdil,-39.280,0.320,37.000,2,Cycle
+ACT1-RB-02,Approach,Petak terminal,-31.660,0.160,37.000,2,Linen
+ACT1-RB-03,Approach,Gudang gerobak,-18.840,0.160,37.000,0,Closed
+ACT1-RB-04,Approach,Rumah jilid,-10.310,0.480,37.000,2,Books
+ACT1-RB-05,Approach,Kamar loteng,2.240,0.320,37.000,2,Cold
+ACT1-RB-06,Approach,Teras bibit,12.980,0.480,37.000,1,Nursery
+ACT1-RB-07,Approach,Rumah setrika,24.130,0.320,37.000,1,Linen
+ACT1-RB-08,Approach,Kos kisi biru,34.120,0.480,37.000,3,Books
+ACT1-RB-09,Terrace,Dapur sambung,-44.090,-2.320,57.000,2,Cook
+ACT1-RB-10,Terrace,Petak pintu lipat,-36.510,-2.480,57.000,2,Loom
+ACT1-RB-11,Terrace,Rumah benang,-27.240,-2.320,57.000,2,Loom
+ACT1-RB-12,Terrace,Kontrakan bambu,-15.360,-2.640,57.000,2,Store
+ACT1-RB-13,Terrace,Rumah talang,-7.340,-2.320,57.000,1,Wash
+ACT1-RB-14,Terrace,Kos tinggi,3.330,-2.480,57.000,2,Linen
+ACT1-RB-15,Terrace,Rumah roti,11.290,-2.640,57.000,2,Cook
+ACT1-RB-16,Terrace,Petak jala,21.730,-2.320,57.000,2,Nets
+ACT1-RB-17,Terrace,Rumah panggung,29.910,-2.320,57.000,1,Wash
+ACT1-RB-18,Terrace,Pompa tepi,37.290,-2.320,57.000,0,Closed
+ACT1-RB-19,Bank,Bilik tikar,-45.180,-5.120,73.400,2,Loom
+ACT1-RB-20,Bank,Rumah keranjang,-34.280,-5.120,73.400,1,Store
+ACT1-RB-21,Bank,Rumah tambal,-26.750,-5.120,73.400,2,Nets
+ACT1-RB-22,Bank,Petak bekas es,-18.010,-5.120,73.400,2,Cold
+ACT1-RB-23,Bank,Los tertutup,-6.160,-5.120,73.400,0,Closed
+ACT1-RB-24,Bank,Warung pelataran,2.140,-5.440,73.400,2,Tea
+ACT1-RB-25,Bank,MCK bersama,12.470,-5.280,73.400,1,Wash
+ACT1-RB-26,Bank,Rumah sajadah,20.630,-5.280,73.400,2,Linen
+ACT1-RB-27,Bank,Kos serambi,25.680,-5.120,73.400,2,Shop
+ACT1-RB-28,Bank,Rumah pot,36.630,-5.440,73.400,1,Nursery
+Anggrek,Original,home,9.069,0.000,1.207,2,gang-tengah
+Apotek,Original,pharmacy,-15.613,0.000,15.774,2,Jalan
+Atelier,Original,home,17.618,0.000,-12.188,1,gang-utara
+Belimbing,Original,home,10.382,0.000,-12.939,2,gang-utara
+Bengkel,Original,workshop,16.204,0.000,10.722,1,Jalan
+Biru,Original,home,23.088,0.000,-1.678,1,gang-tengah
+DI-01,Approach,BENGKEL LAS,-51.984,0.028,36.002,1,Service counter
+DI-02,Approach,Residence,-46.276,0.028,35.654,1,Tailoring
+DI-03,Approach,TOKO KELONTONG,41.856,0.028,35.333,1,Service counter
+DI-04,Approach,Residence,49.260,0.028,35.617,1,Lessons
+DI-05,Approach,Residence,29.230,0.028,35.172,1,Tea
+DI-06,Terrace,CUCI MOTOR,-52.288,-2.772,55.342,1,Service counter
+DI-07,Terrace,Residence,43.621,-2.772,55.066,1,ClothCare
+DI-08,Terrace,PANGKAS RAMBUT,50.708,-2.772,55.748,1,Service counter
+DI-09,Terrace,Residence,-21.370,-2.772,54.330,1,Packing
+DI-10,Lower,GUDANG,-52.158,-5.572,72.294,1,Service counter
+DI-11,Lower,Residence,43.403,-5.572,72.423,1,WaterAndMeals
+DI-12,Lower,AIR ISI ULANG,50.614,-5.572,72.709,1,Service counter
+DI-13,Terrace,Residence,-52.566,-2.772,45.955,1,Lessons
+DI-14,Terrace,JAHIT,-41.543,-2.772,46.225,1,Service counter
+DI-15,Terrace,Residence,-33.658,-2.772,45.718,1,Tailoring
+DI-16,Terrace,Residence,-22.088,-2.772,46.180,1,Tea
+DI-17,Terrace,KIOS,-13.405,-2.772,46.039,1,Service counter
+DI-18,Terrace,Residence,-0.688,-2.772,46.160,1,WaterAndMeals
+DI-19,Terrace,Residence,7.279,-2.772,45.955,1,Furnished room
+DI-20,Terrace,WARUNG,19.101,-2.772,46.234,1,Service counter
+DI-21,Terrace,Residence,26.356,-2.772,45.744,1,Bamboo kitchen
+DI-22,Terrace,Residence,36.930,-2.772,45.920,1,Refill
+DI-23,Lower,Residence,-52.703,-5.572,63.855,1,Furnished room
+DI-24,Lower,Residence,-45.348,-5.572,63.555,1,ClothCare
+DI-25,Lower,Residence,-34.543,-5.572,63.717,1,Packing
+DI-26,Lower,LAUNDRY,-27.576,-5.572,63.220,1,Service counter
+DI-27,Lower,Residence,-20.883,-5.572,63.175,1,Tailoring
+DI-28,Lower,Residence,-8.688,-5.572,63.634,1,Refill
+DI-29,Lower,Residence,-0.880,-5.572,63.254,1,Lessons
+DI-30,Lower,KIOS,12.081,-5.572,63.460,1,Service counter
+DI-31,Lower,Residence,18.516,-5.572,63.639,1,WaterAndMeals
+DI-32,Lower,Residence,25.304,-5.572,63.380,1,Tea
+DI-33,Lower,Residence,35.269,-5.572,63.518,1,Packing
+DapurBarat,Original,home,-21.766,0.000,-17.350,1,gang-utara
+Jahit,Original,tailor home,-10.233,0.000,-0.680,2,gang-tengah
+Jambu,Original,home,12.870,0.000,17.040,1,Jalan
+Kali-1-01,Near bank,Residence,-51.652,-5.260,80.476,1,ClothCare
+Kali-1-02,Near bank,Residence,-48.293,-5.440,80.209,1,Lessons
+Kali-1-03,Near bank,Residence,-46.059,-4.990,80.967,1,Tailoring
+Kali-1-04,Near bank,Residence,-40.266,-5.540,80.678,1,WaterAndMeals
+Kali-1-05,Near bank,Residence,-37.456,-5.420,80.451,1,Tea
+Kali-1-06,Near bank,Residence,-34.897,-5.030,81.138,1,Tailoring
+Kali-1-07,Near bank,Residence,-26.210,-5.540,79.965,1,Packing
+Kali-1-08,Near bank,Residence,-22.840,-5.000,79.125,1,Lessons
+Kali-1-09,Near bank,Residence,-18.501,-5.260,78.128,1,WaterAndMeals
+Kali-1-10,Near bank,Residence,-15.161,-5.150,77.935,1,Refill
+Kali-1-11,Near bank,Residence,-12.002,-5.540,77.776,1,Tailoring
+Kali-1-12,Near bank,Residence,-8.208,-5.290,78.771,1,ClothCare
+Kali-1-13,Near bank,Residence,-4.691,-4.950,79.471,1,Tea
+Kali-1-14,Near bank,Residence,-2.020,-5.150,80.364,1,Lessons
+Kali-1-15,Near bank,Residence,1.541,-5.380,80.611,1,WaterAndMeals
+Kali-1-16,Near bank,Residence,5.490,-5.060,80.383,1,Tailoring
+Kali-1-17,Near bank,Residence,8.563,-5.540,80.676,1,Packing
+Kali-1-18,Near bank,Residence,19.296,-5.340,80.681,1,Refill
+Kali-1-19,Near bank,Residence,21.973,-5.500,80.517,1,ClothCare
+Kali-1-20,Near bank,Residence,25.420,-5.250,80.621,1,Hand-set family table
+Kali-1-21,Near bank,Residence,29.510,-5.020,80.885,1,Tea
+Kali-1-22,Near bank,Residence,32.648,-5.300,80.127,1,ClothCare
+Kali-1-23,Near bank,Residence,36.236,-5.540,78.985,1,Lessons
+Kali-1-24,Near bank,Residence,40.277,-5.010,78.593,1,Packing
+Kali-1-25,Near bank,Residence,43.978,-5.180,77.792,1,Tailoring
+Kali-1-26,Near bank,Residence,49.315,-5.540,78.230,1,WaterAndMeals
+Kali-1-27,Near bank,Residence,53.122,-5.340,78.759,1,Tea
+Kali-2-28,Far bank,Residence,-53.170,-5.140,94.398,1,WaterAndMeals
+Kali-2-29,Far bank,Residence,-48.773,-5.420,93.504,1,Tailoring
+Kali-2-30,Far bank,Residence,-44.976,-4.950,92.649,1,ClothCare
+Kali-2-31,Far bank,Residence,-42.330,-5.540,92.450,1,Lessons
+Kali-2-32,Far bank,Residence,-38.774,-5.400,92.758,1,Packing
+Kali-2-33,Far bank,Residence,-35.595,-5.110,92.554,1,Refill
+Kali-2-34,Far bank,Residence,-26.881,-5.190,89.137,1,Tea
+Kali-2-35,Far bank,Residence,-23.303,-5.540,88.200,1,ClothCare
+Kali-2-36,Far bank,Residence,-20.725,-5.060,87.953,1,Tailoring
+Kali-2-37,Far bank,Residence,-17.020,-5.480,88.229,1,WaterAndMeals
+Kali-2-38,Far bank,Residence,-12.187,-5.260,89.663,1,Lessons
+Kali-2-39,Far bank,Residence,-8.657,-5.020,90.670,1,Refill
+Kali-2-40,Far bank,Residence,-5.622,-5.420,91.654,1,Packing
+Kali-2-41,Far bank,Residence,-2.225,-5.090,92.255,1,Refill
+Kali-2-42,Far bank,Residence,1.796,-5.540,93.829,1,Tailoring
+Kali-2-43,Far bank,Residence,5.191,-5.040,93.810,1,Tea
+Kali-2-44,Far bank,Residence,7.916,-5.370,92.594,1,ClothCare
+Kali-2-45,Far bank,Residence,17.248,-5.540,90.211,1,WaterAndMeals
+Kali-2-46,Far bank,Residence,21.223,-5.040,91.124,1,Packing
+Kali-2-47,Far bank,Residence,24.938,-5.280,91.042,1,Lessons
+Kali-2-48,Far bank,Residence,28.600,-5.540,90.478,1,Refill
+Kali-2-49,Far bank,Residence,31.561,-5.130,90.184,1,Tea
+Kali-2-50,Far bank,Residence,35.666,-5.360,90.635,1,Lessons
+Kali-2-51,Far bank,Residence,39.806,-5.050,91.088,1,Tailoring
+Kali-2-52,Far bank,Residence,44.087,-5.480,91.146,1,ClothCare
+Kali-2-53,Far bank,Residence,47.726,-5.140,91.183,1,WaterAndMeals
+Kali-2-54,Far bank,Residence,50.382,-5.540,90.969,1,Packing
+Kebun,Original,home,-15.974,0.000,1.798,2,gang-tengah
+Kenanga,Original,home,-14.804,0.000,-17.547,3,gang-utara
+Kios,Original,shop house,20.450,0.000,17.140,2,Jalan
+KosTimur,Original,boarding,21.490,0.000,10.630,3,Jalan
+Kost,Original,boarding,-9.694,0.000,2.180,3,gang-tengah
+Kulsum,Original,home,-4.465,0.000,-1.300,2,gang-tengah
+Lurik,Original,home,-7.905,0.000,17.449,2,Jalan
+Mangga,Original,home,-20.568,0.000,-2.660,2,gang-tengah
+Melati,Original,home,-2.912,0.000,2.950,1,gang-tengah
+Mushola,Original,prayer hall,11.028,0.000,-3.027,1,gang-tengah
+Pagar,Original,home,0.088,0.000,17.360,1,Jalan
+Paviliun,Original,home,-3.519,0.000,-18.418,1,gang-utara
+Pipa,Original,home,-10.663,0.000,-17.895,2,gang-utara
+Pojok,Original,home,16.942,0.000,-2.326,3,gang-tengah
+PosRonda,Original,watch post,8.875,0.000,11.220,1,Jalan
+Serambi,Original,home,-15.228,0.000,-1.500,1,gang-tengah
+TambalBan,Original,tire repair,-21.179,0.000,14.217,1,Jalan
+Teras,Original,home,2.309,0.000,2.360,2,gang-tengah
+Tiga,Original,home,4.820,0.000,17.570,3,Jalan
+TukangKayu,Original,carpentry,-22.952,0.000,1.405,1,gang-tengah
+Ujung,Original,home,21.634,0.000,-11.770,2,gang-utara
+Utara,Original,home,2.578,0.000,-18.960,2,gang-utara
+Warung,Original,food stall,2.000,0.000,-1.000,1,gang-tengah

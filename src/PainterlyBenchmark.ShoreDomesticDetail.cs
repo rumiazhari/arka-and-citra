@@ -30,6 +30,7 @@ public partial class PainterlyBenchmark
             "Kali-1-10" or "Kali-1-18" or "Kali-2-33" or "Kali-2-39" or "Kali-2-41" or "Kali-2-48" or "DI-22" or "DI-28" => ShoreDomesticUse.Refill,
             _=>ShoreDomesticUse.Everyday
         };
+        workSurfaces[id]=use.ToString();
         int seed=0;
         foreach(char c in id) seed=(seed*43+c)%9973;
         string[] enamel=["#8eaa9e","#d4c7a5","#a9735f","#77928d"];
