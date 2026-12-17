@@ -84,8 +84,9 @@ public partial class PainterlyBenchmark
         Wall((w+middle+1.24f)/2,1.5f,-d+.075f,w-middle-1.24f,3,.15f);
         Wall(middle+.62f,2.65f,-d+.075f,1.24f,.7f,.15f);
         bool access=bank && level==0 && !p.Open;
-        // RB25 retains the boarded riverside panel but it is not an exit.
-        if(access && p.PilotMck)Solid(n,new(middle+.62f,1.15f,-d+.075f),new(1.24f,2.3f,.15f));
+        // Newly accessible landward homes and the MCK retain the boarded
+        // riverside panel, closed to passage. Keep the exterior deck as built.
+        if(access && p.Enterable)Solid(n,new(middle+.62f,1.15f,-d+.075f),new(1.24f,2.3f,.15f));
         if(!access){
             Wall(middle+.62f,.48f,-d+.075f,1.24f,.96f,.15f);
             if(p.Enterable)Solid(n,new(middle+.62f,1.63f,-d+.06f),new(1.24f,1.34f,.05f));

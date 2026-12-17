@@ -54,7 +54,7 @@ public partial class PainterlyBenchmark
         var old=RiverCatalogue.Modules.Where(p=>p.Open).Select(p=>p.Number);
         Expect(old.SequenceEqual(new[]{1,4,7,8,11,16,17,24}),"pilot retains eight original published interiors");
         var pilots=RiverCatalogue.Modules.Where(p=>p.Enterable&&!p.Open).Select(p=>p.Number);
-        Expect(pilots.SequenceEqual(new[]{2,6,9,10,12,13,25}),"exact first-pilot plus batch 2 surveyed access IDs");
+        Expect(pilots.SequenceEqual(new[]{2,6,9,10,12,13,15,20,21,25,26,27,28}),"exact historic-pilot, batch 2 and standard-home surveyed access IDs");
         var probe=new CharacterBody3D{CollisionLayer=0,CollisionMask=1,FloorSnapLength=walker.FloorSnapLength,
             FloorMaxAngle=walker.FloorMaxAngle,FloorConstantSpeed=walker.FloorConstantSpeed};
         var capsule=walker.GetChildren().OfType<CollisionShape3D>().Single();
@@ -148,6 +148,7 @@ public partial class PainterlyBenchmark
                 }
             }
             CheckInteriorBatch2Paths(CheckManual,CheckBaked);
+            CheckStandardHomePaths(CheckManual,CheckBaked);
         }finally {probe.QueueFree();}
     }
 
@@ -225,6 +226,7 @@ public partial class PainterlyBenchmark
                 }
             }
             CheckInteriorBatch2Doors(stage,Interact,HitsDoor,Clear);
+            CheckStandardWetDoors(stage,Interact,HitsDoor,Clear);
         }finally {
             walker.GlobalPosition=saved;
             Cutaway(saved,true);

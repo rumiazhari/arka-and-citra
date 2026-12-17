@@ -29,7 +29,8 @@ public static class RiverCatalogue
         // footprint without changing the dwelling/shop classifications.
         public bool PilotResidential=>Number is 6 or 9;
         public bool Batch2Residential=>Number is 2 or 10 or 12 or 13;
-        public bool ResidentialInterior=>PilotResidential || Batch2Residential;
+        public bool StandardResidential=>Number is 15 or 20 or 21 or 26 or 27 or 28;
+        public bool ResidentialInterior=>PilotResidential || Batch2Residential || StandardResidential;
         public bool PilotMck=>Number==25;
         public bool Enterable=>Open || ResidentialInterior || PilotMck;
         // The two newly opened upper rentals keep the existing side landings.
@@ -94,7 +95,7 @@ public static class RiverCatalogue
         var old=surveyed.Distinct().Select(Existing).ToList();
         var all=old.Concat(Modules.Select(p=>(p.Function,p.Beds))).ToList();
         if(old.Count!=32 || Modules.Length!=28 || !Modules.Select(p=>p.Number).SequenceEqual(Enumerable.Range(1,28))
-           || Modules.Count(p=>p.Open)!=8 || Modules.Count(p=>p.Enterable)!=15 ||
+           || Modules.Count(p=>p.Open)!=8 || Modules.Count(p=>p.Enterable)!=21 ||
            all.Sum(x=>x.Item2)!=250 ||
            !Enum.GetValues<Use>().Select(u=>all.Count(x=>x.Item1==u)).SequenceEqual([34,12,5,3,2,2,2]))
             throw new InvalidDataException($"District counts {all.Count} / {all.Sum(x=>x.Item2)}");
