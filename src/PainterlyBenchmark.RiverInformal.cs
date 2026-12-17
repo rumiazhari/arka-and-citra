@@ -108,19 +108,24 @@ public partial class PainterlyBenchmark
         return new(w,d,bay.Lift,center-basis*new Vector3(w/2,0,reach-length/2),basis);
     }
 
-    private ShorePlacement PilotShorePlacement()
+    private ShoreGate[] ShoreHomeGates()
     {
+        var gates=new List<ShoreGate>(AuthoredShoreInteriors.Length);
         int serial=0;
         foreach(var run in ShoreRuns){
             float left=run.Left;
             foreach(var bay in run.Bays){
                 int seed=run.Side*101+serial++;
-                if(run.Side==ShorePilotSide&&serial==ShorePilotSerial)
-                    return PlaceShoreBay(run.Side,seed,left,bay);
+                if(ShoreSpec(run.Side,serial) is {} spec){
+                    var realized=RealizeShoreBay(bay,spec);
+                    gates.Add(new(spec,PlaceShoreBay(run.Side,seed,left,realized)));
+                }
                 left=bay.Right;
             }
         }
-        throw new System.InvalidOperationException("Missing authored shoreline pilot 1-20");
+        if(gates.Count!=AuthoredShoreInteriors.Length)
+            throw new System.InvalidOperationException("Missing authored playable shore slot");
+        return gates.ToArray();
     }
 
     private void InformalBank()
@@ -132,10 +137,11 @@ public partial class PainterlyBenchmark
             float left=run.Left;
             foreach(var bay in run.Bays){
                 int seed=side*101+serial++;
-                bool pilot=side==ShorePilotSide&&serial==ShorePilotSerial;
-                var site=PlaceShoreBay(side,seed,left,bay);
+                var spec=ShoreSpec(side,serial);
+                bool pilot=spec!=null;
+                var site=PlaceShoreBay(side,seed,left,RealizeShoreBay(bay,spec));
                 float w=site.W,d=site.D,floor=site.Origin.Y;
-                var n=Group($"Kali-{side}-{serial:00}",site.Origin,parent);
+                var n=Group(spec?.Id??$"Kali-{side}-{serial:00}",site.Origin,parent);
                 n.Basis=site.Basis;
                 left=bay.Right;
                 bankShacks.Add((n,w,d));
@@ -278,7 +284,7 @@ public partial class PainterlyBenchmark
                 }
                 Place(cloth,"#e5dfcf",n,.34f,FinishKind.Paint);
                 // Collision is confined behind the existing bank guards.
-                if(pilot)BuildShorePilotInterior(n,cap,site,h,seed);
+                if(spec is not null)BuildShoreInterior(n,cap,site,spec,h,seed);
                 else Solid(n,new(w/2,h/2,-d/2),new(w,h,d));
                 var deck=new Joinery();
                 deck.Plank(w/2,-.065f,-d/2,w,.13f,d,"#71634d");
@@ -440,7 +446,7 @@ public partial class PainterlyBenchmark
         foreach(var (n,w,d) in bankShacks){
             var bounds=new Aabb(new(-.15f,-.05f,-d-.21f),new(w+.30f,5.58f,d+1.32f));
             bool visible=overview||!bounds.IntersectsSegment(n.ToLocal(p+Vector3.Up*.84f),n.ToLocal(p+viewAxis*15));
-            if(shorePilot is {} room && n==room.Plan.GetParent<Node3D>()){
+            if(shoreInteriors.TryGetValue(n.Name.ToString(),out var room)){
                 var local=room.Plan.ToLocal(p);
                 bool inside=local.X>.07f&&local.X<w-.07f&&local.Z<.07f&&local.Z> -d-.07f&&
                     local.Y>=-.14f&&local.Y<room.WallHeight;

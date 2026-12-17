@@ -43,15 +43,33 @@ public partial class PainterlyBenchmark
             if(p.Enterable)Solid(n,new(x,y,z),new(width,height,depth));
         }
         foreach(float x in new[]{.071f,w-.071f}){
-            Wall(x,1.5f,-d/2,.142f,3,d-.30f);
+            bool sideEntry=p.UpperSideDoor && level==1 && x>1f;
+            float front=Plot.SideDoorZ+Plot.SideDoorWidth/2;
+            float back=Plot.SideDoorZ-Plot.SideDoorWidth/2;
+            if(sideEntry){
+                // Break the wall only over the existing exterior landing.
+                Wall(x,1.5f,(-.15f+front)/2,.142f,3,-.15f-front);
+                Wall(x,1.5f,(-d+.15f+back)/2,.142f,3,back+d-.15f);
+                Wall(x,2.59f,Plot.SideDoorZ,.142f,.82f,Plot.SideDoorWidth);
+                foreach(float z in new[]{front,back})
+                    timber.Plank(w+.036f,1.085f,z,.10f,2.17f,.06f,"#675540");
+                timber.Plank(w+.039f,2.19f,Plot.SideDoorZ,.107f,.073f,Plot.SideDoorWidth+.10f,"#9c8867");
+            }else Wall(x,1.5f,-d/2,.142f,3,d-.30f);
             float outX=x<1?.014f:w-.014f;
             for(int i=0;i<=3;i++){
                 float z=-.20f-(d-.40f)*i/3;
-                cast.Plank(outX,1.48f,z,.113f,2.96f,.155f,"#a49578");
+                if(!sideEntry || z<back-.08f || z>front+.08f)
+                    cast.Plank(outX,1.48f,z,.113f,2.96f,.155f,"#a49578");
             }
             cast.Plank(outX,2.906f,-d/2,.125f,.179f,d-.26f);
-            if(patch)for(int i=0;i<22;i++)
-                timber.Plank(outX, .128f+i*.126f,-d/2,.06f,.119f,d-.46f,i%7==0?"#856448":"#987453");
+            if(patch)for(int i=0;i<22;i++){
+                float y=.128f+i*.126f;
+                string tone=i%7==0?"#856448":"#987453";
+                if(sideEntry && y<2.18f){
+                    timber.Plank(outX,y,(-.23f+front)/2,.06f,.119f,-.23f-front,tone);
+                    timber.Plank(outX,y,(-d+.23f+back)/2,.06f,.119f,back+d-.23f,tone);
+                }else timber.Plank(outX,y,-d/2,.06f,.119f,d-.46f,tone);
+            }
             else if(level==0){
                 for(int j=0;j<7;j++){
                     int count=10-j;

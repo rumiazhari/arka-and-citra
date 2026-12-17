@@ -216,6 +216,7 @@ public partial class PainterlyBenchmark
                 if(m.CastShadow!=GeometryInstance3D.ShadowCastingSetting.ShadowsOnly)m.Visible=show;
             foreach(var label in n.GetChildren().OfType<Label3D>())label.Visible=show;
             if(n.GetNodeOrNull<Node3D>("CutFootprint") is {} cut)cut.Visible=!show;
+            DenseHomeCutaway(n,p,overview,show);
         }
     }
     private void CheckDenseDistrict(){

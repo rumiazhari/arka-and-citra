@@ -186,7 +186,8 @@ public partial class PainterlyBenchmark
                     var l=riverLots.Single(l=>l.Id==p.Id);
                     return ($"rb-{p.Number:D2}",l.Point(p.Entry,.02f,-.95f),-.38f,-.21f);
                 }).ToArray();
-            if(options.Contains("--interior-pilot")){
+            bool batch2=options.Contains("--interior-batch2");
+            if(options.Contains("--interior-pilot")||batch2){
                 (string name,Vector3 point,float yaw,float pitch) Aim(string name,Vector3 feet,Vector3 target){
                     Vector3 sight=target-(feet+Vector3.Up*1.5624f);
                     return (name,feet,Mathf.Atan2(-sight.X,-sight.Z),
@@ -210,6 +211,22 @@ public partial class PainterlyBenchmark
                         home.Plan.ToGlobal(home.Bedside)+Vector3.Up*.45f));
                     poses.Add(Aim("pilot-kali-1-20-table",home.Plan.ToGlobal(home.Entry)+Vector3.Up*.02f,
                         home.Plan.ToGlobal(home.TableSide)+Vector3.Up*.67f));
+                }
+                if(batch2){
+                    poses.Clear();
+                    foreach(var p in RiverCatalogue.Modules.Where(p=>p.Enterable&&(p.Number is 2 or 10 or 12 or 13))){
+                        var l=riverLots.Single(l=>l.Id==p.Id);
+                        poses.Add(Aim($"pilot-rb-{p.Number:D2}",l.Point(p.Entry,.035f,-1.00f),
+                            l.Point(p.W*.53f,1.14f,-2.75f)));
+                    }
+                    foreach(var id in new[]{"Kali-1-19","Kali-2-37"})
+                        if(ShoreInteriorRoutes.TryGetValue(id,out var compact)){
+                            poses.Add(Aim("pilot-"+id.ToLowerInvariant(),compact.Plan.ToGlobal(compact.Entry)+Vector3.Up*.02f,
+                                compact.Plan.ToGlobal((compact.Bedside+compact.TableSide)*.5f)+Vector3.Up*.53f));
+                        }
+                    if(denseHomePilot is {} dense)poses.Add(Aim("pilot-di-19",
+                        dense.Plan.ToGlobal(dense.Entry)+Vector3.Up*.02f,
+                        dense.Plan.ToGlobal((dense.Bedside+dense.TableSide)*.5f)+Vector3.Up*.55f));
                 }
                 stopsAt=poses.ToArray();
             }

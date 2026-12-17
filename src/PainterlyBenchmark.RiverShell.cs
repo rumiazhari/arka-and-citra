@@ -37,7 +37,7 @@ public partial class PainterlyBenchmark
             if(i==0 && (p.District==Zone.Bank || !p.Open))SalvageSkin(far,p.W,p.D,3,p.Number+i*31,false);
             if(i==0)SalvageTarp(near,p.W,2.68f,p.Number);
             if(p.PilotMck && i==0)RiverWashInterior(l,p,room);
-            else if(p.Open || p.PilotResidential){
+            else if(p.Open || p.ResidentialInterior){
                 if(i<p.Storeys-1)Stairs(room,.092f);
                 RiverRoom(l,p,room,i);
             }

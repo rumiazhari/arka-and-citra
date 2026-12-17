@@ -34,7 +34,18 @@ public partial class PainterlyBenchmark
         }
         Solid(n,new(.51f,h+.45f,-run-.64f),new(.05f,.9f,1.28f));
         Solid(n,new(0,h+.45f,-run-1.24f),new(1.08f,.9f,.05f));
-        for(int k=0;k<8;k++)teak.Plank(-.552f,h+1.052f,-run-.217f-k*.12f,.073f,2.1f,.115f,"#527265");
+        if(p.UpperSideDoor){
+            // Span the original landing/slab seam; approach and fall stay the same.
+            var sill=new Vector3(-.61f,h-.059f,Plot.SideDoorZ);
+            var size=new Vector3(.20f,.118f,Plot.SideDoorWidth);
+            teak.Plank(sill.X,sill.Y,sill.Z,size.X,size.Y,size.Z,"#8a785e");
+            Solid(n,sill,size);
+            // Park the salvaged leaf alongside the wall, wholly outside the opening.
+            float park=Plot.SideDoorZ+Plot.SideDoorWidth+.065f;
+            for(int k=0;k<8;k++)
+                teak.Plank(-.795f,h+1.052f,park+(k-3.5f)*.126f,.065f,2.1f,.121f,"#527265");
+        }else for(int k=0;k<8;k++)
+            teak.Plank(-.552f,h+1.052f,-run-.217f-k*.12f,.073f,2.1f,.115f,"#527265");
         foreach(float z in new[]{-run-.132f,-run-1.141f})
             steel.Plank(-.51f,h+1.08f,z,.08f,2.16f,.067f);
         steel.Plank(0,h+2.27f,-run-.64f,1.248f,.078f,1.55f);

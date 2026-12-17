@@ -11,7 +11,7 @@ public partial class PainterlyBenchmark
         using var river=new SurfaceTool();
         river.Begin(Godot.Mesh.PrimitiveType.Triangles);
         var bank=new Sculpt();
-        var pilot=PilotShorePlacement();
+        var gates=ShoreHomeGates();
         float water=District.WaterY;
         Vector3 Edge(int i,int side)=>new(District.Banks[i][0],Low,District.Banks[i][side]);
         for(int i=0;i<District.Banks.Length-1;i++){
@@ -62,7 +62,7 @@ public partial class PainterlyBenchmark
                     if(i%5==0)revetment.Beam(u,u+Vector3.Down*1.46f,.104f,"#81776a",5);
                 }
                 if(!District.Bridges.Any(h=>Abs(h.X-u.X-.5f)<h.Width/2+.15f))
-                    RailAtShorePilot(u-offset*.12f,v-offset*.12f,side,pilot);
+                    RailAtShoreHomes(u-offset*.12f,v-offset*.12f,side,gates);
                 if(i%17==2){
                     var pipe=u+Vector3.Down*.53f;
                     revetment.Beam(pipe-offset*.46f,pipe+offset*.79f,.142f,"#726758",12);

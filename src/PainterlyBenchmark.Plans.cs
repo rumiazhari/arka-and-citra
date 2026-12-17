@@ -18,7 +18,11 @@ public partial class PainterlyBenchmark
         public float Rear => -Lot.D+.15f;
         public bool Wardrobe => Bedroom is {Depth:>=3.66f,Width:>=2.62f};
         public bool Bunks => Use==Household.Family && Level==2;
-        public float BedWidth => Min(Bunks || Use==Household.Boarding?1f:1.64f,Bedroom!.Width-1.06f);
+        public bool CrossBed => Level==1 && Lot.Id=="ACT1-RB-12";
+        // The narrow rental uses a standard single mattress and a compact
+        // 0.80 m bedside aisle instead of making an unrealistically thin bed.
+        public float BedWidth => Level==1 && Lot.Id=="ACT1-RB-10"?.90f:
+            Min(Bunks || Use==Household.Boarding?1f:1.64f,Bedroom!.Width-1.06f);
     }
 
     private readonly List<FloorPlan> homes=new();
@@ -47,6 +51,7 @@ public partial class PainterlyBenchmark
             // Wide single houses use the open gap as a separate wash recess.
             float left=single ? (lot.W>=6.1f?right-2.88f:.15f+bathWidth)
                 : Max(2.48f,right-(use==Household.Boarding?2.43f:3.18f));
+            if(level==1 && (lot.Id is "ACT1-RB-10" or "ACT1-RB-12"))left=2.28f;
             bed=new(left,right-left,Min(lot.D-3.36f,finish==FitOut.BuiltIn?3.74f:3.32f));
         }
         return new(lot,level,use,finish,bed,bath);

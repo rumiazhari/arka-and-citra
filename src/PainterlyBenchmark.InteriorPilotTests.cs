@@ -54,7 +54,7 @@ public partial class PainterlyBenchmark
         var old=RiverCatalogue.Modules.Where(p=>p.Open).Select(p=>p.Number);
         Expect(old.SequenceEqual(new[]{1,4,7,8,11,16,17,24}),"pilot retains eight original published interiors");
         var pilots=RiverCatalogue.Modules.Where(p=>p.Enterable&&!p.Open).Select(p=>p.Number);
-        Expect(pilots.SequenceEqual(new[]{6,9,25}),"pilot access only RB06, RB09 and RB25 in surveyed plots");
+        Expect(pilots.SequenceEqual(new[]{2,6,9,10,12,13,25}),"exact first-pilot plus batch 2 surveyed access IDs");
         var probe=new CharacterBody3D{CollisionLayer=0,CollisionMask=1,FloorSnapLength=walker.FloorSnapLength,
             FloorMaxAngle=walker.FloorMaxAngle,FloorConstantSpeed=walker.FloorConstantSpeed};
         var capsule=walker.GetChildren().OfType<CollisionShape3D>().Single();
@@ -147,6 +147,7 @@ public partial class PainterlyBenchmark
                             [publicLane,..mck.wash.Take(4),..mck.booths[i].Skip(1)],2);
                 }
             }
+            CheckInteriorBatch2Paths(CheckManual,CheckBaked);
         }finally {probe.QueueFree();}
     }
 
@@ -223,6 +224,7 @@ public partial class PainterlyBenchmark
                     Expect(iso&&Clear(outside,inside)&&Clear(inside,outside),$"{name} reopened leaf permits both directions and cutaways");
                 }
             }
+            CheckInteriorBatch2Doors(stage,Interact,HitsDoor,Clear);
         }finally {
             walker.GlobalPosition=saved;
             Cutaway(saved,true);

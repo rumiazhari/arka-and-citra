@@ -40,7 +40,7 @@ public partial class PainterlyBenchmark
                 Walk(l.Point(.78f,-p.Drop,-p.D-.45f),"drying");
                 Walk(l.Point(p.W-.88f,0,-p.D-.45f),"river return");
             }
-            if(p.Open || p.PilotResidential)for(int f=0;f<p.Storeys;f++)RiverRoutes(p,l,f,Check);
+            if(p.Open || p.ResidentialInterior)for(int f=0;f<p.Storeys;f++)RiverRoutes(p,l,f,Check);
             var meshes=l.Root.FindChildren("*","MeshInstance3D",true,false).OfType<MeshInstance3D>().ToList();
             int faces=meshes.Sum(m=>m.Mesh.GetFaces().Length/3);
             GD.Print($"{p.Id} instances={meshes.Count} faces={faces}");

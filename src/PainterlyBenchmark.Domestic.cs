@@ -203,6 +203,14 @@ public partial class PainterlyBenchmark
         // Keep at least 0.93 m from partition to bed. The top family room
         // shares this footprint between two sleepers without a second aisle.
         float w=bay.Width,d=bay.Depth,b=plan.BedWidth,x=w-.05f-b/2;
+        var bedRoot=room;
+        if(plan.CrossBed){
+            // At the rear wall of RB12, turning the bed side-on keeps the
+            // full former delivery landing aligned with the bedroom aisle.
+            var pivot=Group("CrosswiseBed",new(w/2,0,.68f),room);
+            pivot.RotateY(PI/2);
+            bedRoot=Group("BedFrame",new(-x,0,-1.29f),pivot);
+        }
         float baseHeight=plan.Finish==FitOut.Simple?.19f:.33f;
         float frameHeight=plan.Bunks?1.89f:baseHeight;
         foreach(float side in new[]{-1,1})foreach(float z in new[]{.35f,2.23f})
@@ -223,7 +231,12 @@ public partial class PainterlyBenchmark
             foreach(float dx in new[]{-.19f,.19f})wood.Plank(x+dx,.83f,2.29f,.04f,1.66f,.041f);
             for(int j=0;j<6;j++)wood.Plank(x,.24f+j*.236f,2.29f,.38f,.034f,.052f);
         }
-        Solid(room,new(x,frameHeight/2,1.29f),new(b,frameHeight,plan.Bunks?2.04f:1.98f));
+        Solid(bedRoot,new(x,frameHeight/2,1.29f),new(b,frameHeight,plan.Bunks?2.04f:1.98f));
+        if(plan.CrossBed){
+            Place(wood,"#865f44",bedRoot,kind:FinishKind.Wood);
+            Place(cloth,"#efdfbc",bedRoot,kind:FinishKind.Fabric);
+            wood=new Joinery();cloth=new Joinery();
+        }
         if(plan.Wardrobe){
             Cabinet(room,w-.64f,d-.31f,1.09f,true);
             Access(plan.Lot,"Lemari",room,w-.64f,d-1);

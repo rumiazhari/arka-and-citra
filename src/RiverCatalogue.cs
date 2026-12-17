@@ -28,8 +28,13 @@ public static class RiverCatalogue
         // These pilots reuse the surveyed residential rooms or public washhouse
         // footprint without changing the dwelling/shop classifications.
         public bool PilotResidential=>Number is 6 or 9;
+        public bool Batch2Residential=>Number is 2 or 10 or 12 or 13;
+        public bool ResidentialInterior=>PilotResidential || Batch2Residential;
         public bool PilotMck=>Number==25;
-        public bool Enterable=>Open || PilotResidential || PilotMck;
+        public bool Enterable=>Open || ResidentialInterior || PilotMck;
+        // The two newly opened upper rentals keep the existing side landings.
+        public bool UpperSideDoor=>Batch2Residential && (Number is 2 or 12);
+        public const float SideDoorZ=-5.52f, SideDoorWidth=1.06f;
         public bool Flight=>Number is 2 or 12 or 22;
         public float RightReserve=>Flight?1.35f:.15f;
         public float Drop=>Number is 19 or 20 or 21 or 23?.32f:0;
@@ -89,16 +94,18 @@ public static class RiverCatalogue
         var old=surveyed.Distinct().Select(Existing).ToList();
         var all=old.Concat(Modules.Select(p=>(p.Function,p.Beds))).ToList();
         if(old.Count!=32 || Modules.Length!=28 || !Modules.Select(p=>p.Number).SequenceEqual(Enumerable.Range(1,28))
-           || Modules.Count(p=>p.Open)!=8 || Modules.Count(p=>p.Enterable)!=11 ||
+           || Modules.Count(p=>p.Open)!=8 || Modules.Count(p=>p.Enterable)!=15 ||
            all.Sum(x=>x.Item2)!=250 ||
            !Enum.GetValues<Use>().Select(u=>all.Count(x=>x.Item1==u)).SequenceEqual([34,12,5,3,2,2,2]))
             throw new InvalidDataException($"District counts {all.Count} / {all.Sum(x=>x.Item2)}");
         foreach(var p in Modules){
             // The straight stair ends at 1.35 + 4.20 m. Keep a 0.95 m clear
             // turning bay besides the 0.15 m rear wall in the compact pilot.
-            if(p.PilotResidential && (p.Function is not (Use.Family or Use.Rental) ||
+            if(p.ResidentialInterior && (p.Function is not (Use.Family or Use.Rental) ||
                 p.Storeys>2 || p.Storeys==2 && p.D-(1.35f+4.20f+.15f)<.95f))
                 throw new InvalidDataException(p.Id+" compact residential pilot");
+            if(p.UpperSideDoor && (!p.Flight || p.Storeys!=2 || p.RightReserve<1.30f))
+                throw new InvalidDataException(p.Id+" upper return lacks its surveyed outside stair");
             if(p.PilotMck && (p.Function!=Use.Water || p.Storeys!=1))
                 throw new InvalidDataException(p.Id+" public washhouse pilot");
             if(p.W<4 || p.D<5 || p.Entry-p.Opening/2<.47f || p.Entry+p.Opening/2>p.W-.47f ||
