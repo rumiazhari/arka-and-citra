@@ -71,6 +71,61 @@ public partial class PainterlyBenchmark
         Place(fabric,"#e7d5b9",world,.37f,FinishKind.Fabric);Authored(green,Vector3.Zero,"#acba83",world,.43f,FinishKind.Leaf);
     }
 
+    private void Pasar(Persil h,Node3D root,Joinery shop){
+        float span=h.RoadWidth;
+        if(span<4)return;
+        // The entrance truss and its fabric valance span the market street.
+        // Keep the ground clear for walkers, with both posts against the shops.
+        float x=-h.Width*.45f;
+        const string teal="#245752", gold="#ddad55";
+        foreach(float z in new[]{.18f,span-.18f}){
+            shop.Plank(x,2.13f,z,.13f,4.26f,.13f,teal);
+            shop.Beam(new(x,2.76f,z),new(x,3.59f,Mathf.Lerp(z,span*.5f,.35f)),.06f,gold);
+        }
+        shop.Plank(x,3.68f,span*.5f,.118f,.68f,span-.27f,teal);
+        foreach(float y in new[]{3.34f,4.02f})
+            shop.Plank(x,y,span*.5f,.137f,.054f,span-.13f,gold);
+        foreach(int side in new[]{-1,1}){
+            var sign=Group("Gapura",new(x+.08f*side,3.68f,span*.5f),root);
+            sign.RotateY(side*PI/2);
+            Sign(sign,"PASAR SORE  •  KALI ANYAR",Vector3.Zero,.303f);
+        }
+        for(int i=0;i<21;i++){
+            float z=.2f+(span-.4f)*i/21f;
+            shop.Shape.FlatTri(new(x,3.33f,z),new(x,3.33f,z+.23f),new(x-.034f,3.05f,z+.115f),
+                new(i%2==0?"#bd3927":"#f9e6ba"));
+        }
+    }
+
+    private static void Produce(Joinery j,float x,float width,int key){
+        string[] colors=["#b95632","#7b9b43","#e9ab43","#993d29"];
+        for(int i=0;i<3;i++){
+            float cx=x+width*(i-1)*.322f;
+            for(int row=0;row<2;row++)
+                j.Plank(cx,.925f+row*.069f,.65f,width*.31f,.053f,.03f,"#b28c57");
+            for(int k=0;k<3;k++)for(int l=0;l<3;l++){
+                float r=Min(width*.046f,.076f);
+                var p=new Vector3(cx+(k-1)*width*.098f,.926f+(k==1?.066f:0),.22f+.157f*l);
+                j.Beam(p,p+Vector3.Up*r*1.45f,r,colors[(key+i)%4],7);
+            }
+        }
+    }
+
+    private static void Terpal(Joinery j,float width,float reach,int seed){
+        // Separate, sagging sheets follow the front posts of each stall.
+        float half=Min(width*.48f,3.92f);
+        Vector3 P(int i,float z){
+            float f=i/10f;
+            return new((2*f-1)*half,3.41f-.29f*z-.22f*Sin(PI*f),reach*z);
+        }
+        for(int i=0;i<10;i++){
+            var a=P(i,1);var b=P(i+1,1);
+            j.Shape.FlatQuad(P(i,0),P(i+1,0),b,a,new(i%5==0?"#ddc99b":Awnings[seed%6]));
+            j.Beam(a,b,.018f,"#5f4b3a");
+        }
+        foreach(int i in new[]{0,10})
+            j.Beam(P(i,1),P(i,0)-Vector3.Up*1.31f,.031f,"#79684e");
+    }
     private void StreetTrade(Persil h,Node3D owner){
         var pos=h.Door;float w=h.Width;
         h.Fixture=null;
@@ -78,15 +133,19 @@ public partial class PainterlyBenchmark
         var root=Group("Serambi",GroundAt(pos,.063f),owner);
         root.Rotation=new(0,Atan2(h.Out.X,h.Out.Y),0);
         var pieces=new Joinery();
+        bool market=pos.DistanceTo(destinations[0])<31 && h.RoadWidth>4.2f;
+        if(h.Use==14)Pasar(h,root,pieces);
+        if(market && h.Use>0 && h.Key%3!=1)Terpal(pieces,w,1.64f+.14f*(h.Key%5),h.Key/7);
         float x=(h.Key%2==0?1:-1)*(w*.5f-.48f);
         // Local +X is the reverse of the parcel perimeter direction.
-        if(h.Use>0 && w>3.6f){
+        if(h.Use>0 && w>3.6f && h.RoadWidth>=2.2f){
             float sign=Mathf.Sign(x);
             float span=Min(w*.5f-.95f,2.29f);
             x=sign*(.84f+span/2);
             for(int j=0;j<9;j++)pieces.Plank(x+span*(j/9f-.444f),.414f,.36f,span/9-.005f,.828f,.62f,Pick(ScrapWood,h.Key+j));
             pieces.Plank(x,.846f,.36f,span+.06f,.066f,.71f,"#af8450");
-            if(h.Use is 1 or 8 or 12 or 14){
+            if(h.Use==14 || market && h.Key%3==0)Produce(pieces,x,span,h.Key);
+            else if(h.Use is 1 or 8 or 12){
                 for(int j=0;j<3;j++){
                     float a=x+span*(j-1)*.306f;
                     Spin(pieces,new(a,.88f,.35f),j==1?"#af8862":"#aeb4a5",(.118f,0),(.171f,.165f),(.183f,.21f),(.034f,.261f),(0,.303f));
@@ -101,9 +160,9 @@ public partial class PainterlyBenchmark
             pieces.Plank(x,1.82f,.69f,span,.07f,.062f,"#664831");
             for(int j=0;j<6;j++)
                 pieces.Plank(x+span*(j/6f-.42f),1.66f,.69f,span*.14f,.265f,.033f,Pick(Awnings,h.Key+j/2));
-        }else if(w>4.6f && h.Key%4==0){
+        }else if(w>4.6f && h.Key%4==0 && h.RoadWidth>=2.6f){
             Bike(root,new(Mathf.Sign(x)*(w/2-1.06f),0,.45f),PI/2+.08f);
-        }else{
+        }else if(h.RoadWidth>1.55f || h.Key%3==1){
             Spin(pieces,new(x,0,.247f),"#9d6844",(.137f,0),(.206f,.32f),(.216f,.373f),(0,.373f));
             for(int j=0;j<14;j++){
                 float angle=j*2.4f;
@@ -114,7 +173,7 @@ public partial class PainterlyBenchmark
             float cx=(h.Use>0?-Mathf.Sign(x):1)*(w*.5f-1.06f);
             float cz=.74f;
             h.Fixture=h.Door+h.Out*cz-h.V[0].DirectionTo(h.V[1])*cx;
-            if(h.Key%3==0 || h.Use==14)Pushcart(root,cx,cz,h.Key);
+            if(h.Key%5==0 || h.Use==14)Pushcart(root,cx,cz,h.Key);
             else Bike(root,new(cx,0,cz),PI/2+.17f*Sin(h.Key));
         }
         if(h.Families>0){

@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Text.Json;
+using System.Linq;
 using static System.MathF;
 namespace ArkaAndCitra;
 
@@ -57,6 +58,7 @@ public partial class PainterlyBenchmark
         }
         Place(rails,"#b9a08b",world,.59f,FinishKind.Iron);
         Place(deck,"#c1a18a",world,.56f,FinishKind.Wood);
+        var blind=map.GetProperty("courts").EnumerateArray().Select(i=>i.GetInt32()).ToHashSet();
         int serial=0;
         foreach(var row in map.GetProperty("roads").EnumerateArray()){
             var points=ReadPairs(row[2]);float w=row[0].GetSingle();bool asphalt=row[1].GetInt32()==1;
@@ -71,8 +73,20 @@ public partial class PainterlyBenchmark
                 for(int k=0;k<count;k++){
                     float s=L*k/count,t=L*(k+1)/count;
                     if(k%5==0)paths.Add((a+u*s,a+u*Min(L,L*(k+5)/count),w));
-                    float r=w*.5f;
+                    float r=w*.5f+.018f;
                     road.FlatQuad(P(s,-r),P(s,r),P(t,r),P(t,-r),new Color(pigment).Darkened(R(0,.045f)));
+                    if(!asphalt){
+                        // Precast slabs or a narrow brick border in the smaller alleys.
+                        float gap=Min(.012f,(t-s)*.15f);
+                        road.FlatQuad(P(s,-r,.004f),P(s,r,.004f),P(s+gap,r,.004f),P(s+gap,-r,.004f),new("#786a54"));
+                        if(serial%3==1){
+                            for(int tile=0;tile<5;tile++){
+                                float d=Mathf.Lerp(s,t,tile*.2f),e=Mathf.Lerp(s,t,tile*.2f+.19f);
+                                road.FlatQuad(P(d,-r,.006f),P(d,-r+.14f,.006f),P(e,-r+.14f,.006f),P(e,-r,.006f),
+                                    new((tile+j)%3==1?"#965b41":"#b57951"));
+                            }
+                        }
+                    }
                     if(asphalt && w>6 && k%3==0 && (j+k)%7!=2)
                         road.FlatQuad(P(s,-.045f,.009f),P(s,.045f,.009f),P(t,.045f,.009f),P(t,-.045f,.009f),new("#d4c7a4"));
                     if((serial+k+j)%4==0){
@@ -109,10 +123,24 @@ public partial class PainterlyBenchmark
                         for(int m=0;m<3;m++)sides.Beam(P(s+(t-s)*m/3,r-.22f,.014f),P(s+(t-s)*m/3,r,.014f),.018f,"#89806c",4);
                     }
                 }
-                for(int m=0;m<10;m++){
-                    float r=w/2;
-                    road.FlatTri(P(0,0,.002f),P(r*Cos(m*Tau/10),r*Sin(m*Tau/10),.002f),
-                        P(r*Cos((m+1)*Tau/10),r*Sin((m+1)*Tau/10),.002f),new(pigment));
+                // Match the twelve sides of the buffered road ends in the survey.
+                void EndCap(float at){
+                    float r=w/2+.026f;
+                    for(int m=0;m<12;m++)
+                        road.FlatTri(P(at,0,.002f),P(at+r*Cos(m*Tau/12),r*Sin(m*Tau/12),.002f),
+                            P(at+r*Cos((m+1)*Tau/12),r*Sin((m+1)*Tau/12),.002f),new(pigment));
+                }
+                EndCap(0);
+                if(j==points.Length-1)EndCap(L);
+                if(j==1 && blind.Contains(serial)){
+                    var entrance=Group("MulutGang",P(Min(.6f,L*.5f),0));
+                    entrance.Rotation=new(0,Atan2(-u.X,-u.Y),0);
+                    var sign=new Joinery();
+                    foreach(int side in new[]{-1,1})
+                        sign.Plank(side*(w*.5f-.044f),1.45f,0,.069f,2.9f,.069f,"#6a614a");
+                    sign.Plank(0,2.67f,0,w,.32f,.069f,"#285651");
+                    Sign(entrance,"GANG BUNTU",new(0,2.67f,.041f),.128f);
+                    Place(sign,"#c8c6ae",entrance,.55f,FinishKind.Iron);
                 }
                 if(asphalt && w>3.4f){
                     float edge=-w*.46f;
@@ -140,10 +168,26 @@ public partial class PainterlyBenchmark
             if(road.Triangles>0)Authored(road,Vector3.Zero,"#ddd4c5",world,.7f,asphalt?FinishKind.Asphalt:FinishKind.Concrete);
             Place(sides,"#b9ab95",world,.58f,FinishKind.Iron);serial++;
         }
-        var plants=new Joinery();var stems=new Joinery();
+        var plants=new Joinery();var stems=new Joinery();var beds=new Joinery();
         foreach(var y in map.GetProperty("yards").EnumerateArray()){
             var v=ReadPairs(y);if(v.Length<3)continue;
-            var c=Vector2.Zero;foreach(var p in v)c+=p;c/=v.Length;
+            var tris=Geometry2D.TriangulatePolygon(v);
+            float largest=0;var c=v[0];
+            for(int j=0;j<tris.Length;j+=3){
+                var a=v[tris[j]];var b=v[tris[j+1]];var d=v[tris[j+2]];
+                float area=Abs((b-a).Cross(d-a))*.5f;
+                beds.Shape.FlatTri(GroundAt(a,.057f),GroundAt(b,.057f),GroundAt(d,.057f),new("#705939"));
+                if(area>largest){largest=area;c=(a+b+d)/3;}
+            }
+            for(int k=0;k<v.Length;k++){
+                var a=v[k];var b=v[(k+1)%v.Length];
+                if(a.DistanceTo(b)>.09f)beds.Beam(GroundAt(a,.13f),GroundAt(b,.13f),.085f,"#a87252",5);
+            }
+            if(largest<.08f)continue;
+            if(largest>1.4f){
+                Spin(beds,GroundAt(c,.06f),"#687c78",(.26f,0),(.31f,.76f),(.32f,.82f),(.26f,.87f),(0,.87f));
+                c=c.Lerp(v[0],.37f);
+            }
             var pt=GroundAt(c);float h=R(.74f,4.4f);
             stems.Beam(pt,pt+Vector3.Up*h,.078f,"#776147",7);
             for(int k=0;k<21;k++){
@@ -152,6 +196,8 @@ public partial class PainterlyBenchmark
                 plants.Shape.Leaf(top,top+new Vector3(Cos(a),R(-.52f,.63f),Sin(a))*Min(h*.5f,1.5f),R(.19f,.46f),new(k%2==0?"#537047":"#899252"));
             }
         }
+        Place(beds,"#c1aa8e",world,.61f,FinishKind.Concrete);
+        AdjacentKampung();
         Place(plants,"#b7c783",world,.42f,FinishKind.Leaf);Place(stems,"#a58d6f",world,.52f,FinishKind.Wood);
     }
 }

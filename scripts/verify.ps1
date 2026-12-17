@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$Godot)
+param([Parameter(Mandatory=$true)][string]$Godot, [switch]$KelurahanOnly)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
@@ -9,6 +9,15 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'C# compilation failed' }
     & $Godot --headless --path $root --editor --import
     if ($LASTEXITCODE -ne 0) { throw 'Asset import failed' }
+    if ($KelurahanOnly) {
+        $town = & $Godot --headless --path $root --quit-after 3 -- --kelurahan --first-person --cek-kelurahan 2>&1
+        $code = $LASTEXITCODE
+        $town | Write-Host
+        if ($code -ne 0 -or ($town -join "`n") -notmatch 'KELURAHAN lokasi=12 gang_pasar=terbuka') {
+            throw 'Kelurahan traversal failed'
+        }
+        return
+    }
     $output = & $Godot --headless --path $root --quit-after 120 -- --p00-smoke-test 2>&1
     $code = $LASTEXITCODE
     $output | Write-Host

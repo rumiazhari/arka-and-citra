@@ -9,6 +9,65 @@ public partial class PainterlyBenchmark
     private static readonly string[] Plaster=["#d0bd95","#a7b4a5","#8ba8a6","#c58e74","#e1c79e","#a6af83","#b5a796","#9fbab2","#b4a18b","#c7bbb1","#849d9c","#d2ac7c"];
     private static readonly string[] Awnings=["#475e5c","#9b5a3d","#98885b","#44737b","#9e4637","#706044"];
     private static readonly string[] RoofTiles=["#9f5e43","#854832","#9b5639","#796758","#8b9190","#bc7551","#a29985"];
+    // Split each roof face at the ridge. A long row house gets parallel
+    // slopes even when one side of the parcel follows a dogleg in the lane.
+    private static float KotaRoof(Persil h,Joinery roof,Joinery wall,float top,string tile,string lime){
+        int kind=h.Use==16?0:h.Key%7;
+        var normal=kind is 1 or 2?h.Out.Orthogonal():h.Out;
+        float lo=h.V.Min(v=>normal.Dot(v-h.Centre));
+        float hi=h.V.Max(v=>normal.Dot(v-h.Centre));
+        float ridge=(lo+hi)*.5f;
+        float pitch=kind==0?0:Min(.38f,2.9f/Max(.1f,hi-lo));
+        float Offset(Vector2 p)=>normal.Dot(p-h.Centre)-ridge;
+        float Height(Vector2 p)=>.045f+pitch*(kind is 5 or 6
+            ?(hi-normal.Dot(p-h.Centre))*.5f:(hi-lo)*.5f-Abs(Offset(p)));
+        Vector3 Eave(Vector2 p)=>new(p.X,top+Height(p),p.Y);
+        Vector3 Base(Vector2 p)=>new(p.X,top,p.Y);
+        Vector2 Cut(Vector2 a,Vector2 b)=>a.Lerp(b,Offset(a)/(Offset(a)-Offset(b)));
+        var indices=Geometry2D.TriangulatePolygon(h.V);
+        bool gable=kind is >=1 and <=4;
+        var color=new Color(tile);
+        for(int j=0;j<indices.Length;j+=3){
+            var tri=new[]{h.V[indices[j]],h.V[indices[j+1]],h.V[indices[j+2]]};
+            if(!gable){
+                roof.Shape.FlatTri(Eave(tri[0]),Eave(tri[1]),Eave(tri[2]),color);
+                continue;
+            }
+            foreach(int sign in new[]{1,-1}){
+                var face=new Vector2[4];int count=0;
+                for(int i=0;i<3;i++){
+                    var a=tri[i];var b=tri[(i+1)%3];
+                    if(sign*Offset(a)>=0)face[count++]=a;
+                    if(Offset(a)*Offset(b)<0)face[count++]=Cut(a,b);
+                }
+                for(int i=2;i<count;i++)
+                    roof.Shape.FlatTri(Eave(face[0]),Eave(face[i-1]),Eave(face[i]),sign==1?color:color.Darkened(.09f));
+                if(h.Detail && sign==1 && count>=3){
+                    var ends=face.Take(count).Where(p=>Abs(Offset(p))<.001f).ToArray();
+                    if(ends.Length==2 && ends[0].DistanceTo(ends[1])>.01f)
+                        roof.Beam(Eave(ends[0]),Eave(ends[1]),.079f,tile,7);
+                }
+            }
+        }
+        void Close(Vector2 a,Vector2 b){
+            if(a.DistanceTo(b)<.002f)return;
+            wall.Shape.FlatQuad(Base(a),Base(b),Eave(b),Eave(a),new(lime));
+            if(!h.Detail)return;
+            roof.Beam(Eave(a),Eave(b),.055f,"#564839",5);
+            if(kind==0){
+                var up=Vector3.Up*.41f;
+                wall.Shape.FlatQuad(Eave(a),Eave(b),Eave(b)+up,Eave(a)+up,new(lime));
+                roof.Beam(Eave(a)+up,Eave(b)+up,.074f,"#9b9584",5);
+            }
+        }
+        for(int i=0;i<h.V.Length;i++){
+            var a=h.V[i];var b=h.V[(i+1)%h.V.Length];
+            if(gable && Offset(a)*Offset(b)<0){
+                var c=Cut(a,b);Close(a,c);Close(c,b);
+            }else Close(a,b);
+        }
+        return Height(h.Centre);
+    }
     private void RaiseHouse(Persil h){
         var root=h.Shell=Group("Persil"+h.Key,Vector3.Zero);
         var outer=new Joinery();var roof=new Joinery();var wood=new Joinery();var tin=new Joinery();
@@ -26,8 +85,10 @@ public partial class PainterlyBenchmark
         }
         void Bar(float x,float y,float a,float b,float radius,string color,float depth=.044f)=>
             wood.Beam(F(x,y,depth),F(a,b,depth),radius,color,5);
-        float roofHeight=seed%6==0?.035f:Min(1.47f,.24f+w*.114f);
-        var crown=h.Centre.Lerp(h.Door,.09f);
+        var crown=h.Centre;
+        bool flat=h.Use==16 || seed%7==0;
+        if(flat)cap="#b8ad99";
+        float roofHeight=KotaRoof(h,roof,outer,top,cap,lime);
         var inside=h.Inside=Group("Ambang",Vector3.Zero);
         var room=new Joinery();
         for(int i=0;i<v.Length;i++){
@@ -39,20 +100,7 @@ public partial class PainterlyBenchmark
                 Panel(outer,(w+1.24f)/4,-.24f,(w-1.24f)/2,2.49f,0,lime);
                 Panel(outer,0,2.25f,w,top-baseY-2.25f,0,lime);
             }else outer.Shape.FlatQuad(V(a,foot),V(b,foot),V(b,top),V(a,top),color);
-            var left=a.Lerp(h.Centre,-.014f);var right=b.Lerp(h.Centre,-.014f);
-            roof.Shape.FlatTri(V(left,top),V(right,top),V(crown,top+roofHeight),new Color(cap).Darkened(.024f*(i%5)));
             if(!detail)continue;
-            roof.Beam(V(left,top),V(right,top),.058f,"#59473b",5);
-            roof.Beam(V(left,top+.032f),V(crown,top+roofHeight+.032f),.052f,cap,5);
-            if(roofHeight>.1f){
-                int bands=Math.Clamp((int)(a.DistanceTo(b)/.32f),2,24);
-                for(int j=0;j<bands;j++){
-                    float t=j/(float)bands;
-                    var start=V(left.Lerp(right,t),top+.016f);
-                    var ridge=V(crown,top+roofHeight);
-                    roof.Beam(start,start.Lerp(ridge,.84f),.021f,cap,4);
-                }
-            }
             if(i>0){
                 outer.Shape.FlatQuad(V(a+n*.002f,foot),V(b+n*.002f,foot),V(b+n*.002f,baseY+.54f),V(a+n*.002f,baseY+.54f),new("#7c7360"));
                 if(a.DistanceTo(b)>2.3f){
@@ -66,10 +114,17 @@ public partial class PainterlyBenchmark
                     }
                 }
             }
-            room.Shape.FlatTri(GroundAt(a,.062f),GroundAt(b,.062f),GroundAt(h.Centre,.062f),new(seed%2==0?"#c9b895":"#979886"));
+            // A low plinth and the floor remain visible under the camera cutaway.
+            if(i>0 || !h.Open)
+                room.Shape.FlatQuad(GroundAt(a),GroundAt(b),GroundAt(b,.26f),GroundAt(a,.26f),new("#88785d"));
             if(i>0)room.Beam(GroundAt(a,.125f),GroundAt(b,.125f),.061f,"#765b44",4);
         }
         if(detail){
+            var triangles=Geometry2D.TriangulatePolygon(v);
+            for(int i=0;i<triangles.Length;i+=3){
+                Vector3 FloorAt(int j)=>GroundAt(v[triangles[i+j]],.062f);
+                room.Shape.FlatTri(FloorAt(0),FloorAt(1),FloorAt(2),new(seed%2==0?"#c9b895":"#979886"));
+            }
             if(!h.Open){
                 Panel(wood,0,0,Min(1.26f,w*.8f),2.23f,.022f,"#4e4034");
                 for(int i=0;i<7;i++){
@@ -134,7 +189,7 @@ public partial class PainterlyBenchmark
             Place(tin,"#c8bcab",root,.32f,FinishKind.Paint);
         }
         Place(outer,lime,root,.24f,seed%5==0?FinishKind.Limewash:FinishKind.Concrete);
-        Place(roof,cap,root,.46f,seed%3==0?FinishKind.Zinc:FinishKind.Clay);
+        Place(roof,cap,root,.46f,flat?FinishKind.Concrete:seed%7>=5?FinishKind.Zinc:FinishKind.Clay);
     }
     private void FitPersil(Persil h,Joinery j){
         Vector2 u=h.V[0].DirectionTo(h.V[1]),n=h.Out;

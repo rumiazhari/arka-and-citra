@@ -19,12 +19,12 @@ public partial class PainterlyBenchmark
     private readonly List<Persil> around=new();
     private Vector2I lastBlock=new(-500,-500);
     private Label guide=null!;
-    private readonly List<(Figure actor,int segment,float phase)> neighbours=new();
     private readonly List<Vector2> destinations=new();
     private TextureRect atlas=null!;
     private Label kotaLegend=null!;
     private ColorRect pin=null!;
     private int stopIndex;
+    private Vector2[] marketCourt=null!;
     private readonly int[] community=new int[10];
     private sealed class Persil(int key,int floors,int use,Vector2[] v){
         public readonly int Key=key,Floors=floors,Use=use;
@@ -77,20 +77,26 @@ public partial class PainterlyBenchmark
             if(!blocks.TryGetValue(key,out var bucket))blocks[key]=bucket=new();
             bucket.Add(h);
         }
+        ReadWalkways(map);
         BuildStreets(map);
         foreach(int id in new[]{14,15,16,17,18,19,20,21,22}){
             var h=parcels.Single(p=>p.Use==id);
             var path=paths.MinBy(p=>Geometry2D.GetClosestPointToSegment(h.Door,p.a,p.b).DistanceSquaredTo(h.Door));
-            destinations.Add(Geometry2D.GetClosestPointToSegment(h.Door,path.a,path.b));
+            var arrival=Geometry2D.GetClosestPointToSegment(h.Door,path.a,path.b);
+            // Approach the market from up the street, with the gate in view.
+            if(id==14)arrival-=h.V[0].DirectionTo(h.V[1])*4.1f;
+            destinations.Add(arrival);
         }
         destinations.Add(new(Kali(224)-12,224));destinations.Add(new(Kali(601)-12,601));
+        marketCourt=ReadPairs(map.GetProperty("roads")[map.GetProperty("marketCourt").GetInt32()][2]);
+        destinations.Add(marketCourt[0]+marketCourt[0].DirectionTo(marketCourt[1])*.91f);
         feet=destinations[0];
         walker=Figure.Create(Resident.All[0]);world.AddChild(walker);
         walker.Position=GroundAt(feet,.08f);
         for(int i=0;i<54;i++){
             var actor=Figure.Create(Resident.All[6+i% (Resident.All.Length-6)],i%5==0?Kit.Satchel:Kit.Everyday);
             actor.CollisionLayer=actor.CollisionMask=0;
-            world.AddChild(actor); neighbours.Add((actor,0,0));
+            actor.Visible=false;world.AddChild(actor);neighbours.Add(new(actor));
         }
         var hudLayer=new CanvasLayer();AddChild(hudLayer);
         guide=new Label{Position=new(16,14),MouseFilter=Control.MouseFilterEnum.Ignore};
@@ -99,35 +105,45 @@ public partial class PainterlyBenchmark
             ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,MouseFilter=Control.MouseFilterEnum.Ignore};
         hudLayer.AddChild(atlas);
         pin=new ColorRect{Size=new(10,10),Color=new Color("#ff351c")};atlas.AddChild(pin);
-        kotaLegend=new Label{Text="KALI ANYAR  /  M tutup peta\n\n1   Pasar Sore\n2   Kantor Kelurahan\n3   Musala\n4   SD Negeri\n5   Pos RW\n6   Puskesmas\n7   Balai Warga\n8   Apotek\n9   Rumah Baca\n\nMerah    Posisi Anda\nHitam     Jalan aspal\nKrem      Gang\nJingga    Usaha & fasilitas"};
+        kotaLegend=new Label{Text="KALI ANYAR  /  M tutup peta\n\n1   Pasar Sore\n2   Kantor Kelurahan\n3   Musala\n4   SD Negeri\n5   Pos RW\n6   Puskesmas\n7   Balai Warga\n8   Apotek\n9   Rumah Baca\n10 Jembatan Utara\n11 Jembatan Selatan\n12 Gang Pasar\n\nMerah    Posisi Anda\nHitam     Jalan aspal\nKrem      Gang\nJingga    Usaha & fasilitas"};
         kotaLegend.AddThemeConstantOverride("outline_size",6);atlas.AddChild(kotaLegend);
         camera.Far=125; viewSize=15;
+        StreamKota();
         SetupView(args);
         if(cameraHelp!=null)cameraHelp.Visible=false;
         Arrive(0);
         GD.Print($"KELURAHAN bangunan={parcels.Count} ruas={paths.Count} warga_aktif={neighbours.Count}");
         if(args.Contains("--gambar-kelurahan")){captureTown=true;guide.Visible=false;worldShot=0;}
         if(args.Contains("--cek-kelurahan")){
+            if(junctions.Any(j=>j.Next.Length==0 || j.Next.Any(n=>junctions[n].Point==j.Point)))
+                throw new InvalidOperationException("Jalur warga kosong");
             if(community.Sum()!=31317 || parcels.Sum(p=>p.Families)!=10408 ||
                 parcels.Where(p=>p.People>0).Select(p=>(p.RW,p.RT)).Distinct().Count()!=106)
                 throw new InvalidOperationException("Data penduduk tidak lengkap");
             foreach(int k in Enumerable.Range(0,destinations.Count)){
                 Arrive(k);
-                if(!CanWalk(feet))throw new InvalidOperationException($"Akses tertutup di titik {k}");
+                if(!CanWalk(feet) || !neighbours.Any(p=>p.Actor.Visible))throw new InvalidOperationException($"Akses tertutup di titik {k}");
             }
-            GD.Print("KELURAHAN semua titik kunjungan dibangun");GetTree().Quit();
+            // The last stop is the alley. Walk its centreline around the bend.
+            for(int i=1;i<marketCourt.Length;i++){
+                var a=marketCourt[i-1];var b=marketCourt[i];
+                int steps=(int)Ceiling(a.DistanceTo(b)/.15f);
+                for(int j=0;j<=steps;j++)
+                    if(!CanWalk(a.Lerp(b,j/(float)steps)))throw new InvalidOperationException("Gang Pasar terhalang");
+            }
+            GD.Print($"KELURAHAN lokasi={destinations.Count} gang_pasar=terbuka");GetTree().Quit();
         }
     }
     private bool captureTown;
     private void KotaCapture(){
         if(!captureTown)return;
-        int[] samples=[0,2,4,9,10];
+        int[] samples=[0,11,2,4,9,10];
         if(frames++==0){
             SetFirstPerson(worldShot%2!=0);
             Arrive(samples[worldShot/2]);guide.Visible=false;
             if(cameraHelp!=null)cameraHelp.Visible=false;
         }
-        if(frames<12)return;
+        if(frames<3)return;
         using var img=GetViewport().GetTexture().GetImage();
         img.SaveJpg(ReviewFile($"kelurahan-{worldShot:00}.jpg"),.94f);
         frames=0;
@@ -141,17 +157,22 @@ public partial class PainterlyBenchmark
             var h=parcels.Single(h=>h.Use==14+index);
             var look=(h.V[1]-h.V[0]).Normalized()-.23f*h.Out;
             lookYaw=Atan2(-look.X,-look.Y);
+        }else if(index==11){
+            var look=marketCourt[0].DirectionTo(marketCourt[1]);
+            lookYaw=Atan2(-look.X,-look.Y);
         }else lookYaw=PI*.5f;
-        lookPitch=-.09f;KotaCamera();
+        foreach(var p in neighbours)p.Actor.Visible=false;
+        StreetCrowd(0);
+        lookPitch=index==0?-.025f:-.09f;KotaCamera();
     }
     private void StreamKota(){
         var key=BlockOf(feet);
         if(key!=lastBlock){
-            foreach(var h in around)if(h.Centre.DistanceTo(feet)>98)DropHouse(h);
+            foreach(var h in around)if(h.Centre.DistanceTo(feet)>94)DropHouse(h);
             around.Clear();
             for(int i=-5;i<=5;i++)for(int j=-5;j<=5;j++)
                 if(blocks.TryGetValue(key+new Vector2I(i,j),out var group))around.AddRange(group);
-            lastBlock=key;
+            LocalStreets(key);lastBlock=key;
         }
         foreach(var h in around){
             float distance=feet.DistanceTo(h.Centre);
@@ -159,7 +180,7 @@ public partial class PainterlyBenchmark
             bool detail=distance<(h.Detail?35:30);
             if(detail && h.RoadWidth==0){
                 var probe=h.Door+h.Out*.35f;
-                h.RoadWidth=paths.Where(p=>p.width>3 && p.a.DistanceSquaredTo(probe)<144 &&
+                h.RoadWidth=paths.Where(p=>p.a.DistanceSquaredTo(probe)<144 &&
                     Geometry2D.GetClosestPointToSegment(probe,p.a,p.b).DistanceTo(probe)<p.width*.5f)
                     .Select(p=>p.width).DefaultIfEmpty(1).Max();
             }
@@ -205,23 +226,7 @@ public partial class PainterlyBenchmark
         walker.Position=GroundAt(feet,.075f);
         idleTime+=dt;
         ((Figure)walker).Pose(step==Vector2.Zero?Activity.Stand:run?Activity.Run:Activity.Walk,step==Vector2.Zero?idleTime:walkPhase);
-        for(int i=0;i<neighbours.Count;i++){
-            var (actor,s,t)=neighbours[i];
-            if(t==0||actor.Position.DistanceTo(walker.Position)>44){
-                var candidates=paths.Select((p,j)=>(p,j)).Where(a=>a.p.a.DistanceSquaredTo(feet)<(i<27?256:1450)).ToArray();
-                if(candidates.Length==0){actor.Visible=false;continue;}
-                s=candidates[rng.Next(candidates.Length)].j;t=R(.01f,6.26f);
-            }
-            var p=paths[s];var line=p.b-p.a;
-            bool moving=i%4!=0;
-            if(moving)t+=dt*2.4f/Max(line.Length(),1);
-            float along=.5f+.46f*Sin(t);
-            var at=p.a.Lerp(p.b,along)+line.Normalized().Orthogonal()*((i%7-3)*Min(.22f,p.width*.075f));
-            actor.Position=GroundAt(at,.076f);actor.Visible=true;
-            actor.Rotation=new(0,Atan2(line.X,line.Y)+(Cos(t)<0?PI:0),0);
-            actor.Pose(moving?(i%5==1?Activity.Carry:Activity.Walk):i%8==0?Activity.Sweep:Activity.Stand,idleTime+i);
-            neighbours[i]=(actor,s,t);
-        }
+        StreetCrowd(dt);
         KotaCamera();
     }
     private void KotaCamera(){
@@ -247,14 +252,15 @@ public partial class PainterlyBenchmark
         }
         var near=around.MinBy(p=>p.Door.DistanceSquaredTo(feet))!;
         string zone=near.RW==0?"SEBERANG KALI":$"RT {near.RT:00} / RW {near.RW:00}";
-        string title=near.Door.DistanceTo(feet)<5 && near.Use>0?Toko[near.Use]:
+        string title=marketCourt.Any(p=>p.DistanceTo(feet)<3)?"GANG PASAR":
+            near.Door.DistanceTo(feet)<5 && near.Use>0?Toko[near.Use]:
             feet.X<Kali(feet.Y)+12?"BANTARAN":feet.X>eastLimit-40?"JALAN RAYA":"GANG KAMPUNG";
         string info=near.Door.DistanceTo(feet)<1.55f && near.Width>1.65f?
             (near.Open?"   •   E  Tutup":"   •   E  Buka"):"";
         guide.Text=$"KALI ANYAR    /    {zone}    /    {title}{info}\nWASD  Jalan    Shift  Lari    V  Kamera    E  Pintu    M  Peta    Tab  Lokasi berikut    F3  Klinik";
     }
     private void KotaInput(InputEvent e){
-        if(ViewInput(e))return;
+        if(!atlas.Visible && ViewInput(e)){if(cameraHelp!=null)cameraHelp.Visible=false;return;}
         if(e is InputEventMouseButton {Pressed:true} m){
             if(m.ButtonIndex==MouseButton.WheelUp)viewSize=Max(7,viewSize-1);
             if(m.ButtonIndex==MouseButton.WheelDown)viewSize=Min(40,viewSize+1);
@@ -271,7 +277,6 @@ public partial class PainterlyBenchmark
         }
         if(atlas.Visible)return;
         if(k.Keycode==Key.Tab)Arrive((stopIndex+1)%destinations.Count);
-        if(k.Keycode==Key.V && cameraHelp!=null)cameraHelp.Visible=false;
         if(k.Keycode==Key.F3){GetTree().SetMeta("visit",false);GetTree().ReloadCurrentScene();}
         if(k.Keycode==Key.E){
             var h=around.Where(q=>q.Width>1.65f).MinBy(q=>q.Door.DistanceTo(feet));

@@ -6,7 +6,7 @@ Kali Anyar adalah kelurahan fiktif di Jakarta dalam Act I. Denah ini mengambil s
 
 ## Menyusuri kampung
 
-Mulai di Pasar Sore. Ikuti jalan beraspal ke timur menuju jalan raya atau belok ke gang sempit di barat untuk turun ke kali. Tekan **M** untuk melihat posisi. Warna jingga menandai usaha dan fasilitas, warna hitam menunjukkan aspal, dan garis krem menunjukkan gang. **Tab** berpindah ke penanda berikutnya sesuai urutan berikut, lalu ke kedua jembatan.
+Mulai di Pasar Sore. Ikuti jalan beraspal ke timur menuju jalan raya atau belok ke gang sempit di barat untuk turun ke kali. Tekan **M** untuk melihat posisi. Warna jingga menandai usaha dan fasilitas, warna hitam menunjukkan aspal, dan garis krem menunjukkan gang. **Tab** berpindah ke penanda berikutnya mengikuti nomor pada peta.
 
 1. Pasar Sore
 2. Kantor kelurahan
@@ -17,23 +17,46 @@ Mulai di Pasar Sore. Ikuti jalan beraspal ke timur menuju jalan raya atau belok 
 7. Balai warga
 8. Apotek
 9. Rumah baca
+10. Jembatan Utara
+11. Jembatan Selatan
+12. Gang Pasar
+
+Dari gapura Pasar Sore, teruskan perjalanan ke barat sekitar 35 m. Cari papan **GANG BUNTU** di sisi kanan. Gang Pasar selebar 1,32 m berbelok di antara rumah menuju pintu belakang. Putar balik untuk kembali ke aspal.
 
 Gunakan **WASD** untuk berjalan, **Shift** untuk berlari, **E** untuk membuka atau menutup pintu yang bisa diakses, **V** untuk berganti kamera, dan **F3** untuk kembali ke klinik. Di kamera orang pertama, **Esc** melepas penunjuk tetikus dan klik kiri menangkapnya kembali.
+
+## Tampilan dalam gim
+
+| Pasar Sore | Gang Pasar |
+| --- | --- |
+| ![Gapura dan lapak](qa/kali-anyar/pasar.jpg) | ![Gang menuju tikungan](qa/kali-anyar/gang.jpg) |
+| ![Pasar dari atas](qa/kali-anyar/pasar-atas.jpg) | ![Mulut gang dari atas](qa/kali-anyar/gang-atas.jpg) |
+
+[Jembatan Utara](qa/kali-anyar/jembatan-utara.jpg) · [Jembatan Selatan](qa/kali-anyar/jembatan-selatan.jpg)
+
+Gambar diambil dari Godot 4.8 .NET di Linux dengan mode Compatibility dan kualitas Low. Pencahayaan dan bayangan dapat berbeda pada Forward+ di Windows.
 
 ## Dasar rancangan
 
 - [Pemkot Jakarta Timur, Geografi Kampung Melayu](https://timur.jakarta.go.id/kelurahan/kampung-melayu/geografi) memberikan acuan 47,83 ha, 9 RW, 106 RT, 10.408 KK dan 31.317 jiwa. Sungai menjadi batas barat. Dalam gim, kelurahan utama berada di timur kali. Permukiman tambahan di seberang sungai berada di luar luas dan hitungan penduduk tersebut.
 - [Kajian lingkungan Kampung Pulo](https://journal.gioarchitect.co.id/index.php/localengineering/article/download/72/version/104/70/412) menjelaskan hubungan antara dataran rendah, sempadan kali dan koridor Jatinegara Barat. Di Kali Anyar, jalur besar di sisi timur melayani permukiman yang turun sekitar 5,6 m menuju air. Angka ketinggian ini merupakan keputusan desain.
 - [Liputan Kebon Pala, Kompas](https://megapolitan.kompas.com/read/2026/03/05/17083521/tiga-dekade-diterjang-banjir-warga-kebon-pala-bertahan-dengan-rumah) memberi konteks adaptasi permukiman yang kerap terkena banjir.
+- [Liputan BBC di Kampung Pulo](https://www.bbc.com/indonesia/berita_indonesia/2016/02/160225_indonesia_banjir_jakarta) menggambarkan akses melalui gang sempit saat banjir. [Kajian permukiman Kampung Pulo](https://journal.lppmunindra.ac.id/index.php/Faktor_Exacta/article/download/220/209) memberi acuan pertumbuhan rumah ke lantai dua. Di AnC, tambahan lantai lebih sering muncul di dekat kali. Ukuran gang dan jumlah bangunan mengikuti rancangan gim.
 
 ## Isi dunia
 
-Generator membentuk koridor aspal terlebih dahulu. Gang yang lebih kecil memotong blok mengikuti sumbu setempat, membelok, dan berakhir pada sisi jalan lain. Pembagian persil mengikuti muka jalan. Sisa sudut lahan diberi tanaman. Panjang garis tengah dalam keseluruhan peta sekitar 18,03 km aspal dan 37,34 km jalan setapak. Jembatan dimodelkan tersendiri.
+Denah 47,83 ha di timur kali memuat 12.402 bangunan. Ada 1.108 bangunan tambahan di seberang. Deret fasad di luar batas jalan hanya menjadi latar. Di kedua sisi kali terdapat 13,21 km jalan aspal dan 48,72 km jalan setapak, diukur sepanjang garis tengah tanpa jembatan. Arah gang berubah mengikuti blok setempat. Seratus gang buntu bercabang dari jalan yang lebih tua. Sebanyak 720 sudut lahan diberi bedeng, tanaman atau penampung air.
 
-Angka kependudukan merupakan alokasi rumah tangga fiktif pada persil. Warga yang terlihat memakai 54 karakter aktif di sekitar pemain dengan model yang digunakan ulang. Dunia memuat 13.768 bangunan di kedua sisi sungai. Gerai, tempat tinggal, dan fasilitas memakai komponen berulang. Ruang lantai dasar tersedia pada bangunan yang cukup lebar. Lantai atas, balkon, dan panggung di luar pagar kali merupakan bagian visual. Perdagangan, layanan publik dan jaringan banjir lama belum disimulasikan di seluruh kelurahan.
+Data 31.317 jiwa dan 10.408 KK dialokasikan pada persil di 106 RT dan 9 RW. Gim memakai ulang 54 model warga aktif di sekitar pemain. Sebagian menyapu atau berdiri di serambi. Pejalan kaki memilih jalan lanjutan di simpang dan bisa melintasi kedua jembatan. Pergerakannya belum mencakup antrean atau saling menghindar.
+
+Rumah menggunakan atap pelana, seng miring atau dak berpagar. Pasar ditandai gapura hijau, terpal, lapak hasil bumi dan gerobak. Ruang lantai dasar tersedia pada bangunan yang cukup lebar. Lantai atas, balkon, dan panggung di luar pagar kali merupakan bagian visual. Perdagangan, layanan publik dan jaringan banjir lama belum disimulasikan di seluruh kelurahan.
 
 ## Berkas pengembangan
 
-Jalankan Godot 4.8 .NET dengan `-- --kelurahan` atau `-- --kampung`. Versi kampung sebelumnya tetap dapat dibuka dengan `-- --kampung --kampung-lama`. Gunakan `-- --kelurahan --cek-kelurahan` untuk memuat tempat kunjungan dan `-- --kelurahan --gambar-kelurahan` untuk menangkap lima pasang tampilan di direktori `ARKA_REVIEW_DIR`.
+Jalankan Godot 4.8 .NET dengan `-- --kelurahan` atau `-- --kampung`. Versi kampung sebelumnya tetap dapat dibuka dengan `-- --kampung --kampung-lama`. Gunakan `-- --kelurahan --cek-kelurahan` untuk memuat tempat kunjungan dan `-- --kelurahan --gambar-kelurahan` untuk menangkap enam pasang tampilan di direktori `ARKA_REVIEW_DIR`.
 
 [Generator](../scripts/kelurahan.py) menghasilkan [data dunia](../geography/kelurahan.json) dan peta. Untuk membuat ulang, jalankan `python scripts/kelurahan.py` menggunakan Python 3.12, Shapely 2.2, SciPy 1.18, NumPy 2.5 dan Pillow 13. Berkas hasil sudah disertakan untuk pemain.
+
+Jalankan `python scripts/check_kelurahan.py` untuk memeriksa luas, bidang bangunan dan pekarangan, celah antarpersil dan konektivitas jalur warga. Data denah dibulatkan ke milimeter. Permukaan dasar menerus di bawah sambungan dan tepi jalan diperlebar 18 mm.
+
+Jalankan `pwsh -File scripts/verify.ps1 -Godot <Godot-4.8-.NET> -KelurahanOnly` untuk memeriksa titik kedatangan, jumlah penduduk, keberadaan warga dan lintasan tengah Gang Pasar di Godot.
