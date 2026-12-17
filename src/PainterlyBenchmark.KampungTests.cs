@@ -269,7 +269,10 @@ public partial class PainterlyBenchmark
             }
             walker.Position=home.Point(.72f,.02f,-.83f);
         }
-        if(ticks is >=7 and <=9)CheckDoorMotion(ticks-7);
+        if(ticks is >=7 and <=9){
+            CheckDoorMotion(ticks-7);
+            CheckInteriorPilotDoors(ticks-7);
+        }
         if(ticks==11)Expect(!home.Cap.Visible&&!home.Levels[0].near.Visible&&home.Levels[0].walls.Visible,"inside cutaway");
         if(ticks==12){SetFirstPerson(true);lookYaw=0;}
         if(ticks==151){

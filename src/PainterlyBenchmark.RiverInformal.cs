@@ -83,39 +83,69 @@ public partial class PainterlyBenchmark
         ]),
     ];
 
+    private readonly record struct ShorePlacement(float W,float D,float Lift,Vector3 Origin,Basis Basis);
+    private ShorePlacement PlaceShoreBay(int side,int seed,float left,ShoreBay bay)
+    {
+        float sign=side==1?1f:-1f;
+        float mid=(left+bay.Right)*.5f,span=bay.Right-left;
+        float angle=Mathf.DegToRad(bay.Yaw),c=Cos(angle),s=Sin(angle);
+        float bank=float.MinValue,limit=float.MaxValue;
+        // In this sheared coordinate the rotated front and rear are
+        // parallel constants. Sample every bend in the linear survey.
+        for(int i=(int)System.MathF.Floor(left);i<=(int)Ceiling(bay.Right);i++){
+            float skew=sign*(i-mid)*s/c;
+            bank=Max(bank,sign*District.Bank(i,side)+skew+.04f);
+            limit=Min(limit,sign*(District.Bank(i)+District.Bank(i,2))*.5f+skew-1.32f);
+        }
+        float reach=bay.Pier?1.14f:.66f;
+        float length=Min(bay.Depth+reach+.22f,(limit-bank)*c);
+        float d=length-reach-.22f,w=(span-length*Abs(s))/c-.30f;
+        float slack=Max(0,limit-bank-length/c);
+        float zMid=sign*(bank+.5f*length/c+Min(slack,.48f)*Fr(seed,7,4));
+        float floor=Low+bay.Lift;
+        var basis=new Basis(Vector3.Up,angle+(side==1?0f:Mathf.Pi));
+        var center=new Vector3(mid,floor,zMid);
+        return new(w,d,bay.Lift,center-basis*new Vector3(w/2,0,reach-length/2),basis);
+    }
+
+    private ShorePlacement PilotShorePlacement()
+    {
+        int serial=0;
+        foreach(var run in ShoreRuns){
+            float left=run.Left;
+            foreach(var bay in run.Bays){
+                int seed=run.Side*101+serial++;
+                if(run.Side==ShorePilotSide&&serial==ShorePilotSerial)
+                    return PlaceShoreBay(run.Side,seed,left,bay);
+                left=bay.Right;
+            }
+        }
+        throw new System.InvalidOperationException("Missing authored shoreline pilot 1-20");
+    }
+
     private void InformalBank()
     {
         var parent=Group("InformalBank",Vector3.Zero,districtRoot);
         int serial=0;
         foreach(var run in ShoreRuns){
             int side=run.Side;
-            float sign=side==1?1f:-1f, left=run.Left;
+            float left=run.Left;
             foreach(var bay in run.Bays){
                 int seed=side*101+serial++;
-                float mid=(left+bay.Right)*.5f,span=bay.Right-left;
-                float angle=Mathf.DegToRad(bay.Yaw),c=Cos(angle),s=Sin(angle);
-                float bank=float.MinValue,limit=float.MaxValue;
-                // In this sheared coordinate the rotated front and rear are
-                // parallel constants. Sample every bend in the linear survey.
-                for(int i=(int)System.MathF.Floor(left);i<=(int)Ceiling(bay.Right);i++){
-                    float skew=sign*(i-mid)*s/c;
-                    bank=Max(bank,sign*District.Bank(i,side)+skew+.04f);
-                    limit=Min(limit,sign*(District.Bank(i)+District.Bank(i,2))*.5f+skew-1.32f);
-                }
-                float reach=bay.Pier?1.14f:.66f;
-                float length=Min(bay.Depth+reach+.22f,(limit-bank)*c);
-                float d=length-reach-.22f,w=(span-length*Abs(s))/c-.30f;
-                float slack=Max(0,limit-bank-length/c);
-                float zMid=sign*(bank+.5f*length/c+Min(slack,.48f)*Fr(seed,7,4));
-                float floor=Low+bay.Lift;
-                var basis=new Basis(Vector3.Up,angle+(side==1?0f:Mathf.Pi));
-                var center=new Vector3(mid,floor,zMid);
-                var n=Group($"Kali-{side}-{serial:00}",center-basis*new Vector3(w/2,0,reach-length/2),parent);
-                n.Basis=basis;
+                bool pilot=side==ShorePilotSide&&serial==ShorePilotSerial;
+                var site=PlaceShoreBay(side,seed,left,bay);
+                float w=site.W,d=site.D,floor=site.Origin.Y;
+                var n=Group($"Kali-{side}-{serial:00}",site.Origin,parent);
+                n.Basis=site.Basis;
                 left=bay.Right;
                 bankShacks.Add((n,w,d));
                 var frame=new Joinery();var walls=new Joinery();var tin=new Joinery();var roof=new Joinery();var cloth=new Joinery();
                 float h=1.94f+.53f*Fr(seed,1,8);
+                if(pilot)h=Max(h,2.24f);
+                var cap=pilot?Group("ShoreRoof",Vector3.Zero,n):n;
+                var capBoards=pilot?new Joinery():walls;
+                var capTin=pilot?new Joinery():tin;
+                var capFrame=pilot?new Joinery():frame;
                 float drop=floor-District.WaterY+.85f;
                 for(int j=0;j<3;j++)for(int k=0;k<2;k++){
                     float xx=.15f+(w-.30f)*j/2,zz=-.18f-k*(d-.36f);
@@ -125,7 +155,7 @@ public partial class PainterlyBenchmark
                 }
                 for(int j=0;j<3;j++)frame.Beam(new(.03f,-.19f,-d*j/2),new(w-.03f,-.19f,-d*j/2),.10f,Pick(ScrapWood,seed+j));
                 for(float xx=.085f;xx<w;xx+=.17f)
-                    frame.Plank(xx,-.055f,-d/2,.162f,.11f,d+.36f,Pick(ScrapWood,seed+(int)(xx*13)));
+                    frame.Plank(xx,-.055f,-d/2,.162f,.11f,d+(pilot?0f:.36f),Pick(ScrapWood,seed+(int)(xx*13)));
                 float aperture=w*.49f, aw=Min(.87f,w*.31f);
                 for(float xx=.04f;xx<w-.03f;){
                     int id=seed+(int)(xx*29);
@@ -146,10 +176,12 @@ public partial class PainterlyBenchmark
                     frame.Beam(new(xx,0,.045f),new(xx,h,.045f),.043f,Pick(ScrapWood,seed+1));
                 frame.Plank(aperture,.69f,.09f,aw+.10f,.085f,.19f,Pick(ScrapWood,seed+2));
                 for(int j=0;j<3;j++)frame.Plank(aperture-aw/2+(j+1)*aw/4,1.20f,.07f,.035f,.95f,.04f,"#7a6950");
-                walls.Plank(w/2,h/2,-d+.04f,w,h,.07f,Pick(ScrapWood,seed));
-                SalvageSkin(n,w,d,h,seed,false);
+                if(!pilot){
+                    walls.Plank(w/2,h/2,-d+.04f,w,h,.07f,Pick(ScrapWood,seed));
+                    SalvageSkin(n,w,d,h,seed,false);
+                }
                 // Most roofs are lower than the adjacent permanent houses.
-                OrganicRoof(roof,walls,0,0,w,d,h,seed,seed%3);
+                OrganicRoof(roof,capBoards,0,0,w,d,h,seed,seed%3);
                 if(seed%3!=0)SalvageTarp(n,w,h-.08f,seed);
                 // Secondary mismatched roof panels over the river-facing ledge,
                 // like a lean-to added after the original shack was built.
@@ -176,14 +208,16 @@ public partial class PainterlyBenchmark
                 }
                 // The towpath sees the backs. Salvaged shutters and a projecting
                 // lintel break up the otherwise blank boards behind the guard.
-                float sillX=w*(bay.Yaw>0?.36f:.64f),sillW=Min(w*.49f,1.36f);
-                walls.Plank(sillX,1.25f,-d-.032f,sillW,.81f,.055f,"#272c29");
-                foreach(float y in new[]{.83f,1.68f})
-                    frame.Plank(sillX,y,-d-.087f,sillW+.14f,.074f,.17f,Pick(ScrapWood,seed+3));
-                for(int k=0;k<=4;k++)
-                    frame.Plank(sillX+sillW*(k*.25f-.5f),1.25f,-d-.084f,.044f,.84f,.055f,Pick(ScrapWood,seed+k));
-                if(seed%3!=1)for(int k=0;k<6;k++)
-                    tin.Plank(sillX+sillW*.24f,1f+.105f*k,-d-.11f,sillW*.47f,.093f,.047f,Pick(ScrapMetal,seed));
+                if(!pilot){
+                    float sillX=w*(bay.Yaw>0?.36f:.64f),sillW=Min(w*.49f,1.36f);
+                    walls.Plank(sillX,1.25f,-d-.032f,sillW,.81f,.055f,"#272c29");
+                    foreach(float y in new[]{.83f,1.68f})
+                        frame.Plank(sillX,y,-d-.087f,sillW+.14f,.074f,.17f,Pick(ScrapWood,seed+3));
+                    for(int k=0;k<=4;k++)
+                        frame.Plank(sillX+sillW*(k*.25f-.5f),1.25f,-d-.084f,.044f,.84f,.055f,Pick(ScrapWood,seed+k));
+                    if(seed%3!=1)for(int k=0;k<6;k++)
+                        tin.Plank(sillX+sillW*.24f,1f+.105f*k,-d-.11f,sillW*.47f,.093f,.047f,Pick(ScrapMetal,seed));
+                }
 
                 // Narrow wash platforms turn a shallow bay into an L-shaped
                 // frontage. All piles, braces and linen stay inside its envelope.
@@ -214,16 +248,16 @@ public partial class PainterlyBenchmark
                     int sheets=(int)Ceiling(ww/.24f);
                     for(int j=0;j<sheets;j++){
                         float u=xx+(j+.5f)*ww/sheets;
-                        walls.Plank(u,bottom+hh/2,zz,ww/sheets,hh,.052f,Pick(ScrapWood,seed+j));
-                        tin.Plank(u,bottom+hh/2,zz-dd,ww/sheets,hh,.055f,Pick(ScrapMetal,seed+j/2));
+                        capBoards.Plank(u,bottom+hh/2,zz,ww/sheets,hh,.052f,Pick(ScrapWood,seed+j));
+                        capTin.Plank(u,bottom+hh/2,zz-dd,ww/sheets,hh,.055f,Pick(ScrapMetal,seed+j/2));
                     }
                     foreach(float u in new[]{xx,xx+ww})
-                        walls.Plank(u,bottom+hh/2,zz-dd/2,.064f,hh,dd,Pick(ScrapWood,seed));
+                        capBoards.Plank(u,bottom+hh/2,zz-dd/2,.064f,hh,dd,Pick(ScrapWood,seed));
                     foreach(float face in new[]{zz+.056f,zz-dd-.056f}){
-                        walls.Plank(xx+ww/2,top-.43f,face,ww*.56f,.48f,.065f,"#302e29");
-                        frame.Plank(xx+ww/2,top-.7f,face,ww*.64f,.067f,.16f,Pick(ScrapWood,seed+1));
+                        capBoards.Plank(xx+ww/2,top-.43f,face,ww*.56f,.48f,.065f,"#302e29");
+                        capFrame.Plank(xx+ww/2,top-.7f,face,ww*.64f,.067f,.16f,Pick(ScrapWood,seed+1));
                     }
-                    OrganicRoof(roof,walls,xx,zz,ww,dd,top,seed+41,bay.Yaw<0?2:1);
+                    OrganicRoof(roof,capBoards,xx,zz,ww,dd,top,seed+41,bay.Yaw<0?2:1);
                 }
                 if(seed%4!=1){
                     float a=w*.08f,b=w*(.43f+.18f*Fr(seed,3,7));
@@ -236,10 +270,16 @@ public partial class PainterlyBenchmark
                 Place(frame,"#b1a088",n,.63f,FinishKind.Wood);
                 Place(walls,"#c9bba5",n,.48f,FinishKind.Wood);
                 Place(tin,"#bbb7a9",n,.60f,FinishKind.Zinc);
-                Place(roof,"#c8bcab",n,.53f,FinishKind.Zinc);
+                Place(roof,"#c8bcab",cap,.53f,FinishKind.Zinc);
+                if(pilot){
+                    Place(capBoards,"#c9bba5",cap,.48f,FinishKind.Wood);
+                    Place(capTin,"#bbb7a9",cap,.60f,FinishKind.Zinc);
+                    Place(capFrame,"#b1a088",cap,.63f,FinishKind.Wood);
+                }
                 Place(cloth,"#e5dfcf",n,.34f,FinishKind.Paint);
                 // Collision is confined behind the existing bank guards.
-                Solid(n,new(w/2,h/2,-d/2),new(w,h,d));
+                if(pilot)BuildShorePilotInterior(n,cap,site,h,seed);
+                else Solid(n,new(w/2,h/2,-d/2),new(w,h,d));
                 var deck=new Joinery();
                 deck.Plank(w/2,-.065f,-d/2,w,.13f,d,"#71634d");
                 for(int j=0;j<3;j++)for(int k=0;k<2;k++){
@@ -400,6 +440,14 @@ public partial class PainterlyBenchmark
         foreach(var (n,w,d) in bankShacks){
             var bounds=new Aabb(new(-.15f,-.05f,-d-.21f),new(w+.30f,5.58f,d+1.32f));
             bool visible=overview||!bounds.IntersectsSegment(n.ToLocal(p+Vector3.Up*.84f),n.ToLocal(p+viewAxis*15));
+            if(shorePilot is {} room && n==room.Plan.GetParent<Node3D>()){
+                var local=room.Plan.ToLocal(p);
+                bool inside=local.X>.07f&&local.X<w-.07f&&local.Z<.07f&&local.Z> -d-.07f&&
+                    local.Y>=-.14f&&local.Y<room.WallHeight;
+                visible=overview||(!inside&&visible);
+                room.Cap.Visible=visible;
+                room.RearWall.Visible=visible;
+            }
             foreach(var m in n.GetChildren().OfType<MeshInstance3D>())m.Visible=m.Name=="AnnexDeck"?!visible:visible;
         }
     }

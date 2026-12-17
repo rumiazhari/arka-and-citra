@@ -40,7 +40,7 @@ public partial class PainterlyBenchmark
         bool patch=level==p.Storeys-1 && level>0 && p.Number%3!=0;
         void Wall(float x,float y,float z,float width,float height,float depth){
             render.Plank(x,y,z,width,height,depth);
-            if(p.Open)Solid(n,new(x,y,z),new(width,height,depth));
+            if(p.Enterable)Solid(n,new(x,y,z),new(width,height,depth));
         }
         foreach(float x in new[]{.071f,w-.071f}){
             Wall(x,1.5f,-d/2,.142f,3,d-.30f);
@@ -66,9 +66,11 @@ public partial class PainterlyBenchmark
         Wall((w+middle+1.24f)/2,1.5f,-d+.075f,w-middle-1.24f,3,.15f);
         Wall(middle+.62f,2.65f,-d+.075f,1.24f,.7f,.15f);
         bool access=bank && level==0 && !p.Open;
+        // RB25 retains the boarded riverside panel but it is not an exit.
+        if(access && p.PilotMck)Solid(n,new(middle+.62f,1.15f,-d+.075f),new(1.24f,2.3f,.15f));
         if(!access){
             Wall(middle+.62f,.48f,-d+.075f,1.24f,.96f,.15f);
-            if(p.Open)Solid(n,new(middle+.62f,1.63f,-d+.06f),new(1.24f,1.34f,.05f));
+            if(p.Enterable)Solid(n,new(middle+.62f,1.63f,-d+.06f),new(1.24f,1.34f,.05f));
             timber.Plank(middle+.62f,.978f,-d-.04f,1.37f,.075f,.234f);
             Box(new(middle+.62f,1.61f,-d+.119f),new(1.21f,1.34f,.019f),"#4d6969",n);
         }

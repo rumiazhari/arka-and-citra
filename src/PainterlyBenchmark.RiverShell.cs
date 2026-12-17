@@ -28,15 +28,16 @@ public partial class PainterlyBenchmark
             var near=Group("Lane",Vector3.Zero,floor);
             var room=Group("Room",Vector3.Zero,floor);
             l.Levels.Add((slab,far,near,room));
-            if(p.Open)Floor(l,slab,i);
+            if(p.Enterable)Floor(l,slab,i);
             else Box(new(p.W/2,-.087f,-p.D/2),new(p.W-.03f,.17f,p.D-.03f),"#71665a",slab);
             if(i==0)Solid(slab,new(p.W/2,-.085f,-p.D/2),new(p.W,.17f,p.D));
-            if(!p.Open && i==0)Solid(slab,new(p.W/2,p.Storeys*1.5f,-p.D/2),new(p.W,p.Storeys*3,p.D));
+            if(!p.Enterable && i==0)Solid(slab,new(p.W/2,p.Storeys*1.5f,-p.D/2),new(p.W,p.Storeys*3,p.D));
             RiverFace(l,p,near,i);
             RiverBack(l,p,far,i);
             if(i==0 && (p.District==Zone.Bank || !p.Open))SalvageSkin(far,p.W,p.D,3,p.Number+i*31,false);
             if(i==0)SalvageTarp(near,p.W,2.68f,p.Number);
-            if(p.Open){
+            if(p.PilotMck && i==0)RiverWashInterior(l,p,room);
+            else if(p.Open || p.PilotResidential){
                 if(i<p.Storeys-1)Stairs(room,.092f);
                 RiverRoom(l,p,room,i);
             }
@@ -123,13 +124,14 @@ public partial class PainterlyBenchmark
         var wall=new Joinery();var trim=new Joinery();var detail=new Joinery();var steel=new Joinery();
         float w=p.W,door=p.Entry,half=floor==0?p.Opening/2:.54f;
         float left=door-half,right=door+half;
+        bool passage=p.Open || p.Enterable && floor==0;
         bool reverse=door>w/2;
         float a=reverse?.36f:right+.238f,b=reverse?left-.238f:w-.36f;
         float span=b-a,mid=(a+b)/2;
         void Fill(float start,float end,float bottom=0,float top=2.27f){
             float width=end-start;
             wall.Plank((start+end)/2,(bottom+top)/2,-.075f,width,top-bottom,.15f);
-            if(p.Open)Solid(n,new((start+end)/2,(bottom+top)/2,-.075f),new(width,top-bottom,.15f));
+            if(p.Enterable)Solid(n,new((start+end)/2,(bottom+top)/2,-.075f),new(width,top-bottom,.15f));
         }
         if(reverse){Fill(0,a);Fill(b,left);Fill(right,w);}
         else{Fill(0,left);Fill(right,a);Fill(b,w);}
@@ -140,7 +142,7 @@ public partial class PainterlyBenchmark
         trim.Plank(mid,.883f,.061f,span+.16f,.081f,.31f);
         var glass=new Joinery();
         glass.Plank(mid,1.56f,-.112f,span,1.33f,.014f);
-        if(p.Open)Solid(n,new(mid,1.56f,-.08f),new(span,1.36f,.045f));
+        if(p.Enterable)Solid(n,new(mid,1.56f,-.08f),new(span,1.36f,.045f));
         int count=(int)Ceiling(span/.52f);
         for(int j=0;j<count;j++){
             float u=a+(j+.5f)*span/count;
@@ -155,7 +157,9 @@ public partial class PainterlyBenchmark
                 trim.Plank(u,1.83f,.018f,span/count,.04f,.064f);
             }
         }
-        if(!p.Open){
+        if(!passage){
+            // Keep old upper balcony shutters on the newly accessible dwelling.
+            if(p.Enterable)Solid(n,new(door,1.135f,-.075f),new(half*2,2.27f,.15f));
             int leaves=(int)Ceiling(half*2/.138f);
             for(int k=0;k<leaves;k++)
                 trim.Plank(left+(k+.5f)*2*half/leaves,1.1f,-.04f,2*half/leaves-.004f,2.2f,.071f,

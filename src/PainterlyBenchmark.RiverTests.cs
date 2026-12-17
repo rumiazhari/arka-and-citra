@@ -41,7 +41,7 @@ public partial class PainterlyBenchmark
                 if(Reaches(target))interiors++;
             }
         }
-        Expect(interiors==floors,$"production open interior floors {interiors}/{floors}");
+        Expect(interiors==15&&floors==15,$"production open interior floors {interiors}/15");
         Expect(plots.All(l=>l.Footprint.All(p=>Mathf.IsEqualApprox(SiteElevation(p.X,p.Y),l.Ground))),
             "level river foundations at all corners");
         var space=GetWorld3D().DirectSpaceState;
@@ -147,6 +147,7 @@ public partial class PainterlyBenchmark
         }
         probe.QueueFree();
         CheckAct1Itinerary(southBreaches[1]);
+        CheckInteriorPilotPaths();
         Expect(Hit(new(0,Low+.66f,76),new(0,Low+.66f,81)),"bank guard solid");
         Expect(Hit(new(0,Mid+1,42),new(0,Mid+1,40)),
             "retaining wall solid");

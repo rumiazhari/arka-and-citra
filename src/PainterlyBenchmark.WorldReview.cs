@@ -182,16 +182,44 @@ public partial class PainterlyBenchmark
                     ("dense-stair",new(31,Mid+.02f,59.45f),3.14f,-.22f)
                 ];
             if(options.Contains("--river-interiors"))
-                stopsAt=RiverCatalogue.Modules.Where(p=>p.Open).Select(p=>{
+                stopsAt=RiverCatalogue.Modules.Where(p=>p.Enterable).Select(p=>{
                     var l=riverLots.Single(l=>l.Id==p.Id);
                     return ($"rb-{p.Number:D2}",l.Point(p.Entry,.02f,-.95f),-.38f,-.21f);
                 }).ToArray();
+            if(options.Contains("--interior-pilot")){
+                (string name,Vector3 point,float yaw,float pitch) Aim(string name,Vector3 feet,Vector3 target){
+                    Vector3 sight=target-(feet+Vector3.Up*1.5624f);
+                    return (name,feet,Mathf.Atan2(-sight.X,-sight.Z),
+                        Mathf.Atan2(sight.Y,new Vector2(sight.X,sight.Z).Length()));
+                }
+                var poses=RiverCatalogue.Modules.Where(p=>p.Enterable&&(p.Number is 6 or 9 or 25)).Select(p=>{
+                    var l=riverLots.Single(l=>l.Id==p.Id);
+                    return Aim($"pilot-rb-{p.Number:D2}",l.Point(p.Entry,.035f,-1.10f),
+                        l.Point(p.W*.55f,1.13f,-2.65f));
+                }).ToList();
+                var upper=riverLots.Single(l=>l.Id==RiverCatalogue.Modules.Single(p=>p.Number==9).Id);
+                poses.Add(Aim("pilot-rb-09-upper",upper.Point(.73f,3.035f,-5.97f),
+                    upper.Point(2.68f,4.10f,-5.30f)));
+                var mck=riverLots.Single(l=>l.Id==RiverCatalogue.Modules.Single(p=>p.Number==25).Id);
+                poses.Add(Aim("pilot-rb-25-wash",mck.Point(1.82f,.035f,-1.74f),
+                    mck.Point(.46f,.95f,-2.00f)));
+                if(shorePilot is { } home){
+                    poses.Add(Aim("pilot-kali-1-20-land",home.Plan.ToGlobal(home.Lane)+Vector3.Up*.02f,
+                        home.Plan.ToGlobal(home.Entry)+Vector3.Up*1.30f));
+                    poses.Add(Aim("pilot-kali-1-20-bed",home.Plan.ToGlobal(home.Entry)+Vector3.Up*.02f,
+                        home.Plan.ToGlobal(home.Bedside)+Vector3.Up*.45f));
+                    poses.Add(Aim("pilot-kali-1-20-table",home.Plan.ToGlobal(home.Entry)+Vector3.Up*.02f,
+                        home.Plan.ToGlobal(home.TableSide)+Vector3.Up*.67f));
+                }
+                stopsAt=poses.ToArray();
+            }
             var view=options.FirstOrDefault(a=>a.StartsWith("--view="))?[7..];
             if(view!=null)stopsAt=stopsAt.Where(item=>item.name==view).ToArray();
             if(stopsAt.Length==0){EndWorldRun(1);return;}
         }
         var pose=stopsAt[worldShot/2];
         if(river)viewSize=pose.name switch{"kali-bridge" or "kali-west" or "kali-upper" or "kali-water"=>33,"market" or "waste"=>10,"wet-lane"=>16,"roof-up"=>14,"packed-overview"=>48,"packed-mid" or "packed-bank"=>24,"dense-river"=>52,"ridge-west" or "ridge-east" or "mid-west" or "mid-east" or "bank-west" or "bank-east"=>23,"bend"=>40,"skyline"=>32,"crossing" or "service"=>21,"ridge"=>27,_=>13};
+        if(pose.name.StartsWith("pilot-"))viewSize=pose.name.EndsWith("-land")?10f:6.8f;
         if(jakarta)viewSize=pose.name switch{"roofs"=>30,"home" or "warung"=>8,_=>13};
         if(++frames==1){
             if(art){

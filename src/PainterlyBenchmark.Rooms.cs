@@ -96,6 +96,7 @@ public partial class PainterlyBenchmark
 
     private void SlideDoor()
     {
+        if(TrySlideShorePilotDoor())return;
         var door=bays.Where(b=>b.Floor.IsVisibleInTree()).OrderBy(b=>
             b.Screen.ToGlobal(b.Shut).DistanceSquaredTo(walker.Position)).FirstOrDefault();
         if(door==null)return;
