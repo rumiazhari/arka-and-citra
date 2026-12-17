@@ -149,10 +149,10 @@ public partial class PainterlyBenchmark
             Panel(jamb+gap*.5f,height-.045f,depth,gap,.09f,.10f);
             for(int j=0;j<5;j++)wall.Plank(jamb+gap*.5f,2.347f+.066f*j,depth+.027f,gap,.043f,.081f,"#617770");
             for(int k=0;k<9;k++)for(int j=0;j<5;j++){
-                float u=.104f+k*.221f;
+                float tileRun=.104f+k*.221f;
                 string color=j==4?"#719188":(seed+j+k)%3==0?"#9eafa1":"#c2c9b7";
-                wall.Plank(.095f,.103f+j*.193f,u,.012f,.189f,.216f,color);
-                wall.Plank(width-.095f,.103f+j*.193f,u,.012f,.189f,.216f,color);
+                wall.Plank(.095f,.103f+j*.193f,tileRun,.012f,.189f,.216f,color);
+                wall.Plank(width-.095f,.103f+j*.193f,tileRun,.012f,.189f,.216f,color);
                 wall.Plank(.174f+k*.221f,.103f+j*.193f,.026f,.213f,.189f,.022f,color);
             }
             foreach(float a in new[]{.044f,width-.044f})
