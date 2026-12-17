@@ -1,0 +1,43 @@
+Source: 9d2fe1f17f44c0cf2cffde8fa3688c1356c9c864
+Godot 4.8 stable .NET | Windows | 1280x720 High | overcast, day 0, still
+Nine selected native fixed review views of the original core and Jalan, upper and middle terraces, western and eastern near bank, and two far-bank courts. Not a before/after comparison or a moving-play benchmark.
+--kampung --world-review --river-review --settlement-form --still --day=0 --weather=overcast --quality=high
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+Local scripts/verify.ps1 excerpts:
+P00_SMOKE_RESULT:PASS failures=0
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+P03 PASS S03 widened grade shoulder both ways
+P03 PASS S08 widened grade shoulder both ways
+P03 PASS principal lower lane and both bridge mouths
+P03 PASS principal bridge shoulder -0.65m both ways
+P03 PASS principal bridge shoulder 0.65m both ways
+P03 PASS service lower lane and both bridge mouths
+P03 PASS service bridge shoulder -0.4m both ways
+P03 PASS service bridge shoulder 0.4m both ways
+P03 PASS Act I Kulsum–L300–both bridges–L300 nav itinerary 19/19, 315.5m
+P03 PASS all 54 named shoreline houses are live; attachments are not dwellings
+P03 PASS settlement court S03 diagonal landing reachable both ways with actual floor
+P03 PASS settlement court S08 diagonal landing reachable both ways with actual floor
+P03 PASS settlement court far wash enclosure reachable both ways with actual floor
+P03 PASS working yards on the far bank
+P03 PASS household frontage clear of the far-bank through lane and rear boundary
+River PASS
+P03 PASS interior bay routes 108/108
+P03_SMOKE_RESULT:PASS failures=0
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=1277
+River PASS
+
+Selected unmodified production frames, SHA256:
+5db87895a72e355be95685968ad6e22a1c649c5553f5910ee0411dc75b1b14b7  world-form-north-iso.jpg
+7937fc7e5169d4daa768243cff8f53dadcef4d07241b87406c2c314d0ec8f072  world-form-core-eye.jpg
+56aacc55b84a82fd237b39238a4471a82b5012714af86d0b379368e5873b86a2  world-form-jalan-eye.jpg
+29e44d5e3d32832c20be716447188e3f05eda7248c75795f776dc54a2dc13851  world-form-ridge-eye.jpg
+c2751654be7f25cad53ab1037a3eb0710ad6e87e33144b2372b60b2a2ca0a360  world-form-alley-iso.jpg
+b09b299e94caf347cf58f39a9dfd859ee8b23ede0d6ee0fcf7c24add0c97d536  world-form-near-west-eye.jpg
+245e2f6a7188c73d5fcaa2f460aa8e93261bad155757bff8fa779ec74b3822c4  world-form-near-east-iso.jpg
+ab25947449f2b14f1a07550ef4a95d654a890b54dcd1f1db55e10cea35b09591  world-form-far-eye.jpg
+ae8561a18e4543c151bef3d8d505edfeffa630aa158fff3ea26a9669f9ba3a61  world-form-far-east-eye.jpg
