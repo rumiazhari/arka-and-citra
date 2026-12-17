@@ -1,0 +1,134 @@
+Source: 4ca4614ef298e52eaa426229a0895a2a871eaa9c
+Godot 4.8 stable .NET | Windows | High, 1280x720 | overcast, day 0, still
+Actual fixed review cameras in the unchanged Act I scene: Kali-1-08 transverse bed in shallow shoreline house, Kali-2-43 guarded entrance approach, and DI-21 adjacent bamboo kitchen. Not a moving-play benchmark.
+--kampung --world-review --river-review --shore-final --still --day=0 --weather=overcast --quality=high
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+Verification excerpts:
+P00_SMOKE_RESULT:PASS failures=0
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+FAR YARD APPROACHES kept=7 displaced=1 relocated=1
+P03 PASS standard wet fixtures clear door reservations
+P03 PASS continuous 176 m river survey
+P03 PASS original story entrances 32/32
+P03 PASS river plot paths 28/28
+P03 PASS production open interior floors 15/15
+P03 PASS first-person door sight lines 28/28
+P03 PASS river entrance capsule sweeps 28/28
+P03 PASS switchback bidirectional landings
+P03 PASS switchback bidirectional landings
+P03 PASS Jalan to S03 continuous route
+P03 PASS S03 widened grade shoulder both ways
+P03 PASS Jalan to S08 continuous route
+P03 PASS S08 widened grade shoulder both ways
+P03 PASS principal bridge on foot
+P03 PASS principal bridge shoulder -0.65m both ways
+P03 PASS principal bridge shoulder 0.65m both ways
+P03 PASS service bridge on foot
+P03 PASS service bridge shoulder -0.4m both ways
+P03 PASS service bridge shoulder 0.4m both ways
+P03 PASS Act I Kulsum–L300–both bridges–L300 nav itinerary 19/19, 316.3m
+P03 PASS all 54 named shoreline houses are live; attachments are not dwellings
+P03 PASS Kali-1-08 preserves its stable shoreline registration
+P03 PASS Kali-1-08 door parked open for nav bake
+P03 PASS Kali-1-08 bed side: baked nav both ways
+P03 PASS Kali-1-08 bed side: walk points supported by interior floor
+P03 PASS Kali-1-08 bed side: capsule out and back without relocation
+P03 PASS Kali-1-08 table side: baked nav both ways
+P03 PASS Kali-1-08 table side: walk points supported by interior floor
+P03 PASS Kali-1-08 table side: capsule out and back without relocation
+P03 PASS Kali-2-43 preserves its stable shoreline registration
+P03 PASS Kali-2-43 door parked open for nav bake
+P03 PASS Kali-2-43 bed side: baked nav both ways
+P03 PASS Kali-2-43 bed side: walk points supported by interior floor
+P03 PASS Kali-2-43 bed side: capsule out and back without relocation
+P03 PASS Kali-2-43 table side: baked nav both ways
+P03 PASS Kali-2-43 table side: walk points supported by interior floor
+P03 PASS Kali-2-43 table side: capsule out and back without relocation
+P03 PASS Kali-1-08 keeps the full transverse mattress and distinct reachable bed/table stands
+P03 PASS seven real final far-bank residential approaches reserve yard space
+P03 PASS Kali-2-43 actual lane, toe and landing are inside one far-yard reservation
+P03 PASS Kali-1-03 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-1-08 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-1-09 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-1-13 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-1-18 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-2-28 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-2-29 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-2-30 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-2-41 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-2-42 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-2-43 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS Kali-2-44 shared MCK approach reachable there/back without an unguarded river shortcut
+P03 PASS ACT1-RB-22: both published floor plans exist
+P03 PASS ACT1-RB-22 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-22 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-22 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-22 internal stair and upper return: baked nav both ways
+P03 PASS ACT1-RB-22 internal stair and upper return: walk points supported by interior floor
+P03 PASS ACT1-RB-22 internal stair and upper return: capsule out and back without relocation
+P03 PASS ACT1-RB-22: wet room is on ground floor
+P03 PASS ACT1-RB-22 WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-22 WC: destination on the intended interior floor
+P03 PASS ACT1-RB-22 WC: capsule out and back without relocation
+P03 PASS ACT1-RB-22: bed stand is on upper floor
+P03 PASS ACT1-RB-22 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-22 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-22 upper bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-22 exterior flight and upper side portal: baked nav both ways
+P03 PASS ACT1-RB-22 exterior flight and upper side portal: walk points supported by interior floor
+P03 PASS ACT1-RB-22 exterior flight and upper side portal: capsule out and back without relocation
+P03 PASS ACT1-RB-22: exterior flight has its own baked navigation
+P03 PASS ACT1-RB-22: closed ground rear panel is not an exit
+P03 PASS ACT1-RB-22: retained rear bank safety guard
+P03 PASS DI-21: original building and door baked in open position
+P03 PASS DI-21 bedside: baked nav both ways
+P03 PASS DI-21 bedside: walk points supported by interior floor
+P03 PASS DI-21 bedside: capsule out and back without relocation
+P03 PASS DI-21 existing bamboo wing has separate floor and real cooking and table stands
+P03 PASS DI-21 each route point is supported by its named main or kitchen deck
+P03 PASS DI-21 connected kitchen counter: baked nav both ways
+P03 PASS DI-21 connected kitchen counter: walk points supported by interior floor
+P03 PASS DI-21 connected kitchen counter: capsule out and back without relocation
+P03 PASS DI-21 connected kitchen table: baked nav both ways
+P03 PASS DI-21 connected kitchen table: walk points supported by interior floor
+P03 PASS DI-21 connected kitchen table: capsule out and back without relocation
+P03 PASS DI-21 camera cutaway recognizes being inside the connected wing
+P03 PASS DI-23: original building and door baked in open position
+P03 PASS DI-23 bedside: baked nav both ways
+P03 PASS DI-23 bedside: walk points supported by interior floor
+P03 PASS DI-23 bedside: capsule out and back without relocation
+P03 PASS DI-23 right petak remains separate and sealed
+P03 PASS DI-23 left-petak table: baked nav both ways
+P03 PASS DI-23 left-petak table: walk points supported by interior floor
+P03 PASS DI-23 left-petak table: capsule out and back without relocation
+P03 PASS DI-23 shuttered right side is physically blocked, not counted as a live second house
+P03 PASS dense infill approach routes 33/33
+River PASS
+P03 PASS interior bay routes 108/108
+P03 PASS ACT1-RB-22: WC refuses to close over the player
+P03 PASS ACT1-RB-22: WC closes with shared E handler
+P03 PASS DI-21 occupied doorway refuses closing
+P03 PASS DI-21 E handler closes from interior
+P03 PASS DI-23 occupied doorway refuses closing
+P03 PASS DI-23 E handler closes from interior
+P03 PASS ACT1-RB-22: actual closed leaf across both views
+P03 PASS ACT1-RB-22: WC reopens from inside with shared E handler
+P03 PASS DI-21 closed leaf remains legible and collidable across cutaways
+P03 PASS DI-21 E handler reopens from outdoors
+P03 PASS DI-23 closed leaf remains legible and collidable across cutaways
+P03 PASS DI-23 E handler reopens from outdoors
+P03 PASS ACT1-RB-22: reopened slider allows real return in both views
+P03 PASS DI-21 open leaf clears capsule both ways in both views
+P03 PASS DI-23 open leaf clears capsule both ways in both views
+P03_SMOKE_RESULT:PASS failures=0
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=1245
+River PASS
+
+Selected unmodified frames, SHA256:
+a4ee2d5a5a56804348f7d231d9a5493a4f268bfc30d60799ccbc8450b903acd0  world-pilot-final-kali-1-08-iso.jpg
+87036fd8134d299098623a1aadf1c8043a26780db2f0c9b3ed607481c5346a5f  world-pilot-final-kali-2-43-land-eye.jpg
+d78c88abde484c7cf6b56d14633afb97d7d66b99f857b6e78eb547222e697129  world-pilot-final-di-21-kitchen-iso.jpg
