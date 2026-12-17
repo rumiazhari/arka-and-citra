@@ -37,10 +37,14 @@ public partial class PainterlyBenchmark
             if(plan.Mass==3)h2=h-.30f;
             var boards=new Joinery();var tin=new Joinery();var frame=new Joinery();var brick=new Joinery();var roofs=new Joinery();
             void Room(float x,float z,float ww,float dd,float hh,int seed,int fabric,int roofKind,bool main){
-                if(main && p.Id==DenseHomePilotId){
-                    BuildDenseHomeInterior(n,x,z,ww,dd,hh,seed,roofKind);
+                if(main && IsDenseHomeInterior(p.Id)){
+                    var kitchen=p.Id=="DI-21"
+                        ? new DenseKitchenSpec(split,rightFront,w-split,rightDepth+rightFront,h2,i*19+7,(plan.Roof+1)%3)
+                        : null;
+                    BuildDenseHomeInterior(p.Id,n,x,z,ww,dd,hh,seed,roofKind,kitchen);
                     return;
                 }
+                if(!main && p.Id=="DI-21")return;
                 Solid(n,new(x+ww/2,hh/2,z-dd/2),new(ww,hh,dd));
                 frame.Plank(x+ww/2,.06f,z-dd/2,ww,.12f,dd,"#6b5b48");
                 foreach(float xx in new[]{x+.05f,x+ww-.05f})
@@ -91,6 +95,15 @@ public partial class PainterlyBenchmark
                 Panel(new(x+ww,0,z-dd),new(x,0,z-dd),hh,3,false);
                 Panel(new(x,0,z-dd),new(x,0,z),hh,4,false);
                 OrganicRoof(roofs,boards,x,z,ww,dd,hh,seed,roofKind);
+                // The adjacent DI-23 petak unit is not ready yet. Make its
+                // original entrance visibly shuttered, rather than a live-looking fake door.
+                if(!main && p.Id=="DI-23"){
+                    float dx=x+ww*.68f;
+                    for(int j=0;j<12;j++)
+                        tin.Plank(dx,.13f+j*.142f,z+.025f,.83f,.122f,.067f,j%4==0?"#7c786a":"#5f615a");
+                    frame.Plank(dx,.56f,z+.067f,.89f,.091f,.052f,"#7e6851");
+                    frame.Beam(new(dx-.44f,.41f,z+.073f),new(dx+.43f,1.57f,z+.073f),.079f,"#8e7254",5);
+                }
             }
             Room(0,leftFront,split,leftDepth+leftFront,h,i*19,plan.Fabric,plan.Roof,true);
             Room(split,rightFront,w-split,rightDepth+rightFront,h2,i*19+7,(plan.Fabric+1)%3,(plan.Roof+1)%3,false);
@@ -111,10 +124,12 @@ public partial class PainterlyBenchmark
                 Sign(n,p.Signage,new(w*.48f,1.99f,.06f),Min(.15f,w/p.Signage.Length));
             }
             var tarp=new Joinery();float a=.11f,b=Min(w-.11f,split+.12f),reach=.32f+.20f*Fr(i,4,8);
-            bool homePilot=p.Id==DenseHomePilotId;
-            Vector3 T(float x,float z)=>new(x,homePilot
-                ? h-.048f-.105f*z/reach-.041f*Sin((x-a)/(b-a)*PI)
-                : h-.12f-.18f*z/reach-.08f*Sin((x-a)/(b-a)*PI),z);
+            bool homePilot=IsDenseHomeInterior(p.Id);
+            Vector3 T(float x,float z)=>new(x,p.Id=="DI-21"
+                ? h+.035f-.052f*z/reach-.022f*Sin((x-a)/(b-a)*PI)
+                : homePilot
+                    ? h-.048f-.105f*z/reach-.041f*Sin((x-a)/(b-a)*PI)
+                    : h-.12f-.18f*z/reach-.08f*Sin((x-a)/(b-a)*PI),z);
             for(int k=0;k<8;k++){
                 float u=Mathf.Lerp(a,b,k/8f),v=Mathf.Lerp(a,b,(k+1)/8f);
                 tarp.Shape.FlatQuad(T(u,0),T(v,0),T(v,reach),T(u,reach),new Color(Pick(ScrapCloth,i)));
@@ -126,7 +141,10 @@ public partial class PainterlyBenchmark
             Place(roofs,"#bcb2a0",n,.49f,FinishKind.Zinc);
             Place(tarp,"#dbd0b9",n,.29f,FinishKind.Paint);
             // Keep the known cutaway representation, now with rough flooring.
-            var cut=Group("CutFootprint",Vector3.Zero,n);var cm=new Joinery();
+            var cut=Group("CutFootprint",Vector3.Zero,n);
+            // Both halves of DI-21 now have real floors and standing collision.
+            if(p.Id=="DI-21"){cut.Visible=false;renovatedDense++;continue;}
+            var cm=new Joinery();
             // The real home already has floor and a partial-wall cue.
             // Keep the abstract outline for its existing sealed kitchen wing only.
             float cutLeft=homePilot?split:0f, cutW=w-cutLeft,cutMid=(cutLeft+w)/2;
@@ -164,4 +182,5 @@ public partial class PainterlyBenchmark
         }
     }
 }
+
 

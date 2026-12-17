@@ -92,7 +92,7 @@ public partial class PainterlyBenchmark
         return ((left+right)/2,(back+front)/2,right-left,front-back);
     }
 
-    private void Floor(Lot l,Node3D node,int level)
+    private void Floor(Lot l,Node3D node,int level,bool forceTerminalGuard=false)
     {
         float w=l.W,d=l.D;
         var tile=new Joinery();
@@ -109,9 +109,9 @@ public partial class PainterlyBenchmark
             var rail=new Joinery();
             for(int j=0;j<=7;j++)rail.Plank(1.34f,.45f,-Start-j*.6f,.034f,.9f,.034f);
             rail.Plank(1.34f,.9f,-Start-Run/2,.05f,.06f,Run+.08f);
-            // A continuing flight occupies the front of this opening.
-            // On a terminal floor or dak, guard the drop over its first tread.
-            bool last=level==l.Floors || level==l.Floors-1 && !l.Terrace;
+            // A continuing flight occupies the front of this opening. When
+            // the dak is a non-walkable cap, guard the last habitable floor.
+            bool last=level==l.Floors || level==l.Floors-1 && (!l.Terrace || forceTerminalGuard);
             if(last){
                 rail.Plank(.74f,.9f,-Start,1.2f,.06f,.05f);
                 for(int i=0;i<8;i++)rail.Plank(.19f+i*.145f,.45f,-Start,.033f,.9f,.033f);

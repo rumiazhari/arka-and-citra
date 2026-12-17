@@ -240,13 +240,19 @@ public partial class PainterlyBenchmark
                 // For the six surveyed standard homes, the old deep corner
                 // targets a fixture in narrow rooms. Check the authored use
                 // stand from the same spawn, plus the separate capsule walks.
-                var surveyed=RiverCatalogue.Modules.FirstOrDefault(q=>q.StandardResidential&&q.Id==b.Owner.Id);
+                var surveyed=RiverCatalogue.Modules.FirstOrDefault(q=>(q.StandardResidential||q.FinalResidential)&&q.Id==b.Owner.Id);
                 if(surveyed is not null){
                     var lot=b.Owner;
                     var approach=lot.Point(surveyed.Entry,-surveyed.Lift,surveyed.Landing+surveyed.Run+.25f);
                     var entry=lot.Point(surveyed.Entry,0,-.58f);
+
+                    float usableBedDepth=surveyed.Number==19?2.79f:1.12f;
+                    if(!b.Wet&&surveyed.Number==22){
+                        var plan=homes.Single(f=>f.Lot==lot&&f.Level==1);
+                        usableBedDepth=.68f+.5f*plan.BedWidth+.36f;
+                    }
                     var use=b.Wet?b.Screen.ToGlobal(b.Shut+Vector3.Forward*.62f)
-                        :b.Floor.ToGlobal(new(b.Shut.X,0,1.12f));
+                        :b.Floor.ToGlobal(new(b.Shut.X,0,usableBedDepth));
                     var segments=new System.Collections.Generic.List<Vector3>{walker.Position,approach,entry};
                     if(!b.Wet&&surveyed.Storeys>1){
                         segments.Add(lot.Point(.73f,0,-Start+.50f));

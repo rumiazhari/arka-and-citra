@@ -28,7 +28,7 @@ public partial class PainterlyBenchmark
             var near=Group("Lane",Vector3.Zero,floor);
             var room=Group("Room",Vector3.Zero,floor);
             l.Levels.Add((slab,far,near,room));
-            if(p.Enterable)Floor(l,slab,i);
+            if(p.Enterable)Floor(l,slab,i,forceTerminalGuard:p.SealedRoofStairEnd);
             else Box(new(p.W/2,-.087f,-p.D/2),new(p.W-.03f,.17f,p.D-.03f),"#71665a",slab);
             if(i==0)Solid(slab,new(p.W/2,-.085f,-p.D/2),new(p.W,.17f,p.D));
             if(!p.Enterable && i==0)Solid(slab,new(p.W/2,p.Storeys*1.5f,-p.D/2),new(p.W,p.Storeys*3,p.D));
