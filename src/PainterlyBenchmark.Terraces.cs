@@ -126,8 +126,11 @@ public partial class PainterlyBenchmark
     private static float CutWidth(Act1Survey.Flight f)=>
         f.Id switch {
             "S01"=>3.72f, "S02"=>3.82f, "S03"=>3.54f, "S04"=>3.74f,
-            "S05"=>3.42f, "S06"=>3.66f, "S07"=>3.83f, "S08"=>3.71f, _=>3.58f
+            "S05"=>3.42f, "S06"=>3.66f, "S07"=>3.83f, "S08"=>3.71f, _=>2.60f
         };
+    // S09 retains its old eastern edge: the tight gap to DI-33 is the
+    // lower pedestrian connection to the switchback toe. Widen west only.
+    private static float CutShift(Act1Survey.Flight f)=>f.Id=="S09"?-.44f:0f;
     private void Retaining(float z,float y){
         var soil=new Joinery();
         var lip=new Vector3(0,y,z-.1f);
@@ -166,8 +169,9 @@ public partial class PainterlyBenchmark
         }
         float start=-56;
         foreach(var s in District.Stairs.Where(s=>s.Top[2]==z)){
-            Shoulder(start,s.Top[0]-CutWidth(s)/2);
-            start=s.Top[0]+CutWidth(s)/2;
+            float centre=s.Top[0]+CutShift(s);
+            Shoulder(start,centre-CutWidth(s)/2);
+            start=centre+CutWidth(s)/2;
         }
         Shoulder(start,39.45f);
         Shoulder(41,56);
@@ -183,8 +187,9 @@ public partial class PainterlyBenchmark
     // Each descent has its own upper pitch, a gentler worn shelf and
     // a lower pitch. Mesh, side rails and all three solids share the knots.
     private void Stair(Act1Survey.Flight f){
-        var a=Act1Survey.Point(f.Top);
-        var b=Act1Survey.Point(f.Bottom);
+        var shift=Vector3.Right*CutShift(f);
+        var a=Act1Survey.Point(f.Top)+shift;
+        var b=Act1Survey.Point(f.Bottom)+shift;
         var n=Group(f.Id,a,districtRoot);
         float width=CutWidth(f);
         int seed=(int)(a.X*17+a.Z);
@@ -211,7 +216,7 @@ public partial class PainterlyBenchmark
                     2=>drift-.44f+.09f*Sin(s+seed),3=>drift+.27f+.18f*Cos(s*.8f),
                     4=>drift+.91f+.13f*Sin(s*2.7f), _=>width/2
                 };
-                return P(x,t);
+                return P(k==0||k==5?x:x*Min(1f,width/3.2f),t);
             }
             for(int j=0;j<count;j++){
                 for(int k=0;k<5;k++){
