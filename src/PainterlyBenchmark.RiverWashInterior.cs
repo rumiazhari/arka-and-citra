@@ -48,8 +48,8 @@ public partial class PainterlyBenchmark
             var b=a+direction*length;
             pipe.Beam(a,b,.024f,"#8d9381",8);
             pipe.Beam(b,b-Vector3.Up*.084f,.021f,"#a3a390",8);
-            pipe.Beam(a+direction*(.07f*Sign(length)),a+direction*(.07f*Sign(length))+Vector3.Up*.081f,.022f,"#737c6c",8);
-            var c=a+direction*(.07f*Sign(length))+Vector3.Up*.087f;
+            pipe.Beam(a+direction*(.07f*System.MathF.Sign(length)),a+direction*(.07f*System.MathF.Sign(length))+Vector3.Up*.081f,.022f,"#737c6c",8);
+            var c=a+direction*(.07f*System.MathF.Sign(length))+Vector3.Up*.087f;
             pipe.Beam(c-Vector3.Back*.038f,c+Vector3.Back*.038f,.013f,"#a6a28f",6);
         }
         TileFloor(tiles,.153f,3.43f,-.120f,-3.30f,false,3);
