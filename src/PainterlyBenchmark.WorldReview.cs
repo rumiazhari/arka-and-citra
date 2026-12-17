@@ -189,7 +189,8 @@ public partial class PainterlyBenchmark
             bool batch2=options.Contains("--interior-batch2");
             bool shoreCohort=options.Contains("--shore-cohort-a");
             bool shoreCohortB=options.Contains("--shore-cohort-b");
-            if(options.Contains("--interior-pilot")||batch2||shoreCohort||shoreCohortB){
+            bool shoreFinal=options.Contains("--shore-final");
+            if(options.Contains("--interior-pilot")||batch2||shoreCohort||shoreCohortB||shoreFinal){
                 (string name,Vector3 point,float yaw,float pitch) Aim(string name,Vector3 feet,Vector3 target){
                     Vector3 sight=target-(feet+Vector3.Up*1.5624f);
                     return (name,feet,Mathf.Atan2(-sight.X,-sight.Z),
@@ -239,6 +240,24 @@ public partial class PainterlyBenchmark
                             var zone=World((room.Bedside+room.TableSide)*.5f)+Vector3.Up*.54f;
                             poses.Add(Aim((shoreCohortB?"pilot-b-":"pilot-a-")+id.ToLowerInvariant(),World(room.Entry)+Vector3.Up*.02f,zone));
                         }
+                }
+
+                if(shoreFinal){
+                    poses.Clear();
+                    foreach(var id in new[]{"Kali-1-08","Kali-2-43"})
+                        if(ShoreInteriorRoutes.TryGetValue(id,out var home)){
+                            Vector3 Wp(Vector3 local)=>home.Plan.ToGlobal(local);
+                            string name="pilot-final-"+id.ToLowerInvariant();
+                            poses.Add(id=="Kali-2-43"
+                                ?Aim(name+"-land",Wp(home.Lane)+Vector3.Up*.02f,Wp(home.Entry)+Vector3.Up*1.25f)
+                                :Aim(name,Wp(home.Entry)+Vector3.Up*.02f,
+                                    Wp((home.Bedside+home.TableSide)*.5f)+Vector3.Up*.53f));
+                        }
+                    var bamboo=denseHomeInteriors.FirstOrDefault(d=>d.Id=="DI-21");
+                    if(bamboo is not null&&bamboo.KitchenRoute.Length>=5)
+                        poses.Add(Aim("pilot-final-di-21-kitchen",
+                            bamboo.Plan.ToGlobal(bamboo.KitchenRoute[2])+Vector3.Up*.02f,
+                            bamboo.Plan.ToGlobal(bamboo.KitchenRoute[4])+Vector3.Up*.85f));
                 }
                 stopsAt=poses.ToArray();
             }

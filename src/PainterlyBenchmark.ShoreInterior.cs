@@ -7,10 +7,10 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private const float PilotRailX=.62f, PilotRailOpening=PilotRailX+.044f, PilotHead=2.10f, PilotLandingZ=.30f;
-    private enum ShoreFitProfile { Standard, PocketCompact, PocketFamily }
+    private enum ShoreFitProfile { Standard, PocketCompact, PocketFamily, ShallowTransverse }
     private sealed record ShoreInteriorSpec(string Id,int Side,int Serial,bool Compact,float? Depth,float? Lift,int? Yaw,
         float DoorX,float DoorWidth,float ToeZ,float PocketExtra=.072f,bool Adaptive=false,
-        ShoreFitProfile Fit=ShoreFitProfile.Standard,float LaneExtra=.34f);
+        ShoreFitProfile Fit=ShoreFitProfile.Standard,float LaneExtra=.34f,int PocketDirection=1,bool ReserveFarYard=false);
     private readonly record struct ShoreGate(ShoreInteriorSpec Spec,ShorePlacement Site);
 
     // Stable authored IDs. Serial is only the original visual slot binding; it is
@@ -60,6 +60,20 @@ public partial class PainterlyBenchmark
         new("Kali-2-50",2,50,true,2.235f,null,-11,0.6671f,0.96f,0.74f,0.05f,true,ShoreFitProfile.PocketCompact),
         new("Kali-2-52",2,52,false,null,null,null,1.3821f,1.06f,1.16f,0.05f,true,ShoreFitProfile.PocketFamily),
         new("Kali-2-53",2,53,false,null,null,null,0.9728f,0.96f,1.14f,0.05f,true,ShoreFitProfile.PocketFamily),
+        // Cohort C: two shallow residences plus three bench-aware approaches.
+        new("Kali-1-03",1,3,false,null,null,null,3.3252f,1.06f,1.94f,.05f,true,ShoreFitProfile.Standard,.34f,-1),
+        new("Kali-1-08",1,8,true,null,null,null,1.8175f,1.06f,1.4f,.05f,true,ShoreFitProfile.ShallowTransverse),
+        new("Kali-1-09",1,9,true,1.99f,null,-6,1.1232f,1.06f,1.46f,.05f,true,ShoreFitProfile.ShallowTransverse),
+        new("Kali-1-13",1,13,true,null,null,null,0.69f,0.96f,1.48f,.05f,true),
+        new("Kali-1-18",1,18,true,null,null,null,0.72f,1.06f,1.08f,.05f,true),
+        // Cohort D: keep seven approach envelopes free before far yards are distributed.
+        new("Kali-2-28",2,28,true,2.235f,null,-7,0.6453f,0.96f,1.14f,0.05f,true,ShoreFitProfile.PocketCompact,.34f,1,true),
+        new("Kali-2-29",2,29,false,null,null,null,1.8503f,1.06f,1.52f,0.05f,true,ShoreFitProfile.PocketFamily,.34f,1,true),
+        new("Kali-2-30",2,30,true,null,null,null,0.6794f,0.96f,1.48f,0.05f,true,ShoreFitProfile.PocketCompact,.34f,1,true),
+        new("Kali-2-41",2,41,true,null,null,null,0.69f,1.06f,1.66f,0.05f,true,ShoreFitProfile.PocketCompact,.34f,1,true),
+        new("Kali-2-42",2,42,true,null,0.06f,null,0.69f,0.96f,1.96f,0.05f,true,ShoreFitProfile.PocketCompact,.34f,1,true),
+        new("Kali-2-43",2,43,false,null,null,null,1.0965f,1.06f,1.6f,0.05f,true,ShoreFitProfile.PocketFamily,.34f,1,true),
+        new("Kali-2-44",2,44,true,2.235f,null,0,0.666f,0.92f,1.94f,0.05f,true,ShoreFitProfile.PocketCompact,.34f,1,true),
     ];
 
     private sealed record ShorePilotInterior(
@@ -78,6 +92,27 @@ public partial class PainterlyBenchmark
         spec is null?bay:bay with {Depth=spec.Depth??bay.Depth,Lift=spec.Lift??bay.Lift,Yaw=spec.Yaw??bay.Yaw};
 
     private static float ShoreDoorX(ShoreInteriorSpec spec,float width)=>(spec.Adaptive||spec.Compact)?spec.DoorX:width/2;
+
+    // Reserved land-side work is part of the same transform as the real gate.
+    // Returning plot-local XZ rectangles keeps procedural yards independent
+    // of Nodes, construction order and cutaway state.
+    private IReadOnlyList<Rect2> ShoreFarApproachYards()
+    {
+        var reserved=new List<Rect2>();
+        foreach(var (spec,site) in ShoreHomeGates()){
+            if(spec.Side!=2||!spec.ReserveFarYard)continue;
+            float x=ShoreDoorX(spec,site.W);
+            var low=new Vector2(float.PositiveInfinity,float.PositiveInfinity);
+            var high=new Vector2(float.NegativeInfinity,float.NegativeInfinity);
+            foreach(float side in new[]{-.85f,.85f})foreach(float along in new[]{.30f,spec.ToeZ+.70f}){
+                Vector3 p=site.Origin+site.Basis*new Vector3(site.W-x-side,0,-site.D-along);
+                low=new Vector2(Min(low.X,p.X),Min(low.Y,p.Z));
+                high=new Vector2(Max(high.X,p.X),Max(high.Y,p.Z));
+            }
+            reserved.Add(new Rect2(low,high-low));
+        }
+        return reserved;
+    }
 
     // Clip only intervals for protected paths from the land. In the plan frame
     // the opening lies on local X, so this also works for the mirrored far bank.
@@ -159,7 +194,7 @@ public partial class PainterlyBenchmark
         Place(frame,"#b6a48c",rear,.53f,FinishKind.Wood);
 
         var closed=new Vector3(x,0,-.115f);
-        var open=closed+Vector3.Right*(opening+spec.PocketExtra);
+        var open=closed+Vector3.Right*(spec.PocketDirection*(opening+spec.PocketExtra));
         var door=Group("PintuGeser",open,plan);
         var leaf=new Joinery();var track=new Joinery();
         for(int j=0;j<8;j++)
@@ -169,7 +204,7 @@ public partial class PainterlyBenchmark
             leaf.Beam(new(-.342f,.93f,z),new(-.342f,1.12f,z),.023f,"#aa9677");
             leaf.Plank(0,.34f,z,opening,.054f,.025f,"#554c3d");
         }
-        track.Plank(x+(open.X-closed.X)/2,2.125f,-.12f,opening+(open.X-closed.X)+.088f,.053f,.096f,"#71634f");
+        track.Plank(x+(open.X-closed.X)/2,2.125f,-.12f,opening+Abs(open.X-closed.X)+.088f,.053f,.096f,"#71634f");
         Place(leaf,"#c7bda3",door,.43f,FinishKind.Wood);
         Place(track,"#ada18c",plan,.53f,FinishKind.Wood);
         Solid(door,new(0,1.049f,0),new(opening,2.052f,.081f));
@@ -206,7 +241,9 @@ public partial class PainterlyBenchmark
 
         var entry=new Vector3(x,0,-.60f);
         Vector3 hall=entry,bedside,tableSide;
-        if(spec.Adaptive){
+        if(spec.Fit==ShoreFitProfile.ShallowTransverse){
+            (hall,bedside,tableSide)=DressTransverseShoreHome(plan,w,d,x,spec,seed);
+        }else if(spec.Adaptive){
             (hall,bedside,tableSide)=DressAdaptedShoreHome(plan,w,d,x,spec,seed);
         }else{
             if(spec.Compact)DressCompactShoreHome(plan,w,d,seed,spec.Id);
@@ -218,6 +255,45 @@ public partial class PainterlyBenchmark
         shoreInteriors.Add(spec.Id,new(spec.Id,plan,door,cap,rear,open,closed,
             new(x,-lift,laneZ),new(x,-lift,toe),new(x,0,PilotLandingZ),
             entry,bedside,tableSide,w,d,height,hall,spec.DoorWidth));
+    }
+
+    private (Vector3 Hall,Vector3 Bedside,Vector3 TableSide) DressTransverseShoreHome(
+        Node3D plan,float w,float d,float entryX,ShoreInteriorSpec spec,int seed)
+    {
+        var room=Group("Furnishings",Vector3.Zero,plan);
+        var timber=new Joinery();var fabric=new Joinery();var crockery=new Joinery();
+        const float bedLength=1.91f,bedWidth=.89f,bedTop=.415f;
+        float bx=w-.105f-bedLength*.5f,bz=-d+.122f+bedWidth*.5f;
+        foreach(float dx in new[]{-.5f,.5f})foreach(float dz in new[]{-.5f,.5f})
+            timber.Plank(bx+dx*(bedLength-.14f),.136f,bz+dz*(bedWidth-.13f),.064f,.272f,.067f,"#80684d");
+        timber.Plank(bx,.275f,bz,bedLength,.126f,bedWidth,Pick(ScrapWood,seed+3));
+        fabric.Plank(bx,.372f,bz,bedLength-.018f,.09f,bedWidth-.022f,"#c6ba9d");
+        fabric.Plank(bx+.665f,.446f,bz,.266f,.064f,.60f,"#ccb897");
+        string cover=spec.Serial==8?"#808666":"#9d6257";
+        fabric.Plank(bx-.20f,.425f,bz,1.25f,.022f,bedWidth-.018f,cover);
+        for(int j=0;j<8;j++)
+            fabric.Plank(bx-.72f+j*.149f,.438f,bz,.024f,.008f,bedWidth-.042f,
+                j%3==0?"#b48f68":cover);
+        Solid(room,new(bx,.242f,bz),new(bedLength,.484f,bedWidth));
+
+        // The writing desk sits forward and left, outside the open leaf pocket.
+        const float tx=.265f,td=.54f,tw=.35f,tz=-.34f,th=.746f;
+        timber.Plank(tx,th-.038f,tz,tw,.076f,td,Pick(ScrapWood,seed+7));
+        foreach(float z in new[]{tz-.195f,tz+.195f})
+            timber.Beam(new(.088f,.495f,z),new(tx+.141f,th-.066f,z),.037f,"#79654d");
+        Solid(room,new(tx,th/2,tz),new(tw,th,td));
+        var lamp=new Vector3(.22f,2.113f,tz);
+        crockery.Beam(lamp,lamp+Vector3.Up*.12f,.010f,"#5a5549");
+        Spin(crockery,lamp,"#84938a",(.083f,0),(.081f,.029f),(.035f,.082f),(0,.085f));
+        room.AddChild(new OmniLight3D{Name="TableLamp",Position=lamp-Vector3.Up*.09f,
+            LightColor=new Color("#f8d6a5"),LightEnergy=.46f,OmniRange=2.64f});
+        Place(timber,"#b5a790",room,.54f,FinishKind.Wood);
+        Place(fabric,"#c7bea8",room,.40f,FinishKind.Paint);
+        Place(crockery,"#b3b4a3",room,.45f,FinishKind.Iron);
+        ShoreDomesticDetail(room,spec.Id,new(tx,th,tz),new(tw,td));
+
+        float bedside=spec.Serial==8?2.62f:1.61f;
+        return (new(entryX,0,-.66f),new(bedside,0,-.61f),new(.86f,0,-.44f));
     }
 
     private (Vector3 Hall,Vector3 Bedside,Vector3 TableSide) DressAdaptedShoreHome(
@@ -391,8 +467,8 @@ public partial class PainterlyBenchmark
         if(candidate is not {} room)return false;
         const float capsuleRadius=.265f;
         float half=room.DoorWidth/2;
-        bool sweptX=actor.X>=room.Closed.X-half-capsuleRadius &&
-            actor.X<=room.Open.X+half+capsuleRadius;
+        bool sweptX=actor.X>=Min(room.Closed.X,room.Open.X)-half-capsuleRadius &&
+            actor.X<=Max(room.Closed.X,room.Open.X)+half+capsuleRadius;
         if(sweptX&&Abs(actor.Z-room.Closed.Z)<capsuleRadius+.041f+.025f)return true;
         SetShoreInteriorDoor(room.Id,room.Door.Position!=room.Open);
         return true;

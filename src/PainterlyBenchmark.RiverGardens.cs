@@ -107,10 +107,13 @@ public partial class PainterlyBenchmark
             }
         }
         for(int k=0;k<2;k++)Lane(-55,55,75.76f+k*.28f,Low,k);
-        // Open rest stops with timber benches inside the towpath rail.
-        foreach(float x in new[]{-44f,-5,19,45}){
-            var seat=new Vector3(x,Low,District.Bank(x)-1.16f);
-            if(seat.Z<77.53f)continue;
+        // Keep the live river-rail bench and its reserve. Two former rail
+        // benches move to land-side recesses, out of the new guarded stoops.
+        // Their outer edges stop at z=75.23, south of the z=75.9 towpath.
+        (float x,float? recessZ)[] restStops=[(-44f,null),(-10.45f,74.98f),(17.65f,74.98f),(45f,null)];
+        foreach(var (x,recessZ) in restStops){
+            var seat=new Vector3(x,Low,recessZ??District.Bank(x)-1.16f);
+            if(recessZ==null&&seat.Z<77.53f)continue;
             foreach(float off in new[]{-.92f,.92f})revetment.Plank(x+off,Low+.21f,seat.Z,.18f,.42f,.44f,"#7e735d");
             for(int k=-2;k<=2;k++)riverPaving.Plank(x,Low+.45f,seat.Z+k*.098f,2.55f,.083f,.092f,"#945d38");
             Solid(districtRoot,seat+Vector3.Up*.24f,new(2.55f,.48f,.5f));
@@ -329,4 +332,5 @@ public partial class PainterlyBenchmark
         Place(blocks,"#9a9a93",districtRoot);
     }
 }
+
 

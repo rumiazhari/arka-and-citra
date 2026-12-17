@@ -149,7 +149,7 @@ public partial class PainterlyBenchmark
         Place(fabric,"#d4c9b0",parent,.42f,FinishKind.Paint);
         marketCount++;
     }
-    private List<(Rect2 area,float y)> YardReservations(){
+    private List<(Rect2 area,float y)> YardReservations(IReadOnlyList<Rect2>? shoreApproaches=null){
         var result=new List<(Rect2,float)>();
         foreach(var p in District.Plots.Skip(32)){
             var m=RiverCatalogue.Modules.Single(q=>q.Id==p.Id);
@@ -171,12 +171,15 @@ public partial class PainterlyBenchmark
         result.Add((new Rect2(39.2f,40.2f,15.8f,7.4f),Mid));
         result.Add((new Rect2(39.2f,59.2f,15.8f,7.4f),Low));
         foreach(var b in District.Bridges)result.Add((new Rect2(b.X-b.Width/2-1.2f,73,b.Width+2.4f,27),Low));
+        if(shoreApproaches is not null)
+            foreach(var corridor in shoreApproaches)result.Add((corridor,Low));
         return result;
     }
     // A dry work surface upstairs; close to the water the same work happens
     // on narrow raised bamboo planks. Decorative only, no change to systems.
-    private void DailyPockets(Node3D parent,List<(Rect2 area,float y)> reserve){
-        var timber=new Joinery();var salvaged=new Joinery();var earth=new Joinery();
+    private System.Action DailyPockets(Node3D parent,List<(Rect2 area,float y)> reserve,
+        System.Action<Rect2,float,string,System.Action<Rect2>> stage){
+        var timber=new Joinery();var salvaged=new Joinery();
         string[] wash=["#aaa887","#5d817a","#ab6550","#6e7890","#b49760"];
         int laundry=0,pumps=0,sorting=0;
         void Furnish(Rect2 r,float y,int seed,int use){
@@ -290,11 +293,22 @@ public partial class PainterlyBenchmark
                     if(organicYards.Any(v=>Abs(v.y-y)<.01f&&v.area.Grow(1.04f).Intersects(r)))continue;
                     int seed=6250+ordinal++;
                     int use=(int)(Fr(seed,4,1)*3)%3;
-                    organicYards.Add((r,y,use==0?"wash":use==1?"pump":"sorting"));
-                    Furnish(r,y,seed,use);
+                    stage(r,y,use==0?"wash":use==1?"pump":"sorting",at=>Furnish(at,y,seed,use));
                 }
             }
         }
+        // Complete these batches only when all deferred yards are settled.
+        return ()=>{
+            if(laundry+pumps+sorting>0){
+                Place(timber,"#c9ae89",parent,.61f,FinishKind.Wood);
+                Place(salvaged,"#d3c8b3",parent,.35f,FinishKind.Paint);
+            }
+            GD.Print($"YARD ACTIVITIES laundry={laundry} pumps={pumps} salvage={sorting}");
+        };
+    }
+
+    private void PaintYardWear(Node3D parent){
+        var earth=new Joinery();
         // Irregular ground scuffs unite the cribs and new work platforms;
         // this is surface wear only, never a new raised walking plane.
         foreach(var (r,y,_) in organicYards){
@@ -308,12 +322,7 @@ public partial class PainterlyBenchmark
             }
             for(int i=0;i<17;i++)earth.Shape.FlatTri(p,Edge(i),Edge(i+1),tint);
         }
-        if(ordinal>0){
-            Place(timber,"#c9ae89",parent,.61f,FinishKind.Wood);
-            Place(salvaged,"#d3c8b3",parent,.35f,FinishKind.Paint);
-        }
         Place(earth,"#ae9781",parent,.61f,FinishKind.Asphalt);
-        GD.Print($"YARD ACTIVITIES laundry={laundry} pumps={pumps} salvage={sorting}");
     }
     // Household forecourts sit on the boundary side of the far-bank gang.
     // The roof eaves and backdrop houses are independent of these small uses;
@@ -477,8 +486,20 @@ public partial class PainterlyBenchmark
         GD.Print($"FAR BANK COURTS wash={kinds[0]} repair={kinds[1]} baskets={kinds[2]} water={kinds[3]} m2={organicYards.Where(p=>p.use=="forecourt").Sum(p=>p.area.Size.X*p.area.Size.Y):F2}");
     }
     private void OrganicYards(){
+        var shoreApproaches=ShoreFarApproachYards();
         var reserve=YardReservations();
+        var active=YardReservations(shoreApproaches);
         var parent=Group("OccupiedResidualSpaces",Vector3.Zero,districtRoot);
+        var deferred=new List<(Rect2 area,float y,string use,System.Action<Rect2> build)>();
+        void Stage(Rect2 r,float y,string use,System.Action<Rect2> build){
+            // First use the baseline seed map only to mark *preferences*,
+            // not to create obstructing geometry. Keep the contested mark
+            // in that map until selection ends so later seeds don't cascade.
+            organicYards.Add((r,y,use));
+            if(Abs(y-Low)<.01f&&shoreApproaches.Any(c=>c.Intersects(r.Grow(.095f))))
+                deferred.Add((r,y,use,build));
+            else build(r);
+        }
         var zones=new[]{(0f,28f,36.5f),(Mid,41.6f,57f),(Low,60.5f,73.2f),(Low,94.4f,99f)};
         for(int row=0;row<zones.Length;row++){
             var (y,minZ,maxZ)=zones[row];int placed=0;
@@ -491,8 +512,8 @@ public partial class PainterlyBenchmark
                 if(row==3 && (z<District.Bank(x,2)+1.05f||z<District.Bank(r.End.X,2)+1.05f))continue;
                 if(reserve.Any(v=>Abs(v.y-y)<.01f&&v.area.Intersects(r.Grow(.55f))))continue;
                 if(organicYards.Any(v=>Abs(v.y-y)<.01f&&v.area.Grow(1.1f).Intersects(r)))continue;
-                organicYards.Add((r,y,"heap"));
-                WasteHeap(parent,r,y,2000+row*100+large,1.25f);
+                int seed=2000+row*100+large;
+                Stage(r,y,"heap",at=>WasteHeap(parent,at,y,seed,1.25f));
                 large++;placed++;
             }
             var candidates=new List<(Rect2 r,float priority)>();
@@ -513,14 +534,47 @@ public partial class PainterlyBenchmark
                 if(organicYards.Any(v=>Abs(v.y-y)<.01f&&v.area.Grow(.78f).Intersects(r)))continue;
                 int seed=1000+row*100+placed;
                 var kind=placed%3==0?"stall":"heap";
-                organicYards.Add((r,y,kind));
-                if(kind=="stall")AbandonedStall(parent,r,y,seed);
-                else WasteHeap(parent,r,y,seed,.48f+.64f*Fr(seed,4,7));
+                Stage(r,y,kind,at=>{
+                    if(kind=="stall")AbandonedStall(parent,at,y,seed);
+                    else WasteHeap(parent,at,y,seed,.48f+.64f*Fr(seed,4,7));
+                });
                 placed++;
             }
         }
-        DailyPockets(parent,reserve);
-        FarBankCourts(parent,reserve);
+        var finishPockets=DailyPockets(parent,reserve,Stage);
+
+        // Move only blocked work areas. Do not let one new door reshuffle
+        // the entire set; no placement can interrupt the dry z95.7..97.2
+        // through lane, spill into a bridge mouth or eat the new forecourts.
+        foreach(var p in deferred)organicYards.Remove((p.area,p.y,p.use));
+        int moved=0;
+        foreach(var p in deferred){
+            Rect2? best=null;float score=float.MaxValue;
+            void TryReplace(Rect2 r){
+                if(r.Position.X < -54 || r.End.X>54 || r.Position.Y<94.4f || r.End.Y>95.70f) return;
+                if(District.Bridges.Any(b=>Abs(r.GetCenter().X-b.X)<r.Size.X*.5f+b.Width*.5f+1.75f))return;
+                if(Enumerable.Range(0,9).Any(i=>r.Position.Y<District.Bank(r.Position.X+r.Size.X*i/8,2)+1.0f))return;
+                if(active.Any(v=>Abs(v.y-p.y)<.01f&&v.area.Intersects(r.Grow(.12f))))return;
+                if(organicYards.Any(v=>Abs(v.y-p.y)<.01f&&v.area.Intersects(r.Grow(.64f))))return;
+                float d=r.GetCenter().DistanceSquaredTo(p.area.GetCenter());
+                if(d<score){best=r;score=d;}
+            }
+            for(float x=-53;x<52;x+=.55f)
+                for(float z=94.4f;z+p.area.Size.Y<=95.70f;z+=.27f)
+                    TryReplace(new Rect2(new Vector2(x,z),p.area.Size));
+            if(best is not {} destination){
+                GD.Print($"FAR YARD NO SAFE RELOCATION {p.use} from {p.area.Position}");
+                continue;
+            }
+            organicYards.Add((destination,p.y,p.use));
+            p.build(destination);
+            moved++;
+        }
+        if(shoreApproaches.Count>0)
+            GD.Print($"FAR YARD APPROACHES kept={shoreApproaches.Count} displaced={deferred.Count} relocated={moved}");
+        finishPockets();
+        PaintYardWear(parent);
+        FarBankCourts(parent,active);
         DirtyGround(parent);
     }
     private void DirtyGround(Node3D parent){
@@ -555,7 +609,7 @@ public partial class PainterlyBenchmark
             CullMode=BaseMaterial3D.CullModeEnum.Disabled,VertexColorUseAsAlbedo=true};
     }
     private void CheckOrganicYards(){
-        var reserve=YardReservations();
+        var reserve=YardReservations(ShoreFarApproachYards());
         Expect(organicYards.Count>=20&&organicYards.All(p=>!reserve.Any(q=>Abs(p.y-q.y)<.01f&&q.area.Intersects(p.area))),"occupied pockets respect building and access reservations");
         Expect(organicYards.SelectMany((p,i)=>organicYards.Skip(i+1).Select(q=>(p,q))).All(v=>Abs(v.p.y-v.q.y)>.01f||!v.p.area.Intersects(v.q.area)),"yard structures non-overlapping");
         Expect(organicYards.Any(p=>p.area.Position.Y>90&&(p.use is "wash" or "pump" or "sorting")),"working yards on the far bank");

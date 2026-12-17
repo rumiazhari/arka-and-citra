@@ -15,10 +15,9 @@ public partial class PainterlyBenchmark
     private static readonly string[] ShoreCohortBDoorSamples=["Kali-1-16","Kali-1-24","Kali-2-33"];
 
     private void CheckShoreCohortBPaths(Action<string,Node3D,Vector3[],int> grounded){
-        var expected=PreviouslyVerifiedShoreIds.Concat(ShoreCohortAIds).Concat(ShoreCohortBIds)
-            .OrderBy(s=>s,StringComparer.Ordinal);
-        Expect(ShoreInteriorRoutes.Keys.OrderBy(s=>s,StringComparer.Ordinal).SequenceEqual(expected),
-            "exact 42 live shoreline homes after admitting the 17 named Cohort B houses");
+        var expected=PreviouslyVerifiedShoreIds.Concat(ShoreCohortAIds).Concat(ShoreCohortBIds);
+        Expect(expected.All(ShoreInteriorRoutes.ContainsKey),
+            "all 42 named earlier homes remain registered after final shoreline cohorts");
         CheckNamedShorePaths(ShoreCohortBIds,"B",grounded);
         foreach(string id in new[]{"Kali-1-16","Kali-1-24"}){
             if(!ShoreInteriorRoutes.TryGetValue(id,out var home))continue;

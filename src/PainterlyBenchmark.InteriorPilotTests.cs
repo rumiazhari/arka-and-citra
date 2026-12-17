@@ -151,6 +151,7 @@ public partial class PainterlyBenchmark
             CheckStandardHomePaths(CheckManual,CheckBaked);
             CheckShoreCohortAPaths(CheckManual);
             CheckShoreCohortBPaths(CheckManual);
+            CheckShoreCohortCDPaths(CheckManual);
             CheckFinalResidentialPaths(CheckManual,CheckBaked);
             CheckDenseBatch2ResidencePaths(CheckManual);
         }finally {probe.QueueFree();}
@@ -233,6 +234,7 @@ public partial class PainterlyBenchmark
             CheckStandardWetDoors(stage,Interact,HitsDoor,Clear);
             CheckShoreCohortADoors(stage,Interact,HitsDoor,Clear);
             CheckShoreCohortBDoors(stage,Interact,HitsDoor,Clear);
+            CheckShoreCohortCDDoors(stage,Interact,HitsDoor,Clear);
             CheckFinalResidentialDoors(stage,Interact,HitsDoor,Clear);
             CheckDenseBatch2ResidenceDoors(stage,Interact,HitsDoor,Clear);
         }finally {
