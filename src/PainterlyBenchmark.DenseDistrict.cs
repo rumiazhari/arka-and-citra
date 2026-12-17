@@ -220,6 +220,12 @@ public partial class PainterlyBenchmark
         }
     }
     private void CheckDenseDistrict(){
+        var interiors=lots.Concat(riverLots).Select(l=>(l.Id,center:l.Point(l.W/2,0,-l.D/2)))
+            .Concat(shoreInteriors.Values.Select(h=>(h.Id,h.Plan.ToGlobal(new(h.Width/2,0,-h.Depth/2)))))
+            .Concat(denseHomeInteriors.Select(h=>(h.Id,h.Plan.ToGlobal(new(h.Width/2,0,-h.Depth/2))))).ToArray();
+        foreach(var (id,center) in interiors)
+            Expect(MeterTarget(center)>.05f,$"{id} interior meters local shelter");
+        Expect(MeterTarget(new(65,0,100))==0,"open river margin meters full sky");
         var map=GetWorld3D().NavigationMap;
         var space=GetWorld3D().DirectSpaceState;
         var planned=District.Plots.Select(p=>p.Footprint).ToArray();

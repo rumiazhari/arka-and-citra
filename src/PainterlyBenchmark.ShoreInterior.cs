@@ -262,7 +262,7 @@ public partial class PainterlyBenchmark
     {
         var room=Group("Furnishings",Vector3.Zero,plan);
         var timber=new Joinery();var fabric=new Joinery();var crockery=new Joinery();
-        const float bedLength=1.91f,bedWidth=.89f,bedTop=.415f;
+        const float bedLength=1.91f,bedWidth=.89f;
         float bx=w-.105f-bedLength*.5f,bz=-d+.122f+bedWidth*.5f;
         foreach(float dx in new[]{-.5f,.5f})foreach(float dz in new[]{-.5f,.5f})
             timber.Plank(bx+dx*(bedLength-.14f),.136f,bz+dz*(bedWidth-.13f),.064f,.272f,.067f,"#80684d");
