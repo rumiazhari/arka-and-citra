@@ -117,11 +117,10 @@ public partial class PainterlyBenchmark
             }
             // A low plinth and the floor remain visible under the camera cutaway.
             if(i>0 || !h.Open){
-                var l=a+outward*.015f;var r=b+outward*.015f;
-                floor.Shape.FlatQuad(GroundAt(l),GroundAt(r),GroundAt(r,.26f),GroundAt(l,.26f),new("#88785d"));
-                floor.Shape.FlatQuad(GroundAt(l,.26f),GroundAt(r,.26f),GroundAt(b,.26f),GroundAt(a,.26f),new("#b79a78"));
+                var l=a+outward*.041f;var r=b+outward*.041f;
+                floor.Shape.FlatQuad(GroundAt(l),GroundAt(r),GroundAt(r,.226f),GroundAt(l,.226f),new("#88785d"));
+                floor.Shape.FlatQuad(GroundAt(l,.226f),GroundAt(r,.226f),GroundAt(b,.26f),GroundAt(a,.26f),new("#b79a78"));
             }
-            if(i>0)room.Beam(GroundAt(a,.125f),GroundAt(b,.125f),.061f,"#765b44",4);
         }
         if(detail){
             var triangles=Geometry2D.TriangulatePolygon(v);
@@ -143,7 +142,7 @@ public partial class PainterlyBenchmark
             }
             for(int f=0;f<h.Floors;f++){
                 float y=f*rise;
-                Bar(-w*.5f,y+.17f,w*.5f,y+.17f,.073f,"#78725f",-.012f);
+                if(f>0)Bar(-w*.5f,y+.17f,w*.5f,y+.17f,.073f,"#78725f",-.012f);
                 if(f>0)Bar(-w*.5f,y,w*.5f,y,.09f,"#d9cba8");
                 foreach(int side in new[]{-1,1}){
                     float a=w*.30f*side,span=Min(1.41f,w*.306f);

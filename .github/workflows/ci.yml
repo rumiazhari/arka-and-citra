@@ -13,10 +13,19 @@ jobs:
       GODOT_TAG: 4.8-stable
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           lfs: true
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Validate Kali Anyar textures and dry/wet captures
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.3.5 pillow==12.2.0
+          if ($LASTEXITCODE -ne 0) { throw 'Missing map validation dependencies' }
+          python -W error scripts/check_kali_ink.py docs/qa/kali-anyar/ink
+      - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
       - name: Download verified Godot .NET
@@ -81,7 +90,7 @@ jobs:
           $p03 | Write-Host
           if ($code -ne 0 -or ($p03 -join "`n") -notmatch 'P03_SMOKE_RESULT:PASS failures=0') { throw 'Kampung traversal failed' }
           & ./scripts/verify-population.ps1 -Godot $console.FullName
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         with:
           name: Arka-and-Citra-Windows-x64

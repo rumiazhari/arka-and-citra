@@ -14,7 +14,7 @@ out.mkdir(exist_ok=True)
 spec={
     'Paint':(.8,2,.49,0), 'Limewash':(1.68,23,.83,0),
     'Brick':(1.68,26,.86,0), 'Concrete':(2.3,24,.81,0),
-    'Ceramic':(1.2,7,.38,0), 'Clay':(1.8,36,.74,0),
+    'Ceramic':(1.2,7,.38,0), 'Clay':(1.8,43,.74,0),
     'Zinc':(1.62,34,.34,.81), 'Asphalt':(2.4,32,.83,0),
     'Wood':(1.4,7,.79,0), 'Glass':(1.5,.55,.14,0),
     'Fabric':(.95,5,.46,0), 'Leaf':(.36,1.8,.57,0),
@@ -64,6 +64,37 @@ def fissures(count,brick=False):
     pad=18
     d=distance_transform_edt(np.pad(np.asarray(img)==0,pad,mode='wrap'))[pad:-pad,pad:-pad]
     return d.astype('float32')*640/N
+
+def pen_marks(ao,cut):
+    # Small bundles of tapered strokes. Choose their roots near a recess,
+    # then let the nib run a short way out onto the bevel.
+    shade=np.maximum(ramp(.025,.22,blur(1-ao,3.4)),ramp(.03,.26,blur(cut,5)))
+    weight=shade**2
+    roots=rng.choice(N*N,size=round(560*weight.mean()**.36),p=(weight/weight.sum()).ravel())
+    size=3*N
+    page=Image.new('L',(size,size))
+    pen=ImageDraw.Draw(page)
+    for root in roots:
+        j,i=divmod(int(root),N)
+        angle=-.91+rng.uniform(-.35,.34)
+        dx,dy=np.cos(angle),np.sin(angle)
+        spacing=rng.uniform(3.2,6.4)
+        length=rng.uniform(7,20)
+        for k in range(rng.integers(2,6)):
+            shift=(k-1.5)*spacing
+            a=i-dy*shift+rng.uniform(-2,2)
+            b=j+dx*shift+rng.uniform(-2,2)
+            l=length*rng.uniform(.56,1.18)
+            w=rng.uniform(.43,1.12)
+            bend=rng.uniform(-1,1)
+            alpha=int(rng.integers(152,250))
+            points=[(-.48,0),(-.17,w),(.5,bend),(-.13,-w)]
+            for u in (-N,0,N):
+                for v in (-N,0,N):
+                    if not (-24<a+u<N+24 and -24<b+v<N+24):continue
+                    pen.polygon([(3*(a+u+dx*t*l-dy*r),3*(b+v+dy*t*l+dx*r)) for t,r in points],alpha)
+    marks=np.asarray(page.resize((N,N),Image.Resampling.LANCZOS))/255
+    return marks*(.16+.84*ramp(.01,.45,blur(shade,3.5)))
 
 def bake(name,scale,mm,rough,metal):
     cloud=noise(5);paint=noise(14,19);grit=noise(N//3)
@@ -125,26 +156,38 @@ def bake(name,scale,mm,rough,metal):
     elif name in ('Zinc','Iron','Paint','Rubber'):
         rust=ramp(.22,.38,paint+.46*noise(36,5)+.33*grit)
         run=noise(120,6)
-        h+=.08*run-.22*rust
-        tone+=.17*run
-        ink+=.64*rust*(1-rust)*4+.22*fleck
         if name=='Zinc':
+            # V runs downslope. Moisture collects along two sheet laps
+            # and travels in selected troughs, breaking up at the lower hem.
             rib=wave(18*x)
-            h=.53+.38*rib+.04*run-.11*rust
-            tone+=.14*rib
-            ink+=.79*ramp(.92,1,-rib)+.88*ramp(.955,1,wave(2*x))
+            valley=ramp(.22,.91,-rib)
+            seam=1-ramp(.006,.043,abs((2*x-.25+.5)%1-.5))
+            hem=1-ramp(.002,.034,np.minimum(y,1-y))
+            runoff=.75*noise(18,3)+.42*noise(54,6)+.21*run+.12*grit
+            rust=ramp(.32,.58,.44*valley+.46*seam+.38*hem+runoff+.08*dust)
+            rust*=sat(valley+seam+hem)
+            h=.53+.38*rib+.04*run-.085*rust+.04*seam
+            tone+=.14*rib+.13*run
+            ink+=.68*ramp(.92,1,-rib)+.76*seam**3+.68*hem**4+.39*rust*(1-rust)*4
+        else:
+            h+=.08*run-.22*rust
+            tone+=.17*run
+            ink+=.64*rust*(1-rust)*4+.22*fleck
         if metal:
             warm+=1.88*rust
             r+=.5*rust
             tone-=.23*rust
     elif name=='Clay':
-        u=x*10+.032*dust
-        v=y*6+.025*paint
+        u=x*10+.025*dust
         roll=wave(u)
-        h=.25+.18*roll+.43*(v%1)
-        tone+=.15*roll+.09*(v%1)
-        ink+=.87*ramp(.92,1,-roll)+.94*ramp(.935,.99,v%1)
-        accent=.2*ramp(.89,1,roll)
+        course=(y*6+.02*paint-.033*roll)%1
+        lap=1-ramp(.008,.072,np.minimum(course,1-course))
+        tile=rng.uniform(-1,1,(6,10))[np.floor(y*6+.02*paint-.033*roll).astype(int)%6,
+                                         np.floor(u+.25).astype(int)%10]
+        h=.255+.206*roll+.47*course-.084*lap+.024*tile
+        tone+=.15*roll+.09*course+.10*tile
+        ink+=.94*ramp(.79,.995,-roll)+.98*lap
+        accent=.2*ramp(.89,1,roll)+.22*ramp(.88,.94,course)*(1-lap)
     elif name=='Wood':
         grainline=.5+.5*wave(27*x+1.7*noise(7,3)+.82*noise(18,4)+.12*grit)
         split=ramp(.28,.44,noise(119,7)+.13*grit)
@@ -176,16 +219,19 @@ def bake(name,scale,mm,rough,metal):
         ink+=.52*ramp(.93,1,swell)*chip
         tone+=.14*swell
 
-    # Tarp folds and worn masonry carry more ink than reflective surfaces.
-    # Broken contour lines, pooled ink and a second diagonal in dark pockets.
     h=sat(h)
     basin=np.maximum(0,blur(h,N*.012)-h)
     ao=sat(1-1.24*basin-.29*sat(.78-h))
-    strokes=ramp(.68,.98,wave(61*x+43*y+.84*paint+.15*dust))
-    cross=ramp(.71,.97,wave(39*x-69*y+.56*paint+.18*dust))
-    shadow=sat(.17-1.6*cloud-.75*paint+basin*3)
-    if name in ("Water","Glass","Zinc","Iron"):shadow*=.45
-    ink=sat(ink+.78*shadow*strokes+.76*shadow**2*cross)
+    if name in ('Brick','Paver','Limewash','Asphalt','Concrete','Ceramic'):
+        ink=sat(ink+.88*pen_marks(ao,cut))
+    elif name in ('Clay','Zinc'):
+        ink=sat(ink)
+    else:
+        strokes=ramp(.68,.98,wave(61*x+43*y+.84*paint+.15*dust))
+        cross=ramp(.71,.97,wave(39*x-69*y+.56*paint+.18*dust))
+        shadow=sat(.17-1.6*cloud-.75*paint+basin*3)
+        if name in ("Water","Glass","Iron"):shadow*=.45
+        ink=sat(ink+.78*shadow*strokes+.76*shadow**2*cross)
     tone+=accent+.052*np.sign(paint+.2*grit)+.03*np.sign(dust)
     rgb=np.stack((tone+.19*warm,tone-.13*warm,tone-.27*warm),axis=2)
     rgb=sat(rgb)*(1-ink[...,None])+np.array([.052,.042,.067])*ink[...,None]
@@ -199,7 +245,7 @@ def bake(name,scale,mm,rough,metal):
         tex.save(out/f'{name}-{suffix}.webp',lossless=True,method=3,exact=True)
 
 for i,(name,params) in enumerate(spec.items()):
-    N=640 if name in ('Brick','Limewash','Concrete','Asphalt','Paver') else 320
+    N=640 if name in ('Clay','Zinc','Brick','Limewash','Concrete','Asphalt','Paver') else 320
     rng=np.random.default_rng(2411+i)
     y,x=np.mgrid[:N,:N].astype('float32')/N
     bake(name,*params)

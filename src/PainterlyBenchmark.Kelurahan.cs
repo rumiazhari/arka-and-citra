@@ -57,7 +57,15 @@ public partial class PainterlyBenchmark
         GetTree().SetMeta("visit",false);
         PrepareKotaMaterials(args);
         Daylight();Quality(args);Monsoon(args);
-        Atmosphere.AmbientLightEnergy=.5f;Atmosphere.TonemapExposure=.79f;
+        // Keep a cool fill on the Low preset where SSIL is disabled.
+        float day=Mathf.SmoothStep(-.11f,.27f,Sun.GlobalBasis.Z.Y);
+        Atmosphere.AmbientLightSource=Godot.Environment.AmbientSource.Sky;
+        Atmosphere.AmbientLightSkyContribution=.24f;
+        Atmosphere.ReflectedLightSource=Godot.Environment.ReflectionSource.Sky;
+        Atmosphere.AmbientLightColor=new Color("#8498c1").Lerp(new Color("#bed3ed"),day);
+        Atmosphere.AmbientLightEnergy=Mathf.Lerp(.20f,.71f,day);
+        Atmosphere.TonemapExposure=.84f;
+        streetBounce=Mathf.Lerp(.12f,1f,day);
         Atmosphere.FogDepthBegin=38;Atmosphere.FogDepthEnd=92;
         using var stream=typeof(PainterlyBenchmark).Assembly.GetManifestResourceStream("Kelurahan")!;
         using var data=JsonDocument.Parse(stream);

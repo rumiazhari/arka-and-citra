@@ -41,11 +41,13 @@ public partial class PainterlyBenchmark
         if(proofFrames++==0){ProofCamera();return;}
         if(proofFrames<3)return;
         using var image=GetViewport().GetTexture().GetImage();
-        string name=ProofNames[proofIndex];
+        string name=ProofNames[proofIndex]+(streetRain==1?"-wet":"");
         if(image.SavePng(ReviewFile(name+".png"))!=Error.Ok)
             throw new InvalidOperationException($"Could not write {name}");
         GD.Print($"KALI_INK {name} {image.GetSize()}");
         proofFrames=0;
-        if(++proofIndex==ProofNames.Length)GetTree().Quit();
+        proofIndex++;
+        if(streetRain==1 && proofIndex==1)proofIndex++; // one dry control is sufficient
+        if(proofIndex==ProofNames.Length)GetTree().Quit();
     }
 }

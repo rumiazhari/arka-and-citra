@@ -23,8 +23,14 @@ void fragment(){
         vec2 step_uv=(i==0?vec2(1.,0.):vec2(0.,1.))/VIEWPORT_SIZE;
         float a=linear_depth(SCREEN_UV-step_uv,INV_PROJECTION_MATRIX)-z;
         float b=linear_depth(SCREEN_UV+step_uv,INV_PROJECTION_MATRIX)-z;
-        // Second difference rejects continuous slopes. Ink the near side
-        // of a silhouette, including the one-pixel fringe on thin objects.
+        // Perspective projects a plane linearly in reciprocal depth.
+        // Express that second difference in metres at the centre sample,
+        // avoiding a false horizon band on streets seen at grazing angles.
+        if(PROJECTION_MATRIX[3][3]<.5){
+            a*=z/max(.0001,z+a);
+            b*=z/max(.0001,z+b);
+        }
+        // Ink the near side of a silhouette, including the one-pixel fringe.
         float fold=abs(a+b)/max(.001,footprint);
         float contour=smoothstep(1.2,3.4,fold);
         line=max(line,contour*(a+b>0.?1.:.74));

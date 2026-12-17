@@ -10,7 +10,7 @@ public partial class PainterlyBenchmark
 {
     private sealed record InkSurface(Texture2D Paint,Texture2D Relief,float Width,float Depth,float Metal);
     private readonly Dictionary<FinishKind,InkSurface> inkSurfaces=new();
-    private float streetRain;
+    private float streetRain,streetBounce;
 
     private void PrepareKotaMaterials(string[] args){
         shader=GD.Load<Shader>("res://assets/kali-ink.gdshader");
@@ -46,6 +46,7 @@ public partial class PainterlyBenchmark
         mat.SetShaderParameter("pigment",pigment);
         mat.SetShaderParameter("wear",wear);
         mat.SetShaderParameter("rainfall",streetRain);
+        mat.SetShaderParameter("bounce_energy",streetBounce);
         mat.SetShaderParameter("tile_metres",maps.Width);
         mat.SetShaderParameter("relief_metres",maps.Depth);
         mat.SetShaderParameter("metal",maps.Metal);
