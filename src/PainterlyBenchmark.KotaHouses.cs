@@ -89,17 +89,17 @@ public partial class PainterlyBenchmark
         bool flat=h.Use==16 || seed%7==0;
         if(flat)cap="#b8ad99";
         float roofHeight=KotaRoof(h,roof,outer,top,cap,lime);
-        var inside=h.Inside=Group("Ambang",Vector3.Zero);
-        var room=new Joinery();var floor=new Joinery();
+        float opening=h.EntryWidth;
+        var floor=new Joinery();
         var glass=new Joinery();var clothBatch=new Joinery();
         for(int i=0;i<v.Length;i++){
             Vector2 a=v[i],b=v[(i+1)%v.Length];
             float foot=Min(Grade(a),Grade(b))-.14f;
             var color=new Color(lime).Darkened(i==0?0:.09f);
-            if(i==0&&h.Open){
-                Panel(outer,-(w+1.24f)/4,-.24f,(w-1.24f)/2,2.49f,0,lime);
-                Panel(outer,(w+1.24f)/4,-.24f,(w-1.24f)/2,2.49f,0,lime);
-                Panel(outer,0,2.25f,w,top-baseY-2.25f,0,lime);
+            if(i==0&&detail){
+                Panel(outer,-(w+opening)/4-h.Offset*.5f,-.24f,(w-opening)/2+h.Offset,2.49f,0,lime);
+                Panel(outer,(w+opening)/4-h.Offset*.5f,-.24f,(w-opening)/2-h.Offset,2.49f,0,lime);
+                Panel(outer,-h.Offset,2.25f,w,top-baseY-2.25f,0,lime);
             }else outer.Shape.FlatQuad(V(a,foot),V(b,foot),V(b,top),V(a,top),color);
             if(!detail)continue;
             var outward=a.DirectionTo(b).Orthogonal();
@@ -116,37 +116,30 @@ public partial class PainterlyBenchmark
                 }
             }
             // A low plinth and the floor remain visible under the camera cutaway.
-            if(i>0 || !h.Open){
+            if(i>0){
                 var l=a+outward*.041f;var r=b+outward*.041f;
                 floor.Shape.FlatQuad(GroundAt(l),GroundAt(r),GroundAt(r,.226f),GroundAt(l,.226f),new("#88785d"));
                 floor.Shape.FlatQuad(GroundAt(l,.226f),GroundAt(r,.226f),GroundAt(b,.26f),GroundAt(a,.26f),new("#b79a78"));
             }
         }
         if(detail){
-            var triangles=Geometry2D.TriangulatePolygon(v);
-            for(int i=0;i<triangles.Length;i+=3){
-                Vector3 FloorAt(int j)=>GroundAt(v[triangles[i+j]],.062f);
-                floor.Shape.FlatTri(FloorAt(0),FloorAt(1),FloorAt(2),new(seed%2==0?"#c9b895":"#979886"));
-            }
-            if(!h.Open){
-                Panel(wood,0,0,Min(1.26f,w*.8f),2.23f,.022f,"#4e4034");
-                for(int i=0;i<7;i++){
-                    float unit=Min(1.14f,w*.73f)/7;
-                    Panel(wood,(i-3)*unit,.04f,unit-.007f,2.1f,.034f,i%3==0?"#806147":accent);
-                }
-                Bar(.32f,.89f,.32f,1.08f,.026f,"#c2ae7c",.075f);
-            }
-            if(w>1.65f){
-                foreach(int side in new[]{-1,1})Bar(side*.64f,0,side*.64f,2.28f,.052f,"#76533d");
-                Bar(-.71f,2.25f,.71f,2.25f,.059f,"#77533a");
-            }
+            var door=new Joinery();
+            var leaf=h.Entry=Group("Pintu depan",Vector3.Zero,root);
+            Panel(door,0,-.21f,opening,2.46f,.008f,"#453631");
+            for(int i=0;i<7;i++)Panel(door,(i-3)*opening/7,0,opening/7-.008f,2.23f,.028f,i%3==0?"#806147":accent);
+            door.Beam(F(opening*.32f,.89f,.067f),F(opening*.32f,1.08f,.067f),.026f,"#c2ae7c");
+            Place(door,"#ab804d",leaf,.36f,FinishKind.Wood);
+            leaf.Visible=!h.Open;
+            foreach(int side in new[]{-1,1})
+                Bar(side*(opening/2+.023f),0,side*(opening/2+.023f),2.28f,.023f,"#76533d");
+            Bar(-opening/2-.04f,2.27f,opening/2+.04f,2.27f,.032f,"#77533a");
             for(int f=0;f<h.Floors;f++){
                 float y=f*rise;
                 if(f>0)Bar(-w*.5f,y+.17f,w*.5f,y+.17f,.073f,"#78725f",-.012f);
                 if(f>0)Bar(-w*.5f,y,w*.5f,y,.09f,"#d9cba8");
                 foreach(int side in new[]{-1,1}){
                     float a=w*.30f*side,span=Min(1.41f,w*.306f);
-                    if(w<3.15f&&f==0 || w<1.63f)continue;
+                    if(h.Offset!=0 || w<3.15f&&f==0 || w<1.63f)continue;
                     Panel(wood,a,y+.89f,span,1.22f,.025f,"#514639");
                     Panel(glass,a,y+.98f,span-.12f,1.04f,.046f,f%2==0?"#3b504f":"#687a75");
                     for(int j=-2;j<=2;j++)Bar(a+span*j*.15f,y+.95f,a+span*j*.15f,y+2.07f,.018f,"#a59378",.069f);
@@ -161,7 +154,7 @@ public partial class PainterlyBenchmark
                 }
             }
             if(w>1.86f){
-                float b=Min(w*.46f,3.45f),reach=h.Use>0?1.07f:.48f;
+                float b=Min(w*.46f-Abs(h.Offset),3.45f),reach=h.Use>0?1.07f:.48f;
                 for(int k=0;k<12;k++){
                     float a=-b+k*b/6,r=a+b/6;
                     var cloth=new Color(k%3==0&&h.Use>0?"#e3c999":accent);
@@ -186,46 +179,15 @@ public partial class PainterlyBenchmark
                 Spin(tin,p,"#577962",(1.09f,0),(1.02f,.49f),(.77f,1.03f),(.23f,1.53f),(0,1.86f));
             }
             StreetTrade(h,root);
-            FitPersil(h,room);
-            Place(room,"#d7c6a2",inside,.44f,FinishKind.Wood);
             Place(wood,"#d6c5a4",root,.45f,FinishKind.Wood);
             Place(tin,"#c8bcab",root,.32f,FinishKind.Iron);
             Place(clothBatch,"#d9c9aa",root,.36f,FinishKind.Fabric);
             Place(glass,"#526d75",root,.26f,FinishKind.Glass);
-            Place(floor,"#d9cbb2",inside,.39f,FinishKind.Ceramic);
+            Place(floor,"#d9cbb2",root,.39f,FinishKind.Ceramic);
         }
         var finish=h.Use<14 && seed%5==3?FinishKind.Brick:
             seed%4==0?FinishKind.Concrete:FinishKind.Limewash;
         Place(outer,lime,root,.24f,finish);
         Place(roof,cap,root,.46f,flat?FinishKind.Concrete:seed%7>=5?FinishKind.Zinc:FinishKind.Clay);
-    }
-    private void FitPersil(Persil h,Joinery j){
-        Vector2 u=h.V[0].DirectionTo(h.V[1]),n=h.Out;
-        float depth=-(h.Centre-h.Door).Dot(n);
-        if(depth<.92f)return;
-        void Table(Vector2 centre,float w,float d,float y,string color){
-            Vector3 P(float x,float z,float dy)=>GroundAt(centre+u*x+n*z,dy);
-            j.Shape.FlatQuad(P(-w,-d,y),P(w,-d,y),P(w,d,y),P(-w,d,y),new(color));
-            foreach(int side in new[]{-1,1}){
-                j.Shape.FlatQuad(P(-w,side*d,y),P(w,side*d,y),P(w,side*d,.08f),P(-w,side*d,.08f),new("#7b5d45"));
-                j.Shape.FlatQuad(P(side*w,-d,y),P(side*w,d,y),P(side*w,d,.08f),P(side*w,-d,.08f),new("#8c6c4c"));
-            }
-        }
-        bool Fits(Vector2 c,float w,float d)=>new[]{c-u*w-n*d,c+u*w-n*d,c+u*w+n*d,c-u*w+n*d}.All(p=>Geometry2D.IsPointInPolygon(p,h.V));
-        float offset=Min(1.42f,h.Width*.28f);
-        var bed=h.Centre-u*offset;
-        if(Fits(bed,.52f,.99f)){
-            Table(bed,.5f,.97f,h.Use==0?.46f:.96f,h.Use==0?"#d6b987":"#af865e");
-            if(h.Use==0){
-                var p=GroundAt(bed-n*.66f,.52f);
-                var axis=new Vector3(u.X,0,u.Y);j.Beam(p-axis*.31f,p+axis*.31f,.12f,"#e1d3af");
-            }else for(int k=-2;k<=2;k++)
-                Spin(j,GroundAt(bed+n*(k*.32f),.96f),Awnings[(h.Key+k+6)%6],(.115f,0),(.13f,.2f),(.07f,.26f),(0,.26f));
-        }
-        var desk=h.Centre+u*offset;
-        if(Fits(desk,.42f,.61f)){
-            Table(desk,.39f,.58f,.81f,"#a07d57");
-            Spin(j,GroundAt(desk,.81f),"#507976",(.12f,0),(.14f,.2f),(.07f,.24f),(0,.24f));
-        }
     }
 }

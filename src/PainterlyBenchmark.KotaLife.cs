@@ -129,7 +129,7 @@ public partial class PainterlyBenchmark
     private void StreetTrade(Persil h,Node3D owner){
         var pos=h.Door;float w=h.Width;
         h.Fixture=null;
-        if(w<2.55f)return;
+        if(w<2.55f || h.Offset!=0)return;
         var root=Group("Serambi",GroundAt(pos,.063f),owner);
         root.Rotation=new(0,Atan2(h.Out.X,h.Out.Y),0);
         var pieces=new Joinery();var canvas=new Joinery();var timber=new Joinery();
@@ -173,9 +173,18 @@ public partial class PainterlyBenchmark
         if(h.RoadWidth>=4.2f && w>4.55f && (h.Key%4!=0||h.Use>0)){
             float cx=(h.Use>0?-Mathf.Sign(x):1)*(w*.5f-1.06f);
             float cz=.74f;
-            h.Fixture=h.Door+h.Out*cz-h.V[0].DirectionTo(h.V[1])*cx;
-            if(h.Key%5==0 || h.Use==14)Pushcart(root,cx,cz,h.Key);
-            else Bike(root,new(cx,0,cz),PI/2+.17f*Sin(h.Key));
+            var fixture=h.Door+h.Out*cz-h.V[0].DirectionTo(h.V[1])*cx;
+            bool clear=true;
+            foreach(var other in around){
+                if(other.Door.DistanceSquaredTo(fixture)>5)continue;
+                var delta=other.Door+other.Out*.21f-fixture;
+                if(Abs(delta.Dot(h.Out))<.8f && Abs(delta.Dot(h.Out.Orthogonal()))<1.26f){clear=false;break;}
+            }
+            if(clear){
+                h.Fixture=fixture;
+                if(h.Key%5==0 || h.Use==14)Pushcart(root,cx,cz,h.Key);
+                else Bike(root,new(cx,0,cz),PI/2+.17f*Sin(h.Key));
+            }
         }
         if(h.Families>0){
             pieces.Plank(.958f,1.72f,.047f,.51f,.228f,.073f,"#345e59");

@@ -39,13 +39,13 @@ public partial class PainterlyBenchmark
     private static bool HasParallax(FinishKind k)=>k is FinishKind.Asphalt or FinishKind.Paver
         or FinishKind.Brick or FinishKind.Limewash or FinishKind.Concrete or FinishKind.Clay or FinishKind.Zinc;
 
-    private ShaderMaterial KotaMaterial(Color pigment,float wear,FinishKind kind){
+    private ShaderMaterial KotaMaterial(Color pigment,float wear,FinishKind kind,bool indoor=false){
         var maps=inkSurfaces[kind];
         var mat=new ShaderMaterial{Shader=shader};
         mat.SetShaderParameter("surface_id",(int)kind);
         mat.SetShaderParameter("pigment",pigment);
         mat.SetShaderParameter("wear",wear);
-        mat.SetShaderParameter("rainfall",streetRain);
+        mat.SetShaderParameter("rainfall",indoor?0f:streetRain);
         mat.SetShaderParameter("bounce_energy",streetBounce);
         mat.SetShaderParameter("tile_metres",maps.Width);
         mat.SetShaderParameter("relief_metres",maps.Depth);

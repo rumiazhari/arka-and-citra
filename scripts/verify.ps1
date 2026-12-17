@@ -11,10 +11,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Asset import failed' }
     # Load the district separately from the historical P03 scene. This
     # also resolves each new imported material pair in a clean checkout.
-    $town = & $Godot --headless --path $root --quit-after 3 -- --kelurahan --first-person --cek-kelurahan 2>&1
+    $town = & $Godot --headless --path $root --quit-after 3 -- --kelurahan --first-person --cek-kelurahan --wet --quality=low 2>&1
     $code = $LASTEXITCODE
     $town | Write-Host
     if ($code -ne 0 -or ($town -join "`n") -notmatch 'KELURAHAN lokasi=12 gang_pasar=terbuka' -or
+        ($town -join "`n") -notmatch 'INTERIOR sampel=30 tangga=26 pintu=\d+ kembali=ok' -or
         ($town -join "`n") -match 'SHADER ERROR:|ERROR:|Unhandled exception') {
         throw 'Kelurahan materials or traversal failed'
     }

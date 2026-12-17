@@ -1,0 +1,192 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using static System.MathF;
+namespace ArkaAndCitra;
+
+public partial class PainterlyBenchmark
+{
+    private sealed record StoreyView(Node3D Root,Node3D Full,Node3D Low,Node3D Flight,Node3D Front);
+    private readonly List<StoreyView> storeys=new();
+    private readonly Dictionary<FinishKind,ShaderMaterial> dryFinishes=new();
+    private sealed class KitRoom(PainterlyBenchmark game,Node3D root){
+        private readonly Dictionary<FinishKind,Joinery> parts=new();
+        public Joinery Part(FinishKind k){
+            if(!parts.TryGetValue(k,out var j))parts[k]=j=new Joinery();
+            return j;
+        }
+        public void Box(float x,float y,float z,float w,float height,float depth,string color,FinishKind k=FinishKind.Wood)
+            =>Part(k).Plank(x,y,z,w,height,depth,color);
+        public void Rod(Vector3 a,Vector3 b,float r,string tint,FinishKind k=FinishKind.Iron)
+            =>Part(k).Beam(a,b,r,tint,10);
+        public void Finish(){
+            foreach(var (kind,j) in parts){
+                if(j.Shape.Triangles==0)continue;
+                if(!game.dryFinishes.TryGetValue(kind,out var mat)){
+                    mat=game.KotaMaterial(new Color("#d1bc9e"),.31f,kind,true);
+                    game.dryFinishes.Add(kind,mat);
+                }
+                root.AddChild(new MeshInstance3D{Mesh=j.Shape.Finish(),MaterialOverride=mat});
+            }
+        }
+    }
+    private Node3D LocalRoom(Node3D parent,string name,Vector2 at,Vector2 axis){
+        var node=Group(name,new(at.X,0,at.Y),parent);
+        node.RotateY(Atan2(axis.X,axis.Y));
+        return node;
+    }
+    private void ShowStorey(){
+        if(visitPlan is not {} p)return;
+        bool cut=!firstPerson && Indoors;
+        for(int f=0;f<storeys.Count;f++){
+            var s=storeys[f];
+            s.Root.Visible=!cut || f<=(flight<0?level:flight+1);
+            s.Low.Visible=cut;s.Full.Visible=!cut;
+            s.Flight.Visible=!cut || f<=level || f==flight;
+            s.Front.Visible=f==0 && !p.Home.Open;
+            s.Front.Scale=new(1,cut?.16f:1,1);
+            foreach(var b in p.Levels[f])if(b.Leaf!=null){
+                b.Leaf.Visible=!b.Open;b.Leaf.Scale=new(1,cut?.16f:1,1);
+            }
+        }
+    }
+    private void FurnishHouse(HousePlan plan){
+        var h=plan.Home;
+        h.Inside=Group($"Dalam {h.Key}",new(0,plan.Base,0));
+        for(int f=0;f<h.Floors;f++){
+            var root=Group($"Lantai {f+1}",Vector3.Up*(plan.Rise*f),h.Inside);
+            var full=Group("Utuh",Vector3.Zero,root);
+            var low=Group("Potongan",Vector3.Zero,root);
+            var stair=Group("Naik",Vector3.Zero,root);
+            var face=Group("Daun depan",Vector3.Zero,root);
+            storeys.Add(new(root,full,low,stair,face));
+            var slab=new KitRoom(this,root);var skin=new KitRoom(this,full);var curb=new KitRoom(this,low);
+            var finish=FinishKind.Ceramic;
+            var tile=slab.Part(finish);
+            var triangles=Geometry2D.TriangulatePolygon(h.V);
+            for(int i=0;i<triangles.Length;i+=3){
+                var a=h.V[triangles[i]];var b=h.V[triangles[i+1]];var c=h.V[triangles[i+2]];
+                var rim=new List<Vector2>{a,b,c};
+                string tint=f>0?"#be855a":h.Use==16?"#597c68":plan.Flood?"#598487":"#ba9164";
+                if(f==0)Surface(rim,tile,0,tint);
+                else {
+                    var s=plan.Flight!;
+                    // Clip the original triangulation against four sides of
+                    // the shaft. Keep each outside strip exactly once.
+                    foreach(var axis in new[]{s.D,-s.D,s.U,-s.U}){
+                        float extent=Abs(axis.Dot(s.D))>.5f?s.L/2:s.W/2;
+                        var inside=new List<Vector2>();var outside=new List<Vector2>();
+                        if(rim.Count<3)break;
+                        var prev=rim[^1];
+                        float Dist(Vector2 p)=>(p-s.C).Dot(axis)-extent;
+                        foreach(var q in rim){
+                            float l=Dist(prev),r=Dist(q);
+                            if((l>0)!=(r>0)){
+                                var cut=prev.Lerp(q,l/(l-r));inside.Add(cut);outside.Add(cut);
+                            }
+                            (r>0?outside:inside).Add(q);prev=q;
+                        }
+                        Surface(outside,tile,0,tint);rim=inside;
+                    }
+                }
+                if(f==h.Floors-1)Surface(new(){a,b,c},skin.Part(FinishKind.Limewash),plan.Rise-.03f,"#d4c7aa");
+            }
+            void Surface(List<Vector2> ring,Joinery target,float y,string tint){
+                Vector3 V(Vector2 a)=>new(a.X,y,a.Y);
+                for(int i=1;i+1<ring.Count;i++){
+                    var a=ring[0];var b=ring[i];var c=ring[i+1];
+                    if(Abs((b-a).Cross(c-a))>.000001f)target.Shape.FlatTri(V(a),V(b),V(c),new(tint));
+                }
+            }
+            for(int i=0;i<h.V.Length;i++){
+                var a=h.V[i];var b=h.V[(i+1)%h.V.Length];
+                var u=a.DirectionTo(b);var inward=-u.Orthogonal();
+                float w=a.DistanceTo(b);
+                Vector3 V(float x,float y,float inset=.009f){
+                    var p=a+u*x+inward*inset;return new(p.X,y,p.Y);
+                }
+                void Wall(float l,float r,float from,float to){
+                    skin.Part(FinishKind.Limewash).Shape.FlatQuad(V(l,from),V(r,from),V(r,to),V(l,to),new("#e6d7b7"));
+                    if(from>0)return;
+                    curb.Part(FinishKind.Paint).Shape.FlatQuad(V(l,0),V(r,0),V(r,.32f),V(l,.32f),new("#497977"));
+                    curb.Part(FinishKind.Wood).Beam(V(l,.325f,.012f),V(r,.325f,.012f),.043f,"#57392c",4);
+                    skin.Part(FinishKind.Paint).Shape.FlatQuad(V(l,0,.012f),V(r,0,.012f),V(r,.48f,.012f),V(l,.48f,.012f),new("#628e87"));
+                    skin.Part(FinishKind.Wood).Beam(V(l,.49f,.014f),V(r,.49f,.014f),.018f,"#633e2e");
+                }
+                if(i==0 && f==0){
+                    float l=(w-h.EntryWidth)/2+h.Offset,r=l+h.EntryWidth;
+                    Wall(0,l,0,plan.Rise);Wall(r,w,0,plan.Rise);Wall(l,r,2.25f,plan.Rise);
+                    var door=new KitRoom(this,LocalRoom(face,"Kayu",h.Door,-h.Out));
+                    door.Box(0,1.12f,.018f,h.EntryWidth,2.24f,.034f,"#794634");
+                    door.Box(.28f,1,.05f,.08f,.12f,.06f,"#d4a04c",FinishKind.Iron);door.Finish();
+                }else Wall(0,w,0,plan.Rise);
+                if(w>2.25f && h.Offset==0){
+                    float x=i==0 && f==0?.2f*w:w/2;
+                    float half=Min(.55f,x-.07f);
+                    if(i==0 && f==0)half=Min(half,w*.29f-h.EntryWidth*.5f-.08f);
+                    if(half<.19f)continue;
+                    skin.Part(FinishKind.Glass).Shape.FlatQuad(V(x-half,1.04f,.021f),V(x+half,1.04f,.021f),
+                        V(x+half,2.01f,.021f),V(x-half,2.01f,.021f),new("#90b6c3"));
+                    for(int j=-2;j<=2;j++)skin.Part(FinishKind.Wood).Beam(V(x+half*j/2,1,.033f),V(x+half*j/2,2.05f,.033f),.024f,"#603b30");
+                    foreach(float y in new[]{1f,2.05f})skin.Part(FinishKind.Wood).Beam(V(x-half,y,.034f),V(x+half,y,.034f),.04f,"#644837");
+                }
+            }
+            if(f==0 && h.Use<14){
+                // The entry pad has 38 cm of free radius even in a wedge lot.
+                // The woven mat is walkable and doubles as a seat. Tiny plots
+                // keep a rolled quilt in the overhead rack until night.
+                var mat=new KitRoom(this,LocalRoom(root,"Tikar",h.Door-h.Out*.42f,-h.Out));
+                mat.Box(0,.008f,0,.57f,.015f,.48f,"#b76c30",FinishKind.Fabric);
+                foreach(int side in new[]{-1,1})
+                    mat.Box(side*.211f,.017f,0,.032f,.004f,.46f,"#f6d595",FinishKind.Fabric);
+                mat.Finish();
+                if(h.Floors==1 && !plan.Levels[0].Any(b=>b.Kind is "Lipat" or "Kamar" or "Tirai")){
+                    var quilt=new KitRoom(this,LocalRoom(full,"Kasur gulung",h.Door-h.Out*.42f,-h.Out));
+                    quilt.Box(0,2.25f,0,.55f,.055f,.38f,"#80603e");
+                    quilt.Rod(new(-.25f,2.42f,0),new(.25f,2.42f,0),.14f,"#b05238",FinishKind.Fabric);
+                    quilt.Finish();
+                }
+            }
+            slab.Finish();skin.Finish();curb.Finish();
+            if(plan.Flight is {} steps)BuildFlight(plan,f,steps,stair,root);
+            foreach(var b in plan.Levels[f])FurnishBay(plan,b,f,root,full,low);
+            var centre=plan.Levels[f].OrderBy(b=>b.Pad.DistanceTo(h.Centre)).FirstOrDefault()?.Pad??h.Door-h.Out*.44f;
+            RoomLight(root,full,centre,plan.Rise,h.Use>0 && f==0,1.08f);
+            foreach(var b in plan.Levels[f].Where(b=>b.Kind is "Kamar" or "Dapur" or "Periksa" or "WC"))
+                RoomLight(root,full,b.C,plan.Rise,b.Kind!="Kamar",.51f,Min(.61f,Min(b.W,b.L)*.78f));
+        }
+    }
+    private void RoomLight(Node3D root,Node3D full,Vector2 p,float rise,bool white,float energy,float length=.61f){
+        var c=new Color(white?"#e3f7ff":"#ffcb87");
+        root.AddChild(new OmniLight3D{Position=new(p.X,rise-.55f,p.Y),LightColor=c,LightEnergy=energy,
+            OmniRange=energy>.8f?5.4f:3f,OmniAttenuation=1.36f,ShadowEnabled=false});
+        full.AddChild(new MeshInstance3D{Position=new(p.X,rise-.18f,p.Y),
+            Mesh=new BoxMesh{Size=new(white?length:.14f,.115f,.14f)},
+            MaterialOverride=new StandardMaterial3D{AlbedoColor=c,EmissionEnabled=true,Emission=c,EmissionEnergyMultiplier=2}});
+    }
+    private void BuildFlight(HousePlan plan,int f,BayFit b,Node3D stairs,Node3D floor){
+        float half=b.L/2,side=b.W/2-.018f;
+        var k=new KitRoom(this,LocalRoom(stairs,"Undakan",b.C,b.D));
+        if(f<plan.Home.Floors-1){
+            int count=(int)Ceiling(plan.Rise/.191f);
+            float step=b.L/count,rise=plan.Rise/count;
+            for(int i=0;i<count;i++){
+                float z=-half+(i+.5f)*step;
+                k.Box(0,(i+1)*rise-.037f,z,b.W-.02f,.074f,step,i%2==0?"#b47040":"#c28a51");
+                k.Box(0,(i+.5f)*rise,z-step/2+.015f,b.W-.04f,rise,.03f,"#754832");
+                if(i%3==0)foreach(int sign in new[]{-1,1})k.Box(sign*side,(i+.5f)*rise+.45f,z,.034f,.91f,.034f,"#375b5c",FinishKind.Iron);
+            }
+            foreach(int sign in new[]{-1,1})k.Rod(new(side*sign,.91f,-half),new(side*sign,plan.Rise+.91f,half),.017f,"#683126");
+        }
+        k.Finish();
+        if(f==0)return;
+        var rail=new KitRoom(this,LocalRoom(floor,"Bordes",b.C,b.D));
+        foreach(int sign in new[]{-1,1}){
+            rail.Box(side*sign,.88f,0,.034f,.065f,b.L,"#613b24");
+            for(int j=0;j<=8;j++)rail.Box(side*sign,.44f,(j-4)*b.L*.123f,.03f,.88f,.03f,"#355957",FinishKind.Iron);
+        }
+        if(f==plan.Home.Floors-1)rail.Box(0,.44f,-half+.025f,b.W,.88f,.046f,"#467475");
+        rail.Finish();
+    }
+}
