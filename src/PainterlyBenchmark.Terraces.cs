@@ -60,9 +60,23 @@ public partial class PainterlyBenchmark
         Place(riverPaving,"#c3b79b",districtRoot,.65f,FinishKind.Asphalt);
     }
     private void Lane(float x,float end,float z,float y,int row){
-        for(float u=x+.28f*(row%2);u<end;u+=.61f)
-            if(Fr((int)(u*10),row,(int)z)>.25f)
-            riverPaving.Plank(u,y+.004f,z,.605f,.014f,.305f,Sin(u*31+row)>.4f?"#999887":"#afaa96");
+        const float approachX=13f;
+        for(float u=x+.28f*(row%2);u<end;u+=.61f){
+            int seed=(int)(u*10);
+            float noise=Fr(seed,row,(int)z);
+            float f=Mathf.Clamp((Abs(u-approachX)-3f)/5f,0f,1f);
+            float weight=z>=57f?1f-f*f*(3f-2f*f):0f;
+            if(noise<=.25f+.11f*weight)continue;
+            if(weight<=0f){
+                riverPaving.Plank(u,y+.004f,z,.605f,.014f,.305f,Sin(u*31+row)>.4f?"#999887":"#afaa96");
+                continue;
+            }
+            float drift=weight*(.23f*Sin((u-approachX)*.69f)+.035f*(2f*Fr(seed,7,row)-1f));
+            float length=.605f-weight*(.05f+.19f*Fr(seed,8,row));
+            float depth=.305f-weight*(.045f+.08f*Fr(seed,9,row));
+            string tone=noise>.78f?"#8f8977":noise>.54f?"#99917d":"#827963";
+            riverPaving.Plank(u,y+.004f,z+drift,length,.014f,depth,tone);
+        }
     }
     private static int RailBays(float length)=>(int)Ceiling(length/1.35f);
     private void Rail(Vector3 a,Vector3 b,float high=.94f){

@@ -24,16 +24,30 @@ public partial class PainterlyBenchmark
                 if(!ClearBridge(x+w/2,w/2+2.0f)){x+=.7f;continue;}
                 float edge=side==1?float.MinValue:float.MaxValue;
                 for(float u=x;u<end+.2f;u+=.2f)edge=side==1?Max(edge,District.Bank(u,side)):Min(edge,District.Bank(u,side));
-                float front=edge+(side==1?1:-1)*(d+.10f+.36f*Fr(seed,9,5));
+                float sideSign=side==1?1f:-1f;
+                float front=edge+sideSign*(d+.10f+.36f*Fr(seed,9,5));
                 float floor=Low-.10f+.81f*Fr(seed,4,5);
-                var n=Group($"Kali-{side}-{serial:00}",new(side==1?x:end,floor,front),parent);
-                if(side==2)n.RotateY(Mathf.Pi);
-                // Keep a finite clear channel even when both banks have annexes.
-                bool fits=true;
-                foreach(float u in new[]{x,x+w*.5f,end}){
-                    if(front>District.Bank(u,2)-(side==1?3.0f:1.35f)||front<District.Bank(u)+(side==2?3.0f:1.35f))fits=false;
+                bool Fits(float z,float start,float width){
+                    foreach(float u in new[]{start,start+width*.5f,start+width})
+                        if(z>District.Bank(u,2)-(side==1?3.0f:1.35f)||z<District.Bank(u)+(side==2?3.0f:1.35f))return false;
+                    return true;
                 }
-                if(!fits){n.Visible=false;x=end+.3f;continue;}
+                if(!Fits(front,x,w)){x=end+.3f;continue;}
+                float startX=x;
+                // Keep the original slot and seed; alter only the fringe of the principal bridge.
+                float bridgeDistance=Abs(x+w*.5f-13f);
+                if(bridgeDistance>5.5f && bridgeDistance<17.5f){
+                    float trim=seed%3==0?Min(.85f,w*.23f):0f;
+                    float candidateX=seed%2==0?x+trim:x;
+                    float candidateW=w-trim;
+                    float candidateFront=front+sideSign*(seed%3==0?.50f:seed%3==1?.16f:0f);
+                    if(Fits(candidateFront,candidateX,candidateW)){
+                        startX=candidateX;w=candidateW;front=candidateFront;
+                        floor+=.38f*(Fr(seed,10,9)-.5f);
+                    }
+                }
+                var n=Group($"Kali-{side}-{serial:00}",new(side==1?startX:startX+w,floor,front),parent);
+                if(side==2)n.RotateY(Mathf.Pi);
                 bankShacks.Add((n,w,d));
                 var frame=new Joinery();var walls=new Joinery();var tin=new Joinery();var roof=new Joinery();var cloth=new Joinery();
                 float h=1.94f+.53f*Fr(seed,1,8);

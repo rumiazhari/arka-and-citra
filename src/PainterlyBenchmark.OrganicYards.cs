@@ -104,6 +104,34 @@ public partial class PainterlyBenchmark
         wood.Beam(P(-w/2,0),P(w/2,0),.044f,"#836d4b");
         wood.Beam(P(-w/2,-d/2),P(-w/2,d/2),.033f,"#836d4b");
         wood.Beam(P(w/2,-d/2),P(w/2,d/2),.033f,"#836d4b");
+        // Reused cloth tied to the back posts; leave the front aisle open.
+        if(seed%2==0){
+            float rear=c.Y-d/2+.06f;
+            Vector3 Line(float t)=>new(c.X+(t-.5f)*(w-.12f),
+                y+1.88f+.09f*t-.13f*Sin(t*PI),rear);
+            string[] faded=["#686e5f","#7d695b","#52616a"];
+            for(int j=0;j<8;j++)wood.Beam(Line(j/8f),Line((j+1)/8f),.008f,"#71614e",5);
+            float offset=.04f+.13f*Fr(seed,2,14);
+            for(int strip=0;strip<2;strip++){
+                float start=offset+strip*.35f;
+                float width=.20f+.08f*Fr(seed,strip,7);
+                float drop=.48f+.24f*Fr(seed,strip,11);
+                Color tint=new(Pick(faded,seed+strip));
+                Vector3 Hem(float t){
+                    var top=Line(start+t*width);
+                    return top+new Vector3(.015f*t,-drop+.05f*t+.022f*Sin(t*2*PI),.06f+.022f*Sin(t*3*PI));
+                }
+                for(int j=0;j<5;j++){
+                    float ta=j/5f,tb=(j+1)/5f;
+                    var aTop=Line(start+ta*width); var bTop=Line(start+tb*width);
+                    var ha=Hem(ta); var hb=Hem(tb);
+                    var shade=tint.Darkened(.025f*(j%2));
+                    fabric.Shape.FlatQuad(aTop,bTop,hb,ha,shade);
+                    var back=Vector3.Back*.002f;
+                    fabric.Shape.FlatQuad(ha+back,hb+back,bTop+back,aTop+back,shade.Darkened(.06f));
+                }
+            }
+        }
         Place(wood,"#b9a587",parent,.55f,FinishKind.Wood);
         Place(goods,"#c1b7a1",parent,.34f,FinishKind.Paint);
         Place(fabric,"#d4c9b0",parent,.42f,FinishKind.Paint);
