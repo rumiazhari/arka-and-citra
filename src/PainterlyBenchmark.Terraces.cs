@@ -27,13 +27,14 @@ public partial class PainterlyBenchmark
             var size=new Vector3(width,h,end-z);
             Mesh(new BoxMesh{Size=size},p,"#796f5b",districtRoot,.77f,FinishKind.Asphalt);
             Solid(districtRoot,p,size);
-            if(y==Mid){
-                // Keep the original slab and assign a separate, exact walking
-                // skin, not the visible vertical walls or the underside.
+            {
+                // Keep the original slab/collider. Only the walkable top gets
+                // the surveyed earth material; the vertical embankment stays structural.
                 var top=Mesh(new PlaneMesh{Size=new Vector2(width,end-z)},
                     new Vector3(0,y+.0028f,(end+z)/2),"#8d7c64",districtRoot,.79f,FinishKind.Asphalt);
-                top.Name="MiddleCompactedEarth";
-                GroundSurface(top,GroundKind.Dirt,"#8d7c64");
+                top.Name=y==0?"UpperCompactedEarth":y==Mid?"MiddleCompactedEarth":"LowerCompactedEarth";
+                string tint=y==0?"#95816a":y==Mid?"#8d7c64":"#827254";
+                GroundSurface(top,GroundKind.Dirt,tint,y==0?-.28f:y==Low?.10f:0);
             }
         }
         Terrace(27,41,0,156);

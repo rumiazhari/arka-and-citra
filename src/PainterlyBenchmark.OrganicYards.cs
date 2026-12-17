@@ -579,35 +579,50 @@ public partial class PainterlyBenchmark
         DirtyGround(parent);
     }
     private void DirtyGround(Node3D parent){
-        var soil=new Joinery();var puddles=new Joinery();
-        // Dark irregular mud and water film along the formerly clean walkways.
-        for(int row=0;row<3;row++){
-            float y=row*Mid;
-            float[] lanes=row==0?[38.8f,39.6f]:row==1?[47.7f,58.7f]:[64.7f,75.3f];
-            foreach(float z in lanes)for(int k=0;k<59;k++){
-                int seed=row*1000+k;
-                float x=-53+k*1.82f;
-                if(District.Stairs.Any(s=>Abs(s.Top[0]-x)<s.Width/2+.55f && (Abs(s.Top[2]-z)<1.6f||Abs(s.Bottom[2]-z)<1.6f)))continue;
-                if(row==2&&!ClearBridge(x,1.4f))continue;
-                var p=new Vector3(x,y+.046f,z+.25f*(Fr(seed,3,5)-.5f));
-                float a=.58f+1.02f*Fr(seed,2,9),b=.23f+.36f*Fr(seed,4,8);
-                void Patch(Joinery q,float w,float d,float lift,string color){
-                    var tint=new Color(color);var c=p+Vector3.Up*lift;
-                    for(int j=0;j<13;j++){
-                        Vector3 V(int i){float t=Mathf.Tau*(i%13)/13;
-                            float scale=.78f+.25f*Fr(seed,i%13,9);
-                            return c+new Vector3(Cos(t)*w*scale,0,Sin(t)*d*scale);}
-                        q.Shape.FlatTri(c,V(j),V(j+1),tint);
+        var pockets=new Joinery();var puddles=new Joinery();
+        // Look to the surveyed drains, not a repeating row along every lane.
+        // Standing water sits nearest each channel; its muddy shoulders are
+        // separate so a print is drawn on the exposed earth, not on the water.
+        float[] lines=DrainLines();
+        for(int level=0;level<3;level++)for(int n=0;n<lines.Length;n++){
+            var mouth=FrontDrain(lines[n],level)[0];
+            for(int k=0;k<3;k++){
+                int seed=level*113+n*31+k*7;
+                float x=mouth.X-(k+.73f)*.92f+.27f*(Fr(seed,k,2)-.5f);
+                if(level==2&&!ClearBridge(x,1.5f))continue;
+                float z=mouth.Z-.28f-.32f*Fr(seed,k,3);
+                if(level==1&&Abs(x+4.92f)<1.4f&&Abs(z-48.22f)<1.5f)continue;
+                float y=level*Mid;
+                var pool=new Vector3(x,y+.016f,z);
+                var shoulder=pool+new Vector3(-.11f,.003f,-.35f);
+                void Patch(Joinery q,Vector3 c,float w,float d,string tone,int points){
+                    for(int j=0;j<points;j++){
+                        Vector3 Rim(int i){
+                            float t=Mathf.Tau*(i%points)/points;
+                            float scale=.79f+.23f*Fr(seed,i%points,9);
+                            return c+new Vector3(Cos(t)*w*scale,0,Sin(t)*d*scale);
+                        }
+                        q.Shape.FlatTri(c,Rim(j),Rim(j+1),new Color(tone).Darkened(.09f*Fr(seed,j,5)));
                     }
                 }
-                Patch(soil,a,b,0,k%3==0?"#544635":"#69533d");
-                if(k%3!=1){Patch(puddles,a*.69f,b*.70f,.009f,k%4==0?"#3c3c30":"#302f24");puddleCount++;}
+                Patch(puddles,pool,.25f+.26f*Fr(seed,k,4),.11f+.09f*Fr(seed,k,6),"#5a5040",13);
+                Patch(pockets,shoulder,.29f+.19f*Fr(seed,k,7),.19f+.08f*Fr(seed,k,8),"#78634d",12);
+                puddleCount++;
             }
         }
-        Place(soil,"#9c8468",parent,.65f,FinishKind.Asphalt);
-        var mesh=Authored(puddles.Shape,Vector3.Zero,"#645d48",parent,.20f,FinishKind.Paint);
-        mesh.MaterialOverride=new StandardMaterial3D{AlbedoColor=new Color("#3d382c"),Roughness=.27f,Metallic=.07f,
-            CullMode=BaseMaterial3D.CullModeEnum.Disabled,VertexColorUseAsAlbedo=true};
+        if(pockets.Shape.Triangles>0){
+            var mud=Authored(pockets.Shape,Vector3.Zero,"#78634d",parent,.70f,FinishKind.Concrete);
+            mud.Name="SurveyedDrainMud";mud.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+            GroundSurface(mud,GroundKind.Mud,"#6e5a47",.68f);
+        }
+        if(puddles.Shape.Triangles>0){
+            var waterFilm=Authored(puddles.Shape,Vector3.Zero,"#665c50",parent,.30f,FinishKind.Paint);
+            waterFilm.Name="SurveyedDrainStandingWater";
+            waterFilm.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+            waterFilm.MaterialOverride=new StandardMaterial3D{
+                AlbedoColor=new Color("#4d493b"),Roughness=.21f,Metallic=.035f,
+                CullMode=BaseMaterial3D.CullModeEnum.Disabled,VertexColorUseAsAlbedo=true};
+        }
     }
     private void CheckOrganicYards(){
         var reserve=YardReservations(ShoreFarApproachYards());
@@ -618,7 +633,8 @@ public partial class PainterlyBenchmark
         var courts=organicYards.Where(p=>p.use=="forecourt").ToArray();
         Expect(courts.Length>=8&&courts.All(p=>p.area.Position.Y>=97.84f&&p.area.End.Y<=99.72f),
             "household frontage clear of the far-bank through lane and rear boundary");
-        Expect(heapCount>=12&&marketCount>=6&&puddleCount>=100,"volumetric waste, abandoned stalls and standing water coverage");
+        Expect(heapCount>=12&&marketCount>=6,"volumetric waste and abandoned stalls");
+        Expect(puddleCount>=3&&puddleCount<=DrainLines().Length*9,"standing water clustered at the surveyed drain heads");
         GD.Print($"ORGANIC heaps={heapCount} stalls={marketCount} bags={bagCount} puddles={puddleCount} yard_m2={organicYards.Sum(p=>p.area.Size.X*p.area.Size.Y):F2}");
     }
 }
