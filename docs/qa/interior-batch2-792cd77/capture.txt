@@ -1,0 +1,159 @@
+Source: 792cd77ced0c98a4f59a833723c0ab779d53efa9
+Godot 4.8 stable .NET | Windows | High, 1280x720 | overcast, day 0, still
+Actual fixed review cameras in the unchanged Act I scene: DI-19 existing infill changed into a usable home, Kali-2-37 weathered compact household, and RB12 exterior flight beside inner staircase. Not a moving-play benchmark.
+--kampung --world-review --river-review --interior-batch2 --still --day=0 --weather=overcast --quality=high
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+Verification excerpts:
+P00_SMOKE_RESULT:PASS failures=0
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+SHORE DOMESTIC Kali-1-19 ClothCare supported_objects=3
+SHORE DOMESTIC Kali-2-37 WaterAndMeals supported_objects=3
+P03 PASS bedroom envelopes clear wet bays and stair returns
+P03 PASS standard wet fixtures clear door reservations
+P03 PASS continuous 176 m river survey
+P03 PASS original story entrances 32/32
+P03 PASS river plot paths 28/28
+P03 PASS production open interior floors 15/15
+P03 PASS first-person door sight lines 28/28
+P03 PASS river entrance capsule sweeps 28/28
+P03 PASS switchback bidirectional landings
+P03 PASS switchback bidirectional landings
+P03 PASS Jalan to S03 continuous route
+P03 PASS S03 widened grade shoulder both ways
+P03 PASS Jalan to S08 continuous route
+P03 PASS S08 widened grade shoulder both ways
+P03 PASS principal bridge on foot
+P03 PASS principal bridge shoulder -0.65m both ways
+P03 PASS principal bridge shoulder 0.65m both ways
+P03 PASS service bridge on foot
+P03 PASS service bridge shoulder -0.4m both ways
+P03 PASS service bridge shoulder 0.4m both ways
+P03 PASS Act I Kulsum–L300–both bridges–L300 nav itinerary 19/19, 299.7m
+P03 PASS pilot retains eight original published interiors
+P03 PASS Kali-1-19: uses the surveyed original shoreline shell
+P03 PASS Kali-1-19: door parked open for nav bake
+P03 PASS Kali-1-19 bedside: baked nav both ways
+P03 PASS Kali-1-19 bedside: walk points supported by interior floor
+P03 PASS Kali-1-19 bedside: capsule out and back without relocation
+P03 PASS Kali-1-19 table side: baked nav both ways
+P03 PASS Kali-1-19 table side: walk points supported by interior floor
+P03 PASS Kali-1-19 table side: capsule out and back without relocation
+P03 PASS Kali-2-37: uses the surveyed original shoreline shell
+P03 PASS Kali-2-37: door parked open for nav bake
+P03 PASS Kali-2-37 bedside: baked nav both ways
+P03 PASS Kali-2-37 bedside: walk points supported by interior floor
+P03 PASS Kali-2-37 bedside: capsule out and back without relocation
+P03 PASS Kali-2-37 table side: baked nav both ways
+P03 PASS Kali-2-37 table side: walk points supported by interior floor
+P03 PASS Kali-2-37 table side: capsule out and back without relocation
+P03 PASS ACT1-RB-02: exact storey count
+P03 PASS ACT1-RB-02 exterior stair to interior: baked nav both ways
+P03 PASS ACT1-RB-02 exterior stair to interior: walk points supported by interior floor
+P03 PASS ACT1-RB-02 exterior stair to interior: capsule out and back without relocation
+P03 PASS ACT1-RB-02: authored bedroom and WC
+P03 PASS ACT1-RB-02 ground WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-02 ground WC: destination on the intended interior floor
+P03 PASS ACT1-RB-02 ground WC: capsule out and back without relocation
+P03 PASS ACT1-RB-02: bed on floor 1
+P03 PASS ACT1-RB-02 internal stair and upper landing: baked nav both ways
+P03 PASS ACT1-RB-02 internal stair and upper landing: walk points supported by interior floor
+P03 PASS ACT1-RB-02 internal stair and upper landing: capsule out and back without relocation
+P03 PASS ACT1-RB-02 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-02 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-02 upper bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-02 exterior flight and side portal: baked nav both ways
+P03 PASS ACT1-RB-02 exterior flight and side portal: walk points supported by interior floor
+P03 PASS ACT1-RB-02 exterior flight and side portal: capsule out and back without relocation
+P03 PASS ACT1-RB-02: exterior flight has its own baked navigation
+P03 PASS ACT1-RB-10: exact storey count
+P03 PASS ACT1-RB-10 exterior stair to interior: baked nav both ways
+P03 PASS ACT1-RB-10 exterior stair to interior: walk points supported by interior floor
+P03 PASS ACT1-RB-10 exterior stair to interior: capsule out and back without relocation
+P03 PASS ACT1-RB-10: authored bedroom and WC
+P03 PASS ACT1-RB-10 ground WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-10 ground WC: destination on the intended interior floor
+P03 PASS ACT1-RB-10 ground WC: capsule out and back without relocation
+P03 PASS ACT1-RB-10: bed on floor 1
+P03 PASS ACT1-RB-10 internal stair and upper landing: baked nav both ways
+P03 PASS ACT1-RB-10 internal stair and upper landing: walk points supported by interior floor
+P03 PASS ACT1-RB-10 internal stair and upper landing: capsule out and back without relocation
+P03 PASS ACT1-RB-10 upper bed foot: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-10 upper bed foot: destination on the intended interior floor
+P03 PASS ACT1-RB-10 upper bed foot: capsule out and back without relocation
+P03 PASS ACT1-RB-12: exact storey count
+P03 PASS ACT1-RB-12 exterior stair to interior: baked nav both ways
+P03 PASS ACT1-RB-12 exterior stair to interior: walk points supported by interior floor
+P03 PASS ACT1-RB-12 exterior stair to interior: capsule out and back without relocation
+P03 PASS ACT1-RB-12: authored bedroom and WC
+P03 PASS ACT1-RB-12 ground WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-12 ground WC: destination on the intended interior floor
+P03 PASS ACT1-RB-12 ground WC: capsule out and back without relocation
+P03 PASS ACT1-RB-12: bed on floor 1
+P03 PASS ACT1-RB-12 internal stair and upper landing: baked nav both ways
+P03 PASS ACT1-RB-12 internal stair and upper landing: walk points supported by interior floor
+P03 PASS ACT1-RB-12 internal stair and upper landing: capsule out and back without relocation
+P03 PASS ACT1-RB-12 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-12 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-12 upper bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-12 exterior flight and side portal: baked nav both ways
+P03 PASS ACT1-RB-12 exterior flight and side portal: walk points supported by interior floor
+P03 PASS ACT1-RB-12 exterior flight and side portal: capsule out and back without relocation
+P03 PASS ACT1-RB-12: exterior flight has its own baked navigation
+P03 PASS ACT1-RB-13: exact storey count
+P03 PASS ACT1-RB-13 exterior stair to interior: baked nav both ways
+P03 PASS ACT1-RB-13 exterior stair to interior: walk points supported by interior floor
+P03 PASS ACT1-RB-13 exterior stair to interior: capsule out and back without relocation
+P03 PASS ACT1-RB-13: authored bedroom and WC
+P03 PASS ACT1-RB-13 ground WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-13 ground WC: destination on the intended interior floor
+P03 PASS ACT1-RB-13 ground WC: capsule out and back without relocation
+P03 PASS ACT1-RB-13: bed on floor 0
+P03 PASS ACT1-RB-13 ground bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-13 ground bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-13 ground bedside: capsule out and back without relocation
+P03 PASS DI-19 retains its original infill registration
+P03 PASS DI-19 door parked open for nav bake
+P03 PASS DI-19 bedside: baked nav both ways
+P03 PASS DI-19 bedside: walk points supported by interior floor
+P03 PASS DI-19 bedside: capsule out and back without relocation
+P03 PASS DI-19 table side: baked nav both ways
+P03 PASS DI-19 table side: walk points supported by interior floor
+P03 PASS DI-19 table side: capsule out and back without relocation
+P03 PASS dense infill approach routes 33/33
+River PASS
+P03 PASS Kali-1-19 E handler: wrong floor rejected
+P03 PASS Kali-1-19 E handler: off-axis position rejected
+P03 PASS Kali-1-19 E handler: occupied jamb refuses closing
+P03 PASS Kali-1-19 E handler: closes from interior
+P03 PASS Kali-2-37 E handler: wrong floor rejected
+P03 PASS Kali-2-37 E handler: off-axis position rejected
+P03 PASS Kali-2-37 E handler: occupied jamb refuses closing
+P03 PASS Kali-2-37 E handler: closes from interior
+P03 PASS DI-19 E handler: wrong floor rejected
+P03 PASS DI-19 E handler: off-axis position rejected
+P03 PASS DI-19 E handler: occupied jamb refuses closing
+P03 PASS DI-19 E handler: closes from interior
+P03 PASS Kali-1-19: hides the shell without losing access floor or closed-door cue; restores full shell
+P03 PASS Kali-1-19: closed leaf is the actual collider in both views
+P03 PASS Kali-1-19 E handler: reopens from outside
+P03 PASS Kali-2-37: hides the shell without losing access floor or closed-door cue; restores full shell
+P03 PASS Kali-2-37: closed leaf is the actual collider in both views
+P03 PASS Kali-2-37 E handler: reopens from outside
+P03 PASS DI-19: hides the shell without losing access floor or closed-door cue; restores full shell
+P03 PASS DI-19: closed leaf is the actual collider in both views
+P03 PASS DI-19 E handler: reopens from outside
+P03 PASS Kali-1-19: reopened collision clears both ways in both views
+P03 PASS Kali-2-37: reopened collision clears both ways in both views
+P03 PASS DI-19: reopened collision clears both ways in both views
+P03_SMOKE_RESULT:PASS failures=0
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=1206
+River PASS
+
+Selected unmodified frames, SHA256:
+52574f7ee57454e2f478cc14bf0b887802622839ab06522c50b92239130bc967  world-pilot-di-19-iso.jpg
+a816d3d1bb1b2114fc69843dd4239482788765fb1f8b9255d1ef1731bcb5fbab  world-pilot-kali-2-37-eye.jpg
+41b348b75a1497a91793e7b7c38fbbdf28dc95622c7d4e29e4e01e8f7c6950ae  world-pilot-rb-12-iso.jpg
