@@ -236,10 +236,18 @@ public partial class PainterlyBenchmark
             Expect(reached==goals&&goals>40,$"floor and terrace routes {reached}/{goals}");
             int bayRoutes=0;
             foreach(var b in bays){
-                var goal=b.Floor.ToGlobal(new(.53f,0,b.Depth-.37f));
+
+                // For the six surveyed standard homes, the old deep corner
+                // targets a fixture in narrow rooms. Check the authored use
+                // stand from the same spawn, plus the separate capsule walks.
+                bool standard=RiverCatalogue.Modules.Any(q=>q.StandardResidential&&q.Id==b.Owner.Id);
+                var goal=standard
+                    ? (b.Wet?b.Screen.ToGlobal(b.Shut+Vector3.Forward*.62f)
+                        :b.Floor.ToGlobal(new(b.Shut.X,0,1.12f)))
+                    : b.Floor.ToGlobal(new(.53f,0,b.Depth-.37f));
                 var path=NavigationServer3D.MapGetPath(map,walker.Position,goal,true);
                 if(path.Length>0 && path[^1].DistanceTo(goal)<.38f)bayRoutes++;
-                else GD.Print($"Bay miss {b.Owner.Id} wet={b.Wet} goal={goal}");
+                else GD.Print($"Bay miss {b.Owner.Id} wet={b.Wet} goal={goal} end={path.LastOrDefault()}");
             }
             Expect(bayRoutes==bays.Count,$"interior bay routes {bayRoutes}/{bays.Count}");
             Expect(residents.Count==8 && residents[0]==walker &&
