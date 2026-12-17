@@ -1,0 +1,63 @@
+name: Act I riverbank visual proof
+on:
+  push:
+    branches: [environment/act1-dense-art]
+    paths:
+      - 'src/PainterlyBenchmark.*.cs'
+      - '.github/workflows/act1-riverbank-proof.yml'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GODOT_TAG: 4.8-stable
+      ARKA_REVIEW_DIR: ${{ runner.temp }}/act1-captures
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Install verified Godot and virtual display
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth mesa-vulkan-drivers vulkan-tools
+          asset="Godot_v${GODOT_TAG}_mono_linux_x86_64.zip"
+          digest=$(gh api "repos/godotengine/godot-builds/releases/tags/$GODOT_TAG" --jq ".assets[] | select(.name==\"$asset\") | .digest")
+          test -n "$digest"
+          gh release download "$GODOT_TAG" --repo godotengine/godot-builds --pattern "$asset" --dir "$RUNNER_TEMP"
+          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/$asset" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/godot"
+          executable=$(find "$RUNNER_TEMP/godot" -type f -name 'Godot*_mono_linux.x86_64' -print -quit)
+          test -x "$executable"
+          echo "GODOT_EXE=$executable" >> "$GITHUB_ENV"
+      - name: Import and compile
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_EXE" --headless --path . --editor --import
+          dotnet build --nologo
+      - name: Capture real Godot frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$ARKA_REVIEW_DIR"
+          printf '%s\n' "$GITHUB_SHA" > "$ARKA_REVIEW_DIR/commit.txt"
+          timeout 10m xvfb-run -a -s '-screen 0 1280x720x24' "$GODOT_EXE" --path . --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --disable-vsync -- --kampung --world-review --river-review --organic-review --benchmark --still --day=0 --weather=overcast --quality=high 2>&1 | tee "$ARKA_REVIEW_DIR/render.log"
+          test -s "$ARKA_REVIEW_DIR/world-kali-bridge-iso.jpg"
+          test -s "$ARKA_REVIEW_DIR/world-kali-bridge-eye.jpg"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: act1-godot-frames
+          path: ${{ runner.temp }}/act1-captures/
+          if-no-files-found: warn
+          retention-days: 7
