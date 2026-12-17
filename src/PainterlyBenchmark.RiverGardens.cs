@@ -260,9 +260,9 @@ public partial class PainterlyBenchmark
                     joinery.Beam(new(px,Low+.34f,100.21f),new(px,low+.16f,100.21f),.105f,Pick(timber,seed),6);
                     joinery.Beam(new(px,low-.12f,100.21f),new(px,low+.06f,Nose(px)+.12f),.081f,Pick(timber,seed+2),5);
                 }
-                for(int i=0;i<7;i++){
-                    float u=Mathf.Lerp(p,q,i/7f),v=Mathf.Lerp(p,q,(i+1f)/7f);
-                    joinery.Beam(new(u,low-.02f,Nose(u)+.035f),new(v,low-.02f,Nose(v)+.035f),
+                for(int rib=0;rib<7;rib++){
+                    float u=Mathf.Lerp(p,q,rib/7f),endRib=Mathf.Lerp(p,q,(rib+1f)/7f);
+                    joinery.Beam(new(u,low-.02f,Nose(u)+.035f),new(endRib,low-.02f,Nose(endRib)+.035f),
                         .069f,Pick(timber,seed+1),5);
                 }
             }

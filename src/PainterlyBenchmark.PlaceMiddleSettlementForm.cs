@@ -49,7 +49,7 @@ public partial class PainterlyBenchmark
                 }
                 float zbound=style==2?1.70f*(.60f+.40f*(i+1f)/n):style==3?1.26f:Reach(a)+.22f;
                 if(style==3&&i%5==4)continue;
-                int rows=(int)Floor(zbound/.28f);
+                int rows=(int)System.MathF.Floor(zbound/.28f);
                 float cx=x+(a+b)*.5f;
                 for(int row=0;row<rows;row++){
                     float offset=(row%2==0?0:.036f);
