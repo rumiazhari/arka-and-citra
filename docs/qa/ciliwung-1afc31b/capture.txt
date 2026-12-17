@@ -1,0 +1,40 @@
+Source: 1afc31b50de44b843d574ef5b8b5007a45419051
+Godot 4.8 stable .NET | Windows | High, 1280x720 | overcast, day 0, still
+Actual fixed cameras in the Act I scene. Not a moving-play benchmark.
+--kampung --world-review --river-review [--organic-review or --dense-review] --still --day=0 --weather=overcast --quality=high
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+Verification excerpts:
+P00_SMOKE_RESULT:PASS failures=0
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+P03 PASS continuous 176 m river survey
+P03 PASS original story entrances 32/32
+P03 PASS river plot paths 28/28
+P03 PASS production open interior floors 15/15
+P03 PASS first-person door sight lines 28/28
+P03 PASS river entrance capsule sweeps 28/28
+P03 PASS switchback bidirectional landings
+P03 PASS switchback bidirectional landings
+P03 PASS Jalan to S03 continuous route
+P03 PASS S03 widened grade shoulder both ways
+P03 PASS Jalan to S08 continuous route
+P03 PASS S08 widened grade shoulder both ways
+P03 PASS principal bridge on foot
+P03 PASS principal bridge shoulder -0.65m both ways
+P03 PASS principal bridge shoulder 0.65m both ways
+P03 PASS service bridge on foot
+P03 PASS service bridge shoulder -0.4m both ways
+P03 PASS service bridge shoulder 0.4m both ways
+P03 PASS dense infill approach routes 33/33
+River PASS
+P03_SMOKE_RESULT:PASS failures=0
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=1237
+River PASS
+
+Selected unmodified frames, SHA256:
+eaeb9f9ddf9cf08ca94f1b58f2d370239f744790bb5282b75ae03a951986928c  world-packed-overview-iso.jpg
+a706af02df619df305d1b1645f00a6b4e2cbe692953d1c209b0fafd79b18ff6d  world-kali-bridge-iso.jpg
+8c9d06a84afcd7d779a2e21ceafa36db016de12a319fd104bdc94f33e4ca0cf2  world-kali-upper-iso.jpg
