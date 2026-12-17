@@ -8,14 +8,23 @@ public partial class PainterlyBenchmark
 {
     private readonly List<Vector3> bankFaces=new();
     private void RiverReach(){
-        var river=new Sculpt();var bank=new Sculpt();
+        using var river=new SurfaceTool();
+        river.Begin(Godot.Mesh.PrimitiveType.Triangles);
+        var bank=new Sculpt();
         float water=District.WaterY;
         Vector3 Edge(int i,int side)=>new(District.Banks[i][0],Low,District.Banks[i][side]);
         for(int i=0;i<District.Banks.Length-1;i++){
             var a=Edge(i,1);var b=Edge(i+1,1);
             var c=Edge(i+1,2);var d=Edge(i,2);
             Vector3 Wet(Vector3 p)=>new(p.X,water,p.Z);
-            river.Quad(Wet(a),Wet(b),Wet(c),Wet(d),Colors.White);
+            // Distances to the surveyed banks interpolate continuously across the channel.
+            void Surface(Vector3 p,float left,float right){
+                river.SetNormal(Vector3.Up);
+                river.SetUV(new Vector2(p.Z-left,right-p.Z));
+                river.AddVertex(Wet(p));
+            }
+            Surface(a,a.Z,d.Z);Surface(b,b.Z,c.Z);Surface(c,b.Z,c.Z);
+            Surface(a,a.Z,d.Z);Surface(c,b.Z,c.Z);Surface(d,a.Z,d.Z);
             for(int side=1;side<=2;side++){
                 var u=Edge(i,side);var v=Edge(i+1,side);
                 float sign=side==1?1:-1;
@@ -69,7 +78,8 @@ public partial class PainterlyBenchmark
         var floor=new StaticBody3D{Name="RiparianGround"};districtRoot.AddChild(floor);
         floor.AddChild(new CollisionShape3D{Shape=new ConcavePolygonShape3D{Data=bankFaces.ToArray()}});
         Authored(bank,Vector3.Zero,"#b2a486",districtRoot,.77f,FinishKind.Concrete);
-        var waterMesh=Authored(river,Vector3.Zero,"#786542",districtRoot);
+        authoredMeshes++;
+        var waterMesh=Mesh(river.Commit(),Vector3.Zero,"#786542",districtRoot);
         waterMesh.MaterialOverride=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/kali.gdshader")};
         Mesh(new BoxMesh{Size=new(176,2,64)},new(0,Low-1,133),"#766753",districtRoot,.73f,FinishKind.Concrete);
         foreach(var h in District.Bridges)Footbridge(h);

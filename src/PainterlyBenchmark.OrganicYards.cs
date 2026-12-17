@@ -40,35 +40,47 @@ public partial class PainterlyBenchmark
             for(int j=0;j<3;j++)wood.Plank(x,p.Y+.08f+j*h/3,p.Z,.045f,h/3-.015f,d,Pick(ScrapWood,seed+j));
         }
     }
+    // Salvage is sorted into cribs, not a carpet of suspended bags.
+    // Keep the original solid core and clear shoulder around each pocket.
     private void WasteHeap(Node3D parent,Rect2 r,float y,int seed,float height){
         var bags=new Joinery();var wood=new Joinery();var litter=new Joinery();
         var c=r.GetCenter();
-        // Elliptical footprint with increasing thickness toward the centre.
-        int pieces=System.Math.Max(90,(int)(r.Size.X*r.Size.Y*53));
-        for(int j=0;j<pieces;j++){
-            float a=Fr(seed,j,2)*Mathf.Tau,t=Sqrt(Fr(seed,j,3));
-            float w=.25f+.22f*Fr(seed,j,5);
-            float x=c.X+(r.Size.X-w)*.5f*t*Cos(a),z=c.Y+(r.Size.Y-w)*.5f*t*Sin(a);
-            float baseY=y+.025f+height*.62f*(1-t*t)*Fr(seed,j,7);
-            if(j%9==0)BrokenCrate(wood,new(x,baseY,z),Min(.52f,w*1.35f),seed+j);
-            else if(j%4==0)PlaceStaticScrap(litter,wood,new(x,baseY,z),seed+j,w*.85f);
-            else FilledBag(bags,new(x,baseY,z),w,.22f+height*.28f*Fr(seed,j,1),seed+j);
+        float w=r.Size.X*.68f,d=r.Size.Y*.68f,h=height*.48f;
+        float back=c.Y>90?1f:-1f;
+        int nx=w>1.5f?5:3,nz=d>1?4:3;
+        float cell=Min(w/nx,d/nz*1.22f);
+        for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){
+            int s=seed*19+i*nz+j;
+            float x=c.X+w*((i+.5f)/nx-.5f);
+            float z=c.Y+back*d*((j+.5f)/nz-.5f);
+            float rise=h*(.69f+.28f*Fr(s,4,8)+.12f*j);
+            FilledBag(bags,new(x,y+.016f,z),cell*.96f,rise,s);
+            if(j==nz-1&&Fr(s,1,7)>.4f)
+                FilledBag(bags,new(x,y+rise*.85f,z),cell*.84f,cell*.85f,s+9);
         }
-        // Several supporting bags fill the core; the collision is smaller than
-        // the outer debris scatter, and cannot extend beyond the reserved yard.
-        for(int j=0;j<12;j++){
-            float a=Mathf.Tau*j/12;
-            FilledBag(bags,new(c.X+Cos(a)*r.Size.X*.16f,y+.025f,c.Y+Sin(a)*r.Size.Y*.16f),
-                Min(.55f,r.Size.X*.38f),height*.48f,seed+j+40);
+        // Low reclaimed slats are held by corner stakes. Leave a ragged
+        // opening on the working side, with the broken crate against it.
+        foreach(float dx in new[]{-1f,1f}){
+            float x=c.X+dx*w*.49f;
+            foreach(float dz in new[]{-1f,1f})
+                wood.Plank(x,y+h*.56f,c.Y+dz*d*.49f,.048f,h*1.12f,.048f,"#645039");
+            for(int i=0;i<2+seed%2;i++)
+                wood.Plank(x,y+h*(.14f+i*.29f),c.Y,.04f,h*.24f,d,Pick(ScrapWood,seed+i));
         }
+        for(int i=0;i<2;i++)
+            wood.Plank(c.X,y+h*(.19f+.38f*i),c.Y+back*d*.5f,w,h*.31f,.04f,Pick(ScrapWood,seed+i));
+        float edge=c.Y-back*d*.6f;
+        BrokenCrate(wood,new(c.X-w*.23f,y+.022f,edge),Min(.49f,d*.43f),seed);
+        for(int i=0;i<4;i++)
+            PlaceStaticScrap(litter,wood,new(c.X+w*(.07f+i*.09f),y+.026f,edge),seed+i,.15f);
         Place(bags,"#b5b1a2",parent,.24f,FinishKind.Paint);
         Place(wood,"#bda889",parent,.54f,FinishKind.Wood);
         Place(litter,"#c4beb0",parent,.28f,FinishKind.Paint);
-        Solid(parent,new(c.X,y+height*.24f,c.Y),new(r.Size.X*.68f,height*.48f,r.Size.Y*.68f));
+        Solid(parent,new(c.X,y+h*.5f,c.Y),new(w,h,d));
         heapCount++;
     }
     private void AbandonedStall(Node3D parent,Rect2 r,float y,int seed){
-        var wood=new Joinery();var tin=new Joinery();var goods=new Joinery();var fabric=new Joinery();
+        var wood=new Joinery();var goods=new Joinery();var fabric=new Joinery();
         var c=r.GetCenter();float w=r.Size.X-.10f,d=r.Size.Y-.10f;
         float benchW=w*.82f,benchD=d*.43f,z=c.Y+.12f;
         // The aisle is outside the reserved rectangle. Four rough posts
@@ -150,7 +162,8 @@ public partial class PainterlyBenchmark
             result.Add((new Rect2(p.X-.22f,p.Z-p.D-.30f,p.W+.44f,p.D+1.52f),p.Y));
         foreach(var f in District.Stairs){
             float y=f.Bottom[1];
-            result.Add((new Rect2(f.Bottom[0]-f.Width/2-.85f,f.Top[2]-.4f,f.Width+1.70f,7.35f),y));
+            float half=Max(2f,f.Width/2+.85f);
+            result.Add((new Rect2(f.Top[0]-half,f.Top[2]-.5f,2*half,7.45f),y));
         }
         foreach(float x in new[]{-25.16f,-4.65f,16.3f})
             result.Add((new Rect2(x-1.05f,27,2.1f,12),0));
@@ -159,6 +172,148 @@ public partial class PainterlyBenchmark
         result.Add((new Rect2(39.2f,59.2f,15.8f,7.4f),Low));
         foreach(var b in District.Bridges)result.Add((new Rect2(b.X-b.Width/2-1.2f,73,b.Width+2.4f,27),Low));
         return result;
+    }
+    // A dry work surface upstairs; close to the water the same work happens
+    // on narrow raised bamboo planks. Decorative only, no change to systems.
+    private void DailyPockets(Node3D parent,List<(Rect2 area,float y)> reserve){
+        var timber=new Joinery();var salvaged=new Joinery();var earth=new Joinery();
+        string[] wash=["#aaa887","#5d817a","#ab6550","#6e7890","#b49760"];
+        int laundry=0,pumps=0,sorting=0;
+        void Furnish(Rect2 r,float y,int seed,int use){
+            var c=r.GetCenter();
+            float dir=c.Y>90?-1:1,w=r.Size.X-.12f,d=r.Size.Y-.12f;
+            float lift=y==Low?.31f:y==Mid?.21f:.13f;
+            Vector3 P(float u,float h,float v)=>new(c.X+w*u,y+lift+h,c.Y+d*dir*v);
+            void Stick(Vector3 a,Vector3 b,float radius)=>timber.Beam(a,b,radius,"#91714b",6);
+            // Salvaged brick supports under the higher, drier plinths.
+            foreach(float u in new[]{-.39f,.39f}){
+                if(y==Low){
+                    foreach(float v in new[]{-.33f,.33f})Stick(P(u,-lift,v),P(u,-.05f,v),.05f);
+                    Stick(P(u,-.08f,-.45f),P(u,-.08f,.45f),.044f);
+                }else for(int i=0;i<4;i++){
+                    var p=P(u,-lift*.5f-.02f,(i-1.5f)*.22f);
+                    salvaged.Plank(p.X,p.Y,p.Z,.15f,lift-.04f,d*.22f-.01f,i%2==1?"#865746":"#946451");
+                }
+            }
+            int n=(int)(d/.16f)+1;
+            for(int i=0;i<n;i++){
+                var p=P(.018f*(Fr(seed,1,i)-.5f),-.024f,(i+.5f)/n-.5f);
+                timber.Plank(p.X,p.Y,p.Z,w*(.95f+.048f*Fr(seed,i,3)),.048f,d/n-.009f,Pick(ScrapWood,seed+i));
+            }
+            float rear=-.36f;
+            if(use==0){
+                // A bowed line between uneven uprights, broad sarongs with
+                // a woven border, and a low washbasin beneath.
+                laundry++;
+                float top=1.58f+.27f*Fr(seed,1,4);
+                Vector3 Line(float t)=>P((t-.5f)*.88f,top+.11f*t-.16f*Sin(PI*t),rear+.10f*t);
+                foreach(float t in new[]{0f,1f})Stick(Line(t)-Vector3.Up*(top+.11f*t+lift),Line(t)+Vector3.Up*.08f,.032f);
+                for(int i=0;i<12;i++)timber.Beam(Line(i/12f),Line((i+1)/12f),.009f,"#544634",4);
+                int count=w>2.5f?3:2;
+                for(int i=0;i<count;i++){
+                    float drop=.57f+.49f*Fr(seed,i,2);
+                    var col=new Color(Pick(wash,seed+i));
+                    Vector3 Cloth(float t,float f)=>Line((i+.04f+t*.85f)/count)+
+                        new Vector3(.025f*t,-f*(drop+.034f*t),dir*f*(.08f+.035f*Sin(PI*t*4)));
+                    for(int j=0;j<7;j++){
+                        float a=j/7f,b=(j+1)/7f;
+                        void Fold(float v,float end,Color tint){
+                            var left=Cloth(a,v);var right=Cloth(b,v);
+                            var bl=Cloth(a,end);var br=Cloth(b,end);
+                            salvaged.Shape.FlatQuad(left,right,br,bl,tint);
+                            var off=Vector3.Forward*(.002f*dir);
+                            salvaged.Shape.FlatQuad(bl+off,br+off,right+off,left+off,tint.Darkened(.06f));
+                        }
+                        Fold(0,.84f,col.Darkened(.06f*(j%2)));
+                        Fold(.84f,.9f,col.Lightened(.32f));
+                        Fold(.9f,1,col);
+                    }
+                }
+            }else if(use==1){
+                // Cast hand pump with long lever and discharge over a basin.
+                pumps++;
+                var foot=P(-.25f,0,-.18f);var head=foot+Vector3.Up*.89f;
+                salvaged.Beam(foot,head,.086f,"#42665f",9);
+                salvaged.Beam(foot,foot+Vector3.Up*.085f,.136f,"#384b48",9);
+                var mouth=head+new Vector3(.37f*w,-.23f,.25f*d*dir);
+                salvaged.Beam(head-Vector3.Up*.2f,mouth,.04f,"#4d7565",7);
+                salvaged.Beam(mouth,mouth-Vector3.Up*.1f,.04f,"#4d7565",7);
+                salvaged.Beam(head,head+new Vector3(.52f,.27f,0),.025f,"#5d5950",7);
+            }else{
+                // Scrap merchant's half-shelter. Keep the low side at the
+                // back and leave the front open toward the through lane.
+                sorting++;
+                float high=1.54f+.44f*Fr(seed,2,5);
+                Vector3 Roof(float t,float v)=>P((t-.5f)*.96f,high+v*.32f-.15f*Sin(t*PI)+.08f*t,-.43f+v*.72f);
+                foreach(float t in new[]{0f,1f}){
+                    var a=Roof(t,0);var b=Roof(t,1);
+                    Stick(new(a.X,y,a.Z),a,.04f);Stick(a,b,.04f);
+                    Stick(a-Vector3.Up*.46f,Roof(t,.57f),.029f);
+                }
+                Stick(Roof(0,0),Roof(1,0),.036f);
+                for(int j=0;j<9;j++){
+                    float a=j/9f,b=(j+1)/9f;
+                    var col=new Color(Pick(wash,seed+j/7)).Darkened(.1f*(j%2));
+                    salvaged.Shape.FlatQuad(Roof(a,0),Roof(b,0),Roof(b,1),Roof(a,1),col);
+                    var down=Vector3.Down*.003f;
+                    salvaged.Shape.FlatQuad(Roof(a,1)+down,Roof(b,1)+down,Roof(b,0)+down,Roof(a,0)+down,col.Darkened(.12f));
+                }
+                for(int i=0;i<4;i++)FilledBag(salvaged,P(-.27f+i*.175f,0,-.19f),Min(w*.18f,.43f),.42f+.29f*Fr(seed,3,i),seed+i);
+            }
+            if(use<2){
+                var bottom=P(.12f,0,.07f);
+                float radius=Min(.35f,Min(w,d)*.23f);
+                var rim=bottom+Vector3.Up*.24f;
+                salvaged.Beam(bottom,rim,radius,"#436b73",14);
+                salvaged.Beam(rim,rim+Vector3.Up*.025f,radius+.023f,"#87a7a1",14);
+                salvaged.Beam(rim+Vector3.Up*.025f,rim+Vector3.Up*.029f,radius*.91f,"#374e49",14);
+            }else BrokenCrate(timber,P(.24f,0,.23f),Min(.54f,w*.32f),seed+1);
+            // Single conservative core below the waist, no posts in the alley.
+            Solid(parent,new(c.X,y+(lift+.25f)*.5f,c.Y),new(w*.95f,lift+.25f,d*.91f));
+        }
+        // Pack larger shared work areas first, then make use of smaller
+        // remnants. Keep the full approaches and a bypass around every unit.
+        var bands=new[]{(0f,28f,36.5f),(Mid,41.6f,46.5f),(Mid,49f,57f),(Low,60.5f,63.8f),(Low,66f,73.2f),(Low,94.4f,97.75f)};
+        int ordinal=0;
+        foreach(var (y,start,end) in bands){
+            foreach(var (w,d) in new[]{(3.58f,2.1f),(2.32f,1.56f),(1.37f,1.19f)}){
+                var candidates=new List<(Rect2 r,float rank)>();
+                for(float x=-53;x+w<54;x+=.74f)for(float z=start;z+d<end;z+=.49f){
+                    int key=(int)((x+60)*157+z*1261);
+                    var r=new Rect2(x,z,w-.17f*Fr(key,3,1),d-.08f*Fr(key,4,2));
+                    if(start>90&&Enumerable.Range(0,9).Any(i=>z<District.Bank(x+w*i/8,2)+1.15f))continue;
+                    if(reserve.Any(v=>Abs(v.y-y)<.01f&&v.area.Intersects(r.Grow(.68f))))continue;
+                    if(organicYards.Any(v=>Abs(v.y-y)<.01f&&v.area.Grow(1.04f).Intersects(r)))continue;
+                    candidates.Add((r,Fr(key,2,6)));
+                }
+                foreach(var (r,_) in candidates.OrderByDescending(p=>p.rank)){
+                    if(organicYards.Any(v=>Abs(v.y-y)<.01f&&v.area.Grow(1.04f).Intersects(r)))continue;
+                    int seed=6250+ordinal++;
+                    int use=(int)(Fr(seed,4,1)*3)%3;
+                    organicYards.Add((r,y,use==0?"wash":use==1?"pump":"sorting"));
+                    Furnish(r,y,seed,use);
+                }
+            }
+        }
+        // Irregular ground scuffs unite the cribs and new work platforms;
+        // this is surface wear only, never a new raised walking plane.
+        foreach(var (r,y,_) in organicYards){
+            int seed=(int)(r.Position.X*27+r.Position.Y*145);
+            var c=r.GetCenter();var p=new Vector3(c.X,y+.033f,c.Y);
+            var tint=new Color(y==Low?"#66533e":"#836850");
+            Vector3 Edge(int i){
+                float a=Mathf.Tau*(i%17)/17;
+                float s=.84f+.23f*Fr(seed,i%17,7);
+                return p+new Vector3(Cos(a)*(.51f*r.Size.X+.29f)*s,0,Sin(a)*(.5f*r.Size.Y+.25f)*s);
+            }
+            for(int i=0;i<17;i++)earth.Shape.FlatTri(p,Edge(i),Edge(i+1),tint);
+        }
+        if(ordinal>0){
+            Place(timber,"#c9ae89",parent,.61f,FinishKind.Wood);
+            Place(salvaged,"#d3c8b3",parent,.35f,FinishKind.Paint);
+        }
+        Place(earth,"#ae9781",parent,.61f,FinishKind.Asphalt);
+        GD.Print($"YARD ACTIVITIES laundry={laundry} pumps={pumps} salvage={sorting}");
     }
     private void OrganicYards(){
         var reserve=YardReservations();
@@ -203,6 +358,7 @@ public partial class PainterlyBenchmark
                 placed++;
             }
         }
+        DailyPockets(parent,reserve);
         DirtyGround(parent);
     }
     private void DirtyGround(Node3D parent){
@@ -240,6 +396,8 @@ public partial class PainterlyBenchmark
         var reserve=YardReservations();
         Expect(organicYards.Count>=20&&organicYards.All(p=>!reserve.Any(q=>Abs(p.y-q.y)<.01f&&q.area.Intersects(p.area))),"occupied pockets respect building and access reservations");
         Expect(organicYards.SelectMany((p,i)=>organicYards.Skip(i+1).Select(q=>(p,q))).All(v=>Abs(v.p.y-v.q.y)>.01f||!v.p.area.Intersects(v.q.area)),"yard structures non-overlapping");
+        Expect(organicYards.Any(p=>p.area.Position.Y>90&&(p.use is "wash" or "pump" or "sorting")),"working yards on the far bank");
+        Expect(organicYards.Where(p=>p.area.Position.Y>90).All(p=>District.Bridges.All(b=>Abs(p.area.GetCenter().X-b.X)>=p.area.Size.X*.5f+b.Width*.5f+1.2f)),"far bank keeps bridge exits clear");
         Expect(heapCount>=12&&marketCount>=6&&puddleCount>=100,"volumetric waste, abandoned stalls and standing water coverage");
         GD.Print($"ORGANIC heaps={heapCount} stalls={marketCount} bags={bagCount} puddles={puddleCount} yard_m2={organicYards.Sum(p=>p.area.Size.X*p.area.Size.Y):F2}");
     }

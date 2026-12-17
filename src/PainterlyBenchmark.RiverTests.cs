@@ -55,6 +55,29 @@ public partial class PainterlyBenchmark
             return !Hit(eye,aim)&&!Hit(eye,eye+Vector3.Up*.21f);
         });
         Expect(goodViews==plots.Length,$"first-person door sight lines {goodViews}/28");
+        // Door sight lines and a navmesh endpoint don't catch shoulder-height
+        // obstructions. Sweep the player's hull up every ramp and over its landing.
+        using var hull=new CapsuleShape3D{Radius=.265f,Height=1.72f};
+        using var sweep=new PhysicsShapeQueryParameters3D{Shape=hull,CollisionMask=1};
+        bool ClearRun(Vector3 a,Vector3 b){
+            // Match RiverRoutes' 7 cm foot clearance above collider seams.
+            sweep.Transform=new(Basis.Identity,a+Vector3.Up*.93f);
+            sweep.Motion=Vector3.Zero;
+            if(space.IntersectShape(sweep,1).Count!=0)return false;
+            sweep.Motion=b-a;
+            var travel=space.CastMotion(sweep);
+            return travel.Length==2&&travel[0]>=.999f;
+        }
+        int accessible=0;
+        foreach(var lot in plots){
+            var plan=RiverCatalogue.Modules.Single(p=>p.Id==lot.Id);
+            var lip=lot.Door+lot.Front*plan.Landing;
+            var toe=lip+lot.Front*plan.Run-Vector3.Up*plan.Lift;
+            var end=lot.Door+lot.Front*(plan.Open?-.36f:.48f);
+            if(ClearRun(toe,lip)&&ClearRun(lip,end))accessible++;
+            else GD.Print($"Blocked river approach {lot.Id} from {toe} to {end}");
+        }
+        Expect(accessible==28,$"river entrance capsule sweeps {accessible}/28");
         var probe=new CharacterBody3D{FloorSnapLength=.28f,FloorMaxAngle=.79f,FloorConstantSpeed=true,CollisionLayer=0};
         probe.AddChild(new CollisionShape3D{Shape=new CapsuleShape3D{Radius=.265f,Height=1.72f},Position=Vector3.Up*.86f});
         AddChild(probe);
@@ -90,10 +113,36 @@ public partial class PainterlyBenchmark
             }
             Expect(ok,"switchback bidirectional landings");
         }
+        // One connected itinerary, not just isolated reachable endpoints.
+        // These shoulder lines lie outside the former S03/S08 stair widths.
+        var link=new Vector3(-4.65f,0,25.9f);
+        bool Routed(Vector3 a,Vector3 b){
+            var path=NavigationServer3D.MapGetPath(map,a,b,true);
+            if(path.Length>1&&path[0].DistanceTo(a)<.49f&&path[^1].DistanceTo(b)<.49f)return true;
+            GD.Print($"Disconnected river leg {a} to {b}");
+            return false;
+        }
+        foreach(string id in new[]{"S03","S08"}){
+            var flight=District.Stairs.Single(f=>f.Id==id);
+            var top=Act1Survey.Point(flight.Top)+Vector3.Right*1.22f;
+            var foot=Act1Survey.Point(flight.Bottom)+Vector3.Right*1.22f;
+            var before=top+Vector3.Forward*.43f;
+            var after=foot+Vector3.Back*.45f;
+            Expect(Routed(link,before)&&Routed(before,after),$"Jalan to {id} continuous route");
+            Expect(Both(before,after),$"{id} widened grade shoulder both ways");
+            link=after;
+        }
+        Expect(District.Bridges.Length==2,"principal and service bridges retained");
         foreach(var h in District.Bridges){
             var a=new Vector3(h.X,Low,District.Bank(h.X)-1.12f);
             var b=new Vector3(h.X,Low,District.Bank(h.X,2)+1.12f);
             Expect(Reaches(b)&&Both(a,b),h.Id+" bridge on foot");
+            Expect(Routed(link,a)&&Routed(a,b)&&Routed(b,a),h.Id+" lower lane and both bridge mouths");
+            // The player also needs to get past the new structures off-centre.
+            foreach(float sign in new[]{-1f,1f}){
+                var shift=Vector3.Right*(sign*h.Width*.25f);
+                Expect(Both(a+shift,b+shift),$"{h.Id} bridge shoulder {shift.X}m both ways");
+            }
         }
         probe.QueueFree();
         Expect(Hit(new(0,Low+.66f,76),new(0,Low+.66f,81)),"bank guard solid");

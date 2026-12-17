@@ -1,10 +1,6 @@
 name: Act I riverbank visual proof
 on:
-  push:
-    branches: [environment/act1-dense-art]
-    paths:
-      - 'src/PainterlyBenchmark.*.cs'
-      - '.github/workflows/act1-riverbank-proof.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
