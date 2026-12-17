@@ -14,6 +14,7 @@ public partial class PainterlyBenchmark
             { if(!DenseSites.Any(b=>p.X>b.X-.15f && p.X<b.X+b.W+.15f && p.Z>b.Z-b.D-.15f && p.Z<b.Z+.15f && Abs(p.Y-b.Y)<.15f))riparian.Add(new(kind,p,size,yaw??Next()*Mathf.Tau)); }
         var pots=new Joinery();
         var canopy=new Joinery();var fixings=new Joinery();
+        int transitionSeed=270;
         foreach(var l in District.Plots.Skip(32)){
             var p=l.Footprint;
             var side=l.Front.Cross(Vector3.Up);
@@ -33,7 +34,7 @@ public partial class PainterlyBenchmark
             // Continuity above the walkway: masonry upper fronts gain small patched
             // awnings; lower fronts use deeper overlapping salvaged panels.
             // These hang above player headroom and add no ground collider.
-            int seed=l.Number+270;
+            int seed=transitionSeed++;
             var start=new Vector3(p[0].X,l.Ground,p[0].Y);
             var across=(end-start);
             float facadeWidth=across.Length();
