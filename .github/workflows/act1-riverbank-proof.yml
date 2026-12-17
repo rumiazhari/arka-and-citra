@@ -10,7 +10,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GODOT_TAG: 4.8-stable
-      ARKA_REVIEW_DIR: ${{ runner.temp }}/act1-captures
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +41,8 @@ jobs:
           "$GODOT_EXE" --headless --path . --editor --import
           dotnet build --nologo
       - name: Capture real Godot frames
+        env:
+          ARKA_REVIEW_DIR: ${{ runner.temp }}/act1-captures
         shell: bash
         run: |
           set -euo pipefail
