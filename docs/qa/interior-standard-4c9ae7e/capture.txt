@@ -1,0 +1,184 @@
+Source: 4c9ae7e2339ea43ba9c6f4fb12301e925c10cb0c
+Godot 4.8 stable .NET | Windows | High, 1280x720 | overcast, day 0, still
+Actual fixed review cameras in the unchanged Act I scene: RB21 in its riverside context in isometric cutaway and an eye-level view of the inner stair, kitchen and WC. Not a moving-play benchmark.
+--kampung --world-review --river-review --river-interiors --view=rb-21 --still --day=0 --weather=overcast --quality=high
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+Verification excerpts:
+P00_SMOKE_RESULT:PASS failures=0
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+P03 PASS standard wet fixtures clear door reservations
+P03 PASS continuous 176 m river survey
+P03 PASS original story entrances 32/32
+P03 PASS river plot paths 28/28
+P03 PASS production open interior floors 15/15
+P03 PASS first-person door sight lines 28/28
+P03 PASS river entrance capsule sweeps 28/28
+P03 PASS switchback bidirectional landings
+P03 PASS switchback bidirectional landings
+P03 PASS Jalan to S03 continuous route
+P03 PASS S03 widened grade shoulder both ways
+P03 PASS Jalan to S08 continuous route
+P03 PASS S08 widened grade shoulder both ways
+P03 PASS principal bridge on foot
+P03 PASS principal bridge shoulder -0.65m both ways
+P03 PASS principal bridge shoulder 0.65m both ways
+P03 PASS service bridge on foot
+P03 PASS service bridge shoulder -0.4m both ways
+P03 PASS service bridge shoulder 0.4m both ways
+P03 PASS Act I Kulsum–L300–both bridges–L300 nav itinerary 19/19, 299.7m
+P03 PASS standard cohort RB15/RB20/RB21/RB26/RB27/RB28: exact six homes and ten floors, no historic side-entry changes
+P03 PASS five named standard homes retain the bank return
+P03 PASS ACT1-RB-15: correct authored floor plans, not shell-only
+P03 PASS ACT1-RB-15 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-15 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-15 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-15: one bathroom and one proper bedroom
+P03 PASS ACT1-RB-15: bathroom remains on ground floor
+P03 PASS ACT1-RB-15 WC from public approach: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-15 WC from public approach: destination on the intended interior floor
+P03 PASS ACT1-RB-15 WC from public approach: capsule out and back without relocation
+P03 PASS ACT1-RB-15: sleeping access on floor 1
+P03 PASS ACT1-RB-15 internal stair and upper return: baked nav both ways
+P03 PASS ACT1-RB-15 internal stair and upper return: walk points supported by interior floor
+P03 PASS ACT1-RB-15 internal stair and upper return: capsule out and back without relocation
+P03 PASS ACT1-RB-15 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-15 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-15 upper bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-15: floor 0 side walls stay solid outside the approved front route
+P03 PASS ACT1-RB-15: floor 1 side walls stay solid outside the approved front route
+P03 PASS ACT1-RB-20: correct authored floor plans, not shell-only
+P03 PASS ACT1-RB-20 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-20 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-20 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-20: one bathroom and one proper bedroom
+P03 PASS ACT1-RB-20: bathroom remains on ground floor
+P03 PASS ACT1-RB-20 WC from public approach: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-20 WC from public approach: destination on the intended interior floor
+P03 PASS ACT1-RB-20 WC from public approach: capsule out and back without relocation
+P03 PASS ACT1-RB-20: sleeping access on floor 0
+P03 PASS ACT1-RB-20 ground bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-20 ground bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-20 ground bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-20: floor 0 side walls stay solid outside the approved front route
+P03 PASS ACT1-RB-20: real collider seals boarded river-facing opening
+P03 PASS ACT1-RB-20: exterior return retains its fall guard
+P03 PASS ACT1-RB-21: correct authored floor plans, not shell-only
+P03 PASS ACT1-RB-21 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-21 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-21 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-21: one bathroom and one proper bedroom
+P03 PASS ACT1-RB-21: bathroom remains on ground floor
+P03 PASS ACT1-RB-21 WC from public approach: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-21 WC from public approach: destination on the intended interior floor
+P03 PASS ACT1-RB-21 WC from public approach: capsule out and back without relocation
+P03 PASS ACT1-RB-21: sleeping access on floor 1
+P03 PASS ACT1-RB-21 internal stair and upper return: baked nav both ways
+P03 PASS ACT1-RB-21 internal stair and upper return: walk points supported by interior floor
+P03 PASS ACT1-RB-21 internal stair and upper return: capsule out and back without relocation
+P03 PASS ACT1-RB-21 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-21 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-21 upper bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-21: floor 0 side walls stay solid outside the approved front route
+P03 PASS ACT1-RB-21: floor 1 side walls stay solid outside the approved front route
+P03 PASS ACT1-RB-21: real collider seals boarded river-facing opening
+P03 PASS ACT1-RB-21: exterior return retains its fall guard
+P03 PASS ACT1-RB-26: correct authored floor plans, not shell-only
+P03 PASS ACT1-RB-26 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-26 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-26 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-26: one bathroom and one proper bedroom
+P03 PASS ACT1-RB-26: bathroom remains on ground floor
+P03 PASS ACT1-RB-26 WC from public approach: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-26 WC from public approach: destination on the intended interior floor
+P03 PASS ACT1-RB-26 WC from public approach: capsule out and back without relocation
+P03 PASS ACT1-RB-26: sleeping access on floor 1
+P03 PASS ACT1-RB-26 internal stair and upper return: baked nav both ways
+P03 PASS ACT1-RB-26 internal stair and upper return: walk points supported by interior floor
+P03 PASS ACT1-RB-26 internal stair and upper return: capsule out and back without relocation
+P03 PASS ACT1-RB-26 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-26 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-26 upper bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-26: floor 0 side walls stay solid outside the approved front route
+P03 PASS ACT1-RB-26: floor 1 side walls stay solid outside the approved front route
+P03 PASS ACT1-RB-26: real collider seals boarded river-facing opening
+P03 PASS ACT1-RB-26: exterior return retains its fall guard
+P03 PASS ACT1-RB-27: correct authored floor plans, not shell-only
+P03 PASS ACT1-RB-27 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-27 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-27 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-27: one bathroom and one proper bedroom
+P03 PASS ACT1-RB-27: bathroom remains on ground floor
+P03 PASS ACT1-RB-27 WC from public approach: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-27 WC from public approach: destination on the intended interior floor
+P03 PASS ACT1-RB-27 WC from public approach: capsule out and back without relocation
+P03 PASS ACT1-RB-27: sleeping access on floor 1
+P03 PASS ACT1-RB-27 internal stair and upper return: baked nav both ways
+P03 PASS ACT1-RB-27 internal stair and upper return: walk points supported by interior floor
+P03 PASS ACT1-RB-27 internal stair and upper return: capsule out and back without relocation
+P03 PASS ACT1-RB-27 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-27 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-27 upper bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-27: floor 0 side walls stay solid outside the approved front route
+P03 PASS ACT1-RB-27: floor 1 side walls stay solid outside the approved front route
+P03 PASS ACT1-RB-27: real collider seals boarded river-facing opening
+P03 PASS ACT1-RB-27: exterior return retains its fall guard
+P03 PASS ACT1-RB-28: correct authored floor plans, not shell-only
+P03 PASS ACT1-RB-28 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-28 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-28 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-28: one bathroom and one proper bedroom
+P03 PASS ACT1-RB-28: bathroom remains on ground floor
+P03 PASS ACT1-RB-28 WC from public approach: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-28 WC from public approach: destination on the intended interior floor
+P03 PASS ACT1-RB-28 WC from public approach: capsule out and back without relocation
+P03 PASS ACT1-RB-28: sleeping access on floor 0
+P03 PASS ACT1-RB-28 ground bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-28 ground bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-28 ground bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-28: floor 0 side walls stay solid outside the approved front route
+P03 PASS ACT1-RB-28: real collider seals boarded river-facing opening
+P03 PASS ACT1-RB-28: exterior return retains its fall guard
+P03 PASS dense infill approach routes 33/33
+River PASS
+P03 PASS interior bay routes 100/100
+P03 PASS ACT1-RB-15: WC cannot close on occupied doorway
+P03 PASS ACT1-RB-15: WC closes from hall via E handler
+P03 PASS ACT1-RB-20: WC cannot close on occupied doorway
+P03 PASS ACT1-RB-20: WC closes from hall via E handler
+P03 PASS ACT1-RB-21: WC cannot close on occupied doorway
+P03 PASS ACT1-RB-21: WC closes from hall via E handler
+P03 PASS ACT1-RB-26: WC cannot close on occupied doorway
+P03 PASS ACT1-RB-26: WC closes from hall via E handler
+P03 PASS ACT1-RB-27: WC cannot close on occupied doorway
+P03 PASS ACT1-RB-27: WC closes from hall via E handler
+P03 PASS ACT1-RB-28: WC cannot close on occupied doorway
+P03 PASS ACT1-RB-28: WC closes from hall via E handler
+P03 PASS ACT1-RB-15: closed WC remains legible and physically blocks in both cutaway states
+P03 PASS ACT1-RB-15: WC reopens from inside via E handler
+P03 PASS ACT1-RB-20: closed WC remains legible and physically blocks in both cutaway states
+P03 PASS ACT1-RB-20: WC reopens from inside via E handler
+P03 PASS ACT1-RB-21: closed WC remains legible and physically blocks in both cutaway states
+P03 PASS ACT1-RB-21: WC reopens from inside via E handler
+P03 PASS ACT1-RB-26: closed WC remains legible and physically blocks in both cutaway states
+P03 PASS ACT1-RB-26: WC reopens from inside via E handler
+P03 PASS ACT1-RB-27: closed WC remains legible and physically blocks in both cutaway states
+P03 PASS ACT1-RB-27: WC reopens from inside via E handler
+P03 PASS ACT1-RB-28: closed WC remains legible and physically blocks in both cutaway states
+P03 PASS ACT1-RB-28: WC reopens from inside via E handler
+P03 PASS ACT1-RB-15: opened WC genuinely permits return through both cutaway states
+P03 PASS ACT1-RB-20: opened WC genuinely permits return through both cutaway states
+P03 PASS ACT1-RB-21: opened WC genuinely permits return through both cutaway states
+P03 PASS ACT1-RB-26: opened WC genuinely permits return through both cutaway states
+P03 PASS ACT1-RB-27: opened WC genuinely permits return through both cutaway states
+P03 PASS ACT1-RB-28: opened WC genuinely permits return through both cutaway states
+P03_SMOKE_RESULT:PASS failures=0
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=1245
+River PASS
+
+Selected unmodified frames, SHA256:
+e273c89e02080c04a118fd5a9cb4bdd81dad21133f0ccc6c754cabd62e55d85f  world-rb-21-iso.jpg
+bbba91d0aaf1451b6a026f00af6950a0e962a5b2894308d77d2ca7e38fe0d355  world-rb-21-eye.jpg
