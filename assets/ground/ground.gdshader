@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D albedo_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D packed_stock : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D roughness_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 site_tint : source_color = vec4(0.5, 0.4, 0.3, 1.0);
@@ -35,8 +36,21 @@ void fragment() {
     // Second true scan, rotated and offset; wetness and the long-wave grade remain world anchored.
     vec2 alt=vec2(-uv.y,uv.x)*0.87+vec2(5.74,2.19);
     float breaks=detail_budget ? smoothstep(0.20,0.81,value_noise(p*.61)) : 0.0;
-    vec3 scan=texture(albedo_map,uv).rgb;
-    if(detail_budget)scan=mix(scan,texture(albedo_map,alt).rgb,breaks*0.72);
+    vec3 scan;
+    if(scanned_relief) {
+        scan=texture(albedo_map,uv).rgb;
+        if(detail_budget)scan=mix(scan,texture(albedo_map,alt).rgb,breaks*0.72);
+        // Preserve the scanned contrast without letting already-dark mud crush to black in shade.
+        if(ground_kind==5)scan=scan*1.12+vec3(.035,.020,.011);
+    } else {
+        // Original stock uses R=grain, G=height, B=seepage; it is not an RGB photograph.
+        vec3 channels=texture(packed_stock,uv).rgb;
+        if(detail_budget)channels=mix(channels,texture(packed_stock,alt).rgb,breaks*.72);
+        float grit=clamp(channels.r*.79+channels.b*.21,0.,1.);
+        vec3 base=ground_kind==1?vec3(.048,.048,.044):vec3(.190,.174,.151);
+        vec3 top=ground_kind==1?vec3(.157,.153,.140):vec3(.489,.456,.409);
+        scan=mix(base,top,grit);
+    }
     float base_wet=ground_kind==5 ? .19 : (ground_kind==4 ? .07 : (ground_kind==3 ? .03 : 0.0));
     float wet=clamp(base_wet + damp_bias*.56 + rain*.71,0.0,1.0);
     float patch=value_noise(p*2.7);
@@ -57,10 +71,9 @@ void fragment() {
             bump=mix(bump,vec2(n2.y,-n2.x),breaks*.72);
         }
     } else if(detail_budget) {
-        vec3 luma=vec3(.299,.587,.114);
-        float grey=dot(texture(albedo_map,uv).rgb,luma);
-        float x_grey=dot(texture(albedo_map,uv+vec2(.007,0.0)).rgb,luma);
-        float z_grey=dot(texture(albedo_map,uv+vec2(0.0,.007)).rgb,luma);
+        float grey=texture(packed_stock,uv).g;
+        float x_grey=texture(packed_stock,uv+vec2(.007,0.0)).g;
+        float z_grey=texture(packed_stock,uv+vec2(0.0,.007)).g;
         bump=clamp(vec2(grey-x_grey,z_grey-grey)*1.5,vec2(-.22),vec2(.22));
     }
     vec3 nx=(VIEW_MATRIX*vec4(1.0,0.0,0.0,0.0)).xyz;

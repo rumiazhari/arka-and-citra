@@ -49,7 +49,8 @@ public partial class PainterlyBenchmark
             string stem=kind.ToString().ToLowerInvariant();
             bool scanned=kind is GroundKind.Dirt or GroundKind.Grass or GroundKind.Mud;
             Texture2D Load(string name)=>GD.Load<Texture2D>(name);
-            material.SetShaderParameter("albedo_map",Load(scanned ? $"res://assets/ground/{stem}_albedo.webp" : $"res://assets/surfaces/{kind}.webp"));
+            material.SetShaderParameter("albedo_map",Load($"res://assets/ground/{(scanned?stem:"dirt")}_albedo.webp"));
+            material.SetShaderParameter("packed_stock",Load($"res://assets/surfaces/{(scanned?GroundKind.Concrete:kind)}.webp"));
             // Set both samplers for every material; paved materials opt out of the scanned relief branch.
             material.SetShaderParameter("normal_map",Load($"res://assets/ground/{(scanned?stem:"dirt")}_normal.webp"));
             material.SetShaderParameter("roughness_map",Load($"res://assets/ground/{(scanned?stem:"dirt")}_roughness.webp"));

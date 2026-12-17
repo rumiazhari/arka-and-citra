@@ -121,7 +121,7 @@ public partial class PainterlyBenchmark
             mark=mudShoeMarks[slot]=new MudShoeMark(node,ink);
         }
         mark.Age=0;
-        mark.Opacity=Mathf.Lerp(.58f,.79f,Mathf.Clamp((moisture-.5f)*2f,0,1));
+        mark.Opacity=Mathf.Lerp(.70f,.91f,Mathf.Clamp((moisture-.5f)*2f,0,1));
         mark.Node.Mesh=mesh;
         // Lift along the physical normal, not world Y. Never add collision.
         var draw=new Vector3(contact.X,Mathf.Max(contact.Y,surfaceY),contact.Z)+normal*.007f;
@@ -130,7 +130,7 @@ public partial class PainterlyBenchmark
         mark.Node.SetMeta("contact",contact);
         mark.Node.SetMeta("normal",normal);
         mark.Node.SetMeta("serial",++mudPrintOrdinal);
-        mark.Material.AlbedoColor=new Color(.16f,.116f,.080f,mark.Opacity);
+        mark.Material.AlbedoColor=new Color(.070f,.047f,.030f,mark.Opacity);
         mark.Node.Visible=true;
         return true;
     }
@@ -143,7 +143,7 @@ public partial class PainterlyBenchmark
             if(mark.Age>=MudFootprintLifetime){mark.Node.Visible=false;continue;}
             if(mark.Age>MudFootprintHold){
                 float life=1f-Mathf.SmoothStep(MudFootprintHold,MudFootprintLifetime,mark.Age);
-                mark.Material.AlbedoColor=new Color(.16f,.116f,.080f,mark.Opacity*life);
+                mark.Material.AlbedoColor=new Color(.070f,.047f,.030f,mark.Opacity*life);
             }
         }
     }
