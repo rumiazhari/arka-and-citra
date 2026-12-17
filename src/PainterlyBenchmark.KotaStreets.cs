@@ -7,7 +7,7 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private void BuildStreets(JsonElement map){
-        var land=new Sculpt();var water=new Sculpt();var walls=new Sculpt();
+        var land=new Sculpt();using var water=new SurfaceTool();water.Begin(Godot.Mesh.PrimitiveType.Triangles);var walls=new Sculpt();
         for(int i=0;i<170;i++){
             float a=bend[i],b=bend[i+1],z=i*5;
             Vector3 A(float u,float y)=>new(a+u,y,z);
@@ -16,14 +16,19 @@ public partial class PainterlyBenchmark
                 float Y(float u)=>Mathf.Clamp((u-9)*.023f,0,5.6f)-5.6f;
                 land.FlatQuad(A(l,Y(l)),A(r,Y(r)),B(r,Y(r)),B(l,Y(l)),new("#c0af93"));
             }
-            water.FlatQuad(A(-25,-7.4f),A(0,-7.4f),B(0,-7.4f),B(-25,-7.4f),new("#70837a"));
+            void Wet(Vector3 p,float s){
+                water.SetUV(new(s,25-s));water.SetNormal(Vector3.Up);water.AddVertex(p);
+            }
+            Wet(A(-25,-7.4f),0);Wet(A(0,-7.4f),25);Wet(B(0,-7.4f),25);
+            Wet(A(-25,-7.4f),0);Wet(B(0,-7.4f),25);Wet(B(-25,-7.4f),0);
             foreach(float u in new[]{0f,-25f}){
                 walls.FlatQuad(A(u,-7.5f),B(u,-7.5f),B(u,-5.59f),A(u,-5.59f),new(i%7==0?"#837966":"#979281"));
                 walls.FlatQuad(A(u,-6.91f),B(u,-6.85f),B(u,-7.42f),A(u,-7.42f),new("#534f39"));
             }
         }
         Authored(land,Vector3.Zero,"#c0ad96",world,.71f,FinishKind.Concrete);
-        Authored(water,Vector3.Zero,"#7e9180",world,.22f,FinishKind.Glass);
+        world.AddChild(new MeshInstance3D{Mesh=water.Commit(),MaterialOverride=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/kali.gdshader")}});
+        BuildRiverLife();
         Authored(walls,Vector3.Zero,"#b0a392",world,.74f,FinishKind.Concrete);
         var rails=new Joinery();var deck=new Joinery();
         foreach(float z in new[]{224f,601f}){
@@ -68,11 +73,11 @@ public partial class PainterlyBenchmark
                     if(k%5==0)paths.Add((a+u*s,a+u*Min(L,L*(k+5)/count),w));
                     float r=w*.5f;
                     road.FlatQuad(P(s,-r),P(s,r),P(t,r),P(t,-r),new Color(pigment).Darkened(R(0,.045f)));
-                    if(asphalt && w>6 && k%3==0)
+                    if(asphalt && w>6 && k%3==0 && (j+k)%7!=2)
                         road.FlatQuad(P(s,-.045f,.009f),P(s,.045f,.009f),P(t,.045f,.009f),P(t,-.045f,.009f),new("#d4c7a4"));
                     if((serial+k+j)%4==0){
                         float d=r*R(-.56f,.56f),wide=.21f*r;
-                        road.FlatQuad(P(s,d-wide,.005f),P(s+.12f,d+wide,.005f),P(t,d+wide*.72f,.005f),P(t-.06f,d-wide*.71f,.005f),
+                        road.FlatQuad(P(s+.07f,d-wide,.007f),P(s+.23f,d+wide,.007f),P(t,d+wide*.72f,.007f),P(t-.06f,d-wide*.71f,.007f),
                             new Color(pigment).Darkened(.16f));
                     }
                     if(w>2.2f){
@@ -82,8 +87,8 @@ public partial class PainterlyBenchmark
                 }
                 for(int m=0;m<10;m++){
                     float r=w/2;
-                    road.FlatTri(P(0,0,.001f),P(r*Cos(m*Tau/10),r*Sin(m*Tau/10),.001f),
-                        P(r*Cos((m+1)*Tau/10),r*Sin((m+1)*Tau/10),.001f),new(pigment));
+                    road.FlatTri(P(0,0,.002f),P(r*Cos(m*Tau/10),r*Sin(m*Tau/10),.002f),
+                        P(r*Cos((m+1)*Tau/10),r*Sin((m+1)*Tau/10),.002f),new(pigment));
                 }
                 if(asphalt && w>3.4f && j%3==1){
                     float r=-w*.46f;

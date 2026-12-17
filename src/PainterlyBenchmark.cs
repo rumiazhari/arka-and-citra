@@ -27,7 +27,7 @@ public partial class PainterlyBenchmark : Node3D
         world = new Node3D { Name = "World" }; AddChild(world);
         occluders = new Node3D { Name = "RoofAndNearWalls" }; world.AddChild(occluders);
         SetLighting();
-        if ((args.Contains("--kelurahan") || args.Contains("--kampung") || GetTree().GetMeta("visit",false).AsBool()) && !args.Contains("--kampung-lama") && !args.Any(a=>a.EndsWith("-review") || a.StartsWith("--p03") || a.StartsWith("--p05"))){StartKelurahan(args);return;}
+        if (GetTree().GetMeta("visit",args.Contains("--kelurahan") || args.Contains("--kampung")).AsBool() && !args.Contains("--kampung-lama") && !args.Any(a=>a.EndsWith("-review") || a.StartsWith("--p03") || a.StartsWith("--p05"))){StartKelurahan(args);return;}
         if (GetTree().GetMeta("visit",args.Any(a=>a.StartsWith("--p03")||a.StartsWith("--p05")) || args.Contains("--kampung")).AsBool()) { StartKampung(args); return; }
         BuildTerrain(); BuildClinic(); BuildArtVan(); BuildArtTrees(); BuildArtDamage(); BuildArtSetDressing();
         BuildArtPerson("Mother",new Vector3(-1.2f,0.18f,-1.1f),1.68f,"#81725c");

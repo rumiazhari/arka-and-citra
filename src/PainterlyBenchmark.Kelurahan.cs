@@ -21,7 +21,11 @@ public partial class PainterlyBenchmark
     private Label guide=null!;
     private readonly List<(Figure actor,int segment,float phase)> neighbours=new();
     private readonly List<Vector2> destinations=new();
+    private TextureRect atlas=null!;
+    private Label kotaLegend=null!;
+    private ColorRect pin=null!;
     private int stopIndex;
+    private readonly int[] community=new int[10];
     private sealed class Persil(int key,int floors,int use,Vector2[] v){
         public readonly int Key=key,Floors=floors,Use=use;
         public readonly Vector2[] V=v;
@@ -30,6 +34,7 @@ public partial class PainterlyBenchmark
         public Vector2 Out=>(V[1]-V[0]).Normalized().Orthogonal();
         public Node3D? Shell,Inside;
         public bool Open,Detail;
+        public int RW,RT,People,Families;
         public float Width=>V[0].DistanceTo(V[1]);
     }
     private static readonly string[] Toko=["","WARTEG","CUCI MOTOR","KOPI • ES","PANGKAS","TOKO BERAS","LAUNDRY","JAHIT","MIE AYAM","BENGKEL","PULSA","AIR ISI ULANG","KUE BASAH","WARUNG",
@@ -50,15 +55,21 @@ public partial class PainterlyBenchmark
         GetTree().SetMeta("visit",false);
         shader=GD.Load<Shader>("res://assets/settlement.gdshader");
         Daylight();Quality(args);Monsoon(args);
-        Atmosphere.AmbientLightEnergy=.61f;
+        Atmosphere.AmbientLightEnergy=.5f;Atmosphere.TonemapExposure=.79f;
         Atmosphere.FogDepthBegin=38;Atmosphere.FogDepthEnd=92;
         using var stream=typeof(PainterlyBenchmark).Assembly.GetManifestResourceStream("Kelurahan")!;
         using var data=JsonDocument.Parse(stream);
         var map=data.RootElement;
         bend=map.GetProperty("bank").EnumerateArray().Select(v=>v.GetSingle()).ToArray();
         eastLimit=map.GetProperty("east").GetSingle();
+        var register=map.GetProperty("register").EnumerateArray();
         foreach(var r in map.GetProperty("homes").EnumerateArray()){
             var h=new Persil(r[0].GetInt32(),r[1].GetInt32(),r[2].GetInt32(),ReadPairs(r[3]));
+            register.MoveNext();
+            var row=register.Current;
+            h.RW=row[0].GetInt32();h.RT=row[1].GetInt32();
+            h.Families=row[2].GetInt32();h.People=row[3].GetInt32();
+            community[h.RW]+=h.People;
             parcels.Add(h);
             var key=BlockOf(h.Centre);
             if(!blocks.TryGetValue(key,out var bucket))blocks[key]=bucket=new();
@@ -67,7 +78,8 @@ public partial class PainterlyBenchmark
         BuildStreets(map);
         foreach(int id in new[]{14,15,16,17,18,19,20,21,22}){
             var h=parcels.Single(p=>p.Use==id);
-            destinations.Add(h.Door+h.Out*.72f);
+            var path=paths.MinBy(p=>Geometry2D.GetClosestPointToSegment(h.Door,p.a,p.b).DistanceSquaredTo(h.Door));
+            destinations.Add(Geometry2D.GetClosestPointToSegment(h.Door,path.a,path.b));
         }
         destinations.Add(new(Kali(224)-12,224));destinations.Add(new(Kali(601)-12,601));
         feet=destinations[0];
@@ -81,6 +93,12 @@ public partial class PainterlyBenchmark
         var hudLayer=new CanvasLayer();AddChild(hudLayer);
         guide=new Label{Position=new(16,14),MouseFilter=Control.MouseFilterEnum.Ignore};
         guide.AddThemeConstantOverride("outline_size",5);hudLayer.AddChild(guide);
+        atlas=new TextureRect{Texture=GD.Load<Texture2D>("res://assets/kali-anyar.png"),Visible=false,
+            ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,MouseFilter=Control.MouseFilterEnum.Ignore};
+        hudLayer.AddChild(atlas);
+        pin=new ColorRect{Size=new(10,10),Color=new Color("#ff351c")};atlas.AddChild(pin);
+        kotaLegend=new Label{Text="KALI ANYAR  /  M tutup peta\n\n1   Pasar Sore\n2   Kantor Kelurahan\n3   Musala\n4   SD Negeri\n5   Pos RW\n6   Puskesmas\n7   Balai Warga\n8   Apotek\n9   Rumah Baca\n\nMerah    Posisi Anda\nHitam     Jalan aspal\nKrem      Gang\nJingga    Usaha & fasilitas"};
+        kotaLegend.AddThemeConstantOverride("outline_size",6);atlas.AddChild(kotaLegend);
         camera.Far=125; viewSize=15;
         SetupView(args);
         if(cameraHelp!=null)cameraHelp.Visible=false;
@@ -112,7 +130,8 @@ public partial class PainterlyBenchmark
         StreamKota();
         walker.Position=GroundAt(feet,.08f);
         if(index<9){
-            var look=-parcels.Single(h=>h.Use==14+index).Out;
+            var h=parcels.Single(h=>h.Use==14+index);
+            var look=(h.V[1]-h.V[0]).Normalized()-.23f*h.Out;
             lookYaw=Atan2(-look.X,-look.Y);
         }else lookYaw=PI*.5f;
         lookPitch=-.09f;KotaCamera();
@@ -152,6 +171,7 @@ public partial class PainterlyBenchmark
         return true;
     }
     private void KotaStep(float dt){
+        if(atlas.Visible)return;
         float f=(Input.IsKeyPressed(Key.W)||Input.IsKeyPressed(Key.Up)?1:0)-(Input.IsKeyPressed(Key.S)||Input.IsKeyPressed(Key.Down)?1:0);
         float r=(Input.IsKeyPressed(Key.D)||Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.A)||Input.IsKeyPressed(Key.Left)?1:0);
         Vector3 dir=firstPerson?FirstPersonDirection(f,r):new Vector3(camera.Basis.X.X,0,camera.Basis.X.Z)*r-new Vector3(camera.Basis.Z.X,0,camera.Basis.Z.Z).Normalized()*f;
@@ -170,7 +190,7 @@ public partial class PainterlyBenchmark
         for(int i=0;i<neighbours.Count;i++){
             var (actor,s,t)=neighbours[i];
             if(t==0||actor.Position.DistanceTo(walker.Position)>44){
-                var candidates=paths.Select((p,j)=>(p,j)).Where(a=>a.p.a.DistanceSquaredTo(feet)<1450).ToArray();
+                var candidates=paths.Select((p,j)=>(p,j)).Where(a=>a.p.a.DistanceSquaredTo(feet)<(i<27?256:1450)).ToArray();
                 if(candidates.Length==0){actor.Visible=false;continue;}
                 s=candidates[rng.Next(candidates.Length)].j;t=R(.01f,6.26f);
             }
@@ -207,7 +227,13 @@ public partial class PainterlyBenchmark
             }
             h.Shell.Visible=show;
         }
-        guide.Text=$"KALI ANYAR   /   RW {1+Math.Clamp((int)(feet.Y/95),0,8):00}     •     {(feet.X<Kali(feet.Y)+12?"BANTARAN":feet.X>eastLimit-40?"JALAN RAYA":"GANG KAMPUNG")}\nWASD  Jalan    Shift  Lari    V  Kamera    E  Pintu    Tab  Lokasi berikut    F3  Klinik";
+        var near=around.MinBy(p=>p.Door.DistanceSquaredTo(feet))!;
+        string zone=near.RW==0?"SEBERANG KALI":$"RT {near.RT:00} / RW {near.RW:00}";
+        string title=near.Door.DistanceTo(feet)<5 && near.Use>0?Toko[near.Use]:
+            feet.X<Kali(feet.Y)+12?"BANTARAN":feet.X>eastLimit-40?"JALAN RAYA":"GANG KAMPUNG";
+        string info=near.Door.DistanceTo(feet)<1.55f && near.Width>1.65f?
+            (near.Open?"   •   E  Tutup":"   •   E  Buka"):"";
+        guide.Text=$"KALI ANYAR    /    {zone}    /    {title}{info}\nWASD  Jalan    Shift  Lari    V  Kamera    E  Pintu    M  Peta    Tab  Lokasi berikut    F3  Klinik";
     }
     private void KotaInput(InputEvent e){
         if(ViewInput(e))return;
@@ -216,6 +242,16 @@ public partial class PainterlyBenchmark
             if(m.ButtonIndex==MouseButton.WheelDown)viewSize=Min(40,viewSize+1);
         }
         if(e is not InputEventKey{Pressed:true,Echo:false} k)return;
+        if(k.Keycode==Key.M){
+            atlas.Visible=!atlas.Visible;
+            var size=GetViewport().GetVisibleRect().Size;
+            float scale=Min((size.X-264)/860f,(size.Y-64)/900f);
+            atlas.Size=new Vector2(860,900)*scale;atlas.Position=(size-atlas.Size-new Vector2(212,0))*.5f;
+            pin.Position=(feet+new Vector2(480,25))*scale-new Vector2(5,5);
+            kotaLegend.Position=new(atlas.Size.X+16,10);
+            guide.Visible=!atlas.Visible;
+        }
+        if(atlas.Visible)return;
         if(k.Keycode==Key.Tab)Arrive((stopIndex+1)%destinations.Count);
         if(k.Keycode==Key.V && cameraHelp!=null)cameraHelp.Visible=false;
         if(k.Keycode==Key.F3){GetTree().SetMeta("visit",false);GetTree().ReloadCurrentScene();}

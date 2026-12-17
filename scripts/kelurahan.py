@@ -119,3 +119,41 @@ data=dict(east=east,bank=west.round(3).tolist(),roads=[[round(w,2),int(a),flat(s
           yards=[flat(list(p.simplify(.05).exterior.coords)[:-1]) for p in gardens if p.area>.12])
 (root/'geography/kelurahan.json').write_text(json.dumps(data,separators=(',',':')))
 print('ha',district.area/10000,'buildings',len(homes),'shops',sum(h[2]>0 for h in homes),'roads',len(roads),'km',sum(s.length for s,w,a in roads)/1000,'asphalt',sum(s.length for s,w,a in roads if a)/1000,'yards',len(data['yards']),sum(p.area for p in gardens),flush=True)
+
+# 9 RW and 106 RT. Assign households to actual plots, including second
+# tenancies upstairs. This is invented game data, without real addresses.
+from collections import Counter
+east_homes=[]
+register=[]
+for i,(key,n,t,p) in enumerate(homes):
+    cx,cz=np.mean(np.reshape(p,(-1,2)),axis=0)
+    s=(cx-x(cz))/(east-x(cz))
+    rw=min(9,int(cz/95)+1) if s>=0 else 0
+    rt=1+min(10 if rw in [1,9] else 11,int(max(0,s)*(11 if rw in [1,9] else 12)))
+    register.append([rw,rt,0,0])
+    if rw and not t:east_homes.append(i)
+tenants=R.sample([i for i in east_homes if homes[i][1]>=2],10408-len(east_homes))
+for i in east_homes+tenants:
+    register[i][2]+=1
+    register[i][3]+=1
+for i in R.choices(east_homes+tenants,k=31317-10408):register[i][3]+=1
+assert len(set((rw,rt) for rw,rt,k,w in register if rw and k))==106
+data['register']=register
+(root/'geography/kelurahan.json').write_text(json.dumps(data,separators=(',',':')))
+from PIL import Image,ImageDraw
+im=Image.new('RGB',(1720,1800),'#eae0c5')
+d=ImageDraw.Draw(im)
+def screen(x,z):return round(2*(x+480)),round(2*(z+25))
+def poly(points):return [screen(*p) for p in zip(points[::2],points[1::2])]
+d.polygon([screen(x(z),z) for z in zz]+[screen(x(z)-25,z) for z in reversed(zz)],'#468989')
+for w,k,points in data['roads']:
+    d.line(poly(points),fill='#494844' if k else '#c4b79d',width=max(1,round(w*2)),joint='curve')
+for z in [224,601]:d.line([screen(x(z)-26,z),screen(x(z)+1,z)],fill='#97602f',width=7)
+for i,n,k,p in homes:
+    d.polygon(poly(p),fill='#b05d35' if k else ['','#bda58b','#998474','#79675a'][n])
+for i,n,k,p in homes:
+    if k>=14:
+        u,v=screen((p[0]+p[2])/2,(p[1]+p[3])/2)
+        d.ellipse((u-17,v-17,u+17,v+17),fill='#204945',outline='white',width=2)
+        d.text((u,v),str(k-13),fill='white',anchor='mm',font_size=21)
+im.save(root/'assets/kali-anyar.png')

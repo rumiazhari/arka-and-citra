@@ -127,13 +127,14 @@ public partial class PainterlyBenchmark
                 var p=V(crown,top+roofHeight);
                 Spin(tin,p,"#577962",(1.09f,0),(1.02f,.49f),(.77f,1.03f),(.23f,1.53f),(0,1.86f));
             }
+            StreetTrade(h,root);
             FitPersil(h,room);
             Place(room,"#d7c6a2",inside,.44f,FinishKind.Wood);
             Place(wood,"#d6c5a4",root,.45f,FinishKind.Wood);
             Place(tin,"#c8bcab",root,.32f,FinishKind.Paint);
         }
-        Place(outer,"#ded5b9",root,.42f,FinishKind.Limewash);
-        Place(roof,"#d6bca6",root,.46f,seed%3==0?FinishKind.Zinc:FinishKind.Clay);
+        Place(outer,lime,root,.24f,seed%5==0?FinishKind.Limewash:FinishKind.Concrete);
+        Place(roof,cap,root,.46f,seed%3==0?FinishKind.Zinc:FinishKind.Clay);
     }
     private void FitPersil(Persil h,Joinery j){
         Vector2 u=h.V[0].DirectionTo(h.V[1]),n=h.Out;
