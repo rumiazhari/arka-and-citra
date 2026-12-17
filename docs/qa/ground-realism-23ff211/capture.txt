@@ -1,0 +1,50 @@
+Baseline source: b1aa8030123e915098ef743196d87090af068977
+New source: 23ff2119c63fed6e3bbdb267c1d0e23c851c2b85
+Godot 4.8 stable .NET | Windows | 1280x720 High | wet, overcast, day 0, still
+Before/after mud photos use the same eye-independent fixed orthographic camera, starting position, and real in-engine player movement. Test harness emits regular keyboard events only; no footprint placement calls. Jalan uses native settlement-form view.
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+Baseline legitimate movement:
+GROUND WALK cement start=(-3.56, -2.799948, 47.7) end=(-3.56, -2.799129, 48.53917) delta=(0.0, 0.000818, 0.839165) mud_children_before=0 mud_children_after=0
+GROUND WALK wet-mud start=(-4.92, -2.799948, 47.62) end=(-4.92, -2.799867, 49.03333) delta=(0.0, 0.00008, 1.41333) mud_children_before=0 mud_children_after=0
+
+New version legitimate movement:
+GROUND WALK cement start=(-3.56, -2.799948, 47.7) end=(-3.56, -2.799129, 48.53917) delta=(0.0, 0.000818, 0.839165) mud_children_before=0 mud_children_after=0
+GROUND WALK wet-mud start=(-4.92, -2.799948, 47.62) end=(-4.92, -2.799867, 49.03333) delta=(0.0, 0.00008, 1.41333) mud_children_before=0 mud_children_after=1
+GROUND TREAD wet-mud serial=1 left=false contact=(-5.021102, -2.8, 48.34738) visible_y=-2.72899985313416 opacity=0.91000002622604 screen_pixel=(597.5786, 303.3689)
+
+P03 exact candidate:
+P03 PASS Act I Kulsum–L300–both bridges–L300 nav itinerary 19/19, 315.5m
+P03 PASS all 54 named shoreline houses are live; attachments are not dwellings
+P03 PASS settlement court S03 diagonal landing reachable both ways with actual floor
+P03 PASS settlement court S08 diagonal landing reachable both ways with actual floor
+P03 PASS settlement court far wash enclosure reachable both ways with actual floor
+P03 PASS ground S03 damp worn lane: actual=Mud, expected=Mud, moisture=0.67, contact=(-4.92, -2.7999997, 48.22)
+P03 PASS footprint S03 damp worn lane: exactly one distinct left mark on physical contact
+P03 PASS ground S03 clean repair slab: actual=Concrete, expected=Concrete, moisture=0.00, contact=(-3.56, -2.7999997, 48.12)
+P03 PASS footprint S03 clean repair slab: leaves no mark
+P03 PASS ground Jalan asphalt: actual=Asphalt, expected=Asphalt, moisture=0.00, contact=(0, 5.9604645E-08, 14.3)
+P03 PASS footprint Jalan asphalt: leaves no mark
+P03 PASS ground Gang Tengah paver: actual=Concrete, expected=Concrete, moisture=0.00, contact=(0.1, 5.9604645E-08, 0.53)
+P03 PASS footprint Gang Tengah paver: leaves no mark
+P03 PASS ground Jalan shoulder dry dirt: actual=Dirt, expected=Dirt, moisture=0.00, contact=(-2.75, 5.9604645E-08, 11.5)
+P03 PASS footprint Jalan shoulder dry dirt: leaves no mark
+P03 PASS ground Gang Utara grass: actual=Grass, expected=Grass, moisture=0.05, contact=(6.75, 0.0008459687, -18.75)
+P03 PASS footprint Gang Utara grass: leaves no mark
+P03 PASS ground S03 concrete court: actual=Concrete, expected=Concrete, moisture=0.00, contact=(-1.93, -2.739507, 48.08)
+P03 PASS footprint S03 concrete court: leaves no mark
+P03 PASS ground near bank damp earth: actual=Mud, expected=Mud, moisture=0.67, contact=(23.15, -5.6, 78.9132)
+P03 PASS footprint near bank damp earth: exactly one distinct right mark on physical contact
+P03 PASS ground far bank damp earth: actual=Mud, expected=Mud, moisture=0.69, contact=(33.5, -5.6, 91.497)
+P03 PASS footprint far bank damp earth: exactly one distinct left mark on physical contact
+P03 PASS footprints: no stamp from a shoe above the mud
+P03 PASS footprints: frozen time retains three real mud contacts
+P03 PASS footprints: expired contacts disappear
+P03 PASS interior bay routes 108/108
+P03_SMOKE_RESULT:PASS failures=0
+
+Selected original JPEG bytes, SHA256:
+a5f2355272b8b4354a853ba701ab752484274be3300645d94e5aea200a0b69f0  before-wet-mud-feet.jpg
+c15fd6fc57437cbb017f7d14551c13896962ff7e8948d1a8d7f475a3ed9bb79d  after-wet-mud-feet.jpg
+543c2af3ff22c995b52a3293fa4ceecacdfebb3e4acb8859e130134b075bd0a7  after-cement-feet.jpg
+43b8903dc6504a65b87e5de4663c83867dd00058c013a35a10147db32c60077a  after-jalan-eye.jpg
