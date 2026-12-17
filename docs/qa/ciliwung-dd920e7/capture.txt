@@ -1,0 +1,43 @@
+Source: dd920e7e6c6728fdd24f3e22bae8ae9b3c11bb77
+Godot 4.8 stable .NET | Windows | High, 1280x720 | overcast, day 0, still
+Actual fixed cameras in the Act I scene. Not a moving-play benchmark.
+--kampung --world-review --river-review [--organic-review or --dense-review] --still --day=0 --weather=overcast --quality=high
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+Verification excerpts:
+P00_SMOKE_RESULT:PASS failures=0
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+P03 PASS continuous 176 m river survey
+P03 PASS original story entrances 32/32
+P03 PASS river plot paths 28/28
+P03 PASS production open interior floors 15/15
+P03 PASS first-person door sight lines 28/28
+P03 PASS river entrance capsule sweeps 28/28
+P03 PASS switchback bidirectional landings
+P03 PASS switchback bidirectional landings
+P03 PASS Jalan to S03 continuous route
+P03 PASS S03 widened grade shoulder both ways
+P03 PASS Jalan to S08 continuous route
+P03 PASS S08 widened grade shoulder both ways
+P03 PASS principal bridge on foot
+P03 PASS principal bridge shoulder -0.65m both ways
+P03 PASS principal bridge shoulder 0.65m both ways
+P03 PASS service bridge on foot
+P03 PASS service bridge shoulder -0.4m both ways
+P03 PASS service bridge shoulder 0.4m both ways
+P03 PASS dense infill approach routes 33/33
+River PASS
+P03_SMOKE_RESULT:PASS failures=0
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=1245
+River PASS
+
+Selected unmodified frames, SHA256:
+bb545bc64bf7b9e678da7e27c043e7ef7531ce54b659b7498ece856a5acb4e07  world-packed-overview-iso.jpg
+cddd8653c713fd458260777216672c539c39182bf42c9b6d7aaf4deb23f81457  world-packed-stair-eye.jpg
+67435a6d7499a4738f329c355f38c1925e55da996024b42215aa32cd45bf0129  world-dense-stair-eye.jpg
+46178e0a0e400fbe4a067f8a4913fded08672debb42ea0d76568c8fe273edee8  world-kali-bridge-iso.jpg
+3e2d3723a95499cd42e9577d3f06d9f44b49aa72c9807caff0acdd1231b7edbe  world-kali-west-eye.jpg
+51df5da373388115e540dc7a1cfcf078b68a56e9fdc6c51246569e84742d58e4  world-kali-upper-eye.jpg
