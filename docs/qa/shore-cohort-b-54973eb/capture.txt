@@ -1,0 +1,604 @@
+Source: 54973eb5e63e8b3acc8dbb9b134a58c9e6c89661
+Godot 4.8 stable .NET | Windows | High, 1280x720 | overcast, day 0, still
+Actual fixed review cameras in the unchanged Act I scene: Kali-1-24 in isometric cutaway and Kali-1-16 eye level, both using original surrounding shoreline geometry. Not a moving-play benchmark.
+--kampung --world-review --river-review --shore-cohort-b --still --day=0 --weather=overcast --quality=high
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+Verification excerpts:
+P00_SMOKE_RESULT:PASS failures=0
+P01_SMOKE_RESULT:PASS failures=0 meshes=513 materials=94
+P02_SMOKE_RESULT:PASS failures=0 authored_meshes=112 leaves=41028 damage=197
+P02B_SMOKE_RESULT:PASS failures=0
+ARTINT_SMOKE_RESULT:PASS failures=0
+SHORE DOMESTIC Kali-1-01 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-02 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-04 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-05 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-06 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-07 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-10 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-11 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-12 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-14 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-15 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-16 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-17 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-19 ClothCare supported_objects=3
+SHORE DOMESTIC Kali-1-21 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-22 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-23 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-24 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-25 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-26 Everyday supported_objects=2
+SHORE DOMESTIC Kali-1-27 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-31 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-32 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-33 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-34 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-35 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-36 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-37 WaterAndMeals supported_objects=3
+SHORE DOMESTIC Kali-2-38 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-39 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-40 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-45 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-46 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-47 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-48 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-49 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-50 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-51 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-52 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-53 Everyday supported_objects=2
+SHORE DOMESTIC Kali-2-54 Everyday supported_objects=2
+P03 PASS standard wet fixtures clear door reservations
+P03 PASS continuous 176 m river survey
+P03 PASS original story entrances 32/32
+P03 PASS river plot paths 28/28
+P03 PASS production open interior floors 15/15
+P03 PASS first-person door sight lines 28/28
+P03 PASS river entrance capsule sweeps 28/28
+P03 PASS switchback bidirectional landings
+P03 PASS switchback bidirectional landings
+P03 PASS Jalan to S03 continuous route
+P03 PASS S03 widened grade shoulder both ways
+P03 PASS Jalan to S08 continuous route
+P03 PASS S08 widened grade shoulder both ways
+P03 PASS principal bridge on foot
+P03 PASS principal bridge shoulder -0.65m both ways
+P03 PASS principal bridge shoulder 0.65m both ways
+P03 PASS service bridge on foot
+P03 PASS service bridge shoulder -0.4m both ways
+P03 PASS service bridge shoulder 0.4m both ways
+P03 PASS Act I Kulsum–L300–both bridges–L300 nav itinerary 19/19, 298.7m
+P03 PASS Kali-1-20 door parked open for nav bake
+P03 PASS Kali-1-20 bedside: baked nav both ways
+P03 PASS Kali-1-20 bedside: walk points supported by interior floor
+P03 PASS Kali-1-20 bedside: capsule out and back without relocation
+P03 PASS Kali-1-20 table side: baked nav both ways
+P03 PASS Kali-1-20 table side: walk points supported by interior floor
+P03 PASS Kali-1-20 table side: capsule out and back without relocation
+P03 PASS Kali-1-19: uses the surveyed original shoreline shell
+P03 PASS Kali-1-19: door parked open for nav bake
+P03 PASS Kali-1-19 bedside: baked nav both ways
+P03 PASS Kali-1-19 bedside: walk points supported by interior floor
+P03 PASS Kali-1-19 bedside: capsule out and back without relocation
+P03 PASS Kali-1-19 table side: baked nav both ways
+P03 PASS Kali-1-19 table side: walk points supported by interior floor
+P03 PASS Kali-1-19 table side: capsule out and back without relocation
+P03 PASS Kali-2-37: uses the surveyed original shoreline shell
+P03 PASS Kali-2-37: door parked open for nav bake
+P03 PASS Kali-2-37 bedside: baked nav both ways
+P03 PASS Kali-2-37 bedside: walk points supported by interior floor
+P03 PASS Kali-2-37 bedside: capsule out and back without relocation
+P03 PASS Kali-2-37 table side: baked nav both ways
+P03 PASS Kali-2-37 table side: walk points supported by interior floor
+P03 PASS Kali-2-37 table side: capsule out and back without relocation
+P03 PASS standard cohort RB15/RB20/RB21/RB26/RB27/RB28: exact six homes and ten floors, no historic side-entry changes
+P03 PASS Kali-1-02 preserves its stable shoreline registration
+P03 PASS Kali-1-02 door parked open for nav bake
+P03 PASS Kali-1-02 bed side: baked nav both ways
+P03 PASS Kali-1-02 bed side: walk points supported by interior floor
+P03 PASS Kali-1-02 bed side: capsule out and back without relocation
+P03 PASS Kali-1-02 table side: baked nav both ways
+P03 PASS Kali-1-02 table side: walk points supported by interior floor
+P03 PASS Kali-1-02 table side: capsule out and back without relocation
+P03 PASS Kali-1-04 preserves its stable shoreline registration
+P03 PASS Kali-1-04 door parked open for nav bake
+P03 PASS Kali-1-04 bed side: baked nav both ways
+P03 PASS Kali-1-04 bed side: walk points supported by interior floor
+P03 PASS Kali-1-04 bed side: capsule out and back without relocation
+P03 PASS Kali-1-04 table side: baked nav both ways
+P03 PASS Kali-1-04 table side: walk points supported by interior floor
+P03 PASS Kali-1-04 table side: capsule out and back without relocation
+P03 PASS Kali-1-07 preserves its stable shoreline registration
+P03 PASS Kali-1-07 door parked open for nav bake
+P03 PASS Kali-1-07 bed side: baked nav both ways
+P03 PASS Kali-1-07 bed side: walk points supported by interior floor
+P03 PASS Kali-1-07 bed side: capsule out and back without relocation
+P03 PASS Kali-1-07 table side: baked nav both ways
+P03 PASS Kali-1-07 table side: walk points supported by interior floor
+P03 PASS Kali-1-07 table side: capsule out and back without relocation
+P03 PASS Kali-1-10 preserves its stable shoreline registration
+P03 PASS Kali-1-10 door parked open for nav bake
+P03 PASS Kali-1-10 bed side: baked nav both ways
+P03 PASS Kali-1-10 bed side: walk points supported by interior floor
+P03 PASS Kali-1-10 bed side: capsule out and back without relocation
+P03 PASS Kali-1-10 table side: baked nav both ways
+P03 PASS Kali-1-10 table side: walk points supported by interior floor
+P03 PASS Kali-1-10 table side: capsule out and back without relocation
+P03 PASS Kali-1-11 preserves its stable shoreline registration
+P03 PASS Kali-1-11 door parked open for nav bake
+P03 PASS Kali-1-11 bed side: baked nav both ways
+P03 PASS Kali-1-11 bed side: walk points supported by interior floor
+P03 PASS Kali-1-11 bed side: capsule out and back without relocation
+P03 PASS Kali-1-11 table side: baked nav both ways
+P03 PASS Kali-1-11 table side: walk points supported by interior floor
+P03 PASS Kali-1-11 table side: capsule out and back without relocation
+P03 PASS Kali-1-15 preserves its stable shoreline registration
+P03 PASS Kali-1-15 door parked open for nav bake
+P03 PASS Kali-1-15 bed side: baked nav both ways
+P03 PASS Kali-1-15 bed side: walk points supported by interior floor
+P03 PASS Kali-1-15 bed side: capsule out and back without relocation
+P03 PASS Kali-1-15 table side: baked nav both ways
+P03 PASS Kali-1-15 table side: walk points supported by interior floor
+P03 PASS Kali-1-15 table side: capsule out and back without relocation
+P03 PASS Kali-1-22 preserves its stable shoreline registration
+P03 PASS Kali-1-22 door parked open for nav bake
+P03 PASS Kali-1-22 bed side: baked nav both ways
+P03 PASS Kali-1-22 bed side: walk points supported by interior floor
+P03 PASS Kali-1-22 bed side: capsule out and back without relocation
+P03 PASS Kali-1-22 table side: baked nav both ways
+P03 PASS Kali-1-22 table side: walk points supported by interior floor
+P03 PASS Kali-1-22 table side: capsule out and back without relocation
+P03 PASS Kali-1-23 preserves its stable shoreline registration
+P03 PASS Kali-1-23 door parked open for nav bake
+P03 PASS Kali-1-23 bed side: baked nav both ways
+P03 PASS Kali-1-23 bed side: walk points supported by interior floor
+P03 PASS Kali-1-23 bed side: capsule out and back without relocation
+P03 PASS Kali-1-23 table side: baked nav both ways
+P03 PASS Kali-1-23 table side: walk points supported by interior floor
+P03 PASS Kali-1-23 table side: capsule out and back without relocation
+P03 PASS Kali-1-25 preserves its stable shoreline registration
+P03 PASS Kali-1-25 door parked open for nav bake
+P03 PASS Kali-1-25 bed side: baked nav both ways
+P03 PASS Kali-1-25 bed side: walk points supported by interior floor
+P03 PASS Kali-1-25 bed side: capsule out and back without relocation
+P03 PASS Kali-1-25 table side: baked nav both ways
+P03 PASS Kali-1-25 table side: walk points supported by interior floor
+P03 PASS Kali-1-25 table side: capsule out and back without relocation
+P03 PASS Kali-1-26 preserves its stable shoreline registration
+P03 PASS Kali-1-26 door parked open for nav bake
+P03 PASS Kali-1-26 bed side: baked nav both ways
+P03 PASS Kali-1-26 bed side: walk points supported by interior floor
+P03 PASS Kali-1-26 bed side: capsule out and back without relocation
+P03 PASS Kali-1-26 table side: baked nav both ways
+P03 PASS Kali-1-26 table side: walk points supported by interior floor
+P03 PASS Kali-1-26 table side: capsule out and back without relocation
+P03 PASS Kali-1-27 preserves its stable shoreline registration
+P03 PASS Kali-1-27 door parked open for nav bake
+P03 PASS Kali-1-27 bed side: baked nav both ways
+P03 PASS Kali-1-27 bed side: walk points supported by interior floor
+P03 PASS Kali-1-27 bed side: capsule out and back without relocation
+P03 PASS Kali-1-27 table side: baked nav both ways
+P03 PASS Kali-1-27 table side: walk points supported by interior floor
+P03 PASS Kali-1-27 table side: capsule out and back without relocation
+P03 PASS Kali-2-31 preserves its stable shoreline registration
+P03 PASS Kali-2-31 door parked open for nav bake
+P03 PASS Kali-2-31 bed side: baked nav both ways
+P03 PASS Kali-2-31 bed side: walk points supported by interior floor
+P03 PASS Kali-2-31 bed side: capsule out and back without relocation
+P03 PASS Kali-2-31 table side: baked nav both ways
+P03 PASS Kali-2-31 table side: walk points supported by interior floor
+P03 PASS Kali-2-31 table side: capsule out and back without relocation
+P03 PASS Kali-2-34 preserves its stable shoreline registration
+P03 PASS Kali-2-34 door parked open for nav bake
+P03 PASS Kali-2-34 bed side: baked nav both ways
+P03 PASS Kali-2-34 bed side: walk points supported by interior floor
+P03 PASS Kali-2-34 bed side: capsule out and back without relocation
+P03 PASS Kali-2-34 table side: baked nav both ways
+P03 PASS Kali-2-34 table side: walk points supported by interior floor
+P03 PASS Kali-2-34 table side: capsule out and back without relocation
+P03 PASS Kali-2-36 preserves its stable shoreline registration
+P03 PASS Kali-2-36 door parked open for nav bake
+P03 PASS Kali-2-36 bed side: baked nav both ways
+P03 PASS Kali-2-36 bed side: walk points supported by interior floor
+P03 PASS Kali-2-36 bed side: capsule out and back without relocation
+P03 PASS Kali-2-36 table side: baked nav both ways
+P03 PASS Kali-2-36 table side: walk points supported by interior floor
+P03 PASS Kali-2-36 table side: capsule out and back without relocation
+P03 PASS Kali-2-38 preserves its stable shoreline registration
+P03 PASS Kali-2-38 door parked open for nav bake
+P03 PASS Kali-2-38 bed side: baked nav both ways
+P03 PASS Kali-2-38 bed side: walk points supported by interior floor
+P03 PASS Kali-2-38 bed side: capsule out and back without relocation
+P03 PASS Kali-2-38 table side: baked nav both ways
+P03 PASS Kali-2-38 table side: walk points supported by interior floor
+P03 PASS Kali-2-38 table side: capsule out and back without relocation
+P03 PASS Kali-2-40 preserves its stable shoreline registration
+P03 PASS Kali-2-40 door parked open for nav bake
+P03 PASS Kali-2-40 bed side: baked nav both ways
+P03 PASS Kali-2-40 bed side: walk points supported by interior floor
+P03 PASS Kali-2-40 bed side: capsule out and back without relocation
+P03 PASS Kali-2-40 table side: baked nav both ways
+P03 PASS Kali-2-40 table side: walk points supported by interior floor
+P03 PASS Kali-2-40 table side: capsule out and back without relocation
+P03 PASS Kali-2-46 preserves its stable shoreline registration
+P03 PASS Kali-2-46 door parked open for nav bake
+P03 PASS Kali-2-46 bed side: baked nav both ways
+P03 PASS Kali-2-46 bed side: walk points supported by interior floor
+P03 PASS Kali-2-46 bed side: capsule out and back without relocation
+P03 PASS Kali-2-46 table side: baked nav both ways
+P03 PASS Kali-2-46 table side: walk points supported by interior floor
+P03 PASS Kali-2-46 table side: capsule out and back without relocation
+P03 PASS Kali-2-47 preserves its stable shoreline registration
+P03 PASS Kali-2-47 door parked open for nav bake
+P03 PASS Kali-2-47 bed side: baked nav both ways
+P03 PASS Kali-2-47 bed side: walk points supported by interior floor
+P03 PASS Kali-2-47 bed side: capsule out and back without relocation
+P03 PASS Kali-2-47 table side: baked nav both ways
+P03 PASS Kali-2-47 table side: walk points supported by interior floor
+P03 PASS Kali-2-47 table side: capsule out and back without relocation
+P03 PASS Kali-2-48 preserves its stable shoreline registration
+P03 PASS Kali-2-48 door parked open for nav bake
+P03 PASS Kali-2-48 bed side: baked nav both ways
+P03 PASS Kali-2-48 bed side: walk points supported by interior floor
+P03 PASS Kali-2-48 bed side: capsule out and back without relocation
+P03 PASS Kali-2-48 table side: baked nav both ways
+P03 PASS Kali-2-48 table side: walk points supported by interior floor
+P03 PASS Kali-2-48 table side: capsule out and back without relocation
+P03 PASS Kali-2-49 preserves its stable shoreline registration
+P03 PASS Kali-2-49 door parked open for nav bake
+P03 PASS Kali-2-49 bed side: baked nav both ways
+P03 PASS Kali-2-49 bed side: walk points supported by interior floor
+P03 PASS Kali-2-49 bed side: capsule out and back without relocation
+P03 PASS Kali-2-49 table side: baked nav both ways
+P03 PASS Kali-2-49 table side: walk points supported by interior floor
+P03 PASS Kali-2-49 table side: capsule out and back without relocation
+P03 PASS Kali-2-51 preserves its stable shoreline registration
+P03 PASS Kali-2-51 door parked open for nav bake
+P03 PASS Kali-2-51 bed side: baked nav both ways
+P03 PASS Kali-2-51 bed side: walk points supported by interior floor
+P03 PASS Kali-2-51 bed side: capsule out and back without relocation
+P03 PASS Kali-2-51 table side: baked nav both ways
+P03 PASS Kali-2-51 table side: walk points supported by interior floor
+P03 PASS Kali-2-51 table side: capsule out and back without relocation
+P03 PASS Kali-2-54 preserves its stable shoreline registration
+P03 PASS Kali-2-54 door parked open for nav bake
+P03 PASS Kali-2-54 bed side: baked nav both ways
+P03 PASS Kali-2-54 bed side: walk points supported by interior floor
+P03 PASS Kali-2-54 bed side: capsule out and back without relocation
+P03 PASS Kali-2-54 table side: baked nav both ways
+P03 PASS Kali-2-54 table side: walk points supported by interior floor
+P03 PASS Kali-2-54 table side: capsule out and back without relocation
+P03 PASS exact 42 live shoreline homes after admitting the 17 named Cohort B houses
+P03 PASS Kali-1-01 preserves its stable shoreline registration
+P03 PASS Kali-1-01 door parked open for nav bake
+P03 PASS Kali-1-01 bed side: baked nav both ways
+P03 PASS Kali-1-01 bed side: walk points supported by interior floor
+P03 PASS Kali-1-01 bed side: capsule out and back without relocation
+P03 PASS Kali-1-01 table side: baked nav both ways
+P03 PASS Kali-1-01 table side: walk points supported by interior floor
+P03 PASS Kali-1-01 table side: capsule out and back without relocation
+P03 PASS Kali-1-05 preserves its stable shoreline registration
+P03 PASS Kali-1-05 door parked open for nav bake
+P03 PASS Kali-1-05 bed side: baked nav both ways
+P03 PASS Kali-1-05 bed side: walk points supported by interior floor
+P03 PASS Kali-1-05 bed side: capsule out and back without relocation
+P03 PASS Kali-1-05 table side: baked nav both ways
+P03 PASS Kali-1-05 table side: walk points supported by interior floor
+P03 PASS Kali-1-05 table side: capsule out and back without relocation
+P03 PASS Kali-1-06 preserves its stable shoreline registration
+P03 PASS Kali-1-06 door parked open for nav bake
+P03 PASS Kali-1-06 bed side: baked nav both ways
+P03 PASS Kali-1-06 bed side: walk points supported by interior floor
+P03 PASS Kali-1-06 bed side: capsule out and back without relocation
+P03 PASS Kali-1-06 table side: baked nav both ways
+P03 PASS Kali-1-06 table side: walk points supported by interior floor
+P03 PASS Kali-1-06 table side: capsule out and back without relocation
+P03 PASS Kali-1-12 preserves its stable shoreline registration
+P03 PASS Kali-1-12 door parked open for nav bake
+P03 PASS Kali-1-12 bed side: baked nav both ways
+P03 PASS Kali-1-12 bed side: walk points supported by interior floor
+P03 PASS Kali-1-12 bed side: capsule out and back without relocation
+P03 PASS Kali-1-12 table side: baked nav both ways
+P03 PASS Kali-1-12 table side: walk points supported by interior floor
+P03 PASS Kali-1-12 table side: capsule out and back without relocation
+P03 PASS Kali-1-14 preserves its stable shoreline registration
+P03 PASS Kali-1-14 door parked open for nav bake
+P03 PASS Kali-1-14 bed side: baked nav both ways
+P03 PASS Kali-1-14 bed side: walk points supported by interior floor
+P03 PASS Kali-1-14 bed side: capsule out and back without relocation
+P03 PASS Kali-1-14 table side: baked nav both ways
+P03 PASS Kali-1-14 table side: walk points supported by interior floor
+P03 PASS Kali-1-14 table side: capsule out and back without relocation
+P03 PASS Kali-1-16 preserves its stable shoreline registration
+P03 PASS Kali-1-16 door parked open for nav bake
+P03 PASS Kali-1-16 bed side: baked nav both ways
+P03 PASS Kali-1-16 bed side: walk points supported by interior floor
+P03 PASS Kali-1-16 bed side: capsule out and back without relocation
+P03 PASS Kali-1-16 table side: baked nav both ways
+P03 PASS Kali-1-16 table side: walk points supported by interior floor
+P03 PASS Kali-1-16 table side: capsule out and back without relocation
+P03 PASS Kali-1-17 preserves its stable shoreline registration
+P03 PASS Kali-1-17 door parked open for nav bake
+P03 PASS Kali-1-17 bed side: baked nav both ways
+P03 PASS Kali-1-17 bed side: walk points supported by interior floor
+P03 PASS Kali-1-17 bed side: capsule out and back without relocation
+P03 PASS Kali-1-17 table side: baked nav both ways
+P03 PASS Kali-1-17 table side: walk points supported by interior floor
+P03 PASS Kali-1-17 table side: capsule out and back without relocation
+P03 PASS Kali-1-21 preserves its stable shoreline registration
+P03 PASS Kali-1-21 door parked open for nav bake
+P03 PASS Kali-1-21 bed side: baked nav both ways
+P03 PASS Kali-1-21 bed side: walk points supported by interior floor
+P03 PASS Kali-1-21 bed side: capsule out and back without relocation
+P03 PASS Kali-1-21 table side: baked nav both ways
+P03 PASS Kali-1-21 table side: walk points supported by interior floor
+P03 PASS Kali-1-21 table side: capsule out and back without relocation
+P03 PASS Kali-1-24 preserves its stable shoreline registration
+P03 PASS Kali-1-24 door parked open for nav bake
+P03 PASS Kali-1-24 bed side: baked nav both ways
+P03 PASS Kali-1-24 bed side: walk points supported by interior floor
+P03 PASS Kali-1-24 bed side: capsule out and back without relocation
+P03 PASS Kali-1-24 table side: baked nav both ways
+P03 PASS Kali-1-24 table side: walk points supported by interior floor
+P03 PASS Kali-1-24 table side: capsule out and back without relocation
+P03 PASS Kali-2-32 preserves its stable shoreline registration
+P03 PASS Kali-2-32 door parked open for nav bake
+P03 PASS Kali-2-32 bed side: baked nav both ways
+P03 PASS Kali-2-32 bed side: walk points supported by interior floor
+P03 PASS Kali-2-32 bed side: capsule out and back without relocation
+P03 PASS Kali-2-32 table side: baked nav both ways
+P03 PASS Kali-2-32 table side: walk points supported by interior floor
+P03 PASS Kali-2-32 table side: capsule out and back without relocation
+P03 PASS Kali-2-33 preserves its stable shoreline registration
+P03 PASS Kali-2-33 door parked open for nav bake
+P03 PASS Kali-2-33 bed side: baked nav both ways
+P03 PASS Kali-2-33 bed side: walk points supported by interior floor
+P03 PASS Kali-2-33 bed side: capsule out and back without relocation
+P03 PASS Kali-2-33 table side: baked nav both ways
+P03 PASS Kali-2-33 table side: walk points supported by interior floor
+P03 PASS Kali-2-33 table side: capsule out and back without relocation
+P03 PASS Kali-2-35 preserves its stable shoreline registration
+P03 PASS Kali-2-35 door parked open for nav bake
+P03 PASS Kali-2-35 bed side: baked nav both ways
+P03 PASS Kali-2-35 bed side: walk points supported by interior floor
+P03 PASS Kali-2-35 bed side: capsule out and back without relocation
+P03 PASS Kali-2-35 table side: baked nav both ways
+P03 PASS Kali-2-35 table side: walk points supported by interior floor
+P03 PASS Kali-2-35 table side: capsule out and back without relocation
+P03 PASS Kali-2-39 preserves its stable shoreline registration
+P03 PASS Kali-2-39 door parked open for nav bake
+P03 PASS Kali-2-39 bed side: baked nav both ways
+P03 PASS Kali-2-39 bed side: walk points supported by interior floor
+P03 PASS Kali-2-39 bed side: capsule out and back without relocation
+P03 PASS Kali-2-39 table side: baked nav both ways
+P03 PASS Kali-2-39 table side: walk points supported by interior floor
+P03 PASS Kali-2-39 table side: capsule out and back without relocation
+P03 PASS Kali-2-45 preserves its stable shoreline registration
+P03 PASS Kali-2-45 door parked open for nav bake
+P03 PASS Kali-2-45 bed side: baked nav both ways
+P03 PASS Kali-2-45 bed side: walk points supported by interior floor
+P03 PASS Kali-2-45 bed side: capsule out and back without relocation
+P03 PASS Kali-2-45 table side: baked nav both ways
+P03 PASS Kali-2-45 table side: walk points supported by interior floor
+P03 PASS Kali-2-45 table side: capsule out and back without relocation
+P03 PASS Kali-2-50 preserves its stable shoreline registration
+P03 PASS Kali-2-50 door parked open for nav bake
+P03 PASS Kali-2-50 bed side: baked nav both ways
+P03 PASS Kali-2-50 bed side: walk points supported by interior floor
+P03 PASS Kali-2-50 bed side: capsule out and back without relocation
+P03 PASS Kali-2-50 table side: baked nav both ways
+P03 PASS Kali-2-50 table side: walk points supported by interior floor
+P03 PASS Kali-2-50 table side: capsule out and back without relocation
+P03 PASS Kali-2-52 preserves its stable shoreline registration
+P03 PASS Kali-2-52 door parked open for nav bake
+P03 PASS Kali-2-52 bed side: baked nav both ways
+P03 PASS Kali-2-52 bed side: walk points supported by interior floor
+P03 PASS Kali-2-52 bed side: capsule out and back without relocation
+P03 PASS Kali-2-52 table side: baked nav both ways
+P03 PASS Kali-2-52 table side: walk points supported by interior floor
+P03 PASS Kali-2-52 table side: capsule out and back without relocation
+P03 PASS Kali-2-53 preserves its stable shoreline registration
+P03 PASS Kali-2-53 door parked open for nav bake
+P03 PASS Kali-2-53 bed side: baked nav both ways
+P03 PASS Kali-2-53 bed side: walk points supported by interior floor
+P03 PASS Kali-2-53 bed side: capsule out and back without relocation
+P03 PASS Kali-2-53 table side: baked nav both ways
+P03 PASS Kali-2-53 table side: walk points supported by interior floor
+P03 PASS Kali-2-53 table side: capsule out and back without relocation
+P03 PASS Kali-1-16 retains the measured 92 cm tight door pocket, not a widened QA doorway
+P03 PASS Kali-1-24 retains the measured 92 cm tight door pocket, not a widened QA doorway
+P03 PASS ACT1-RB-05: both published floor plans exist
+P03 PASS ACT1-RB-05 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-05 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-05 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-05 internal stair and upper return: baked nav both ways
+P03 PASS ACT1-RB-05 internal stair and upper return: walk points supported by interior floor
+P03 PASS ACT1-RB-05 internal stair and upper return: capsule out and back without relocation
+P03 PASS ACT1-RB-05: wet room is on ground floor
+P03 PASS ACT1-RB-05 WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-05 WC: destination on the intended interior floor
+P03 PASS ACT1-RB-05 WC: capsule out and back without relocation
+P03 PASS ACT1-RB-05: bed stand is on upper floor
+P03 PASS ACT1-RB-05 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-05 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-05 upper bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-05: terminal stair opening still has the actual solid upper guard
+P03 PASS ACT1-RB-14: both published floor plans exist
+P03 PASS ACT1-RB-14 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-14 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-14 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-14 internal stair and upper return: baked nav both ways
+P03 PASS ACT1-RB-14 internal stair and upper return: walk points supported by interior floor
+P03 PASS ACT1-RB-14 internal stair and upper return: capsule out and back without relocation
+P03 PASS ACT1-RB-14: wet room is on ground floor
+P03 PASS ACT1-RB-14 WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-14 WC: destination on the intended interior floor
+P03 PASS ACT1-RB-14 WC: capsule out and back without relocation
+P03 PASS ACT1-RB-14: bed stand is on upper floor
+P03 PASS ACT1-RB-14 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-14 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-14 upper bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-14: terminal stair opening still has the actual solid upper guard
+P03 PASS ACT1-RB-19: both published floor plans exist
+P03 PASS ACT1-RB-19 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-19 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-19 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-19 internal stair and upper return: baked nav both ways
+P03 PASS ACT1-RB-19 internal stair and upper return: walk points supported by interior floor
+P03 PASS ACT1-RB-19 internal stair and upper return: capsule out and back without relocation
+P03 PASS ACT1-RB-19: wet room is on ground floor
+P03 PASS ACT1-RB-19 WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-19 WC: destination on the intended interior floor
+P03 PASS ACT1-RB-19 WC: capsule out and back without relocation
+P03 PASS ACT1-RB-19: bed stand is on upper floor
+P03 PASS ACT1-RB-19 upper bed foot: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-19 upper bed foot: destination on the intended interior floor
+P03 PASS ACT1-RB-19 upper bed foot: capsule out and back without relocation
+P03 PASS ACT1-RB-19: closed ground rear panel is not an exit
+P03 PASS ACT1-RB-19: retained rear bank safety guard
+P03 PASS ACT1-RB-22: both published floor plans exist
+P03 PASS ACT1-RB-22 public approach into home: baked nav both ways
+P03 PASS ACT1-RB-22 public approach into home: walk points supported by interior floor
+P03 PASS ACT1-RB-22 public approach into home: capsule out and back without relocation
+P03 PASS ACT1-RB-22 internal stair and upper return: baked nav both ways
+P03 PASS ACT1-RB-22 internal stair and upper return: walk points supported by interior floor
+P03 PASS ACT1-RB-22 internal stair and upper return: capsule out and back without relocation
+P03 PASS ACT1-RB-22: wet room is on ground floor
+P03 PASS ACT1-RB-22 WC: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-22 WC: destination on the intended interior floor
+P03 PASS ACT1-RB-22 WC: capsule out and back without relocation
+P03 PASS ACT1-RB-22: bed stand is on upper floor
+P03 PASS ACT1-RB-22 upper bedside: baked nav through all waypoints both ways
+P03 PASS ACT1-RB-22 upper bedside: destination on the intended interior floor
+P03 PASS ACT1-RB-22 upper bedside: capsule out and back without relocation
+P03 PASS ACT1-RB-22 exterior flight and upper side portal: baked nav both ways
+P03 PASS ACT1-RB-22 exterior flight and upper side portal: walk points supported by interior floor
+P03 PASS ACT1-RB-22 exterior flight and upper side portal: capsule out and back without relocation
+P03 PASS ACT1-RB-22: exterior flight has its own baked navigation
+P03 PASS ACT1-RB-22: closed ground rear panel is not an exit
+P03 PASS ACT1-RB-22: retained rear bank safety guard
+P03 PASS DI-21: original building and door baked in open position
+P03 PASS DI-21 bedside: baked nav both ways
+P03 PASS DI-21 bedside: walk points supported by interior floor
+P03 PASS DI-21 bedside: capsule out and back without relocation
+P03 PASS DI-21 existing bamboo wing has separate floor and real cooking and table stands
+P03 PASS DI-21 each route point is supported by its named main or kitchen deck
+P03 PASS DI-21 connected kitchen counter: baked nav both ways
+P03 PASS DI-21 connected kitchen counter: walk points supported by interior floor
+P03 PASS DI-21 connected kitchen counter: capsule out and back without relocation
+P03 PASS DI-21 connected kitchen table: baked nav both ways
+P03 PASS DI-21 connected kitchen table: walk points supported by interior floor
+P03 PASS DI-21 connected kitchen table: capsule out and back without relocation
+P03 PASS DI-21 camera cutaway recognizes being inside the connected wing
+P03 PASS DI-23: original building and door baked in open position
+P03 PASS DI-23 bedside: baked nav both ways
+P03 PASS DI-23 bedside: walk points supported by interior floor
+P03 PASS DI-23 bedside: capsule out and back without relocation
+P03 PASS DI-23 right petak remains separate and sealed
+P03 PASS DI-23 left-petak table: baked nav both ways
+P03 PASS DI-23 left-petak table: walk points supported by interior floor
+P03 PASS DI-23 left-petak table: capsule out and back without relocation
+P03 PASS DI-23 shuttered right side is physically blocked, not counted as a live second house
+P03 PASS dense infill approach routes 33/33
+River PASS
+P03 PASS interior bay routes 108/108
+P03 PASS Kali-1-20 E handler: upper floor out of range
+P03 PASS Kali-1-20 E handler: off-axis wall position refused
+P03 PASS Kali-1-20 E handler: occupied jamb refuses closing
+P03 PASS Kali-1-20 E handler: close from inside
+P03 PASS Kali-1-19 E handler: wrong floor rejected
+P03 PASS Kali-1-19 E handler: off-axis position rejected
+P03 PASS Kali-1-19 E handler: occupied jamb refuses closing
+P03 PASS Kali-1-19 E handler: closes from interior
+P03 PASS Kali-2-37 E handler: wrong floor rejected
+P03 PASS Kali-2-37 E handler: off-axis position rejected
+P03 PASS Kali-2-37 E handler: occupied jamb refuses closing
+P03 PASS Kali-2-37 E handler: closes from interior
+P03 PASS Kali-1-02 E handler refuses to close on the capsule
+P03 PASS Kali-1-02 E handler closes from indoors
+P03 PASS Kali-2-31 E handler refuses to close on the capsule
+P03 PASS Kali-2-31 E handler closes from indoors
+P03 PASS Kali-2-38 E handler refuses to close on the capsule
+P03 PASS Kali-2-38 E handler closes from indoors
+P03 PASS Kali-1-16 E handler refuses to close on the capsule
+P03 PASS Kali-1-16 E handler closes from indoors
+P03 PASS Kali-1-24 E handler refuses to close on the capsule
+P03 PASS Kali-1-24 E handler closes from indoors
+P03 PASS Kali-2-33 E handler refuses to close on the capsule
+P03 PASS Kali-2-33 E handler closes from indoors
+P03 PASS ACT1-RB-05: WC refuses to close over the player
+P03 PASS ACT1-RB-05: WC closes with shared E handler
+P03 PASS ACT1-RB-14: WC refuses to close over the player
+P03 PASS ACT1-RB-14: WC closes with shared E handler
+P03 PASS ACT1-RB-19: WC refuses to close over the player
+P03 PASS ACT1-RB-19: WC closes with shared E handler
+P03 PASS ACT1-RB-22: WC refuses to close over the player
+P03 PASS ACT1-RB-22: WC closes with shared E handler
+P03 PASS DI-21 occupied doorway refuses closing
+P03 PASS DI-21 E handler closes from interior
+P03 PASS DI-23 occupied doorway refuses closing
+P03 PASS DI-23 E handler closes from interior
+P03 PASS Kali-1-20 roof cutaway and perspective restore
+P03 PASS Kali-1-20 closed leaf blocks capsule in both cutaways
+P03 PASS Kali-1-20 E handler: reopen from land
+P03 PASS Kali-1-19: hides the shell without losing access floor or closed-door cue; restores full shell
+P03 PASS Kali-1-19: closed leaf is the actual collider in both views
+P03 PASS Kali-1-19 E handler: reopens from outside
+P03 PASS Kali-2-37: hides the shell without losing access floor or closed-door cue; restores full shell
+P03 PASS Kali-2-37: closed leaf is the actual collider in both views
+P03 PASS Kali-2-37 E handler: reopens from outside
+P03 PASS Kali-1-02 occluding shell cuts and restores without losing the room
+P03 PASS Kali-1-02 closed leaf collider survives both cutaway states
+P03 PASS Kali-1-02 E handler reopens from land
+P03 PASS Kali-2-31 occluding shell cuts and restores without losing the room
+P03 PASS Kali-2-31 closed leaf collider survives both cutaway states
+P03 PASS Kali-2-31 E handler reopens from land
+P03 PASS Kali-2-38 occluding shell cuts and restores without losing the room
+P03 PASS Kali-2-38 closed leaf collider survives both cutaway states
+P03 PASS Kali-2-38 E handler reopens from land
+P03 PASS Kali-1-16 occluding shell cuts and restores without losing the room
+P03 PASS Kali-1-16 closed leaf collider survives both cutaway states
+P03 PASS Kali-1-16 E handler reopens from land
+P03 PASS Kali-1-24 occluding shell cuts and restores without losing the room
+P03 PASS Kali-1-24 closed leaf collider survives both cutaway states
+P03 PASS Kali-1-24 E handler reopens from land
+P03 PASS Kali-2-33 occluding shell cuts and restores without losing the room
+P03 PASS Kali-2-33 closed leaf collider survives both cutaway states
+P03 PASS Kali-2-33 E handler reopens from land
+P03 PASS ACT1-RB-05: actual closed leaf across both views
+P03 PASS ACT1-RB-05: WC reopens from inside with shared E handler
+P03 PASS ACT1-RB-14: actual closed leaf across both views
+P03 PASS ACT1-RB-14: WC reopens from inside with shared E handler
+P03 PASS ACT1-RB-19: actual closed leaf across both views
+P03 PASS ACT1-RB-19: WC reopens from inside with shared E handler
+P03 PASS ACT1-RB-22: actual closed leaf across both views
+P03 PASS ACT1-RB-22: WC reopens from inside with shared E handler
+P03 PASS DI-21 closed leaf remains legible and collidable across cutaways
+P03 PASS DI-21 E handler reopens from outdoors
+P03 PASS DI-23 closed leaf remains legible and collidable across cutaways
+P03 PASS DI-23 E handler reopens from outdoors
+P03 PASS Kali-1-20 reopened leaf permits both directions and cutaways
+P03 PASS Kali-1-19: reopened collision clears both ways in both views
+P03 PASS Kali-2-37: reopened collision clears both ways in both views
+P03 PASS Kali-1-02 reopened leaf passes the capsule both ways in both cutaway states
+P03 PASS Kali-2-31 reopened leaf passes the capsule both ways in both cutaway states
+P03 PASS Kali-2-38 reopened leaf passes the capsule both ways in both cutaway states
+P03 PASS Kali-1-16 reopened leaf passes the capsule both ways in both cutaway states
+P03 PASS Kali-1-24 reopened leaf passes the capsule both ways in both cutaway states
+P03 PASS Kali-2-33 reopened leaf passes the capsule both ways in both cutaway states
+P03 PASS ACT1-RB-05: reopened slider allows real return in both views
+P03 PASS ACT1-RB-14: reopened slider allows real return in both views
+P03 PASS ACT1-RB-19: reopened slider allows real return in both views
+P03 PASS ACT1-RB-22: reopened slider allows real return in both views
+P03 PASS DI-21 open leaf clears capsule both ways in both views
+P03 PASS DI-23 open leaf clears capsule both ways in both views
+P03_SMOKE_RESULT:PASS failures=0
+P03B_RESULT:PASS failures=0 builds=128 poses=8192 max_vertices=6611 test_ms=1239
+River PASS
+
+Selected unmodified frames, SHA256:
+983c2b528a14749c9ab4b41366d634608f0c4ccab025b1fd4edd62dbbb52b290  world-pilot-b-kali-1-24-iso.jpg
+62984520842b06293680836150c9ef70b8b383aafbb463569a19e8d1f5ea8d80  world-pilot-b-kali-1-16-eye.jpg
