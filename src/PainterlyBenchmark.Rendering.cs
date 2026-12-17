@@ -3,7 +3,7 @@ namespace ArkaAndCitra;
 
 public partial class PainterlyBenchmark
 {
-    private enum FinishKind { Paint, Limewash, Brick, Concrete, Ceramic, Clay, Zinc, Asphalt, Wood, Glass, Fabric, Leaf, Iron, Pane }
+    private enum FinishKind { Paint, Limewash, Brick, Concrete, Ceramic, Clay, Zinc, Asphalt, Wood, Glass, Fabric, Leaf, Iron, Pane, Paver, Soil, Water, Rubber }
 
     private void SetLighting()
     {
@@ -41,6 +41,7 @@ public partial class PainterlyBenchmark
         string key=$"{kind}:{color}:{wear}";
         if(materials.TryGetValue(key,out var m))return m;
         var pigment=new Color(color);
+        if(kota)return materials[key]=KotaMaterial(pigment,wear,kind);
         if(kampung && kind==FinishKind.Pane){
             m=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/window.gdshader")};
             m.SetShaderParameter("pigment",pigment);

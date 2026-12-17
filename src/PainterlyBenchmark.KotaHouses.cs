@@ -90,7 +90,8 @@ public partial class PainterlyBenchmark
         if(flat)cap="#b8ad99";
         float roofHeight=KotaRoof(h,roof,outer,top,cap,lime);
         var inside=h.Inside=Group("Ambang",Vector3.Zero);
-        var room=new Joinery();
+        var room=new Joinery();var floor=new Joinery();
+        var glass=new Joinery();var clothBatch=new Joinery();
         for(int i=0;i<v.Length;i++){
             Vector2 a=v[i],b=v[(i+1)%v.Length];
             float foot=Min(Grade(a),Grade(b))-.14f;
@@ -101,29 +102,32 @@ public partial class PainterlyBenchmark
                 Panel(outer,0,2.25f,w,top-baseY-2.25f,0,lime);
             }else outer.Shape.FlatQuad(V(a,foot),V(b,foot),V(b,top),V(a,top),color);
             if(!detail)continue;
+            var outward=a.DirectionTo(b).Orthogonal();
             if(i>0){
-                outer.Shape.FlatQuad(V(a+n*.002f,foot),V(b+n*.002f,foot),V(b+n*.002f,baseY+.54f),V(a+n*.002f,baseY+.54f),new("#7c7360"));
                 if(a.DistanceTo(b)>2.3f){
                     var offset=a.DirectionTo(b).Orthogonal()*.02f;
                     var c=a.Lerp(b,.5f)+offset;
                     var axis=a.DirectionTo(b)*.47f;
                     for(int j=0;j<h.Floors;j++){
                         float y=baseY+rise*j+1.2f;
-                        wood.Shape.FlatQuad(V(c-axis,y),V(c+axis,y),V(c+axis,y+.66f),V(c-axis,y+.66f),new("#474b42"));
+                        glass.Shape.FlatQuad(V(c-axis,y),V(c+axis,y),V(c+axis,y+.66f),V(c-axis,y+.66f),new("#474b42"));
                         for(int k=0;k<6;k++)wood.Beam(V(c-axis+offset,y+.112f*k),V(c+axis+offset,y+.112f*k),.027f,accent,4);
                     }
                 }
             }
             // A low plinth and the floor remain visible under the camera cutaway.
-            if(i>0 || !h.Open)
-                room.Shape.FlatQuad(GroundAt(a),GroundAt(b),GroundAt(b,.26f),GroundAt(a,.26f),new("#88785d"));
+            if(i>0 || !h.Open){
+                var l=a+outward*.015f;var r=b+outward*.015f;
+                floor.Shape.FlatQuad(GroundAt(l),GroundAt(r),GroundAt(r,.26f),GroundAt(l,.26f),new("#88785d"));
+                floor.Shape.FlatQuad(GroundAt(l,.26f),GroundAt(r,.26f),GroundAt(b,.26f),GroundAt(a,.26f),new("#b79a78"));
+            }
             if(i>0)room.Beam(GroundAt(a,.125f),GroundAt(b,.125f),.061f,"#765b44",4);
         }
         if(detail){
             var triangles=Geometry2D.TriangulatePolygon(v);
             for(int i=0;i<triangles.Length;i+=3){
                 Vector3 FloorAt(int j)=>GroundAt(v[triangles[i+j]],.062f);
-                room.Shape.FlatTri(FloorAt(0),FloorAt(1),FloorAt(2),new(seed%2==0?"#c9b895":"#979886"));
+                floor.Shape.FlatTri(FloorAt(0),FloorAt(1),FloorAt(2),new(seed%2==0?"#c9b895":"#979886"));
             }
             if(!h.Open){
                 Panel(wood,0,0,Min(1.26f,w*.8f),2.23f,.022f,"#4e4034");
@@ -145,7 +149,7 @@ public partial class PainterlyBenchmark
                     float a=w*.30f*side,span=Min(1.41f,w*.306f);
                     if(w<3.15f&&f==0 || w<1.63f)continue;
                     Panel(wood,a,y+.89f,span,1.22f,.025f,"#514639");
-                    Panel(tin,a,y+.98f,span-.12f,1.04f,.046f,f%2==0?"#3b504f":"#687a75");
+                    Panel(glass,a,y+.98f,span-.12f,1.04f,.046f,f%2==0?"#3b504f":"#687a75");
                     for(int j=-2;j<=2;j++)Bar(a+span*j*.15f,y+.95f,a+span*j*.15f,y+2.07f,.018f,"#a59378",.069f);
                     Bar(a-span*.55f,y+.91f,a+span*.55f,y+.91f,.046f,"#c9b598");
                 }
@@ -154,7 +158,7 @@ public partial class PainterlyBenchmark
                     wood.Shape.FlatQuad(F(-b,y,0),F(b,y,0),F(b,y,.55f),F(-b,y,.55f),new("#78604b"));
                     Bar(-b,y+.89f,b,y+.89f,.036f,"#615349",.55f);
                     for(float x=-b;x<=b;x+=.24f)Bar(x,y,x,y+.89f,.021f,"#745946",.54f);
-                    for(int j=0;j<3;j++)Panel(wood,-b+.43f+j*.67f,y+.24f,.54f,.68f,.57f,Pick(ScrapCloth,seed+j));
+                    for(int j=0;j<3;j++)Panel(clothBatch,-b+.43f+j*.67f,y+.24f,.54f,.68f,.57f,Pick(ScrapCloth,seed+j));
                 }
             }
             if(w>1.86f){
@@ -162,8 +166,8 @@ public partial class PainterlyBenchmark
                 for(int k=0;k<12;k++){
                     float a=-b+k*b/6,r=a+b/6;
                     var cloth=new Color(k%3==0&&h.Use>0?"#e3c999":accent);
-                    tin.Shape.FlatQuad(F(a,2.75f,0),F(r,2.75f,0),F(r,2.42f,reach),F(a,2.42f,reach),cloth);
-                    Panel(tin,(a+r)/2,2.31f,b/6,.12f,reach,cloth.ToHtml(false));
+                    clothBatch.Shape.FlatQuad(F(a,2.75f,0),F(r,2.75f,0),F(r,2.42f,reach),F(a,2.42f,reach),cloth);
+                    Panel(clothBatch,(a+r)/2,2.31f,b/6,.12f,reach,cloth.ToHtml(false));
                 }
                 foreach(int side in new[]{-1,1})wood.Beam(F(side*b,2.11f,0),F(side*b,2.43f,reach),.023f,"#75634a");
                 if(h.Use>0){
@@ -186,9 +190,14 @@ public partial class PainterlyBenchmark
             FitPersil(h,room);
             Place(room,"#d7c6a2",inside,.44f,FinishKind.Wood);
             Place(wood,"#d6c5a4",root,.45f,FinishKind.Wood);
-            Place(tin,"#c8bcab",root,.32f,FinishKind.Paint);
+            Place(tin,"#c8bcab",root,.32f,FinishKind.Iron);
+            Place(clothBatch,"#d9c9aa",root,.36f,FinishKind.Fabric);
+            Place(glass,"#526d75",root,.26f,FinishKind.Glass);
+            Place(floor,"#d9cbb2",inside,.39f,FinishKind.Ceramic);
         }
-        Place(outer,lime,root,.24f,seed%5==0?FinishKind.Limewash:FinishKind.Concrete);
+        var finish=h.Use<14 && seed%5==3?FinishKind.Brick:
+            seed%4==0?FinishKind.Concrete:FinishKind.Limewash;
+        Place(outer,lime,root,.24f,finish);
         Place(roof,cap,root,.46f,flat?FinishKind.Concrete:seed%7>=5?FinishKind.Zinc:FinishKind.Clay);
     }
     private void FitPersil(Persil h,Joinery j){

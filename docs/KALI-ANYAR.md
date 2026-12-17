@@ -27,6 +27,8 @@ Gunakan **WASD** untuk berjalan, **Shift** untuk berlari, **E** untuk membuka at
 
 ## Tampilan dalam gim
 
+[Lihat bahan dan cuplikan terbaru Kali Anyar](KALI-ANYAR-MATERIAL.md). Gambar di bawah merekam denah sebelum pembaruan material.
+
 | Pasar Sore | Gang Pasar |
 | --- | --- |
 | ![Gapura dan lapak](qa/kali-anyar/pasar.jpg) | ![Gang menuju tikungan](qa/kali-anyar/gang.jpg) |

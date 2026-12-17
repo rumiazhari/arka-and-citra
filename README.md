@@ -7,7 +7,7 @@ Narrative-driven family survival RPG, with painterly 2.5D presentation in a full
 
 Kampung utama kini memakai denah baru seluas 47,83 ha. Buka dengan **F3** dari klinik atau jalankan `-- --kelurahan`. Tekan **M** untuk peta, **V** untuk kamera dan **Tab** untuk berpindah lokasi.
 
-[Peta](assets/kali-anyar.png) · [Panduan dan riset Jakarta](docs/KALI-ANYAR.md)
+[Peta](assets/kali-anyar.png) · [Panduan dan riset Jakarta](docs/KALI-ANYAR.md) · [Material PBR dan cuplikan close-up](docs/KALI-ANYAR-MATERIAL.md)
 
 The milestone notes below describe earlier builds. Use `-- --kampung --kampung-lama` for the previous settlement.
 

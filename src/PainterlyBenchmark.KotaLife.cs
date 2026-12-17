@@ -132,23 +132,24 @@ public partial class PainterlyBenchmark
         if(w<2.55f)return;
         var root=Group("Serambi",GroundAt(pos,.063f),owner);
         root.Rotation=new(0,Atan2(h.Out.X,h.Out.Y),0);
-        var pieces=new Joinery();
+        var pieces=new Joinery();var canvas=new Joinery();var timber=new Joinery();
+        var pots=new Joinery();var foliage=new Joinery();var hardware=new Joinery();
         bool market=pos.DistanceTo(destinations[0])<31 && h.RoadWidth>4.2f;
         if(h.Use==14)Pasar(h,root,pieces);
-        if(market && h.Use>0 && h.Key%3!=1)Terpal(pieces,w,1.64f+.14f*(h.Key%5),h.Key/7);
+        if(market && h.Use>0 && h.Key%3!=1)Terpal(canvas,w,1.64f+.14f*(h.Key%5),h.Key/7);
         float x=(h.Key%2==0?1:-1)*(w*.5f-.48f);
         // Local +X is the reverse of the parcel perimeter direction.
         if(h.Use>0 && w>3.6f && h.RoadWidth>=2.2f){
             float sign=Mathf.Sign(x);
             float span=Min(w*.5f-.95f,2.29f);
             x=sign*(.84f+span/2);
-            for(int j=0;j<9;j++)pieces.Plank(x+span*(j/9f-.444f),.414f,.36f,span/9-.005f,.828f,.62f,Pick(ScrapWood,h.Key+j));
-            pieces.Plank(x,.846f,.36f,span+.06f,.066f,.71f,"#af8450");
+            for(int j=0;j<9;j++)timber.Plank(x+span*(j/9f-.444f),.414f,.36f,span/9-.005f,.828f,.62f,Pick(ScrapWood,h.Key+j));
+            timber.Plank(x,.846f,.36f,span+.06f,.066f,.71f,"#af8450");
             if(h.Use==14 || market && h.Key%3==0)Produce(pieces,x,span,h.Key);
             else if(h.Use is 1 or 8 or 12){
                 for(int j=0;j<3;j++){
                     float a=x+span*(j-1)*.306f;
-                    Spin(pieces,new(a,.88f,.35f),j==1?"#af8862":"#aeb4a5",(.118f,0),(.171f,.165f),(.183f,.21f),(.034f,.261f),(0,.303f));
+                    Spin(hardware,new(a,.88f,.35f),j==1?"#af8862":"#aeb4a5",(.118f,0),(.171f,.165f),(.183f,.21f),(.034f,.261f),(0,.303f));
                 }
             }else{
                 for(int j=0;j<5;j++){
@@ -163,10 +164,10 @@ public partial class PainterlyBenchmark
         }else if(w>4.6f && h.Key%4==0 && h.RoadWidth>=2.6f){
             Bike(root,new(Mathf.Sign(x)*(w/2-1.06f),0,.45f),PI/2+.08f);
         }else if(h.RoadWidth>1.55f || h.Key%3==1){
-            Spin(pieces,new(x,0,.247f),"#9d6844",(.137f,0),(.206f,.32f),(.216f,.373f),(0,.373f));
+            Spin(pots,new(x,0,.247f),"#9d6844",(.137f,0),(.206f,.32f),(.216f,.373f),(0,.373f));
             for(int j=0;j<14;j++){
                 float angle=j*2.4f;
-                pieces.Shape.Leaf(new(x,.37f,.247f),new(x+.29f*Sin(angle),.62f+.039f*j,.34f+.21f*Cos(angle)),.092f,new(j%2==0?"#718949":"#45654b"));
+                foliage.Shape.Leaf(new(x,.37f,.247f),new(x+.29f*Sin(angle),.62f+.039f*j,.34f+.21f*Cos(angle)),.092f,new(j%2==0?"#718949":"#45654b"));
             }
         }
         if(h.RoadWidth>=4.2f && w>4.55f && (h.Key%4!=0||h.Use>0)){
@@ -188,9 +189,14 @@ public partial class PainterlyBenchmark
             pieces.Beam(new(.72f,1.98f,.05f),top,.019f,"#685238");
             for(int j=0;j<2;j++){
                 float y=3.67f-j*.245f;
-                pieces.Shape.FlatQuad(new(.72f,y,.73f),new(1.38f,y-.07f,.89f),new(1.38f,y-.315f,.89f),new(.72f,y-.245f,.73f),new(j==0?"#c92c24":"#fff1d4"));
+                canvas.Shape.FlatQuad(new(.72f,y,.73f),new(1.38f,y-.07f,.89f),new(1.38f,y-.315f,.89f),new(.72f,y-.245f,.73f),new(j==0?"#c92c24":"#fff1d4"));
             }
         }
+        Place(canvas,"#dfd0ba",root,.4f,FinishKind.Fabric);
+        Place(timber,"#cd9a65",root,.57f,FinishKind.Wood);
+        Place(pots,"#ba805b",root,.35f,FinishKind.Ceramic);
+        Place(foliage,"#629047",root,.42f,FinishKind.Leaf);
+        Place(hardware,"#bfb9a1",root,.29f,FinishKind.Iron);
         Place(pieces,"#d2bd9f",root,.43f,FinishKind.Paint);
     }
 

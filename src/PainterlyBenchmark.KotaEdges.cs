@@ -57,7 +57,7 @@ public partial class PainterlyBenchmark
                 river.SetNormal(Vector3.Up);river.SetUV(new(v.Item1,25-v.Item1));
                 river.AddVertex(new(bank-25+v.Item1,-7.4f,z+away.Y*v.Item2));
             }
-            world.AddChild(new MeshInstance3D{Mesh=river.Commit(),MaterialOverride=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/kali.gdshader")}});
+            world.AddChild(new MeshInstance3D{Mesh=river.Commit(),MaterialOverride=Mat("#447572",.25f,FinishKind.Water)});
             foreach(float u in new[]{bank,bank-25}){
                 float end=z+away.Y*115;
                 mass.Shape.FlatQuad(new(u,-7.6f,z),new(u,-7.6f,end),new(u,-5.5f,end),new(u,-5.5f,z),new("#746f57"));

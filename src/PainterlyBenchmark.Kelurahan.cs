@@ -55,7 +55,7 @@ public partial class PainterlyBenchmark
     private void StartKelurahan(string[] args){
         kampung=kota=true;
         GetTree().SetMeta("visit",false);
-        shader=GD.Load<Shader>("res://assets/settlement.gdshader");
+        PrepareKotaMaterials(args);
         Daylight();Quality(args);Monsoon(args);
         Atmosphere.AmbientLightEnergy=.5f;Atmosphere.TonemapExposure=.79f;
         Atmosphere.FogDepthBegin=38;Atmosphere.FogDepthEnd=92;
@@ -113,6 +113,7 @@ public partial class PainterlyBenchmark
         if(cameraHelp!=null)cameraHelp.Visible=false;
         Arrive(0);
         GD.Print($"KELURAHAN bangunan={parcels.Count} ruas={paths.Count} warga_aktif={neighbours.Count}");
+        if(args.Contains("--gambar-material")){materialProof=true;worldShot=0;}
         if(args.Contains("--gambar-kelurahan")){captureTown=true;guide.Visible=false;worldShot=0;}
         if(args.Contains("--cek-kelurahan")){
             if(junctions.Any(j=>j.Next.Length==0 || j.Next.Any(n=>junctions[n].Point==j.Point)))
@@ -136,6 +137,7 @@ public partial class PainterlyBenchmark
     }
     private bool captureTown;
     private void KotaCapture(){
+        if(materialProof){CaptureMaterials();return;}
         if(!captureTown)return;
         int[] samples=[0,11,2,4,9,10];
         if(frames++==0){
@@ -210,6 +212,7 @@ public partial class PainterlyBenchmark
         return true;
     }
     private void KotaStep(float dt){
+        if(materialProof)return;
         if(atlas.Visible)return;
         float f=(Input.IsKeyPressed(Key.W)||Input.IsKeyPressed(Key.Up)?1:0)-(Input.IsKeyPressed(Key.S)||Input.IsKeyPressed(Key.Down)?1:0);
         float r=(Input.IsKeyPressed(Key.D)||Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.A)||Input.IsKeyPressed(Key.Left)?1:0);
