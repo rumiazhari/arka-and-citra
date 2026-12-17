@@ -129,43 +129,7 @@ public partial class PainterlyBenchmark
             for(float y=3.7f;y<h-.9f;y+=3.05f)
                 distant.Plank(x,Low+y,z-3.54f,w*.79f,.81f,.12f,"#53656b");
         }
-        var roofs=new Joinery();
-        string[] edgeWall=["#a39176","#8b9a8b","#a9a08c","#857c6b","#9c7d69"];
-        string[] edgeRoof=["#82695e","#596767","#777c72","#8d774f","#66544a"];
-        // These are sealed silhouette buildings beyond the playable far-bank exits.
-        // Preserve both crossings' sightlines and never place scenery across their mouths.
-        bool KeepsMouth(float center,float half) => District.Bridges.All(q=>Abs(center-q.X)>q.Width/2+half+2.25f);
-        for(int i=-13;i<=13;i++){
-            int seed=i+41;
-            float x=i*4.36f+(Fr(seed,1,4)-.5f)*1.1f;
-            float w=2.3f+.92f*Fr(seed,2,4), d=2.55f+2.2f*Fr(seed,3,4);
-            if(!KeepsMouth(x,w/2+.30f))continue;
-            float z=102.40f+d/2+1.30f*Fr(seed,4,4);
-            float h=2.50f+1.3f*Fr(seed,5,4)+(seed%7==0?1.36f:0);
-            string c=Pick(edgeWall,seed), roof=Pick(edgeRoof,seed);
-            walls.Plank(x,Low+h/2,z,w,h,d,c);
-            // Small additions step in and out instead of reading as a single flat facade.
-            if(seed%4!=1){
-                float shedW=w*(.36f+.29f*Fr(seed,7,4)), sx=x+(seed%2==0?.18f:-.18f)*w;
-                float shedZ=z-d/2-.44f;
-                walls.Plank(sx,Low+.96f,shedZ,shedW,1.92f,.88f,Pick(edgeWall,seed+2));
-                roofs.Plank(sx,Low+1.99f,shedZ,shedW+.16f,.10f,1.11f,Pick(edgeRoof,seed+1));
-            }
-            float front=z-d/2-.022f;
-            walls.Plank(x-w*.23f,Low+.92f,front,.55f,1.77f,.075f,"#514f44");
-            walls.Plank(x+w*.21f,Low+1.65f,front,w*.26f,.59f,.073f,"#424f4c");
-            walls.Plank(x+w*.21f,Low+1.32f,front-.048f,w*.31f,.068f,.18f,"#a39b7b");
-            roofs.Plank(x,Low+h+.033f,z,w+.25f,.13f,d+.32f,roof);
-            if(seed%3==0){
-                float ax=x+w*.18f;
-                walls.Plank(ax,Low+h+.31f,z-.19f,w*.46f,.61f,d*.60f,Pick(edgeWall,seed+3));
-                roofs.Plank(ax,Low+h+.64f,z-.19f,w*.52f,.11f,d*.68f,Pick(edgeRoof,seed+2));
-            }else{
-                // A staggered repair strip breaks the hard rectangle at roof level.
-                roofs.Plank(x-w*.19f,Low+h+.15f,z+.16f,w*.47f,.10f,d*.82f,Pick(edgeRoof,seed+1));
-            }
-        }
-        Place(roofs,"#888274",districtRoot,.60f,FinishKind.Iron);
+        FarBankStreetwall();
         // Protect the non-playable edges with visible masonry.
         for(int sign=-1;sign<=1;sign+=2){
             foreach(var (start,end,y) in new[]{(27,41,0f),(41,60,Mid),(60,76,Low)})
@@ -176,6 +140,142 @@ public partial class PainterlyBenchmark
         var towers=Authored(distant.Shape,Vector3.Zero,"#9b9992",districtRoot,.46f,FinishKind.Concrete);
         towers.VisibilityRangeEnd=125;
         towers.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+    }
+    // Exterior backcloth and surface finishes only: Kali owns the continuous
+    // guard/collider at z=100, bridge handrails and the surveyed walking plane.
+    // No pretend doors on the reachable side. Displayed volumes start beyond
+    // that guard; the only overhangs toward the player are open-sided shade.
+    private void FarBankStreetwall(){
+        var shell=new Joinery();var roof=new Joinery();var joinery=new Joinery();var ground=new Joinery();
+        string[] plaster=["#918267","#a29a83","#888b78","#9e896d","#7c8175","#a08b76","#877866"];
+        string[] steel=["#706451","#636665","#897869","#816050","#606f6c","#827a69","#574f43"];
+        string[] timber=["#574936","#685647","#7d6650","#837867","#5e564a"];
+        // Authored cluster extents, not a periodic facade grid. v identifies
+        // shared work frontage, wash recess, repair eave or solid end wall.
+        (float left,float right,float front,float depth,float height,int v)[] cluster=[
+            (-56.1f,-49.0f,100.40f,4.29f,3.38f,1),(-48.63f,-43.11f,100.75f,4.81f,3.10f,2),
+            (-42.68f,-35.07f,100.28f,4.53f,2.85f,0),(-26.88f,-20.37f,100.47f,4.62f,3.30f,2),
+            (-19.98f,-12.08f,100.30f,3.91f,2.98f,1),(-11.66f,-5.61f,101.28f,4.30f,3.97f,3),
+            (-5.25f,2.41f,100.22f,4.83f,3.55f,0),(2.84f,8.41f,100.68f,3.79f,2.88f,2),
+            (17.87f,24.73f,100.25f,4.71f,3.14f,0),(25.20f,32.46f,100.94f,4.85f,3.99f,3),
+            (32.94f,41.15f,100.39f,3.77f,2.85f,1),(41.57f,47.34f,100.31f,4.60f,3.59f,2),
+            (47.78f,55.98f,101.03f,4.47f,3.22f,0)
+        ];
+        bool ClearFacade(float left,float right)=>District.Bridges.All(q=>
+            right<q.X-q.Width/2-2.25f || left>q.X+q.Width/2+2.25f);
+        void Skin(float left,float right,float front,float depth,float height,int seed,bool upper){
+            float w=right-left,x=(left+right)*.5f,z=front+depth*.5f;
+            var wall=Pick(plaster,seed);
+            shell.Plank(x,Low+height*.5f,z,w,height,depth,wall);
+            shell.Plank(x,Low+.17f,front-.028f,w+.025f,.34f,.105f,Pick(plaster,seed+3));
+            // Mismatched sheet repairs and shallow seams sit above a masonry toe.
+            for(int i=0;i<(int)Ceiling(w/.37f);i++){
+                if(Fr(seed,i,1)<.36f)continue;
+                float px=left+.13f+i*.37f;
+                if(px+.15f>right)continue;
+                float h=.55f+.64f*Fr(seed,i,9), y=.40f+.84f*Fr(seed,i,3);
+                joinery.Plank(px,Low+y+h*.5f,front-.041f,.27f,h,.044f,Pick(steel,seed+i));
+            }
+            int ventCount=upper?3:2;
+            for(int i=0;i<ventCount;i++){
+                float px=left+w*(i+1)/(ventCount+1),y=Low+height-.57f;
+                shell.Plank(px,y,front-.034f,.51f,.37f,.055f,"#4b4c43");
+                for(int j=0;j<4;j++)joinery.Plank(px,y+.11f-j*.074f,front-.068f,.48f,.034f,.055f,Pick(timber,seed+j));
+            }
+            // Asymmetric sheet roofs with bent edges and ribbed repairs.
+            float ridge=front+depth*(.36f+.24f*Fr(seed,1,6)),rise=.35f+.53f*Fr(seed,1,7);
+            int count=(int)Ceiling((w+.30f)/.47f);
+            for(int i=0;i<count;i++){
+                float xa=right+.15f-(w+.30f)*(i+1)/count,xb=right+.15f-(w+.30f)*i/count;
+                float eve=Low+height+.051f+.035f*Fr(seed,i,4);
+                float hi=eve+rise+.041f*Sin(i*.51f+seed);
+                Color c0=new Color(Pick(steel,seed+i/4)),c1=new Color(Pick(steel,seed+i/3+2));
+                roof.Shape.FlatQuad(new(xa,eve,front-.19f),new(xb,eve,front-.19f),new(xb,hi,ridge),new(xa,hi,ridge),c0);
+                roof.Shape.FlatQuad(new(xa,hi,ridge),new(xb,hi,ridge),new(xb,eve,front+depth+.22f),new(xa,eve,front+depth+.22f),c1);
+                roof.Beam(new(xb,eve+.015f,front-.19f),new(xb,hi+.015f,ridge),.023f,Pick(steel,seed+i/4),4);
+                if(i%4==(seed%4)){
+                    var a=new Vector3(xa+.04f,Mathf.Lerp(eve,hi,.29f)+.025f,Mathf.Lerp(front-.19f,ridge,.29f));
+                    var b=new Vector3(xa+.034f,Mathf.Lerp(eve,hi,.68f)+.025f,Mathf.Lerp(front-.19f,ridge,.68f));
+                    roof.Shape.FlatQuad(a,a+Vector3.Right*.34f,b+Vector3.Right*.34f,b,new Color(Pick(steel,seed+i+3)));
+                }
+            }
+        }
+        void Pad(float x,float z,float w,float d,int seed,Color color,float offset){
+            var c=new Vector3(x,Low+offset,z);
+            Vector3 Rim(int i){
+                float phase=(i%13)*Mathf.Tau/13;
+                float r=.82f+.21f*Fr(seed,i%13,4);
+                return c+new Vector3(Cos(phase)*w*r,0,Sin(phase)*d*r);
+            }
+            for(int i=0;i<13;i++)ground.Shape.FlatTri(c,Rim(i),Rim(i+1),color.Darkened(.056f*Fr(seed,i,6)));
+        }
+        for(int i=0;i<cluster.Length;i++){
+            var (a,b,z,d,h,v)=cluster[i];
+            if(!ClearFacade(a-.22f,b+.22f))continue;
+            int seed=1570+53*i;
+            float x=(a+b)*.5f,w=b-a,cut=Mathf.Lerp(a,b,.43f+.16f*Fr(seed,3,4));
+            // Offset the two halves in both ground plan and roof height.
+            Skin(a,cut-.024f,z,d,h,seed,false);
+            Skin(cut+.024f,b,z+.29f+.61f*Fr(seed,2,3),d-.44f,h+.53f+1.12f*Fr(seed,2,5),seed+7,true);
+            float ra=a+.26f+.57f*Fr(seed,6,5),rb=b-.27f-.88f*Fr(seed,5,2);
+            Skin(ra,rb,107.06f+.91f*Fr(seed,7,5),3.52f+.85f*Fr(seed,2,9),
+                3.67f+1.31f*Fr(seed,9,3),seed+14,true);
+
+            // Shelter from the existing workshop backs. All supports are on
+            // the sealed side of the existing guard; the landing stays walkable.
+            if(v!=3){
+                float p=a+.67f+.45f*Fr(seed,1,2),q=b-.66f-.59f*Fr(seed,1,3);
+                float nearZ=98.48f+.42f*Fr(seed,1,4),backZ=z+.13f;
+                float low=Low+2.28f+.23f*Fr(seed,4,2),high=low+.55f;
+                int panels=(int)Ceiling((q-p)/.46f);
+                for(int j=0;j<panels;j++){
+                    float left=Mathf.Lerp(p,q,j/(float)panels),right=Mathf.Lerp(p,q,(j+1f)/panels);
+                    float raise=.026f*(j%2)-.035f*Sin(j*1.55f+seed);
+                    var col=new Color(Pick(steel,seed+j/3+(v==1?1:0)));
+                    roof.Shape.FlatQuad(new(left,low+raise,nearZ),new(right,low+raise,nearZ),
+                        new(right,high,backZ),new(left,high,backZ),col);
+                    roof.Beam(new(right,low+raise,nearZ),new(right,high,backZ),.023f,Pick(steel,seed+j/3),4);
+                }
+                foreach(float px in new[]{p+.12f,q-.12f}){
+                    joinery.Beam(new(px,Low+.34f,100.21f),new(px,low+.16f,100.21f),.105f,Pick(timber,seed),6);
+                    joinery.Beam(new(px,low-.12f,100.21f),new(px,low+.06f,nearZ+.12f),.081f,Pick(timber,seed+2),5);
+                }
+                joinery.Beam(new(p,low-.02f,nearZ+.035f),new(q,low-.02f,nearZ+.035f),.069f,Pick(timber,seed+1),5);
+            }
+            // Scuffed microcourts and mixed brick fragments, deliberately
+            // overlapping the broad surface visually but not its collisions.
+            var dirt=new Color(v==1?"#84735c":v==2?"#807565":"#877860");
+            float pathSide=Max(District.Bank(x,2)+1.65f,95.42f+.48f*Sin(i*1.91f));
+            float outer=99.92f;
+            for(int j=0;j<5;j++){
+                float px=x+(.80f*(Fr(seed,j,8)-.5f))*w;
+                float cz=Mathf.Lerp(pathSide,outer,.28f+.54f*Fr(seed,j,6));
+                float maxD=Min(cz-pathSide,outer-cz)-.02f;
+                if(maxD>.13f)
+                    Pad(px,cz,Min(Min(px-a,b-px)-.08f,.96f+1.31f*Fr(seed,j,7)),Min(maxD,.70f+.75f*Fr(seed,j,5)),
+                        seed+j,dirt.Lightened(.105f*Fr(seed,j,9)),.018f+.001f*j);
+            }
+            for(int j=0;j<13;j++){
+                float px=a+.60f+(w-1.20f)*j/12;
+                float zStone=98.67f+.28f*Sin(j*.76f+i)+.48f*Fr(seed,j,3);
+                Pad(px,zStone,.29f+.23f*Fr(seed,j,6),.24f+.23f*Fr(seed,j,5),seed+31+j,
+                    new Color(j%4==0?"#99846b":"#786957"),.025f+j*.0002f);
+            }
+        }
+        // Visually link the exits with a scuffed, meandering towpath over the
+        // sediment. Don't introduce solids or markings across bridge mouths.
+        for(int i=-54;i<54;i++){
+            float z=Max(District.Bank(i,2)+1.57f,96.44f)+.17f*Sin(i*.26f);
+            float nz=Max(District.Bank(i+1,2)+1.57f,96.44f)+.17f*Sin((i+1)*.26f);
+            float r=.59f+.24f*Fr(i,6,4),nr=.59f+.24f*Fr(i+1,6,4);
+            if(!ClearFacade(i-.06f,i+1.06f))continue;
+            var col=new Color("#9c8967").Darkened(.065f*Fr(i,3,6));
+            ground.Shape.FlatQuad(new(i,Low+.013f,z-r),new(i+1,Low+.013f,nz-nr),new(i+1,Low+.013f,nz+nr),new(i,Low+.013f,z+r),col);
+        }
+        Place(shell,"#969184",districtRoot,.73f,FinishKind.Concrete);
+        Place(roof,"#887f70",districtRoot,.59f,FinishKind.Iron);
+        Place(joinery,"#7e7464",districtRoot,.63f,FinishKind.Wood);
+        Place(ground,"#a1947b",districtRoot,.69f,FinishKind.Asphalt);
     }
     private void AlleyServices(){
         var lines=new Joinery();
@@ -229,3 +329,4 @@ public partial class PainterlyBenchmark
         Place(blocks,"#9a9a93",districtRoot);
     }
 }
+
