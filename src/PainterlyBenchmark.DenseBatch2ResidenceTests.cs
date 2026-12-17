@@ -9,12 +9,12 @@ public partial class PainterlyBenchmark
 
     private void CheckDenseBatch2ResidencePaths(Action<string,Node3D,Vector3[],int> grounded){
         Expect(denseHomeInteriors.Select(h=>h.Id).OrderBy(s=>s,StringComparer.Ordinal)
-            .SequenceEqual(DenseSites.Where(s=>s.Signage.Length==0).Select(s=>s.Id)),
-            "all 22 residential plots have a single live main dwelling");
+            .SequenceEqual(DenseSites.Select(s=>s.Id)),
+            "all 22 residential and 11 trade plots have live interiors");
         foreach(var h in denseHomeInteriors.Where(h=>!IsDenseHomeInterior(h.Id))){
             Vector3 World(Vector3 p)=>h.Plan.ToGlobal(p);
             var start=new[]{World(h.Lane),World(h.Entry),World(h.Aisle)};
-            grounded(h.Id+" sleeping area",h.Floor,[..start,World(h.Bedside)],1);
+            grounded(h.Id+(DenseSites.Single(p=>p.Id==h.Id).Signage.Length==0?" sleeping area":" service station"),h.Floor,[..start,World(h.Bedside)],1);
             grounded(h.Id+" work surface",h.Floor,[..start,World(h.TableSide)],1);
         }
         foreach(var id in DenseBatch2ResidenceIds){

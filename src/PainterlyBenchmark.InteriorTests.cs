@@ -35,7 +35,14 @@ public partial class PainterlyBenchmark
         var saved=walker.Position;
         var map=GetWorld3D().NavigationMap;
         bool Route(Vector3 goal,string label){
-            var path=NavigationServer3D.MapGetPath(map,saved,goal,true);
+            // A route from the clinic to a high floor can explore almost
+            // the entire settlement before finding the last stair return.
+            using var query=new NavigationPathQueryParameters3D{
+                Map=map,StartPosition=saved,TargetPosition=goal,PathSearchMaxPolygons=65536
+            };
+            using var result=new NavigationPathQueryResult3D();
+            NavigationServer3D.QueryPath(query,result);
+            var path=result.Path;
             if(path.Length>0 && path[^1].DistanceTo(goal)<.25f)return true;
             GD.Print($"Interior route miss {label} goal={goal} end={path.LastOrDefault()}");
             return false;

@@ -142,6 +142,7 @@ public partial class PainterlyBenchmark
         doorCue.Visible=false;
 
         var wood=new Joinery();var fabric=new Joinery();var ware=new Joinery();
+        var site=System.Array.Find(DenseSites,p=>p.Id==id)!;
         float bedX=brickHome?.63f:petak?.69f:.72f,bedZ=brickHome?-2.76f:petak?-2.12f:-3.12f;
         float bedW=brickHome?.91f:petak?.94f:1f,bedL=brickHome?1.84f:petak?1.78f:1.96f;
         if(infill){
@@ -150,6 +151,9 @@ public partial class PainterlyBenchmark
             bedL=1.85f;
             bedZ=-d+1.13f;
         }
+        if(site.Signage.Length>0)
+            DressTrade(site,bedX,bedZ,furniture,wood,fabric,ware);
+        else{
         foreach(float sx in new[]{-1f,1f})foreach(float sz in new[]{-1f,1f})
             wood.Plank(bedX+sx*(bedW*.5f-.079f),DenseHomeDeck+.145f,bedZ+sz*(bedL*.5f-.100f),.09f,.29f,.09f,"#74604a");
         wood.Plank(bedX,DenseHomeDeck+.281f,bedZ,bedW,.133f,bedL,"#826d51");
@@ -160,6 +164,7 @@ public partial class PainterlyBenchmark
             fabric.Plank(bedX,DenseHomeDeck+.453f,bedZ-.40f+i*.101f,bedW-.03f,.020f,.104f,i%5 is 0 or 1?"#b09c6e":"#58726a");
         Solid(furniture,new(bedX,DenseHomeDeck+.253f,bedZ),new(bedW,.506f,bedL));
 
+        }
         if(kitchen==null){
         float tableX=petak?2.88f:3.42f,tableZ=petak?-2.34f:-2.82f;
         if(infill){

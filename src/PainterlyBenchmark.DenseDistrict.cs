@@ -242,7 +242,7 @@ public partial class PainterlyBenchmark
             if(path.Length>0&&path[^1].DistanceTo(goal)<.40f)paths++;
             else GD.Print($"Dense route miss {p.Id} {goal} end={path.LastOrDefault()}");
             // Probe the left return on working doors, not the open aperture.
-            if(p.Signage.Length==0)goal.X=p.X+.08f;
+            goal.X=p.X+.08f;
             using var ray=PhysicsRayQueryParameters3D.Create(goal+Vector3.Up,goal+Vector3.Up-Vector3.Back*1.1f);
             if(space.IntersectRay(ray).Count>0)solid++;
         }
@@ -251,7 +251,7 @@ public partial class PainterlyBenchmark
         Expect(solid==DenseSites.Length,$"dense infill solid front walls {solid}/{DenseSites.Length}");
         Expect(DenseSites.Select(p=>p.Roof).Distinct().Count()==4,"four authored infill roof profiles");
         Expect(builtShackPlans.Count==18,"18 distinct authored massing/material combinations");
-        var (site,root)=denseBuildings[0];
+        var (site,root)=denseBuildings.Single(b=>b.site.Id=="DI-23");
         var point=root.GlobalPosition+new Vector3(site.W/2,0,-site.D/2)-Vector3.Up*.05f;
         DenseCutaway(point,false);
         Expect(root.GetNode<Node3D>("CutFootprint").Visible,"dense cutaway retains sealed footprint");

@@ -26,7 +26,7 @@ public partial class PainterlyBenchmark
             denseBuildings.Add((p,n)); builtShackPlans.Add(plan.Name);
             float w=p.W,d=p.D;
             float split=w*(.38f+.19f*Fr(i,3,7));
-            bool infill=p.Signage.Length==0 && !IsDenseHomeInterior(p.Id);
+            bool infill=!IsDenseHomeInterior(p.Id);
             // Keep a separate service bay on broad plots. Narrow plots
             // need their full surveyed width for the slider and bedding.
             if(infill)split=w<4.9f?w:Min(w-1.26f,3.48f+1.21f*Fr(i,6,2));
@@ -46,7 +46,7 @@ public partial class PainterlyBenchmark
             if(plan.Mass==3)h2=h-.30f;
             var boards=new Joinery();var tin=new Joinery();var frame=new Joinery();var brick=new Joinery();var roofs=new Joinery();
             void Room(float x,float z,float ww,float dd,float hh,int seed,int fabric,int roofKind,bool main){
-                if(main && (infill || IsDenseHomeInterior(p.Id))){
+                if(main){
                     var kitchen=p.Id=="DI-21"
                         ? new DenseKitchenSpec(split,rightFront,w-split,rightDepth+rightFront,h2,i*19+7,(plan.Roof+1)%3)
                         : null;
@@ -130,15 +130,15 @@ public partial class PainterlyBenchmark
             }
             // Storage rack/repair bench close to the side, within reserved plot.
             if(p.Signage.Length>0){
-                Sign(n,p.Signage,new(w*.48f,1.99f,.06f),Min(.15f,w/p.Signage.Length));
+                float span=Min(split-.15f,.19f*p.Signage.Length+.34f);
+                frame.Plank(split*.5f,h-.083f,leftFront+.064f,span,.223f,.058f,"#405955");
+                Sign(n,p.Signage,new(split*.5f,h-.083f,leftFront+.102f),Min(.15f,span/p.Signage.Length));
             }
             var tarp=new Joinery();float a=.11f,b=Min(w-.11f,split+.12f),reach=.32f+.20f*Fr(i,4,8);
-            bool homePilot=infill || IsDenseHomeInterior(p.Id);
+
             Vector3 T(float x,float z)=>new(x,p.Id=="DI-21"
                 ? h+.035f-.052f*z/reach-.022f*Sin((x-a)/(b-a)*PI)
-                : homePilot
-                    ? h-.048f-.105f*z/reach-.041f*Sin((x-a)/(b-a)*PI)
-                    : h-.12f-.18f*z/reach-.08f*Sin((x-a)/(b-a)*PI),infill?z+leftFront:z);
+                : h-.048f-.105f*z/reach-.041f*Sin((x-a)/(b-a)*PI),infill?z+leftFront:z);
             for(int k=0;k<8;k++){
                 float u=Mathf.Lerp(a,b,k/8f),v=Mathf.Lerp(a,b,(k+1)/8f);
                 tarp.Shape.FlatQuad(T(u,0),T(v,0),T(v,reach),T(u,reach),new Color(Pick(ScrapCloth,i)));
@@ -156,11 +156,11 @@ public partial class PainterlyBenchmark
             var cm=new Joinery();
             // The real home already has floor and a partial-wall cue.
             // Keep the abstract outline for its existing sealed kitchen wing only.
-            float cutLeft=homePilot?split:0f, cutW=w-cutLeft,cutMid=(cutLeft+w)/2;
+            float cutLeft=split, cutW=w-cutLeft,cutMid=(cutLeft+w)/2;
             cm.Plank(cutMid,.022f,-d/2,cutW-.04f,.044f,d-.04f,"#79684f");
             foreach(float x in new[]{cutLeft+.085f,w-.085f})cm.Plank(x,.20f,-d/2,.17f,.40f,d,"#9d8769");
             foreach(float z in new[]{-.085f,-d+.085f})cm.Plank(cutMid,.20f,z,cutW-.34f,.40f,.17f,"#9d8769");
-            if(!homePilot)cm.Plank(split,.15f,-d/2,.10f,.30f,d-.3f,"#725c43");
+
             for(float x=cutLeft+.18f;x<w;x+=.24f)cm.Plank(x,.051f,-d/2,.021f,.006f,d-.3f,"#584b38");
             Place(cm,"#a99a80",cut,.45f,FinishKind.Wood);cut.Visible=false;
             foreach(var m in cut.GetChildren().OfType<MeshInstance3D>())m.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;

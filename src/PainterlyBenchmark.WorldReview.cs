@@ -262,7 +262,7 @@ public partial class PainterlyBenchmark
                 stopsAt=poses.ToArray();
             }
             if(options.Contains("--anc-review")){
-                var rooms=denseHomeInteriors.Where(h=>h.Id is "DI-05" or "DI-13" or "DI-29")
+                var rooms=denseHomeInteriors.Where(h=>h.Id is "DI-05" or "DI-13" or "DI-29" or "DI-08" or "DI-20")
                     .Select(h=>("pilot-"+h.Id,h.Plan.ToGlobal(h.Entry),0f,-.48f));
                 stopsAt=stopsAt.Where(v=>v.name is "ridge" or "stairs" or "terrace" or "bend" or "service")
                     .Concat(rooms).Append(("place-far-wash",new Vector3(-15.2f,Low+.02f,96.25f),2.15f,-.14f)).ToArray();
