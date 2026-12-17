@@ -195,6 +195,7 @@ public partial class PainterlyBenchmark
         var n=Group(f.Id,a,districtRoot);
         float width=CutWidth(f);
         int seed=(int)(a.X*17+a.Z);
+        SlopeLanding(a,width,seed,f.Id);
         float run=b.Z-a.Z, drop=a.Y-b.Y;
         float upper=1.35f+1.45f*Fr(seed,4,1);
         float shelf=.92f+.55f*Fr(seed,4,2);

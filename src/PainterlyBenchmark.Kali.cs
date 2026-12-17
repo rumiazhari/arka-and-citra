@@ -93,6 +93,7 @@ public partial class PainterlyBenchmark
     private void Footbridge(Act1Survey.Crossing h){
         float a=District.Bank(h.X)-.87f,b=District.Bank(h.X,2)+.87f,len=b-a;
         var start=new Vector3(h.X,Low,a);
+        if(h.Id=="service")ServiceCrossing(h,a,b);
         Solid(districtRoot,start+new Vector3(0,-.076f,len/2),new(h.Width,.23f,len));
         int count=(int)Ceiling(len/.23f);
         for(int k=0;k<count;k++)

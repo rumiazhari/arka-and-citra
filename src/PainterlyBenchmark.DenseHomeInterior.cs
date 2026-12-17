@@ -163,6 +163,7 @@ public partial class PainterlyBenchmark
             bedZ=-d+1.13f;
         }
         if(infill){
+            FitStreetRoom(site,furniture,w,d,doorX,seed,wood,fabric,ware);
             // A painted lower lining protects the bed and the work bench.
             // Hang lightweight storage above the existing table footprint.
             string accent=site.Paint;

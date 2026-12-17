@@ -1,4 +1,5 @@
 using Godot;
+using static System.MathF;
 
 namespace ArkaAndCitra;
 
@@ -75,6 +76,72 @@ public partial class PainterlyBenchmark
         }else{
             for(int i=0;i<5;i++)steel.Plank(x-.24f+i*.096f,t+.036f,z,.06f,.072f,1.32f,"#545756");
             steel.Plank(x+.23f,t+.09f,z+.5f,.18f,.18f,.27f,"#805441");
+        }
+    }
+
+    // Shallow wall fittings leave the centre clear for the through route.
+    // Larger rooms also get a counter in the unused front-right bay.
+    private void FitStreetRoom(DenseSite site,Node3D room,float w,float d,float doorX,
+        int seed,Joinery wood,Joinery fabric,Joinery metal)
+    {
+        bool shop=site.Signage.Length>0;
+        float z=-d*.51f;
+        string accent=site.Paint;
+        // Layered louvres, a rolled-up textile shade, pull cord and wall trim.
+        float x=w-.15f;
+        float span=Mathf.Clamp(d*.32f,.81f,1.49f);
+        wood.Plank(x,1.42f,z,.05f,.91f,span,"#494b3e");
+        for(int j=0;j<9;j++)
+            wood.Plank(x-.032f,1.078f+j*.084f,z,.054f,.06f,span-.058f,
+                j%4==0?"#a28e68":"#79694d");
+        foreach(int sign in new[]{-1,1}){
+            wood.Plank(x-.067f,1.423f,z+sign*span*.5f,.09f,.96f,.063f,"#705942");
+            wood.Plank(x-.065f,1.42f+sign*.44f,z,.09f,.073f,span+.14f,"#72563e");
+        }
+        fabric.Beam(new(x-.12f,1.91f,z-span*.54f),new(x-.12f,1.91f,z+span*.54f),.064f,accent,9);
+        for(int j=0;j<6;j++)
+            fabric.Plank(x-.105f,1.79f-j*.041f,z,.026f,.044f,span*.93f,j==4?"#bca26f":accent);
+        metal.Beam(new(x-.122f,1.94f,z-span*.52f),new(x-.133f,1.15f,z-span*.52f),.006f,"#d5bd89",4);
+
+        // Shirts and a shoulder bag on cleats over the bed or service station.
+        float u=-d+.82f;
+        wood.Plank(.154f,1.78f,u,.071f,.102f,1.17f,"#71553d");
+        int count=site.Id=="DI-08"?0:shop?2:3;
+        for(int j=0;j<count;j++){
+            float v=u+(j-1)*.348f, drop=.43f+.21f*Fr(seed,5,j);
+            metal.Beam(new(.17f,1.78f,v),new(.27f,1.81f,v),.017f,"#72543a");
+            string dye=Pick(ScrapCloth,seed+j);
+            for(int fold=0;fold<7;fold++){
+                float depth=v+(fold-3)*.044f;
+                float length=drop+.04f*Sin(fold*2+seed);
+                fabric.Plank(.21f+.014f*(fold%2),1.63f-length/2,depth,.035f,length,.046f,dye);
+                fabric.Beam(new(.243f,1.81f,v),new(.21f,1.63f,depth),.023f,dye,4);
+            }
+        }
+        if(d<3.94f || w<3.30f)return;
+        float cx=w-.44f,cz=-1.18f;
+        if(cx-.29f<doorX+.78f)return;
+        const float height=.79f;
+        Solid(room,new(cx,DenseHomeDeck+height/2,cz),new(.56f,height,1.34f));
+        wood.Plank(cx,DenseHomeDeck+.36f,cz,.51f,.72f,1.28f,accent);
+        for(int j=-1;j<=1;j++){
+            wood.Plank(cx-.259f,.39f,cz+j*.41f,.026f,.62f,.39f,"#7d6349");
+            metal.Plank(cx-.283f,.56f,cz+j*.41f,.025f,.032f,.16f,"#aa9978");
+        }
+        float top=DenseHomeDeck+height;
+        wood.Plank(cx,top-.037f,cz,.56f,.074f,1.34f,"#ba996e");
+        if(shop){
+            // Outgoing orders and a carbon-copy receipt pad.
+            for(int j=0;j<3;j++){
+                float v=cz-.45f+j*.315f;
+                fabric.Plank(cx,top+.089f,v,.39f,.178f,.27f,j==0?accent:"#b18a54");
+                fabric.Plank(cx,top+.093f,v,.394f,.186f,.017f,"#d7c395");
+            }
+            fabric.Plank(cx,top+.02f,cz+.45f,.254f,.04f,.161f,"#e2cd95");
+        }else{
+            metal.Plank(cx,top+.056f,cz-.32f,.43f,.112f,.49f,"#5c7674");
+            Spin(metal,new(cx,top+.112f,cz-.32f),"#b2aa8b",(.13f,0),(.166f,.12f),(.175f,.165f),(.036f,.206f),(.036f,.237f),(0,.237f));
+            Spin(metal,new(cx,top,cz+.29f),"#578379",(.15f,0),(.17f,.32f),(.061f,.42f),(.061f,.48f),(0,.48f));
         }
     }
 }
