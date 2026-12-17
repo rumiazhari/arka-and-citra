@@ -1,4 +1,6 @@
 # Arka and Citra
+**Arka and Citra** is abbreviated **AnC** throughout this project.
+
 Narrative-driven family survival RPG, with painterly 2.5D presentation in a fully 3D world.
 
 ## P00
