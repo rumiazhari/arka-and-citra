@@ -261,12 +261,19 @@ public partial class PainterlyBenchmark
                 }
                 stopsAt=poses.ToArray();
             }
+            if(options.Contains("--place-variation"))
+                stopsAt=[
+                    ("place-uphill",new(8.0f,Mid+.02f,58.55f),3.10f,-.11f),
+                    ("place-bridge",new(13,Low+.02f,76.92f),3.14f,.025f),
+                    ("place-far-wash",new(-15.2f,Low+.02f,96.25f),2.15f,-.14f)
+                ];
             var view=options.FirstOrDefault(a=>a.StartsWith("--view="))?[7..];
             if(view!=null)stopsAt=stopsAt.Where(item=>item.name==view).ToArray();
             if(stopsAt.Length==0){EndWorldRun(1);return;}
         }
         var pose=stopsAt[worldShot/2];
         if(river)viewSize=pose.name switch{"kali-bridge" or "kali-west" or "kali-upper" or "kali-water"=>33,"market" or "waste"=>10,"wet-lane"=>16,"roof-up"=>14,"packed-overview"=>48,"packed-mid" or "packed-bank"=>24,"dense-river"=>52,"ridge-west" or "ridge-east" or "mid-west" or "mid-east" or "bank-west" or "bank-east"=>23,"bend"=>40,"skyline"=>32,"crossing" or "service"=>21,"ridge"=>27,_=>13};
+        if(pose.name.StartsWith("place-"))viewSize=pose.name=="place-uphill"?21f:pose.name=="place-bridge"?23f:17f;
         if(pose.name.StartsWith("pilot-"))viewSize=pose.name.EndsWith("-land")?10f:6.8f;
         if(jakarta)viewSize=pose.name switch{"roofs"=>30,"home" or "warung"=>8,_=>13};
         if(++frames==1){

@@ -118,6 +118,9 @@ public partial class PainterlyBenchmark
             for(int k=-2;k<=2;k++)riverPaving.Plank(x,Low+.45f,seat.Z+k*.098f,2.55f,.083f,.092f,"#945d38");
             Solid(districtRoot,seat+Vector3.Up*.24f,new(2.55f,.48f,.5f));
         }
+        PlaceUphillVariation();
+        PlaceThresholdVariation();
+        PlaceBridgeVariation();
         CityEdge();
     }
     private void CityEdge(){
