@@ -47,7 +47,11 @@ public partial class PainterlyBenchmark
             if(wet is not null)
                 baked($"{plan.Id} ground WC",lot.Root,[inside,wet.Screen.ToGlobal(wet.Shut+Vector3.Forward*.62f)]);
             if(bed is not null){
-                var stand=bed.Floor.ToGlobal(new Vector3(bed.Shut.X,0,1.12f));
+                var bedroomPlan=homes.Single(p=>p.Lot==lot&&p.Level==expectedFloors-1);
+                // RB10's narrow alcove is used from the foot. RB12's rotated bed
+                // exposes an aisle past the actual edge, not the generic bedside.
+                float bedsideZ=id==10?2.79f:id==12?.68f+.5f*bedroomPlan.BedWidth+.36f:1.12f;
+                var stand=bed.Floor.ToGlobal(new Vector3(bed.Shut.X,0,bedsideZ));
                 Expect(Mathf.Abs(lot.Root.ToLocal(stand).Y-(expectedFloors-1)*Rise)<.035f,
                     $"{plan.Id}: bed on floor {expectedFloors-1}");
                 if(expectedFloors==1)baked($"{plan.Id} ground bedside",lot.Root,[inside,stand]);
@@ -56,7 +60,7 @@ public partial class PainterlyBenchmark
                     var head=Point(.73f,Rise,-Start-Run-.50f);
                     var turn=Point(1.89f,Rise,-Start-Run-.50f);
                     grounded($"{plan.Id} internal stair and upper landing",lot.Root,[baseOfStair,head,turn],1);
-                    baked($"{plan.Id} upper bedside",lot.Root,[inside,baseOfStair,head,turn,stand]);
+                    baked($"{plan.Id} upper {(id==10?"bed foot":"bedside")}",lot.Root,[inside,baseOfStair,head,turn,stand]);
                 }
             }
             if(id is 2 or 12){
