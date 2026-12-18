@@ -9,6 +9,7 @@ uniform float tile_metres;
 uniform float relief_metres;
 uniform float metal;
 uniform bool parallax;
+uniform bool soffit = false;
 uniform float wear;
 uniform float rainfall;
 uniform float bounce_energy;
@@ -154,6 +155,14 @@ void fragment(){
         float damage=smoothstep(.39,.60,cloud+.06*wear);
         vec3 masonry_tint=mix(tint*.66,vec3(.36,.092,.036),damage);
         base=mix(base,masonry_tint,flakes*(.74-.19*damage));
+    }
+    if(soffit){
+        // Thin chalk paint on the underside of the deck. Keep only
+        // faint moisture blooms and the fine grain of the paint normal.
+        base=tint*(.93+.07*paint.rgb)*(1.-.115*smoothstep(.46,.74,cloud));
+        bumped=normalize(mix(n,bumped,.12));
+        relief.ba=vec2(.98,.91);
+        edge=.02;
     }
     bool paving=surface_id==7 || surface_id==14;
     bool roof=surface_id==5 || surface_id==6;

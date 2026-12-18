@@ -3,8 +3,8 @@ import json,random,math
 from pathlib import Path
 import numpy as np
 from scipy.interpolate import PchipInterpolator
-from shapely import distance,Polygon,LineString,Point,MultiPoint,voronoi_polygons,union_all
-from shapely.geometry.polygon import orient
+from shapely import distance,Polygon,LineString,Point,union_all
+from kali_rows import row_houses
 from shapely.ops import nearest_points
 from shapely.strtree import STRtree
 R=random.Random(1251)
@@ -46,7 +46,7 @@ for z,w in [(112,4.9),(224,3.6),(353,5.3),(477,6.1),(601,3.8),(715,5.5)]:
 for z in [224,601]:
     line([(x(z)-75,z),(x(z)-25,z)],3.4)
 blocks=district.union(fringe).difference(union_all(lanes))
-parcels=[]; gardens=[]
+frontages=[]
 def parts(p):
     if p.is_empty:return
     if p.geom_type=='Polygon':yield p
@@ -66,7 +66,6 @@ def branch(seg,w,blind=False):
     street(seg,w,w>=3.15)
 
 def lots(p):
-    # Frontage Voronoi cells tile the entire block, including wedge ends.
     # Occasional short access to back rooms. Stop well before the
     # opposite frontage, so the end of the lane has an occupied wall.
     if p.area>335 and R.random()<.36:
@@ -86,15 +85,11 @@ def lots(p):
                 p=carved
     L=p.exterior.length
     n=max(2,round(L/U(6.35,9.65)))
-    seeds=[p.exterior.interpolate((i+U(.27,.73))*L/n) for i in range(n)]
-    cells=voronoi_polygons(MultiPoint(seeds),extend_to=p.envelope,ordered=True)
-    for cell,seed in zip(cells.geoms,seeds):
-        for q in parts(p.intersection(cell)):
-            if q.area<6 or q.minimum_rotated_rectangle.area>2.6*q.area or q.distance(seed)>.04:
-                gardens.append(q);continue
-            parcels.append((q,seed))
+    # Keep the established survey's random stream for the next alley.
+    for _ in range(n):R.random()
+    frontages.append(p)
 def divide(p,depth=0):
-    if p.area<32:gardens.append(p);return
+    if p.area<32:frontages.append(p);return
     rec=list(p.minimum_rotated_rectangle.exterior.coords)
     a,b,c=map(np.array,rec[:3])
     u=b-a;v=c-b
@@ -133,31 +128,14 @@ def divide(p,depth=0):
 for p in parts(blocks):divide(p)
 def flat(points):return [round(float(k),3) for pt in points for k in pt]
 tree=STRtree([s for s,w,a in roads])
-homes=[]
-for q,seed in parcels:
-    poly=orient(q.simplify(.002),sign=1)
-    coords=list(poly.exterior.coords)
-    if not poly.is_valid or len(coords)<4:gardens.append(q);continue
-    edges=[LineString([a,b]) for a,b in zip(coords,coords[1:])]
-    e=min(range(len(edges)),key=lambda i:edges[i].distance(seed)-min(4,edges[i].length)*.16)
-    coords=coords[e:-1]+coords[:e]
-    pt=edges[e].interpolate(.5,normalized=True)
-    line0,w,asp=roads[tree.nearest(pt)]
-    ix=round(U(0,999999))
-    storeys=R.choices([1,2,3],[18,51,31] if asp else [43,48,9])[0]
-    if q.area<14:storeys=1
-    # Houses near the river favour a second storey above flood marks.
-    if x(pt.y)<pt.x<x(pt.y)+90 and q.area>17 and storeys==1 and R.random()<.63:storeys=2
-    market=pt.distance(Point(pos(.62,477)))<36
-    shop=R.randrange(1,14) if edges[e].length>2.9 and R.random()<(.91 if market else .55 if asp else .08) else 0
-    homes.append([ix,storeys,shop,flat(coords)])
+homes,gardens=row_houses(frontages,roads,tree,x,pos)
 # Anchor civic sites on larger plots with public frontage.
 anchors=[(.62,477),(.91,362),(.25,223),(.75,702),(.34,597),(.69,115),(.26,349),(.96,480),(.45,714)]
 sites=[]
 for k,(_,_,use,coords) in enumerate(homes):
-    if not 0<use<14:continue
+    if len(coords)<8:continue
     vertices=np.reshape(coords,(-1,2))
-    if Polygon(vertices).area<=47:continue
+    if Polygon(vertices).area<=44 or math.dist(*vertices[:2])<6.2:continue
     frontage=Point(np.mean(vertices[:2],axis=0))
     sites.append((k,roads[tree.nearest(frontage)][1]))
 for i,(s,z) in enumerate(anchors):
@@ -168,7 +146,7 @@ for i,(s,z) in enumerate(anchors):
 market_door=np.mean(np.reshape(next(h[3][:4] for h in homes if h[2]==14),(-1,2)),axis=0)
 market_court=min(courts,key=lambda i:math.dist(roads[i][0].coords[0],market_door))
 data=dict(marketCourt=market_court,courts=courts,east=east,bank=west.round(3).tolist(),roads=[[round(w,4),int(a),flat(s.coords)] for s,w,a in roads],homes=homes,
-          yards=[flat(list(p.exterior.coords)[:-1]) for p in gardens if p.area>.0001])
+          yards=[[round(x,5) for v in list(p.exterior.coords)[:-1] for x in v] for p in gardens])
 print('courts',len(courts))
 print('ha',district.area/10000,'buildings',len(homes),'shops',sum(h[2]>0 for h in homes),'roads',len(roads),'km',sum(s.length for s,w,a in roads)/1000,'asphalt',sum(s.length for s,w,a in roads if a)/1000,'yards',len(data['yards']),sum(p.area for p in gardens),flush=True)
 
@@ -212,7 +190,16 @@ for i,(key,n,t,p) in enumerate(homes):
     rt=1+min(10 if rw in [1,9] else 11,int(max(0,s)*(11 if rw in [1,9] else 12)))
     register.append([rw,rt,0,0])
     if rw and not t:east_homes.append(i)
-tenants=R.sample([i for i in east_homes if homes[i][1]>=2],10408-len(east_homes))
+# Place additional households on the largest upper floors first.
+def rental(i):
+    v=np.reshape(homes[i][3],(-1,2))
+    dx,dz=v[1]-v[0]
+    w=math.hypot(dx,dz)
+    return homes[i][1]>=2 and w>=4.55 and min((v[2:]-v[0])@[-dz,dx])>=5.45*w
+eligible=[i for i in east_homes if rental(i)]
+assert 0<=10408-len(east_homes)<=len(eligible)
+eligible.sort(key=lambda i:-Polygon(np.reshape(homes[i][3],(-1,2))).area)
+tenants=eligible[:10408-len(east_homes)]
 for i in east_homes+tenants:
     register[i][2]+=1
     register[i][3]+=1

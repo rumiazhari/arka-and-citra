@@ -28,9 +28,8 @@ public partial class PainterlyBenchmark
     private readonly int[] community=new int[10];
     private sealed class Persil(int key,int floors,int use,Vector2[] v){
         public readonly int Key=key,Floors=floors,Use=use;
-        public Vector2[] V=v;
-        public float Offset;
-        public Vector2 Door=>(V[0]+V[1])*.5f+V[0].DirectionTo(V[1])*Offset;
+        public readonly Vector2[] V=v;
+        public Vector2 Door=>(V[0]+V[1])*.5f;
         public readonly Vector2 Centre=v.Aggregate(Vector2.Zero,(s,p)=>s+p)/v.Length;
         public Vector2 Out=>(V[1]-V[0]).Normalized().Orthogonal();
         public Node3D? Shell,Inside,Entry;
@@ -87,7 +86,6 @@ public partial class PainterlyBenchmark
             if(!blocks.TryGetValue(key,out var bucket))blocks[key]=bucket=new();
             bucket.Add(h);
         }
-        ResolveEntrances();
         if(args.Contains("--audit-interiors")){
             SetProcess(false);SetPhysicsProcess(false);
             try{AuditPlans();GetTree().Quit();}

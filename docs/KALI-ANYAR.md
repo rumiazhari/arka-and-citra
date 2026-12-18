@@ -21,7 +21,7 @@ Mulai di Pasar Sore. Ikuti jalan beraspal ke timur menuju jalan raya atau belok 
 11. Jembatan Selatan
 12. Gang Pasar
 
-Dari gapura Pasar Sore, teruskan perjalanan ke barat sekitar 35 m. Cari papan **GANG BUNTU** di sisi kanan. Gang Pasar selebar 1,32 m berbelok di antara rumah menuju pintu belakang. Putar balik untuk kembali ke aspal.
+Pilih **12** pada peta untuk menuju Gang Pasar. Papan **GANG BUNTU** menandai gang selebar 1,47 m yang berbelok di antara rumah. Putar balik untuk kembali ke mulut gang.
 
 Gunakan **WASD** untuk berjalan, **Shift** untuk berlari, **E** untuk membuka atau menutup pintu depan dan sekat dari kedua sisi, **V** untuk berganti kamera, dan **F3** untuk kembali ke klinik. Di kamera orang pertama, **Esc** melepas penunjuk tetikus dan klik kiri menangkapnya kembali.
 
@@ -29,7 +29,7 @@ Semua 13.510 persil dapat dimasuki. Lihat [panduan tangga, denah dan galeri inte
 
 ## Tampilan dalam gim
 
-[Lihat bahan dan cuplikan terbaru Kali Anyar](KALI-ANYAR-MATERIAL.md). Gambar di bawah merekam denah sebelum pembaruan material.
+[Lihat bahan dan cuplikan Kali Anyar](KALI-ANYAR-MATERIAL.md). Gambar di bawah merekam denah sebelum pembaruan material.
 
 | Pasar Sore | Gang Pasar |
 | --- | --- |
@@ -49,11 +49,11 @@ Gambar diambil dari Godot 4.8 .NET di Linux dengan mode Compatibility dan kualit
 
 ## Isi dunia
 
-Denah 47,83 ha di timur kali memuat 12.402 bangunan. Ada 1.108 bangunan tambahan di seberang. Deret fasad di luar batas jalan hanya menjadi latar. Di kedua sisi kali terdapat 13,21 km jalan aspal dan 48,72 km jalan setapak, diukur sepanjang garis tengah tanpa jembatan. Arah gang berubah mengikuti blok setempat. Seratus gang buntu bercabang dari jalan yang lebih tua. Sebanyak 720 sudut lahan diberi bedeng, tanaman atau penampung air.
+Denah 47,83 ha di timur kali memuat 12.392 bangunan. Ada 1.118 bangunan tambahan di seberang. Deret fasad di luar batas jalan hanya menjadi latar. Di kedua sisi kali terdapat 13,21 km jalan aspal dan 48,72 km jalan setapak, diukur sepanjang garis tengah tanpa jembatan. Arah gang berubah mengikuti blok setempat. Seratus gang buntu bercabang dari jalan yang lebih tua. Sebanyak 18.796 bidang sisa menjadi pekarangan dan sambungan deret. Tanaman, peti dan tandon ditempatkan sesuai lebar lahan.
 
 Data 31.317 jiwa dan 10.408 KK dialokasikan pada persil di 106 RT dan 9 RW. Gim memakai ulang 54 model warga aktif di sekitar pemain. Sebagian menyapu atau berdiri di serambi. Pejalan kaki memilih jalan lanjutan di simpang dan bisa melintasi kedua jembatan. Pergerakannya belum mencakup antrean atau saling menghindar.
 
-Rumah menggunakan atap pelana, seng miring atau dak berpagar. Pasar ditandai gapura hijau, terpal, lapak hasil bumi dan gerobak. Ruang lantai dasar tersedia pada bangunan yang cukup lebar. Lantai atas, balkon, dan panggung di luar pagar kali merupakan bagian visual. Perdagangan, layanan publik dan jaringan banjir lama belum disimulasikan di seluruh kelurahan.
+Rumah menggunakan atap pelana, seng miring atau dak berpagar. Pasar ditandai gapura hijau, terpal, lapak hasil bumi dan gerobak. Seluruh lantai bangunan dalam daftar persil dapat dikunjungi. Balkon dan panggung di luar pagar kali merupakan bagian visual. Perdagangan, layanan publik dan jaringan banjir lama belum disimulasikan di seluruh kelurahan.
 
 ## Berkas pengembangan
 
@@ -61,6 +61,6 @@ Jalankan Godot 4.8 .NET dengan `-- --kelurahan` atau `-- --kampung`. Versi kampu
 
 [Generator](../scripts/kelurahan.py) menghasilkan [data dunia](../geography/kelurahan.json) dan peta. Untuk membuat ulang, jalankan `python scripts/kelurahan.py` menggunakan Python 3.12, Shapely 2.2, SciPy 1.18, NumPy 2.5 dan Pillow 13. Berkas hasil sudah disertakan untuk pemain.
 
-Jalankan `python scripts/check_kelurahan.py` untuk memeriksa luas, bidang bangunan dan pekarangan, celah antarpersil dan konektivitas jalur warga. Data denah dibulatkan ke milimeter. Permukaan dasar menerus di bawah sambungan dan tepi jalan diperlebar 18 mm.
+Jalankan `python scripts/check_kelurahan.py` untuk memeriksa luas, bidang bangunan dan pekarangan, celah antarpersil dan konektivitas jalur warga. Koordinat tapak dan pekarangan memakai lima angka desimal dalam meter. Permukaan dasar menerus di bawah sambungan dan tepi jalan diperlebar 18 mm.
 
 Jalankan `pwsh -File scripts/verify.ps1 -Godot <Godot-4.8-.NET> -KelurahanOnly` untuk memeriksa titik kedatangan, jumlah penduduk, keberadaan warga dan lintasan tengah Gang Pasar di Godot.

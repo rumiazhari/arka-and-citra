@@ -5,7 +5,7 @@ namespace ArkaAndCitra;
 
 public partial class PainterlyBenchmark
 {
-    private void FurnishBay(HousePlan plan,BayFit b,int f,Node3D root,Node3D full,Node3D low){
+    private void FurnishSpace(HousePlan plan,Space b,int f,Node3D root,Node3D full,Node3D low){
         var h=plan.Home;
         var baseNode=LocalRoom(root,b.Kind,b.C,b.D);
         var k=new KitRoom(this,baseNode);
@@ -14,15 +14,18 @@ public partial class PainterlyBenchmark
         string dye=Awnings[pick],wood=pick%2==0?"#945536":"#794935",cream="#f4d699";
         const FinishKind cloth=FinishKind.Fabric,iron=FinishKind.Iron,tile=FinishKind.Ceramic;
         if(b.Enclosed){
+            w=b.W;l=b.L;back=l/2;
             bool wet=b.Kind is "WC" or "Wudu",curtain=b.Kind=="Tirai";
             float thick=wet?.10f:.08f,gap=b.Gap,run=(w-gap)/2;
             var screen=wet?FinishKind.Limewash:curtain?cloth:FinishKind.Wood;
             string paint=wet?"#a3c4b9":curtain?dye:"#c49765";
             void Walls(Node3D owner,float tall,bool detail){
                 var wall=new KitRoom(this,LocalRoom(owner,"Sekat "+b.Kind,b.C,b.D));
-                wall.Box(0,tall/2,back-thick/2,w,tall,thick,paint,screen);
+                bool exterior=b.Exterior(h,b.At(-w/2,back),b.At(w/2,back));
+                if(!exterior)wall.Box(0,tall/2,back-thick/2,w,tall,thick,paint,screen);
                 foreach(int i in new[]{-1,1}){
-                    wall.Box(i*(w-thick)/2,tall/2,0,thick,tall,l-2*thick,paint,screen);
+                    if(!b.Exterior(h,b.At(i*w/2,-back),b.At(i*w/2,back)))
+                        wall.Box(i*(w-thick)/2,tall/2,exterior?thick/2:0,thick,tall,l-(exterior?thick:2*thick),paint,screen);
                     wall.Box(i*(gap+run)/2,tall/2,-back+thick/2,run,tall,thick,paint,screen);
                     if(detail){
                         wall.Box(i*(gap/2+.022f),1.04f,-back+.055f,.04f,2.08f,.108f,"#633823");
@@ -30,12 +33,13 @@ public partial class PainterlyBenchmark
                     }
                 }
                 if(detail){
+                    wall.Box(0,(tall+2.08f)/2,-back+thick/2,gap,tall-2.08f,thick,paint,screen);
                     wall.Box(0,2.115f,-back+.05f,gap+.08f,.07f,.096f,wood);
-                    if(!curtain)for(int j=0;j<3;j++)wall.Box(0,2.18f+.08f*j,-back+.04f,gap,.042f,.07f,wood);
+                    wall.Box(0,tall-.044f,-back+.015f,w,.088f,.047f,wood);
                 }
                 wall.Finish();
             }
-            Walls(full,curtain?2.15f:2.42f,true);Walls(low,.41f,false);
+            Walls(full,plan.Rise-.065f,true);Walls(low,.41f,false);
             var leaf=b.Leaf=LocalRoom(root,"Geser "+b.Kind,b.C,b.D);
             var panel=new KitRoom(this,leaf);
             for(int j=0;j<9;j++)panel.Box((j-4)*gap/9,1.034f,-back+.036f+(j%2)*.008f,gap/9,2.06f,.035f,
@@ -64,30 +68,60 @@ public partial class PainterlyBenchmark
                     k.Rod(new(tap,1.08f,back-.17f),new(tap,1,back-.17f),.022f,"#aec5bc");
                     k.Box(tap,1.135f,back-.07f,.09f,.035f,.04f,"#b84327",iron);
                 }
-            }else if(w<1.5f && b.Kind!="Periksa"){
-                // Fold the bedding onto a shelf by day in the narrowest
-                // screened bays. Keep the entire doorway clear.
-                k.Box(0,.25f,back-l/2,w,.06f,l,wood);
-                for(int i=0;i<4;i++)
-                    k.Box(0,.346f+i*.134f,back-l/2,w-.04f,.13f,l-.016f,i%2==0?dye:cream,cloth);
-                k.Box(0,.879f,back-l/2,w*.69f,.14f,l-.02f,"#f3ddba",cloth);
+            }else if(b.Kind=="Periksa"){
+                // Freestanding examination couch with enamelled frame,
+                // rubber shoes, a thin vinyl pad and separate chart desk.
+                float cx=-w*.5f+1.04f,cz=back-.55f;
+                foreach(int side in new[]{-1,1})foreach(int end in new[]{-1,1}){
+                    float x=cx+.84f*side,z=cz+.285f*end;
+                    k.Box(x,.37f,z,.045f,.73f,.045f,"#e5ebe6",iron);
+                    k.Box(x,.038f,z,.073f,.075f,.073f,"#313b43",FinishKind.Rubber);
+                    k.Box(x,.26f,cz,.041f,.044f,.59f,"#b8d0d5",iron);
+                }
+                k.Box(cx,.72f,cz,1.95f,.075f,.76f,"#e7f3f2",iron);
+                k.Box(cx,.81f,cz,1.91f,.11f,.73f,"#42a596",cloth);
+                k.Box(cx-.68f,.896f,cz,.38f,.061f,.62f,"#ecede7",cloth);
+                k.Box(cx,.285f,cz,1.76f,.038f,.51f,"#bdcdd3",iron);
+                if(w>3.14f){
+                    float x=w/2-.5f;
+                    k.Box(x,.79f,cz,.98f,.06f,.66f,"#d1eadf",iron);
+                    foreach(int side in new[]{-1,1})k.Box(x+side*.42f,.39f,cz,.046f,.78f,.61f,"#518a89",iron);
+                    k.Box(x,.836f,cz,.35f,.029f,.42f,"#155872");
+                    k.Box(x,.859f,cz,.31f,.019f,.38f,"#efe4c3",cloth);
+                    k.Rod(new(x+.29f,.82f,cz),new(x+.29f,1.02f,cz),.067f,"#577c81");
+                }
+                var medical=new KitRoom(this,LocalRoom(full,"Rel tirai dan tanda",b.C,b.D));
+                medical.Box(cx,1.62f,b.L/2-.04f,.56f,.56f,.05f,"#edeee5",tile);
+                medical.Box(cx,1.62f,b.L/2-.073f,.108f,.42f,.024f,"#168577",iron);
+                medical.Box(cx,1.62f,b.L/2-.073f,.42f,.108f,.024f,"#168577",iron);
+                medical.Rod(new(-w/2,2.22f,cz-.54f),new(w/2,2.22f,cz-.54f),.023f,"#b2c4c4");
+                foreach(int sign in new[]{-1,1})for(int i=0;i<8;i++){
+                    float x=sign*(w/2-.052f-i*.068f);
+                    medical.Box(x,1.25f,cz-.54f+i%2*.032f,.071f,1.88f,.046f,i%2==0?"#449696":"#92b8b2",cloth);
+                    medical.Box(x,.5f,cz-.573f+i%2*.032f,.07f,.08f,.028f,"#d2edda",cloth);
+                }
+                medical.Finish();
             }else{
-                bool exam=b.Kind=="Periksa";
-                bool bunk=!exam && h.People>4 && w>1.62f && f>0;
+                bool bunk=h.People>4 && f>0;
+                float width=Min(w,1.98f),cx=(width-w)*.5f;
+                l=Min(l,1.06f);
                 foreach(int z in new[]{-1,1})foreach(int x in new[]{-1,1})
-                    k.Box(x*(w/2-.05f),bunk?.87f:.22f,back-l/2+z*(l/2-.05f),.07f,bunk?1.74f:.44f,.07f,wood);
+                    k.Box(cx+x*(width/2-.05f),bunk?.87f:.22f,back-l/2+z*(l/2-.05f),.07f,bunk?1.74f:.44f,.07f,wood);
                 for(int i=0;i<=(bunk?1:0);i++){
                     float y=.33f+i*1.17f;
-                    k.Box(0,y,back-l/2,w,.102f,l,wood);
-                    k.Box(0,y+.128f,back-l/2,w-.04f,.15f,l-.03f,exam?"#9dbeb4":"#e7debb",cloth);
-                    k.Box(-w*.322f,y+.25f,back-l/2,w*.24f,.102f,l*.74f,"#f1dcbc",cloth);
-                    k.Box(w*.198f,y+.238f,back-l/2,w*.54f,.058f,l-.04f,exam?"#357d88":dye,cloth);
-                    for(int j=0;j<3;j++)k.Box(w*(.01f+.044f*j),y+.269f,back-l/2,.026f,.006f,l-.063f,cream,cloth);
+                    k.Box(cx,y,back-l/2,width,.102f,l,wood);
+                    k.Box(cx,y+.128f,back-l/2,width-.04f,.15f,l-.03f,"#e7debb",cloth);
+                    k.Box(cx-width*.322f,y+.25f,back-l/2,width*.24f,.102f,l*.74f,"#f1dcbc",cloth);
+                    k.Box(cx+width*.198f,y+.238f,back-l/2,width*.54f,.058f,l-.04f,dye,cloth);
+                    for(int j=0;j<3;j++)k.Box(cx+width*(.01f+.044f*j),y+.269f,back-l/2,.026f,.006f,l-.063f,cream,cloth);
                 }
-                if(exam){
-                    k.Box(0,1.56f,back-.041f,.52f,.51f,.067f,"#d1ddd1",tile);
-                    k.Box(0,1.56f,back-.08f,.1f,.4f,.013f,"#28796f",iron);
-                    k.Box(0,1.56f,back-.08f,.4f,.1f,.013f,"#28796f",iron);
+                if(w-width>.59f){
+                    float x=w/2-.28f;
+                    k.Box(x,.78f,back-.29f,.55f,1.56f,.55f,wood);
+                    foreach(int i in new[]{-1,1}){
+                        k.Box(x+.132f*i,.78f,back-.58f,.25f,1.48f,.037f,"#bb8557");
+                        k.Box(x+.051f*i,.85f,back-.62f,.03f,.17f,.036f,cream,iron);
+                    }
                 }
             }
         }else if(b.Kind=="Dapur" || b.Kind=="Cuci"){

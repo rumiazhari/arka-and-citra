@@ -8,10 +8,10 @@ public partial class PainterlyBenchmark {
     private bool roomProof;
     private int reviewFrame,reviewIndex;
     private static readonly (int id,int floor,string view,string focus)[] RoomViews=[
-        (910218,0,"petak","Tirai"),(203634,0,"bantaran-1","Tangga"),
-        (203634,1,"bantaran-2","Kamar"),(760782,0,"warung","Usaha"),
-        (760782,1,"warung-atas","Kamar"),(181906,0,"musala","Wudu"),
-        (661965,0,"puskesmas","Periksa")];
+        (511549,0,"petak","Tirai"),(456705,0,"bantaran-1","Tangga"),
+        (456705,1,"bantaran-2","Kamar"),(94588,0,"warung","Usaha"),
+        (94588,1,"warung-atas","Kamar"),(640844,0,"musala","Wudu"),
+        (531444,0,"puskesmas","Periksa")];
 
     private void CaptureRooms(){
         var (id,f,name,focus)=RoomViews[reviewIndex/2];bool eye=reviewIndex%2!=0;
@@ -28,7 +28,8 @@ public partial class PainterlyBenchmark {
             feet=b.Pad;
             if(eye){
                 float best=0;
-                for(int j=-6;j<=6;j++){
+                int span=focus=="Usaha"?11:6;
+                for(int j=-span;j<=span;j++){
                     var direction=(-b.D).Rotated(j*.14f);
                     for(float r=.12f;r<3.45f;r+=.12f){
                         var p=b.Pad+direction*r;
@@ -39,6 +40,11 @@ public partial class PainterlyBenchmark {
                     }
                 }
             }
+            if(eye && focus=="Periksa"){
+                feet=b.Front+b.D*.48f+b.U*.23f;
+                if(!CanWalk(feet) || !InsideClear(feet,out _,out _))
+                    throw new InvalidOperationException("Bilik periksa tidak terjangkau");
+            }
             walker.Position=WalkingPoint();
             SetFirstPerson(eye);KotaCamera();guide.Visible=false;
             if(cameraHelp!=null)cameraHelp.Visible=false;
@@ -47,7 +53,7 @@ public partial class PainterlyBenchmark {
                 camera.Size=Max(5,h.V.Max(p=>p.DistanceTo(h.Centre))*1.78f);
                 camera.Position=target+new Vector3(16,39,19);camera.LookAt(target);
             }else{
-                camera.Fov=78;
+                camera.Fov=focus is "Usaha" or "Periksa"?86:78;
                 var at=b.C;
                 camera.LookAt(new(at.X,plan.Base+f*plan.Rise+(focus=="Tangga"?1.36f:.83f),at.Y));
             }

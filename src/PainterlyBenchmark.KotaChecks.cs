@@ -9,12 +9,21 @@ public partial class PainterlyBenchmark
 {
     private static void VerifyFootprints(HousePlan plan){
         foreach(var levelBays in plan.Levels){
-            var occupied=new List<BayFit>(levelBays);
+            var occupied=new List<Space>(levelBays);
             if(plan.Flight!=null)occupied.Add(plan.Flight);
             for(int i=0;i<occupied.Count;i++){
                 var b=occupied[i];
+                if(b.Enclosed || b==plan.Flight){
+                    bool left=b.Exterior(plan.Home,b.At(-b.W/2,-b.L/2),b.At(-b.W/2,b.L/2));
+                    bool right=b.Exterior(plan.Home,b.At(b.W/2,-b.L/2),b.At(b.W/2,b.L/2));
+                    bool rear=b.Exterior(plan.Home,b.At(-b.W/2,b.L/2),b.At(b.W/2,b.L/2));
+                    if(!left && !right && (b==plan.Flight || !rear))
+                        throw new InvalidOperationException($"Detached {b.Kind} {plan.Home.Key}");
+                    if(b.Enclosed && b.L-ServiceDepth(b)<.90f)
+                        throw new InvalidOperationException($"No standing room {plan.Home.Key}");
+                }
                 for(int x=-1;x<=1;x+=2)for(int z=-1;z<=1;z+=2)
-                    if(!Geometry2D.IsPointInPolygon(b.At(x*b.W/2,z*b.L/2),plan.Home.V))
+                    if(!Geometry2D.IsPointInPolygon(b.At(x*(b.W/2-.002f),z*(b.L/2-.002f)),plan.Home.V))
                         throw new InvalidOperationException($"Outside {b.Kind} {plan.Home.Key}");
                 for(int j=0;j<i;j++){
                     var q=occupied[j];var t=b.Local(q.C).Abs();
@@ -28,7 +37,7 @@ public partial class PainterlyBenchmark
     private void CheckKotaInteriors(){
         traceRoutes=true;
         int tested=0,flights=0,doors=0;
-        var cases=new[]{327267,910218,169415,203634,507877,760782,491757,393023,822535}
+        var cases=new[]{119553,511549,33515,456705,654709,94588,669497,411913,232206}
             .Select(id=>parcels.First(h=>h.Key==id))
             .Concat(Enumerable.Range(1,12).Select(use=>parcels.First(h=>h.Use==use && h.Floors==2)))
             .Concat(parcels.Where(h=>h.Use>=14));
@@ -57,6 +66,8 @@ public partial class PainterlyBenchmark
             var plan=visitPlan!;
             VerifyFootprints(plan);
             Require(dryFinishes.Count>0 && dryFinishes.Values.All(m=>m.GetShaderParameter("rainfall").AsSingle()==0),"hujan di dalam");
+            Require(plasterCeiling!=null && plasterCeiling.GetShaderParameter("soffit").AsBool() &&
+                plasterCeiling.GetShaderParameter("rainfall").AsSingle()==0,"plafon");
             if(h.Use<14)Require(plan.Levels[0].Any(b=>b.Kind=="Dapur"),"dapur");
             if(h.Use is >0 and <14)Require(plan.Levels[0].Any(b=>b.Kind=="Usaha"),"zona usaha");
             if(h.Use>=14)Require(plan.Levels.All(l=>l.All(b=>b.Kind is not ("Kamar" or "Lipat" or "Tirai"))),"hunian di fasilitas");
@@ -72,8 +83,11 @@ public partial class PainterlyBenchmark
                 if(firstPerson)E(Key.V);
                 KotaCamera();
                 Require(storeys[f].Low.IsVisibleInTree() && !storeys[f].Full.Visible &&
-                    storeys.Skip(f+1).All(s=>!s.Root.Visible) && !h.Shell!.Visible,"potongan");
+                    storeys.Count(s=>s.Root.Visible)==1 && !h.Shell!.Visible,"potongan");
+                Require(storeys[f].Flight.Scale.Y<.11f,"tinggi potongan tangga");
+                if(h.Use==19)Require(!storeys[f].Full.GetNode<Node3D>("Rel tirai dan tanda").IsVisibleInTree(),"tanda klinik");
                 E(Key.V);
+                Require(storeys[f].Flight.Scale.Y==1 && storeys[f].Full.HasNode("Plafon"),"tangga dan plafon");
                 Require(storeys[f].Full.IsVisibleInTree() && !storeys[f].Low.Visible,"orang pertama");
                 var route=plan.Routes[f];
                 if(f>0)Path(route[s!.Landing],true);

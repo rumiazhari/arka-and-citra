@@ -7,43 +7,6 @@ namespace ArkaAndCitra;
 
 public partial class PainterlyBenchmark
 {
-    // The first edge can be just one chord of the rounded end of an alley.
-    // Rotate the ring to an exposed neighbour, never resize the footprint.
-    private void ResolveEntrances(){
-        foreach(var h in parcels){
-            bool Approach(Vector2 door,Vector2 normal){
-                var key=BlockOf(door);
-                for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
-                    if(blocks.TryGetValue(key+new Vector2I(i,j),out var list))
-                    foreach(var q in list){
-                        if(q==h || q.Centre.DistanceSquaredTo(door)>400)continue;
-                        if(RimDistance(q.V,door)<.34f || RimDistance(q.V,door+normal*.52f)<.38f)return false;
-                    }
-                return true;
-            }
-            var v=h.V;
-            if(h.Width>=.97f && RimDistance(v,h.Door-h.Out*.48f)>.405f)continue;
-            var original=h.Door;
-            int best=-1;float cost=float.MaxValue;
-            for(int i=0;i<v.Length;i++){
-                var a=v[i];var b=v[(i+1)%v.Length];
-                float w=a.DistanceTo(b);if(w<.94f)continue;
-                var mid=(a+b)*.5f;var n=a.DirectionTo(b).Orthogonal();
-                var inner=mid-n*.5f;
-                if(RimDistance(v,inner)<.402f || !Geometry2D.IsPointInPolygon(inner,v) || !Approach(mid,n))continue;
-                float score=mid.DistanceTo(original)-Min(3,w)*.41f;
-                if(score<cost){best=i;cost=score;}
-            }
-            if(best<0){
-                for(float shift=.2f;best<0 && shift<h.Width*.5f-.6f;shift+=.2f)foreach(int side in new[]{1,-1}){
-                    var at=original+v[0].DirectionTo(v[1])*shift*side;
-                    if(RimDistance(v,at-h.Out*.42f)<.404f || !Approach(at,h.Out))continue;
-                    h.Offset=shift*side;best=0;break;
-                }
-            }
-            if(best>0)h.V=v.Skip(best).Concat(v.Take(best)).ToArray();
-        }
-    }
     private static float RimDistance(Vector2[] poly,Vector2 p){
         float min=float.MaxValue;
         var a=poly[^1];
@@ -57,22 +20,31 @@ public partial class PainterlyBenchmark
 
     // Centres and unit vectors are in world XZ. D points from the public
     // side of the bay towards its back. The whole bay is reserved as a unit.
-    private sealed record BayFit(string Kind,Vector2 C,Vector2 D,float W,float L){
+    private sealed record Space(string Kind,Vector2 C,Vector2 D,float W,float L){
         public Vector2 U=>D.Orthogonal();
         public Vector2 At(float x,float z)=>C+U*x+D*z;
         public Vector2 Local(Vector2 p)=>new((p-C).Dot(U),(p-C).Dot(D));
         public Vector2 Front=>At(0,-L/2);
-        public Vector2 Pad=>Front-D*.4f;
-        public Vector2 Landing=>At(0,L/2+.4f);
+        public Vector2 Pad=>Front-D*(Enclosed || Kind=="Tangga"?.49f:.4f);
+        public Vector2 Landing=>At(0,L/2+.49f);
         public bool Enclosed=>Kind is "Kamar" or "WC" or "Periksa" or "Wudu" or "Tirai";
+        // A face on an existing outside wall needs no second partition.
+        public bool Exterior(Persil h,Vector2 a,Vector2 b){
+            for(int i=0;i<h.V.Length;i++){
+                var l=h.V[i];var r=h.V[(i+1)%h.V.Length];
+                if(Geometry2D.GetClosestPointToSegment(a,l,r).DistanceTo(a)<.004f &&
+                   Geometry2D.GetClosestPointToSegment(b,l,r).DistanceTo(b)<.004f)return true;
+            }
+            return false;
+        }
         public bool Open=false;
         public Node3D? Leaf=null;
         public float Gap=>Min(.9f,W-.22f);
     }
     private sealed class HousePlan(Persil home){
         public readonly Persil Home=home;
-        public readonly List<BayFit>[] Levels=Enumerable.Range(0,home.Floors).Select(_=>new List<BayFit>()).ToArray();
-        public BayFit? Flight;
+        public readonly List<Space>[] Levels=Enumerable.Range(0,home.Floors).Select(_=>new List<Space>()).ToArray();
+        public Space? Flight;
         public readonly List<Dictionary<Vector2,Vector2[]>> Routes=new();
         public bool Shared=>Home.Use<14 && !Levels[0].Any(b=>b.Kind=="WC");
         public float Rise=>2.79f+(Home.Key%8)*.067f;
@@ -83,21 +55,21 @@ public partial class PainterlyBenchmark
     // A free grid cell is certified by the distance of its centre to *every*
     // polygon edge. The circumscribed disc includes the four corners even
     // at a concave notch. A summed area table then tests whole rectangles.
-    private sealed class BayGrid {
+    private sealed class FloorGrid {
         const float S=.2f;
         private readonly int nx,ny;
         private int entry;
         private readonly Vector2 u,v,origin;
         private readonly int[] empty,queue,tag;
         private readonly float[] depth;
-        private readonly bool[] walk,original;
+        private readonly bool[] walk;
         private readonly List<int> must=new();
-        private readonly List<(int x,int y,int w,int l)> taken=new();
+        private readonly List<(float x,float y,float w,float l)> taken=new();
         private readonly Persil h;
         private int stamp;
         private Vector2 World(int x,int y)=>origin+u*(S*x)+v*(S*y);
         private int Index(Vector2 p)=>(int)Round((p-origin).Dot(u)/S)+nx*(int)Round((p-origin).Dot(v)/S);
-        public BayGrid(Persil house,Vector2 axis){
+        public FloorGrid(Persil house,Vector2 axis,Vector2? landing){
             h=house;u=axis;v=-axis.Orthogonal();
             var start=h.Door-h.Out*.42f;
             float lo=h.V.Min(p=>(p-start).Dot(u)),bottom=h.V.Min(p=>(p-start).Dot(v));
@@ -116,7 +88,8 @@ public partial class PainterlyBenchmark
                 bool inside=RimDistance(h.V,cell)>.15f && Geometry2D.IsPointInPolygon(cell,h.V);
                 empty[k]=empty[k-1]+empty[k-nx]-empty[k-nx-1]+(inside?0:1);
             }
-            original=(bool[])walk.Clone();must.Add(entry);
+            if(landing.HasValue)entry=Index(landing.Value);
+            must.Add(entry);
         }
         private bool Linked(int x,int y,int w,int l,int pad,int end){
             int s=++stamp;
@@ -137,18 +110,23 @@ public partial class PainterlyBenchmark
             foreach(int k in must)if(!Reached(k))return false;
             return true;
         }
-        public void Reset(BayFit? stair,bool terminal){
-            original.CopyTo(walk,0);taken.Clear();must.Clear();must.Add(entry);
-            if(stair!=null){
-                int a=Index(stair.Pad),b=Index(stair.Landing);
-                int cx=Index(stair.C);
-                int w=(int)Round((Abs(stair.D.Dot(u))>.5f?stair.L:stair.W)/S);
-                int l=(int)Round((Abs(stair.D.Dot(u))>.5f?stair.W:stair.L)/S);
-                if(terminal){
-                    entry=b;must.Clear();
-                    Reserve(cx%nx-w/2,cx/nx-l/2,w,l,b,-1);
-                }else Reserve(cx%nx-w/2,cx/nx-l/2,w,l,a,b);
-            }
+        // Structural cuts have exact facade coordinates. The route lattice
+        // samples their clearance, never their width or connection points.
+        public bool Place(Space room,bool landingOnly=false){
+            bool across=Abs(room.D.Dot(u))>.5f;
+            float w=(across?room.L:room.W)/S,l=(across?room.W:room.L)/S;
+            float x=(room.C-origin).Dot(u)/S-w/2,y=(room.C-origin).Dot(v)/S-l/2;
+            foreach(var t in taken)
+                if(x<t.x+t.w-.003f && y<t.y+t.l-.003f && x+w>t.x+.003f && y+l>t.y+.003f)return false;
+            int left=(int)Ceiling(x-1.88f),right=(int)MathF.Floor(x+w+1.88f);
+            int top=(int)Ceiling(y-1.88f),bottom=(int)MathF.Floor(y+l+1.88f);
+            int pad=Index(landingOnly?room.Landing:room.Pad);
+            int end=room.Kind=="Tangga" && !landingOnly?Index(room.Landing):-1;
+            if(!Linked(left+1,top+1,right-left-2,bottom-top-2,pad,end))return false;
+            taken.Add((x,y,w,l));must.Add(pad);
+            if(end>=0)must.Add(end);
+            for(int j=top;j<=bottom;j++)for(int i=left;i<=right;i++)walk[i+nx*j]=false;
+            return true;
         }
         private void Reserve(int x,int y,int w,int l,int pad,int end){
             taken.Add((x,y,w,l));must.Add(pad);
@@ -169,16 +147,16 @@ public partial class PainterlyBenchmark
             foreach(var goal in goals){
                 int k=Index(goal);
                 if(parent[k]<0)throw new InvalidOperationException($"Isolated bay in {h.Key}");
-                var points=new List<Vector2>{goal};
+                var points=new List<Vector2>{goal,World(k%nx,k/nx)};
                 while(k!=entry){k=parent[k];points.Add(World(k%nx,k/nx));}
                 points.Reverse();paths[goal]=points.ToArray();
             }
             return paths;
         }
         private readonly List<(float score,int x,int y,int w,int l,int dir,int pad,int end)> options=new();
-        public BayFit? Fit(string kind,int width,int length,float rear){
+        public Space? Fixture(string kind,int width,int length,float rear){
             if((width|length)%2!=0)throw new ArgumentException("Centres must lie on the route lattice");
-            bool stair=kind=="Tangga";
+
             options.Clear();
             for(int dir=0;dir<4;dir++){
                 int w=dir%2==0?width:length,l=dir%2==0?length:width;
@@ -190,12 +168,11 @@ public partial class PainterlyBenchmark
                     bool free=true;
                     foreach(var t in taken)if(x<t.x+t.w && y<t.y+t.l && x+w>t.x && y+l>t.y){free=false;break;}
                     if(!free)continue;
-                    int c=k+w/2+nx*(l/2),pad=c-step*(length/2+2),end=stair?c+step*(length/2+2):-1;
-                    if(pad<0 || pad>=walk.Length || !walk[pad] || (stair&&(end<0||end>=walk.Length||!walk[end])))continue;
-                    if(!stair && (pad==entry && kind!="Tamu"))continue;
+                    int c=k+w/2+nx*(l/2),pad=c-step*(length/2+2),end=-1;
+                    if(pad<0 || pad>=walk.Length || !walk[pad])continue;
+                    if(pad==entry && kind!="Tamu")continue;
                     var place=World(x+w/2,y+l/2);
                     float score=rear*depth[c]+.55f*(place-h.Centre).Dot(d);
-                    if(stair)score=place.DistanceTo(h.Centre)-.36f*depth[pad];
                     // Small deterministic left/right bias breaks equal scores.
                     score+=.09f*((h.Key+h.RT)%2==1?1:-1)*(place-h.Door).Dot(h.Out.Orthogonal());
                     options.Add((score,x,y,w,l,dir,pad,end));

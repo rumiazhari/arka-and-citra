@@ -180,21 +180,31 @@ public partial class PainterlyBenchmark
                 soil.Shape.FlatTri(GroundAt(a,.057f),GroundAt(b,.057f),GroundAt(d,.057f),new("#705939"));
                 if(area>largest){largest=area;c=(a+b+d)/3;}
             }
-            for(int k=0;k<v.Length;k++){
-                var a=v[k];var b=v[(k+1)%v.Length];
-                if(a.DistanceTo(b)>.09f)beds.Beam(GroundAt(a,.13f),GroundAt(b,.13f),.085f,"#a87252",5);
+            // A narrow joint remains paved. Place props inside the
+            // inscribed clearance of each separate court, never at the
+            // centroid of a concave gap or across the neighbour's wall.
+            float room=RimDistance(v,c);
+            if(largest<.08f || room<.16f)continue;
+            if(room>.46f && largest>1.4f){
+                if(v.Length%3==0){
+                    var pad=GroundAt(c,.06f);
+                    beds.Plank(c.X,pad.Y+.12f,c.Y,.61f,.24f,.61f,"#957e5f");
+                    Spin(drums,pad+Vector3.Up*.24f,"#407f89",(.27f,0),(.34f,.13f),(.34f,1.02f),(.25f,1.12f),(0,1.14f));
+                    continue;
+                }
+                if(v.Length%3==1){
+                    var basePoint=GroundAt(c,.06f);
+                    for(int j=0;j<3;j++)
+                        beds.Plank(c.X,basePoint.Y+.117f+.234f*j,c.Y,.62f,.208f,.49f,j==1?"#867354":"#ac7c46");
+                    continue;
+                }
             }
-            if(largest<.08f)continue;
-            if(largest>1.4f){
-                Spin(drums,GroundAt(c,.06f),"#687c78",(.26f,0),(.31f,.76f),(.32f,.82f),(.26f,.87f),(0,.87f));
-                c=c.Lerp(v[0],.37f);
-            }
-            var pt=GroundAt(c);float h=R(.74f,4.4f);
+            var pt=GroundAt(c);float h=Min(R(.74f,4.4f),room*4);
             stems.Beam(pt,pt+Vector3.Up*h,.078f,"#776147",7);
-            for(int k=0;k<21;k++){
+            for(int k=0;k<11;k++){
                 float a=k*2.4f;
                 var top=pt+Vector3.Up*(h-R(0,.28f)*h);
-                plants.Shape.Leaf(top,top+new Vector3(Cos(a),R(-.52f,.63f),Sin(a))*Min(h*.5f,1.5f),R(.19f,.46f),new(k%2==0?"#537047":"#899252"));
+                plants.Shape.Leaf(top,top+new Vector3(Cos(a),R(-.52f,.63f),Sin(a))*Min(room*.9f,1.5f),Min(.32f,room*.6f),new(k%2==0?"#537047":"#899252"));
             }
         }
         Place(beds,"#c1aa8e",world,.61f,FinishKind.Concrete);

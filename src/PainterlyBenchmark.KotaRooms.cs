@@ -8,6 +8,7 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private sealed record StoreyView(Node3D Root,Node3D Full,Node3D Low,Node3D Flight,Node3D Front);
+    private ShaderMaterial? plasterCeiling;
     private readonly List<StoreyView> storeys=new();
     private readonly Dictionary<FinishKind,ShaderMaterial> dryFinishes=new();
     private sealed class KitRoom(PainterlyBenchmark game,Node3D root){
@@ -41,9 +42,12 @@ public partial class PainterlyBenchmark
         bool cut=!firstPerson && Indoors;
         for(int f=0;f<storeys.Count;f++){
             var s=storeys[f];
-            s.Root.Visible=!cut || f<=(flight<0?level:flight+1);
+            s.Root.Visible=!cut || (flight<0?f==level:f==flight || f==flight+1);
             s.Low.Visible=cut;s.Full.Visible=!cut;
             s.Flight.Visible=!cut || f<=level || f==flight;
+            // Show the run and treads in plan. The real flight stays at
+            // full height during traversal, including its physical rail.
+            s.Flight.Scale=new(1,cut && f==level && flight<0?.095f:1,1);
             s.Front.Visible=f==0 && !p.Home.Open;
             s.Front.Scale=new(1,cut?.16f:1,1);
             foreach(var b in p.Levels[f])if(b.Leaf!=null){
@@ -53,6 +57,10 @@ public partial class PainterlyBenchmark
     }
     private void FurnishHouse(HousePlan plan){
         var h=plan.Home;
+        if(plasterCeiling==null){
+            plasterCeiling=KotaMaterial(new Color("#e3dbc6"),.04f,FinishKind.Paint,true);
+            plasterCeiling.SetShaderParameter("soffit",true);
+        }
         h.Inside=Group($"Dalam {h.Key}",new(0,plan.Base,0));
         for(int f=0;f<h.Floors;f++){
             var root=Group($"Lantai {f+1}",Vector3.Up*(plan.Rise*f),h.Inside);
@@ -62,6 +70,7 @@ public partial class PainterlyBenchmark
             var face=Group("Daun depan",Vector3.Zero,root);
             storeys.Add(new(root,full,low,stair,face));
             var slab=new KitRoom(this,root);var skin=new KitRoom(this,full);var curb=new KitRoom(this,low);
+            var underside=new Joinery();
             var finish=FinishKind.Ceramic;
             var tile=slab.Part(finish);
             var triangles=Geometry2D.TriangulatePolygon(h.V);
@@ -70,8 +79,7 @@ public partial class PainterlyBenchmark
                 var rim=new List<Vector2>{a,b,c};
                 string tint=f>0?"#be855a":h.Use==16?"#597c68":plan.Flood?"#598487":"#ba9164";
                 if(f==0)Surface(rim,tile,0,tint);
-                else {
-                    var s=plan.Flight!;
+                if(plan.Flight is {} s){
                     // Clip the original triangulation against four sides of
                     // the shaft. Keep each outside strip exactly once.
                     foreach(var axis in new[]{s.D,-s.D,s.U,-s.U}){
@@ -87,10 +95,12 @@ public partial class PainterlyBenchmark
                             }
                             (r>0?outside:inside).Add(q);prev=q;
                         }
-                        Surface(outside,tile,0,tint);rim=inside;
+                        if(f>0)Surface(outside,tile,0,tint);
+                        if(f<h.Floors-1)Surface(outside,underside,plan.Rise-.065f,"#e1decd");
+                        rim=inside;
                     }
                 }
-                if(f==h.Floors-1)Surface(new(){a,b,c},skin.Part(FinishKind.Limewash),plan.Rise-.03f,"#d4c7aa");
+                if(f==h.Floors-1)Surface(new(){a,b,c},underside,plan.Rise-.065f,"#e1decd");
             }
             void Surface(List<Vector2> ring,Joinery target,float y,string tint){
                 Vector3 V(Vector2 a)=>new(a.X,y,a.Y);
@@ -115,13 +125,13 @@ public partial class PainterlyBenchmark
                     skin.Part(FinishKind.Wood).Beam(V(l,.49f,.014f),V(r,.49f,.014f),.018f,"#633e2e");
                 }
                 if(i==0 && f==0){
-                    float l=(w-h.EntryWidth)/2+h.Offset,r=l+h.EntryWidth;
+                    float l=(w-h.EntryWidth)/2,r=l+h.EntryWidth;
                     Wall(0,l,0,plan.Rise);Wall(r,w,0,plan.Rise);Wall(l,r,2.25f,plan.Rise);
                     var door=new KitRoom(this,LocalRoom(face,"Kayu",h.Door,-h.Out));
                     door.Box(0,1.12f,.018f,h.EntryWidth,2.24f,.034f,"#794634");
                     door.Box(.28f,1,.05f,.08f,.12f,.06f,"#d4a04c",FinishKind.Iron);door.Finish();
                 }else Wall(0,w,0,plan.Rise);
-                if(w>2.25f && h.Offset==0){
+                if(w>2.25f){
                     float x=i==0 && f==0?.2f*w:w/2;
                     float half=Min(.55f,x-.07f);
                     if(i==0 && f==0)half=Min(half,w*.29f-h.EntryWidth*.5f-.08f);
@@ -133,7 +143,7 @@ public partial class PainterlyBenchmark
                 }
             }
             if(f==0 && h.Use<14){
-                // The entry pad has 38 cm of free radius even in a wedge lot.
+                // The entry pad has 38 cm of free radius even in the narrowest terrace.
                 // The woven mat is walkable and doubles as a seat. Tiny plots
                 // keep a rolled quilt in the overhead rack until night.
                 var mat=new KitRoom(this,LocalRoom(root,"Tikar",h.Door-h.Out*.42f,-h.Out));
@@ -148,9 +158,11 @@ public partial class PainterlyBenchmark
                     quilt.Finish();
                 }
             }
+            if(underside.Shape.Triangles>0)
+                full.AddChild(new MeshInstance3D{Name="Plafon",Mesh=underside.Shape.Finish(),MaterialOverride=plasterCeiling});
             slab.Finish();skin.Finish();curb.Finish();
             if(plan.Flight is {} steps)BuildFlight(plan,f,steps,stair,root);
-            foreach(var b in plan.Levels[f])FurnishBay(plan,b,f,root,full,low);
+            foreach(var b in plan.Levels[f])FurnishSpace(plan,b,f,root,full,low);
             var centre=plan.Levels[f].OrderBy(b=>b.Pad.DistanceTo(h.Centre)).FirstOrDefault()?.Pad??h.Door-h.Out*.44f;
             RoomLight(root,full,centre,plan.Rise,h.Use>0 && f==0,1.08f);
             foreach(var b in plan.Levels[f].Where(b=>b.Kind is "Kamar" or "Dapur" or "Periksa" or "WC"))
@@ -165,7 +177,7 @@ public partial class PainterlyBenchmark
             Mesh=new BoxMesh{Size=new(white?length:.14f,.115f,.14f)},
             MaterialOverride=new StandardMaterial3D{AlbedoColor=c,EmissionEnabled=true,Emission=c,EmissionEnergyMultiplier=2}});
     }
-    private void BuildFlight(HousePlan plan,int f,BayFit b,Node3D stairs,Node3D floor){
+    private void BuildFlight(HousePlan plan,int f,Space b,Node3D stairs,Node3D floor){
         float half=b.L/2,side=b.W/2-.018f;
         var k=new KitRoom(this,LocalRoom(stairs,"Undakan",b.C,b.D));
         if(f<plan.Home.Floors-1){

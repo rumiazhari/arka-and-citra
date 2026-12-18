@@ -1,10 +1,11 @@
 using Godot;
+using System;
 using static System.MathF;
 namespace ArkaAndCitra;
 
 public partial class PainterlyBenchmark
 {
-    private void FurnishBusiness(HousePlan plan,BayFit b,KitRoom k,float w,float l,string dye){
+    private void FurnishBusiness(HousePlan plan,Space b,KitRoom k,float w,float l,string dye){
         int use=b.Kind=="Usaha"?plan.Home.Use:0;
         const FinishKind metal=FinishKind.Iron,glass=FinishKind.Glass,cloth=FinishKind.Fabric;
         const string timber="#8a4e32",ivory="#f3d697",teal="#356667";
@@ -39,18 +40,73 @@ public partial class PainterlyBenchmark
             if(b.Kind=="Baca")for(int j=0;j<4;j++)k.Box(0,.8f+j*.039f,.1f,w*.39f,.034f,.22f,labels[j],cloth);
             return;
         }
-        if(b.Kind is "Buku" or "Obat" or "Lemari" || use is 5 or 13){
+        if(use==13){
+            // A stepped glass display: a timber till, turquoise aluminium
+            // trim, labelled tins, bottles and strings of sachets.
+            k.Box(0,.27f,0,w,.54f,l,teal);
+            k.Box(0,.26f,-l*.485f,w*.93f,.34f,.034f,"#de982d",FinishKind.Paint);
+            foreach(int sign in new[]{-1,1}){
+                k.Box(sign*w*.47f,.82f,0,.044f,.62f,l,ivory,metal);
+                k.Box(0,.8f,sign*l*.45f,w,.043f,.043f,"#b5d6d9",metal);
+            }
+            k.Box(0,.83f,l*.41f,w*.94f,.53f,.028f,"#6797a2",glass);
+            k.Box(0,1.126f,0,w,.052f,l,"#9bd2ce",glass);
+            int cans=Math.Max(3,(int)(w/.158f));
+            for(int j=0;j<cans;j++){
+                float x=w*((j+.5f)/cans-.5f)*.88f,r=Min(.062f,w*.36f/cans);
+                for(int row=0;row<2;row++){
+                    float y=.55f+.28f*row,z=-l*.224f;
+                    k.Rod(new(x,y,z),new(x,y+.209f,z),r,labels[(j+row)%6],FinishKind.Paint);
+                    k.Rod(new(x,y+.061f,z),new(x,y+.126f,z),r+.003f,ivory,cloth);
+                    k.Rod(new(x,y+.21f,z),new(x,y+.222f,z),r,"#d7dfdd",metal);
+                }
+            }
+            k.Box(0,1.86f,l*.41f,w,.06f,.041f,timber);
+            foreach(int sign in new[]{-1,1})
+                k.Box(sign*w*.47f,1.49f,l*.41f,.036f,.74f,.045f,timber);
+            for(int i=0;i<6;i++)for(int j=0;j<3;j++){
+                float x=(i-2.5f)*w*.14f,y=1.74f-j*.162f;
+                k.Box(x,y,l*.35f,w*.123f,.157f,.038f,labels[i],cloth);
+                k.Box(x,y,l*.35f-.022f,w*.083f,.062f,.012f,ivory,cloth);
+            }
+            k.Box(w*.25f,1.207f,-l*.12f,w*.3f,.11f,l*.51f,"#233438",metal);
+            k.Box(w*.25f,1.337f,0,w*.26f,.17f,.084f,"#313d42",metal);
+            k.Box(w*.25f,1.35f,-.05f,w*.21f,.09f,.017f,"#76bc77",glass);
+            for(int i=0;i<3;i++){
+                float x=w*(-.36f+.119f*i),z=-l*.14f,r=Min(w*.049f,l*.14f);
+                k.Rod(new(x,1.15f,z),new(x,1.42f,z),r,labels[i],glass);
+                k.Rod(new(x,1.42f,z),new(x,1.51f,z),r*.45f,ivory);
+            }
+            return;
+        }
+        if(use==5){
+            // Rice stall. Open sacks, folded rims and price boards.
+            Top(.38f,l*.95f);
+            int sacks=w>1.4f?3:w>.74f?2:1;
+            float radius=Min(l*.38f,w*.44f/sacks);
+            for(int i=0;i<sacks;i++){
+                float x=w*((i+.5f)/sacks-.5f);
+                k.Rod(new(x,.414f,0),new(x,.89f,0),radius,i==1?"#d9aa60":ivory,cloth);
+                k.Rod(new(x,.58f,0),new(x,.657f,0),radius+.003f,labels[i],cloth);
+                k.Rod(new(x,.862f,0),new(x,.928f,0),radius+.013f,"#c6925f",cloth);
+                k.Rod(new(x,.92f,0),new(x,.946f,0),radius*.88f,i==1?"#ad4d33":"#fff3d0",FinishKind.Paint);
+                k.Box(x,1.022f,radius*.41f,.021f,.19f,.021f,timber);
+                k.Box(x,1.12f,radius*.41f,Min(radius*1.72f,.245f),.141f,.023f,teal,metal);
+            }
+            return;
+        }
+        if(b.Kind is "Buku" or "Obat" or "Lemari"){
             bool meds=b.Kind=="Obat";
             k.Box(0,.965f,l*.418f,w,1.93f,.05f,meds?"#c5ddcc":timber);
             foreach(int i in new[]{-1,1})k.Box(i*(w/2-.03f),.965f,0,.056f,1.93f,l,timber);
-            int count=use==5?3:9;
+            const int count=9;
             for(int j=0;j<4;j++){
                 float y=.19f+.46f*j;
                 k.Box(0,y,0,w,.052f,l,meds?teal:timber);
                 for(int i=0;i<count;i++){
                     float x=w*((i+.5f)/count-.5f)*.86f;
-                    float height=use==5?.34f:.21f+.039f*((i+3*j)%5);
-                    k.Box(x,y+.03f+height/2,0,w*.77f/count,height,l*.65f,use==5?ivory:labels[(i+j)%6],cloth);
+                    float height=.21f+.039f*((i+3*j)%5);
+                    k.Box(x,y+.03f+height/2,0,w*.77f/count,height,l*.65f,labels[(i+j)%6],cloth);
                     k.Box(x,y+.16f,-l*.337f,w*.63f/count,.058f,.019f,ivory,FinishKind.Paint);
                 }
             }

@@ -97,9 +97,9 @@ public partial class PainterlyBenchmark
             float foot=Min(Grade(a),Grade(b))-.14f;
             var color=new Color(lime).Darkened(i==0?0:.09f);
             if(i==0&&detail){
-                Panel(outer,-(w+opening)/4-h.Offset*.5f,-.24f,(w-opening)/2+h.Offset,2.49f,0,lime);
-                Panel(outer,(w+opening)/4-h.Offset*.5f,-.24f,(w-opening)/2-h.Offset,2.49f,0,lime);
-                Panel(outer,-h.Offset,2.25f,w,top-baseY-2.25f,0,lime);
+                Panel(outer,-(w+opening)/4,-.24f,(w-opening)/2,2.49f,0,lime);
+                Panel(outer,(w+opening)/4,-.24f,(w-opening)/2,2.49f,0,lime);
+                Panel(outer,0,2.25f,w,top-baseY-2.25f,0,lime);
             }else outer.Shape.FlatQuad(V(a,foot),V(b,foot),V(b,top),V(a,top),color);
             if(!detail)continue;
             var outward=a.DirectionTo(b).Orthogonal();
@@ -139,7 +139,7 @@ public partial class PainterlyBenchmark
                 if(f>0)Bar(-w*.5f,y,w*.5f,y,.09f,"#d9cba8");
                 foreach(int side in new[]{-1,1}){
                     float a=w*.30f*side,span=Min(1.41f,w*.306f);
-                    if(h.Offset!=0 || w<3.15f&&f==0 || w<1.63f)continue;
+                    if(w<3.15f&&f==0 || w<1.63f)continue;
                     Panel(wood,a,y+.89f,span,1.22f,.025f,"#514639");
                     Panel(glass,a,y+.98f,span-.12f,1.04f,.046f,f%2==0?"#3b504f":"#687a75");
                     for(int j=-2;j<=2;j++)Bar(a+span*j*.15f,y+.95f,a+span*j*.15f,y+2.07f,.018f,"#a59378",.069f);
@@ -154,7 +154,7 @@ public partial class PainterlyBenchmark
                 }
             }
             if(w>1.86f){
-                float b=Min(w*.46f-Abs(h.Offset),3.45f),reach=h.Use>0?1.07f:.48f;
+                float b=Min(w*.46f,3.45f),reach=h.Use>0?1.07f:.48f;
                 for(int k=0;k<12;k++){
                     float a=-b+k*b/6,r=a+b/6;
                     var cloth=new Color(k%3==0&&h.Use>0?"#e3c999":accent);

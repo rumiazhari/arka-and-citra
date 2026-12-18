@@ -22,12 +22,12 @@ public partial class PainterlyBenchmark
         }
         visitPlan=null;level=0;flight=-1;storeys.Clear();
     }
-    private (Persil? front,BayFit? room) NearestLeaf(){
+    private (Persil? front,Space? room) NearestLeaf(){
         if(flight>=0)return (null,null);
         bool inside=Indoors;
         var h=inside?visitPlan!.Home:around.MinBy(p=>p.Door.DistanceSquaredTo(feet));
         float d=level==0 && h!=null?h.Door.DistanceTo(feet):999;
-        BayFit? nearest=null;
+        Space? nearest=null;
         if(inside)foreach(var bay in visitPlan!.Levels[level]){
             if(!bay.Enclosed)continue;
             var p=bay.Local(feet);
@@ -59,7 +59,7 @@ public partial class PainterlyBenchmark
         ShowStorey();
     }
 
-    private static bool HitsBay(BayFit bay,Vector2 pos){
+    private static bool HitsSpace(Space bay,Vector2 pos){
         var t=bay.Local(pos);
         float x=Abs(t.X),z=t.Y+bay.L/2,w=bay.W/2;
         bool Hit(float left,float right,float start,float end){
@@ -72,7 +72,7 @@ public partial class PainterlyBenchmark
             Hit(bay.Open?bay.Gap/2:0,w,0,wall))return true;
         return Hit(0,w-wall,bay.L-ServiceDepth(bay),bay.L-wall);
     }
-    private static float ServiceDepth(BayFit b)=>b.Kind switch{
+    private static float ServiceDepth(Space b)=>b.Kind switch{
         "WC" or "Wudu"=>.65f,_=>Min(1.27f,b.L-.91f)
     };
     private bool InsideClear(Vector2 to,out int next,out int stair){
@@ -95,13 +95,14 @@ public partial class PainterlyBenchmark
                 if(Abs(b.Y)<half)stair=low?level:level-1;
             }
         }
-        foreach(var bay in active.Levels[next])if(HitsBay(bay,to))return false;
+        foreach(var bay in active.Levels[next])if(HitsSpace(bay,to))return false;
         return true;
     }
     private bool StrideKota(Vector2 delta){
         int count=Math.Max(1,(int)Ceiling(delta.Length()/.075f));
+        var origin=feet;
         for(int i=0;i<count;i++){
-            var to=feet+delta/count;
+            var to=origin+delta*((i+1f)/count);
             if(!CanWalk(to) || !InsideClear(to,out int f,out int s))return i>0;
             feet=to;level=f;flight=s;
         }

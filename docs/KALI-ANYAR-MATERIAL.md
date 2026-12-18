@@ -1,6 +1,6 @@
 # Kali Anyar · tinta dan relief
 
-Buka kelurahan dengan **F3** dari klinik. Tekan **V** untuk melihat permukaan dari dekat. Dari Pasar Sore, lewat di bawah gapura ke arah barat. Belok kanan di papan **Gang Buntu** untuk melihat pertemuan aspal, konblok dan dinding bata di Gang Pasar. Peta **M** menandai gang ini dengan nomor **12**.
+Galeri bahan ini merekam susunan bangunan sebelum pembaruan tapak. Untuk melihat susunan baru, buka [galeri interior](KALI-ANYAR-INTERIORS.md). Tekan **F3** dari klinik, **V** untuk melihat permukaan dari dekat dan **M** untuk membuka peta. Gang Pasar ditandai nomor **12**.
 
 ## Kali Anyar saat kering dan saat hujan
 

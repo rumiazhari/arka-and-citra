@@ -129,7 +129,7 @@ public partial class PainterlyBenchmark
     private void StreetTrade(Persil h,Node3D owner){
         var pos=h.Door;float w=h.Width;
         h.Fixture=null;
-        if(w<2.55f || h.Offset!=0)return;
+        if(w<2.55f)return;
         var root=Group("Serambi",GroundAt(pos,.063f),owner);
         root.Rotation=new(0,Atan2(h.Out.X,h.Out.Y),0);
         var pieces=new Joinery();var canvas=new Joinery();var timber=new Joinery();
