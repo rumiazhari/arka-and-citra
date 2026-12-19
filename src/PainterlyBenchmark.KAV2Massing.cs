@@ -271,6 +271,7 @@ public partial class PainterlyBenchmark
         KAV2CheckRoofWings();
         KAV2CheckHatches();
         KAV2CheckLaneBays();
+        KAV2CheckBankLandmarks();
         GD.Print($"KAV2_MASSING persil={parcels.Count} polos={counts[0]} teritis={counts[1]} angin={counts[2]} anjung_seng={counts[3]} anjung_papan={counts[4]} loggia={counts[5]} mesh_teruji={meshTests}");
     }
 }

@@ -16,6 +16,7 @@ public partial class PainterlyBenchmark
         // bench. These are deliberately not the same for a seated person.
         public Vector2 RenderP {get;init;}=P;
         public float SeatTop {get;init;}
+        public KAV2WorkPlane? Work {get;init;}
     }
     private const float KAV2SeatY=.397f, KAV2SeatPad=.025f;
     private readonly List<KAV2ActivitySlot> kav2ActivitySlots=new();
@@ -53,7 +54,7 @@ public partial class PainterlyBenchmark
                 RenderP=court.At(seatX,seatZ),
                 SeatTop=Grade(tileCentre)+.066f+KAV2SeatY+KAV2SeatPad/2
             });
-        }else kav2ActivitySlots.Add(new(id,court.At(-.19f,q.Kind==KADensityKind.Wash?.27f:.36f),-court.F,pose));
+        }else kav2ActivitySlots.Add(KAV2FitCourtWorker(court,pose));
         if(q.Radius>=1.42f && q.Kind is KADensityKind.Produce or KADensityKind.Sit){
             // Off-axis counterpart, leaving the approach and passage open.
             kav2ActivitySlots.Add(new(id,court.At(-.58f,.59f),(court.F*.52f+court.Side*(-.85f)).Normalized()*-1,
@@ -65,6 +66,7 @@ public partial class PainterlyBenchmark
     // independent from the render lifetime and never allocate a mesh per tin.
     private void KAV2StreamSocial()
     {
+        KAV2StreamBridgeWork();
         foreach(var site in kav2Courts.Values){
             float d=site.Seed.P.DistanceSquaredTo(feet);
             if(site.Root!=null){
@@ -100,7 +102,7 @@ public partial class PainterlyBenchmark
         root.RotateY(Atan2(c.F.X,c.F.Y));
         root.Scale=new(r,1,r);
         var slab=new Joinery();var wood=new Joinery(); var steel=new Joinery();
-        var paint=new Joinery();var cloth=new Joinery();var wet=new Joinery();
+        var paint=new Joinery();var cloth=new Joinery();var wet=new Joinery();var glaze=new Joinery();
         // Subtract the local grade instead of floating an end of the apron.
         float Y(float x,float z)=>Grade(c.At(x,z))-Grade(q.P);
         Vector3 Floor(float x,float z,float h)=>new(x,Y(x,z)+h,z);
@@ -188,34 +190,12 @@ public partial class PainterlyBenchmark
                     }
                 }
             }else{
-                for(int j=0;j<3;j++){
-                    float x=-.38f+j*.38f;
-                    Pl(wood,x,top+.041f,-.28f,.344f,.049f,.31f,"#997248");
-                    foreach(int s in new[]{-1,1})Pl(wood,x,top+.099f,-.28f+s*.14f,.347f,.092f,.021f,"#b18b57");
-                    for(int i=0;i<6;i++)paint.Beam(Floor(x+(i%3-1)*.081f,-.28f+(i/3-.5f)*.10f,top+.10f),
-                        Floor(x+(i%3-1)*.081f,-.28f+(i/3-.5f)*.10f,top+.155f),.043f,j==0?"#ad603d":j==1?"#889243":"#c29652",7);
-                }
+                KAV2FreshMarket(c,top);
             }
-            shelterH=2.24f;Posts(.58f,shelterH);Roof(.70f,-.60f,.33f,shelterH,sayur?"#a78954":"#708971",!sayur);
+            shelterH=2.28f;Posts(.58f,shelterH);KAV2VendorRoof(c,sayur,cloth,steel,steel);
             SideCrate(true);break;}
         case KADensityKind.Wash:{
-            // Hollow masonry wash trough: water falls *inside*, with a
-            // separate low waste pipe continuing along the visible runout.
-            float z=-.32f,w=1.07f,d=.43f,h=.65f;
-            Pl(slab,0,.20f,z,w-.038f,.38f,d-.028f,"#87897e");
-            Pl(slab,0,.448f,z,w,.112f,d,"#969787");
-            foreach(int s in new[]{-1,1}){
-                Pl(slab,0,h-.075f,z+s*(d*.5f-.024f),w,.28f,.048f,"#9b9e8f");
-                Pl(slab,s*(w*.5f-.024f),h-.075f,z,.046f,.28f,d,"#8e978b");
-            }
-            wet.Shape.Runoff=KAV2ActiveTap(id)?-.78f:.55f;
-            // Saturated inner face at the actual waterline, not a damp
-            // rectangle painted over the whole apron. Side and floor readings
-            // change only at active taps or in rain; the pool stays inside.
-            foreach(int s in new[]{-1,1}){
-                Pl(wet,0,.538f,z+s*(d*.5f-.051f),w-.093f,.042f,.010f,"#818d7e");
-                Pl(wet,s*(w*.5f-.051f),.538f,z,.010f,.042f,d-.098f,"#828e80");
-            }
+            KAV2TileSink(c,slab,glaze,wet);
             KAV2BasinWater(c);
             Rod(steel,-.38f,.06f,-.50f,-.38f,1.23f,-.50f,.023f,"#c4c8b8");
             Rod(steel,-.38f,1.23f,-.50f,-.12f,1.23f,-.50f,.023f,"#c4c8b8");
@@ -235,17 +215,7 @@ public partial class PainterlyBenchmark
                 shelterH=2.12f;Roof(.63f,-.59f,.10f,shelterH,"#8b9c8f",false);
             }
             Rod(steel,-.55f,1.89f,-.51f,.55f,1.86f,-.51f,.009f,"#646c5d",4);
-            for(int i=0;i<3;i++){
-                float x=.015f+i*.18f,ht=1.867f+.006f*i,bot=ht-.36f-.08f*(i%2);
-                var dye=new Color(i==0?"#bba987":i==1?"#808d9a":"#98695e");
-                // Two pinned top corners stay put. Local terrain slope is not fabric flex.
-                cloth.Shape.Flex=p=>Mathf.Clamp((ht-(p.Y-Y(p.X,p.Z)))/Mathf.Max(.05f,ht-bot),0f,1f)*.024f;
-                foreach(int j in new[]{0,1}){
-                    float a=x-.07f+j*.071f;
-                    cloth.Shape.FlatQuad(Floor(a,-.492f,ht),Floor(a+.07f,-.508f,ht),Floor(a+.073f,-.49f,bot+.013f*j),Floor(a,-.475f,bot),dye.Darkened(.08f*j));
-                }
-                cloth.Shape.Flex=null;
-            }
+            KAV2DryShirt(c,cloth,wood,cloth);
             break;}
         case KADensityKind.Sit:{
             // Low tiled plinth with two masonry feet, not café tables in the alley.
@@ -264,6 +234,7 @@ public partial class PainterlyBenchmark
             Pl(wood,.59f,.30f,.26f,.125f,.30f,.145f,"#947351");
             break;}
         case KADensityKind.Repair:{
+            KAV2RepairHub(c,wood,steel);
             foreach(int s in new[]{-1,1})Pl(steel,s*.52f,.39f,-.31f,.055f,.75f,.35f,"#536864");
             Shelf(0,.77f,-.29f,1.24f,.44f);Shelf(0,.21f,-.33f,1.1f,.34f);
             Pl(wood,-.18f,1.15f,-.54f,.86f,.62f,.044f,"#967a56");
@@ -302,21 +273,8 @@ public partial class PainterlyBenchmark
             }
             break;}
         default:{
-            // Lending/repacking bench: angled display and closed returning case.
-            foreach(int s in new[]{-1,1})Pl(wood,s*.53f,.34f,-.31f,.064f,.68f,.35f,"#8d7155");
-            Shelf(0,.69f,-.29f,1.22f,.44f);Shelf(0,.36f,-.34f,1.08f,.32f);
-            Pl(wood,0,1.03f,-.53f,1.13f,.64f,.046f,"#738478");
-            for(int j=0;j<2;j++){
-                float y=.745f+.283f*j;Shelf(0,y,-.412f,1.08f,.147f);
-                for(int i=0;i<6;i++){
-                    float x=-.446f+i*.147f,h=.129f+.014f*(i%3);
-                    Pl(paint,x,y+.027f+h*.5f,-.397f,.098f,h,.07f,i%3==0?"#bf9066":i%3==1?"#63857f":"#a19d75");
-                    Pl(paint,x,y+.05f+h*.5f,-.355f,.057f,.019f,.007f,"#ddd0ac");
-                }
-            }
-            SideCrate(false);
-            Pl(wood,.59f,.28f,.26f,.188f,.13f,.229f,"#6f8a7a");
-            if(sheltered){shelterH=2.17f;Posts(.55f,2.17f);Roof(.70f,-.59f,.25f,2.17f,"#b8a474",false);}
+            KAV2ReadingCorner(c);
+            if(sheltered){shelterH=2.17f;Posts(.55f,shelterH);KAV2ReadAwning(steel,cloth);}
             break;}
         }
         if(shelterH>0)KAV2ShelterReturn(c,shelterH,cloth,steel,wood);
@@ -326,5 +284,6 @@ public partial class PainterlyBenchmark
         Place(paint,"#d4c8ad",root,.47f,FinishKind.Paint);
         Place(cloth,"#d5c8ab",root,.49f,FinishKind.Fabric);
         Place(wet,"#b8c1b2",root,.56f,FinishKind.Concrete);
+        if(glaze.Shape.Triangles>0)Authored(glaze.Shape,Vector3.Zero,"#d4e0c8",root,.30f,FinishKind.Ceramic).Name="TatakanKeramikMiring";
     }
 }

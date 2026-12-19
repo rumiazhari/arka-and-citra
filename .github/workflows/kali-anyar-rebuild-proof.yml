@@ -47,12 +47,23 @@ jobs:
           unzip -q "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/godot"
           exe=$(find "$RUNNER_TEMP/godot" -type f -name 'Godot*_mono_linux.x86_64' -print -quit)
           test -x "$exe"; echo "GODOT_EXE=$exe" >> "$GITHUB_ENV"
-      - name: Headless regression and rendered candidate views
+      - name: Five actual candidate images with independently walked viewpoints
         shell: bash
         run: |
           set -euo pipefail
           /usr/bin/python3 -m unittest discover -s after/scripts/tests -p 'test_kav2_*.py'
-          bash after/scripts/kav2_capture.sh after "$RUNNER_TEMP/kav2/after" candidate
+          bash after/scripts/kav2_capture.sh after "$RUNNER_TEMP/kav2/after" candidate-quick
+          /usr/bin/python3 after/scripts/check_kav2_quick.py "$RUNNER_TEMP/kav2/after" --verify --gallery "$RUNNER_TEMP/kav2-quick"
+      - name: Deliver provisional images before slow district and paired-baseline checks
+        uses: actions/upload-artifact@v4
+        with:
+          name: kali-anyar-pratinjau-5-${{ github.sha }}
+          path: ${{ runner.temp }}/kav2-quick/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Full headless regression and remaining candidate images
+        shell: bash
+        run: bash after/scripts/kav2_capture.sh after "$RUNNER_TEMP/kav2/after" candidate-rest
       - name: Re-render original build with identical test-only cameras
         shell: bash
         run: |
@@ -65,6 +76,27 @@ jobs:
         run: |
           set -euo pipefail
           /usr/bin/python3 after/scripts/check_kav2_evidence.py "$RUNNER_TEMP/kav2/before" "$RUNNER_TEMP/kav2/after" "$RUNNER_TEMP/kav2/comparison"
+      - name: Optional paired views along the two banks and inside a 1.28m RW07 lane
+        if: success() && hashFiles('after/src/PainterlyBenchmark.KAV2BankPhoto.cs') != '' && hashFiles('after/src/PainterlyBenchmark.KAV2RW07Proof.cs') != ''
+        continue-on-error: true
+        shell: bash
+        run: bash after/scripts/kav2_optional_places.sh before after "$RUNNER_TEMP/kav2/lokasi-cocok"
+      - name: Optional two bridge portraits during normal gameplay
+        # Keep playable baseline A/B as the main gate. No scripted actors in this separate set.
+        if: success()
+        continue-on-error: true
+        shell: bash
+        run: bash after/scripts/kav2_optional_crowd.sh after "$RUNNER_TEMP/kav2/warga"
+      - name: Optional stock and laundry working interiors
+        if: success()
+        continue-on-error: true
+        shell: bash
+        run: bash after/scripts/kav2_optional_shops.sh after "$RUNNER_TEMP/kav2/toko"
+      - name: Optional actual material comparison at low and high settings
+        if: success() && hashFiles('after/scripts/kav2_optional_relief.sh') != ''
+        continue-on-error: true
+        shell: bash
+        run: bash after/scripts/kav2_optional_relief.sh after "$RUNNER_TEMP/kav2/relief"
       - name: Prepare original-view compact gallery
         if: always()
         shell: bash

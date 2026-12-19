@@ -11,6 +11,12 @@ Rujuk [dokumentasi asli gang RW 07](https://e-journal.trisakti.ac.id/index.php/k
 
 **Kesalahan yang ditemukan melalui pengujian.** Sebuah halaman yang menyinggung jalan tetapi tidak muat cakram pemain dikeluarkan. Potongan awal juga menimpa beberapa lokasi aktivitas; sekarang semua halaman sosial terdaftar dikesampingkan sejak proses penempatan. RT ditentukan oleh persil terdekat yang sebenarnya (termasuk RW0 di seberang), bukan selalu rumah terdaftar yang mungkin berada di seberang sungai. Pada versi kandidat awal, lima platform dangkal membuat posisi kaki terlalu dekat dinding; bentuk/posisi direvisi dan uji kedalaman bagian dalam tetap dipertahankan. Profil bahu pasar juga disesuaikan agar tubuh dapat mencapai tengah bidang, bukan sekadar ujung aspalnya.
 
+## Dari bak ke saluran, bukan genangan acak
+
+Setelah semua halaman terukur lolos pemeriksaan persil/jalan, sumber air memberi titik buangan aktual dalam koordinat dunia. Sambungan tutup sempit memanjang dari buangan sampai bibir saluran pada sisi gang yang sama; segmen yang melewati persil tetangga sengaja tidak ditampilkan. Dalam perakitan ini semua 16 sambungan muat di lahan aslinya (sekitar 0,66–1,95 m). Delapan keran yang benar-benar aktif membasahi nat lokal bahkan pada cuaca kering; delapan sisanya hanya merespons hujan. Dua bukaan jembatan lama tidak diasumsikan mengalir.
+
+Pada 233 halaman bertarget yang memiliki prop lama, 23 posisi awal sudah aman. 151 pot/tumpukan/drum dipindah **dalam persil yang sama** agar tidak menutupi pelataran kerja, bangku atau jalur tubuh. Di 59 tempat tidak ada posisi aman sehingga benda generik lama tidak digambar di sana. Ini tidak menghapus furnitur fungsional di rumah/warung maupun mengisi jalan demi mengejar jumlah benda.
+
 ## Jalankan ulang
 
 Alat bake: Python 3, NumPy dan Shapely 2.1+; data keluaran JSON sudah disimpan sebagai *embedded resources* .NET. Tidak perlu Python atau koneksi internet saat bermain.

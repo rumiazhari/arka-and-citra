@@ -13,6 +13,8 @@ public partial class PainterlyBenchmark
     private readonly Dictionary<FinishKind,ShaderMaterial> dryFinishes=new();
     private sealed class KitRoom(PainterlyBenchmark game,Node3D root){
         private readonly Dictionary<FinishKind,Joinery> parts=new();
+        private Joinery? clear;
+        public Joinery ClearPane=>clear??=new Joinery();
         public Joinery Part(FinishKind k){
             if(!parts.TryGetValue(k,out var j))parts[k]=j=new Joinery();
             return j;
@@ -22,6 +24,9 @@ public partial class PainterlyBenchmark
         public void Rod(Vector3 a,Vector3 b,float r,string tint,FinishKind k=FinishKind.Iron)
             =>Part(k).Beam(a,b,r,tint,10);
         public void Finish(){
+            if(clear!=null && clear.Shape.Triangles>0)root.AddChild(new MeshInstance3D{
+                Name="Kaca bening",Mesh=clear.Shape.Finish(),MaterialOverride=game.V2CounterGlass(),
+                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
             foreach(var (kind,j) in parts){
                 if(j.Shape.Triangles==0)continue;
                 if(!game.dryFinishes.TryGetValue(kind,out var mat)){
@@ -71,6 +76,7 @@ public partial class PainterlyBenchmark
             storeys.Add(new(root,full,low,stair,face));
             var slab=new KitRoom(this,root);var skin=new KitRoom(this,full);var curb=new KitRoom(this,low);
             var underside=new Joinery();
+            var lining=V2LiningFor(plan,f);
             var finish=FinishKind.Ceramic;
             var tile=slab.Part(finish);
             tile.Shape.FloorCourse=(h.Door,h.V[0].DirectionTo(h.V[1]));
@@ -78,7 +84,7 @@ public partial class PainterlyBenchmark
             for(int i=0;i<triangles.Length;i+=3){
                 var a=h.V[triangles[i]];var b=h.V[triangles[i+1]];var c=h.V[triangles[i+2]];
                 var rim=new List<Vector2>{a,b,c};
-                string tint=f>0?"#be855a":h.Use==16?"#597c68":plan.Flood?"#598487":"#ba9164";
+                string tint=lining.Floor;
                 if(f==0)Surface(rim,tile,0,tint);
                 if(plan.Flight is {} s){
                     // Clip the original triangulation against four sides of
@@ -117,27 +123,31 @@ public partial class PainterlyBenchmark
                 Vector3 V(float x,float y,float inset=.009f){
                     var p=a+u*x+inward*inset;return new(p.X,y,p.Y);
                 }
-                void Wall(float l,float r,float from,float to){
-                    skin.Part(FinishKind.Limewash).Shape.FlatQuad(V(l,from),V(r,from),V(r,to),V(l,to),new("#e6d7b7"));
-                    if(from>0)return;
-                    curb.Part(FinishKind.Paint).Shape.FlatQuad(V(l,0),V(r,0),V(r,.32f),V(l,.32f),new("#497977"));
-                    curb.Part(FinishKind.Wood).Beam(V(l,.325f,.012f),V(r,.325f,.012f),.043f,"#57392c",4);
-                    skin.Part(FinishKind.Paint).Shape.FlatQuad(V(l,0,.012f),V(r,0,.012f),V(r,.48f,.012f),V(l,.48f,.012f),new("#628e87"));
-                    skin.Part(FinishKind.Wood).Beam(V(l,.49f,.014f),V(r,.49f,.014f),.018f,"#633e2e");
+                var splashes=V2Splashes(plan,f,i);
+                void Wall(float l,float r,float from,float to)=>V2DrawLining(skin,curb,lining,splashes,
+                    a,u,l,r,from,to,(x,y,inset)=>V(x,y,inset));
+                V2SashCut[] openings=new V2SashCut[2];
+                int n=V2Cuts(h,f,i,Grade(h.Door)+.078f-plan.Base,openings,false);
+                // Cut only pane spans within this solid portion; the actual
+                // front door opening and its moving leaf remain independent.
+                void Paneled(float left,float right){
+                    float at=left;
+                    for(int j=0;j<n;j++){
+                        var c=openings[j];float a=c.X-c.Half,b=c.X+c.Half;
+                        if(a<left-.001f || b>right+.001f)continue;
+                        if(a>at+.001f)Wall(at,a,0,plan.Rise);
+                        Wall(a,b,0,c.Sill);Wall(a,b,c.Head,plan.Rise);
+                        V2BuildSash(skin,c,(x,y,z)=>V(x,y,z));at=b;
+                    }
+                    if(right>at+.001f)Wall(at,right,0,plan.Rise);
                 }
                 if(i==0 && f==0){
                     float l=(w-h.EntryWidth)/2,r=l+h.EntryWidth;
-                    Wall(0,l,0,plan.Rise);Wall(r,w,0,plan.Rise);Wall(l,r,2.25f,plan.Rise);
+                    Paneled(0,l);Paneled(r,w);Wall(l,r,2.25f,plan.Rise);
                     var door=new KitRoom(this,LocalRoom(face,"Kayu",h.Door,-h.Out));
                     door.Box(0,1.12f,.018f,h.EntryWidth,2.24f,.034f,"#794634");
                     door.Box(.28f,1,.05f,.08f,.12f,.06f,"#d4a04c",FinishKind.Iron);door.Finish();
-                }else Wall(0,w,0,plan.Rise);
-                if(V2Sash(h,f,i,w,out float x,out float half)){
-                    skin.Part(FinishKind.Glass).Shape.FlatQuad(V(x-half,1.04f,.021f),V(x+half,1.04f,.021f),
-                        V(x+half,2.01f,.021f),V(x-half,2.01f,.021f),new("#90b6c3"));
-                    for(int j=-2;j<=2;j++)skin.Part(FinishKind.Wood).Beam(V(x+half*j/2,1,.033f),V(x+half*j/2,2.05f,.033f),.024f,"#603b30");
-                    foreach(float y in new[]{1f,2.05f})skin.Part(FinishKind.Wood).Beam(V(x-half,y,.034f),V(x+half,y,.034f),.04f,"#644837");
-                }
+                }else Paneled(0,w);
             }
             V2CeilingJoists(plan,f,skin);
             if(f==0)KAResidentialThreshold(h,full);
@@ -150,7 +160,7 @@ public partial class PainterlyBenchmark
                 foreach(int side in new[]{-1,1})
                     mat.Box(side*.211f,.017f,0,.032f,.004f,.46f,"#f6d595",FinishKind.Fabric);
                 mat.Finish();
-                if(h.Floors==1 && !plan.Levels[0].Any(b=>b.Kind is "Lipat" or "Kamar" or "Tirai")){
+                if(!V2WorkingShop(h) && h.Floors==1 && !plan.Levels[0].Any(b=>b.Kind is "Lipat" or "Kamar" or "Tirai")){
                     var quilt=new KitRoom(this,LocalRoom(full,"Kasur gulung",h.Door-h.Out*.42f,-h.Out));
                     quilt.Box(0,2.25f,0,.55f,.055f,.38f,"#80603e");
                     quilt.Rod(new(-.25f,2.42f,0),new(.25f,2.42f,0),.14f,"#b05238",FinishKind.Fabric);

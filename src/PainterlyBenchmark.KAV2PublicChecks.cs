@@ -10,6 +10,15 @@ public partial class PainterlyBenchmark
     // smoke test; keeping all of those worlds pending in one frame grows RSS.
     private bool KAV2QueuePublicWalk(string[] args)
     {
+        if(args.Contains("--cek-kav2-work-rig")){
+            SetPhysicsProcess(false);SetProcess(false);Callable.From(KAV2CheckWorkRigs).CallDeferred();return true;
+        }
+        if(args.Contains("--cek-kav2-sections")){
+            SetPhysicsProcess(false);SetProcess(false);Callable.From(KAV2RunSectionChecks).CallDeferred();return true;
+        }
+        if(args.Contains("--cek-kav2-bridge-work")){
+            SetPhysicsProcess(false);SetProcess(false);Callable.From(KAV2RunBridgeWalk).CallDeferred();return true;
+        }
         const string flag="--cek-kav2-public=";
         var arg=args.SingleOrDefault(a=>a.StartsWith(flag,StringComparison.Ordinal));
         if(arg==null)return false;

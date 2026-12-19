@@ -167,7 +167,7 @@ public partial class PainterlyBenchmark
             return paths;
         }
         private readonly List<(float score,int x,int y,int w,int l,int dir,int pad,int end)> options=new();
-        public Space? Fixture(string kind,int width,int length,float rear,bool wall=false,Vector2? prefer=null){
+        public Space? Fixture(string kind,int width,int length,float rear,bool wall=false,Vector2? prefer=null,Space? dry=null){
             if((width|length)%2!=0)throw new ArgumentException("Centres must lie on the route lattice");
 
             options.Clear();
@@ -190,6 +190,13 @@ public partial class PainterlyBenchmark
                     // Optional occupied furniture: use an actual window/sleeping edge
                     // as a soft preference, never a replacement for the route test.
                     if(prefer is {} target)score-=.53f*place.DistanceSquaredTo(target);
+                    if(dry!=null){
+                        // High priority for physically reachable separation;
+                        // if no alternative fits, put a washable family bench
+                        // at the edge rather than pretending paper is waterproof.
+                        float gap=V2WetGap(place,d,width*S,length*S,dry);
+                        score-=54f*Max(0,.48f-gap);
+                    }
                     // Small deterministic left/right bias breaks equal scores.
                     score+=.09f*((h.Key+h.RT)%2==1?1:-1)*(place-h.Door).Dot(h.Out.Orthogonal());
                     options.Add((score,x,y,w,l,dir,pad,end));

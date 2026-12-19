@@ -106,7 +106,7 @@ public partial class PainterlyBenchmark
         float distance=26*26;
         foreach(var slot in kav2ActivitySlots){
             float d=slot.P.DistanceSquaredTo(feet);
-            if(d>=distance || KAV2StationReserved(slot) || !RoomForPerson(slot.P))continue;
+            if(d>=distance || KAV2StationReserved(slot) || !RoomForPerson(slot.P) || !KAV2CanWorkHere(slot,person.Actor))continue;
             distance=d;best=slot;
         }
         if(best is not {} found)return false;
@@ -160,7 +160,7 @@ public partial class PainterlyBenchmark
                     if(slot.Pose!=Activity.Sit && slot.RenderP.DistanceSquaredTo(feet)<.6f){
                         actor.Visible=false;person.Station=null;continue;
                     }
-                    actor.Pose(slot.Pose,idleTime+i);
+                    KAV2PoseStation(slot,actor,idleTime+i);
                 } else actor.Pose(person.StandingPose,idleTime+i);
                 continue;
             }

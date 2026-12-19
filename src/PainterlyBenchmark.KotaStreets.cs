@@ -7,6 +7,7 @@ namespace ArkaAndCitra;
 
 public partial class PainterlyBenchmark
 {
+    private const float KAFirstBridge=224f,KASecondBridge=601f,KABridgeDeckWidth=3.32f;
     private void BuildStreets(JsonElement map){
         var land=new Sculpt();using var water=new SurfaceTool();water.Begin(Godot.Mesh.PrimitiveType.Triangles);var walls=new Sculpt();
         for(int i=0;i<170;i++){
@@ -32,9 +33,19 @@ public partial class PainterlyBenchmark
         BuildRiverLife();
         Authored(walls,Vector3.Zero,"#b0a392",world,.74f,FinishKind.Concrete);
         var rails=new Joinery();var deck=new Joinery();
-        foreach(float z in new[]{224f,601f}){
+        foreach(float z in new[]{KAFirstBridge,KASecondBridge}){
             float x=Kali(z);
-            for(int i=0;i<100;i++)deck.Plank(x-26.35f+i*.28f,-5.63f,z,.275f,.18f,3.32f,z==224?"#8e6c54":"#b6aa8c");
+            deck.Shape.BridgeDeck=new(x,z);
+            for(int i=0;i<100;i++){
+                bool north=z==KAFirstBridge;
+                // Short runs of boards repaired together; no uniformly spaced
+                // stripe or animation. Use the existing 100 plank shapes.
+                int group=i/3;int batch=(group*group*7+group*11+(north?7:13))%29;
+                string timber=batch<4?north?"#a39779":"#b8ac93":
+                    batch>=26?north?"#806a52":"#9b9279":north?"#92775d":"#aca187";
+                deck.Plank(x-26.35f+i*.28f,-5.63f,z,.275f,.18f,KABridgeDeckWidth,timber);
+            }
+            deck.Shape.BridgeDeck=null;
             foreach(int s in new[]{-1,1}){
                 float v=z+s*1.59f;
                 for(int j=0;j<=20;j++){
@@ -48,7 +59,7 @@ public partial class PainterlyBenchmark
             }
         }
         for(int i=0;i<850;i++){
-            if(Abs(i-224)<3||Abs(i-601)<3)continue;
+            if(Abs(i-KAFirstBridge)<3||Abs(i-KASecondBridge)<3)continue;
             foreach(float offset in new[]{.055f,-25.055f}){
                 var a=new Vector3(Kali(i)+offset,-5.6f,i);
                 var b=new Vector3(Kali(i+1)+offset,-5.6f,i+1);
@@ -60,6 +71,7 @@ public partial class PainterlyBenchmark
         Place(deck,"#c1a18a",world,.56f,FinishKind.Wood);
         var blind=map.GetProperty("courts").EnumerateArray().Select(i=>i.GetInt32()).ToHashSet();
         var streetWorks=BeginKAStreetWorks(map);
+        var lanes=new System.Collections.Generic.List<(int Id,Vector2[] P,float W)>();
         int serial=0;
         foreach(var row in map.GetProperty("roads").EnumerateArray()){
             var points=ReadPairs(row[2]);float w=row[0].GetSingle();bool asphalt=row[1].GetInt32()==1;
@@ -67,7 +79,7 @@ public partial class PainterlyBenchmark
             var road=new Sculpt();var sides=new Joinery();
             float height=asphalt?.046f:.024f;
             string pigment=asphalt?(w>6?"#53575a":"#645f58"):KaPavingTint(serial,w,blind.Contains(serial));
-            if(!asphalt)BuildKALaneSpine(streetWorks,serial,points,w,blind.Contains(serial));
+            if(!asphalt)lanes.Add((serial,points,w));
             for(int j=1;j<points.Length;j++){
                 Vector2 a=points[j-1],b=points[j],u=a.DirectionTo(b),n=u.Orthogonal();
                 float L=a.DistanceTo(b);if(L<.02f)continue;
@@ -157,8 +169,11 @@ public partial class PainterlyBenchmark
             if(road.Triangles>0)Authored(road,Vector3.Zero,"#ddd4c5",world,.7f,asphalt?FinishKind.Asphalt:paving?FinishKind.Paver:FinishKind.Concrete);
             Place(sides,"#b9ab95",world,.58f,FinishKind.Iron);serial++;
         }
-        EndKAStreetWorks(streetWorks,map);
+        BuildKAAprons(streetWorks,map);
+        KaBuildStreetThresholds(streetWorks);
+        KaBuildShoulders(streetWorks);
         var plants=new Joinery();var stems=new Joinery();var beds=new Joinery();var soil=new Joinery();var drums=new Joinery();
+        var apronsByYard=streetWorks.Aprons.ToDictionary(q=>q.Yard);
         int kaYardIndex=0;
         foreach(var y in map.GetProperty("yards").EnumerateArray()){
             int kaYard=kaYardIndex++;
@@ -177,14 +192,22 @@ public partial class PainterlyBenchmark
             // centroid of a concave gap or across the neighbour's wall.
             float room=RimDistance(v,c);
             if(largest<.08f || room<.16f)continue;
-            if(room>.46f && largest>1.4f){
-                if(v.Length%3==0){
+            int oldProp=room>.46f&&largest>1.4f?v.Length%3:2;
+            float crown=1.5f;
+            if(apronsByYard.TryGetValue(kaYard,out var rebuilt) &&
+               !KaPlaceExistingInfill(streetWorks,kaYard,v,tris,rebuilt,oldProp,ref c,ref room,out crown)){
+                // Preserve random state for other yards and existing actors.
+                if(oldProp==2){R(.74f,4.4f);for(int k=0;k<11;k++){R(0,.28f);R(-.52f,.63f);}}
+                continue;
+            }
+            if(oldProp!=2){
+                if(oldProp==0){
                     var pad=GroundAt(c,.06f);
                     beds.Plank(c.X,pad.Y+.12f,c.Y,.61f,.24f,.61f,"#957e5f");
                     Spin(drums,pad+Vector3.Up*.24f,"#407f89",(.27f,0),(.34f,.13f),(.34f,1.02f),(.25f,1.12f),(0,1.14f));
                     continue;
                 }
-                if(v.Length%3==1){
+                if(oldProp==1){
                     var basePoint=GroundAt(c,.06f);
                     for(int j=0;j<3;j++)
                         beds.Plank(c.X,basePoint.Y+.117f+.234f*j,c.Y,.62f,.208f,.49f,j==1?"#867354":"#ac7c46");
@@ -196,9 +219,16 @@ public partial class PainterlyBenchmark
             for(int k=0;k<11;k++){
                 float a=k*2.4f;
                 var top=pt+Vector3.Up*(h-R(0,.28f)*h);
-                plants.Shape.Leaf(top,top+new Vector3(Cos(a),R(-.52f,.63f),Sin(a))*Min(room*.9f,1.5f),Min(.32f,room*.6f),new(k%2==0?"#537047":"#899252"));
+                plants.Shape.Leaf(top,top+new Vector3(Cos(a),R(-.52f,.63f),Sin(a))*Min(room*.9f,crown),Min(.32f,Min(room,crown)*.6f),new(k%2==0?"#537047":"#899252"));
             }
         }
+        // At this point every actual social yard has either registered or
+        // failed its survey check. Build receivers from accepted tap geometry
+        // (not every prospective seed) before committing the road-sector meshes.
+        KaCollectAcceptedWash(streetWorks,map);
+        foreach(var l in lanes)BuildKALaneSpine(streetWorks,l.Id,l.P,l.W,blind.Contains(l.Id));
+        EndKAStreetWorks(streetWorks,map);
+        GD.Print($"KAV2SETBACK original_clear={kaOldClear} relocated={kaOldShift} no_fit={kaOldNoFit}");
         Place(beds,"#c1aa8e",world,.61f,FinishKind.Concrete);
         Place(soil,"#886849",world,.61f,FinishKind.Soil);
         Place(drums,"#7d928d",world,.67f,FinishKind.Iron);

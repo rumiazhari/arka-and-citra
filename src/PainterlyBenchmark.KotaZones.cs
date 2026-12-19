@@ -39,7 +39,8 @@ public partial class PainterlyBenchmark
             Vector2? preferFurniture=null; // set only after kitchen/bed/entry are committed
             bool Put(string kind,float weight,params (int w,int d)[] sizes){
                 foreach(var size in sizes){
-                    if(grid.Fixture(kind,size.w,size.d,weight,prefer:preferFurniture) is not {} fixture)continue;
+                    Space? dry=kind=="Cuci" ? list.FirstOrDefault(b=>b.Kind=="Tamu") : null;
+                    if(grid.Fixture(kind,size.w,size.d,weight,prefer:preferFurniture,dry:dry) is not {} fixture)continue;
                     list.Add(fixture);return true;
                 }
                 return false;
@@ -120,6 +121,20 @@ public partial class PainterlyBenchmark
                 for(int j=0;j<6;j++)
                     if(!Put(h.Use switch{16=>"Sajadah",14=>"Lapak",17=>"Murid",22=>"Baca",21=>"Obat",_=>"Tunggu"},0,
                         (10,6),(8,4),(6,4)))break;
+            }else if(V2FoodShop(h)){
+                V2PlanFood(h,f,area,Put,Wash);
+            }else if(V2WorkingShop(h)){
+                // Cash/drop-off counter fronts the public approach. Behind it
+                // the actual primary operation has priority over spare storage.
+                if(f==0 && !Put("Usaha",-1,(10,6),(8,4),(6,4),(4,2),(2,2)))
+                    throw new InvalidOperationException("No shop counter "+h.Key);
+                string primary=h.Use==5?"GudangBeras":f==0?"MesinCuci":"Jemur";
+                bool station=Put(primary,.70f,(10,6),(8,4),(4,4),(4,2),(2,2));
+                if(f>0 && !station)throw new InvalidOperationException("No upper service station "+h.Key);
+                if(f==0 && area>=26)Wash();
+                Put(h.Use==5?"KemasBeras":"Sortir",.12f,(8,4),(6,4),(4,2));
+                if(area>26 && h.Use==6 && f==0)Put("Jemur",.84f,(8,4),(6,4),(4,2));
+                if(f>0 && area>24)AgainstWall(primary,.45f,(8,4),(6,4),(4,2));
             }else{
                 bool shop=h.Use>0 && f==0,sleep=f>0 || h.Floors==1;
                 if(shop)Put("Usaha",-1,(10,6),(8,4),(6,4),(4,2),(2,2));
@@ -259,7 +274,9 @@ public partial class PainterlyBenchmark
                 var p=FitPersil(h);
                 VerifyFootprints(p);
                 AuditThresholds(p);
-                if(h.Use<14){
+                if(V2WorkingShop(h)){
+                    V2AuditWorkSite(p);Add(h.Use switch{5=>"tokoBerasSiang",6=>"laundrySiang",1=>"wartegSiang",3=>"kopiSiang",8=>"miSiang",12=>"kueSiang",_=>"usahaSiang"});
+                }else if(h.Use<14){
                     if(p.Shared){
                         Add("mck");
                         float area=0;
@@ -296,6 +313,7 @@ public partial class PainterlyBenchmark
 
         GD.Print($"KAV2_ROOM_PLAN homes={homesV2} day_shops={shopsV2} "+string.Join(" ",v2Bays.OrderBy(k=>k.Key).Select(k=>$"{k.Key}={k.Value}")));
         GD.Print("KAV2_PLAN_EXAMPLES "+string.Join(" ",v2First.OrderBy(k=>k.Key).Select(k=>$"{k.Key}={k.Value}")));
+        V2CheckRoomWindows();
         GD.Print($"PLANS parcels={parcels.Count} errors={errors} {string.Join(',',totals)}");
         if(errors>0)throw new InvalidOperationException("Interior geometry audit failed");
     }

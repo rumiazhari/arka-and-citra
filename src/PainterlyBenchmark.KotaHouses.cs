@@ -19,11 +19,12 @@ public partial class PainterlyBenchmark
         Vector3 Base(Vector2 p)=>new(p.X,top,p.Y);
         Vector2 Cut(Vector2 a,Vector2 b)=>a.Lerp(b,Offset(a)/(Offset(a)-Offset(b)));
         var core=w.Active?w.CoreRing():h.V;
-        var indices=Geometry2D.TriangulatePolygon(core);
         bool gable=kind is >=1 and <=4;
         var color=new Color(tile);
-        for(int j=0;j<indices.Length;j+=3){
-            var tri=new[]{core[indices[j]],core[indices[j+1]],core[indices[j+2]]};
+        void Cover(Vector2[] part){
+          var indices=Geometry2D.TriangulatePolygon(part);
+          for(int j=0;j<indices.Length;j+=3){
+            var tri=new[]{part[indices[j]],part[indices[j+1]],part[indices[j+2]]};
             if(!gable){
                 roof.Shape.FlatTri(Eave(tri[0]),Eave(tri[1]),Eave(tri[2]),color);
                 continue;
@@ -44,6 +45,12 @@ public partial class PainterlyBenchmark
                 }
             }
         }
+        }
+        var monitor=KAV2LandingVent(h,spine);
+        if(monitor.Present){
+            foreach(var piece in monitor.Tiles())Cover(piece);
+            KAV2BuildDryingMonitor(monitor,spine,top,h.Detail,wingSheet,wall);
+        }else Cover(core);
         void Close(Vector2 a,Vector2 b){
             if(a.DistanceTo(b)<.002f)return;
             wall.Shape.FlatQuad(Base(a),Base(b),Eave(b),Eave(a),new(lime));
@@ -119,13 +126,15 @@ public partial class PainterlyBenchmark
                 var q=laneBays[i];
                 KAV2SetupSideSkyLip(q,outer.Shape,baseY);
                 Vector3 At(float x,float y)=>V(q.At(x,0),baseY+y);
-                KAV2SideBand(q,foot-baseY,top-baseY,(l,r,y,t)=>
+                KAV2BankSideBand(h,q,foot-baseY,top-baseY,(l,r,y,t)=>
                     outer.Shape.FlatQuad(At(l,y),At(r,y),At(r,t),At(l,t),color));
                 // The surrounding wall is masonry; the projecting hatch
                 // returns and sheet are NOT, even in the shared far mesh.
                 outer.Shape.MasonryBody=false;
                 outer.Shape.SkyLip=null;
                 KAV2BuildLaneBay(h,q,baseY,detail,outer,detail?wood:outer,frontageZinc??(detail?tin:roof),detail?floor:outer);
+                KAV2BuildRiceGallery(h,q,baseY,top,detail,detail?wood:outer,frontageZinc??(detail?tin:roof),detail?floor:outer);
+                KAV2FitRoofDrain(h,q,baseY,detail,frontageZinc??(detail?tin:roof));
             }else outer.Shape.FlatQuad(V(a,foot),V(b,foot),V(b,top),V(a,top),color);
             outer.Shape.MasonryBody=false;
             outer.Shape.SkyLip=null;
@@ -139,7 +148,7 @@ public partial class PainterlyBenchmark
                     var c=a.Lerp(b,.5f)+offset;
                     var axis=a.DirectionTo(b)*.47f;
                     for(int j=0;j<h.Floors;j++){
-                        if(j==0 && laneBays[i].Active)continue;
+                        if((j==0 && laneBays[i].Active) || (j==1 && KAV2RiceGallery(h,laneBays[i])))continue;
                         float sill=baseY+rise*j+1.2f,head=sill+.66f,y=KAV2FreeSill(sill,sideWall.Cover);
                         float clear=head-y;
                         if(clear<.235f)continue;

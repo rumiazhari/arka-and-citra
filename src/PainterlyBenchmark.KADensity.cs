@@ -70,6 +70,7 @@ public partial class PainterlyBenchmark
     }
     private bool KADensityYard(int id,Vector2[] yard)
     {
+        if(KAV2RegisterBridgeWork(id,yard)){if(KADensitySites.ContainsKey(id))KADensityBuilt++;return true;}
         bool original=KADensitySites.TryGetValue(id,out var q);
         if(!original && !KAV2SocialSites.TryGetValue(id,out q))return false;
         if(q==null)return false;

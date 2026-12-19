@@ -7,6 +7,18 @@ public partial class PainterlyBenchmark
         foreach(var seed in KAV2SocialSites.Values)
             if(seed.Kind==KADensityKind.Wash)taps.Add(seed.P);
     }
+    partial void KAV2DescribeWashDischarge(List<(int Id,Godot.Vector2 P,Godot.Vector2 Out,bool Open)> source)
+    {
+        // The published outlet is a world point, not a vector, and is
+        // independent of whether its visual kit is currently streamed.
+        foreach(var c in kav2Courts.Values)if(c.Seed.Kind==KADensityKind.Wash)
+            source.Add((c.Id,c.Seed.P,c.At(.40f,.21f),KAV2ActiveTap(c.Id)));
+        foreach(var entry in KADensitySites){
+            var q=entry.Value;if(q.Kind!=KADensityKind.Wash || kav2Courts.ContainsKey(entry.Key))continue;
+            if(KAV2BridgeSeed(entry.Key) is {} s){source.Add((entry.Key,s.P,s.At(.55f,-.389f),false));continue;}
+            var f=q.P.DirectionTo(q.Toward);source.Add((entry.Key,q.P,q.P+q.Radius*(-.25f*f.Orthogonal()+.41f*f),false));
+        }
+    }
     // Additional pocket discs and their walkable approach on the fictional game survey.
     // No real addresses: these 45 sites complement the original landmark courts.
     private static readonly Dictionary<int,KADensitySeed> KAV2SocialSites=new(){

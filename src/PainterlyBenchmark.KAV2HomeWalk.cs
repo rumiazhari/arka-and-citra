@@ -16,8 +16,10 @@ public partial class PainterlyBenchmark
             let cohort=parcels.Where(h=>h.RW==rw && h.Floors==floors && h.Families>0).OrderBy(h=>h.Key).ToArray()
             select cohort[cohort.Length/2]).ToArray();
         bool census=censusArgs!=null;
-        bool detours=censusArgs?.Contains("--kav2-detour")??false;
-        bool facing=censusArgs?.Contains("--kav2-facing-street")??false;
+        bool service=censusArgs?.Contains("--cek-kav2-service")??false;
+        bool allUses=censusArgs?.Contains("--kav2-all-nonresident")??false;
+        bool detours=service || (censusArgs?.Contains("--kav2-detour")??false);
+        bool facing=service || (censusArgs?.Contains("--kav2-facing-street")??false);
         string? Option(string name)=>censusArgs?.FirstOrDefault(s=>s.StartsWith(name+"=",StringComparison.Ordinal))?[(name.Length+1)..];
         int Nonnegative(string? value,int max){
             if(value==null)return 0;
@@ -31,15 +33,27 @@ public partial class PainterlyBenchmark
         if(selectedIds.Count>0 && replay>0)throw new ArgumentException("Use one replay parcel filter, not two");
         var pockets=new Vector2[]{new(-31.248f,74.264f),new(4.047f,633.258f),new(-290.091f,617.453f),
             new(-109.714f,503.517f),new(-106.439f,492.036f)};
-        // First exercise recent evidence sites and registered household businesses;
+        // Exercise physically close pockets first; shopfronts have no registered families
+        // in this edition of the survey, and have a separate service-mode cohort.
         // spatial ordering within the bands lets the live streamer reuse neighbouring blocks.
-        var survey=parcels.Where(h=>h.Families>0 && (rwFocus==0 || h.RW==rwFocus) && (replay==0 || h.Key==replay) && (selectedIds.Count==0 || selectedIds.Contains(h.Key)))
+        var survey=parcels.Where(h=>(service?h.Families==0:h.Families>0) && (rwFocus==0 || h.RW==rwFocus) && (replay==0 || h.Key==replay) && (selectedIds.Count==0 || selectedIds.Contains(h.Key)))
             .OrderBy(h=>pockets.Any(p=>p.DistanceSquaredTo(h.Door)<25*25)?0:h.Use>0?1:2)
             .ThenBy(h=>h.RW).ThenBy(h=>BlockOf(h.Centre).Y)
             .ThenBy(h=>(BlockOf(h.Centre).Y&1)==0?BlockOf(h.Centre).X:-BlockOf(h.Centre).X).ThenBy(h=>h.Key);
         var homes=census?survey.Take(limit>0?limit:parcels.Count).ToArray():sample;
+        if(service && !allUses && selectedIds.Count==0 && replay==0){
+            var roles=new List<Persil>();
+            for(int use=1;use<=22;use++){
+                // One known role each. Cycle shops across all nine occupied wards;
+                // each civic use has exactly one surveyed facility.
+                var group=parcels.Where(h=>h.Use==use && (use>=14 || h.RW==(use-1)%9+1)).OrderBy(h=>h.Key).ToArray();
+                if(group.Length==0)throw new InvalidOperationException($"No service cohort {use}");
+                roles.Add(group[group.Length/2]);
+            }
+            homes=roles.ToArray();
+        }
         if(selectedIds.Count>0 && selectedIds.Count!=homes.Length)throw new ArgumentException("Some replay keys do not match the census scope");
-        if(homes.Length==0)throw new ArgumentException("No registered home matched the requested census filter");
+        if(homes.Length==0)throw new ArgumentException("No parcel matched the requested census filter");
         var cells=new Dictionary<Vector2I,List<int>>();
         for(int i=0;i<paths.Count;i++){
             var p=paths[i];var a=BlockOf(p.a);var b=BlockOf(p.b);
@@ -90,20 +104,31 @@ public partial class PainterlyBenchmark
                 Use();Check(h.Open && visitPlan?.Home==h,"E chose the wrong entrance");used++;
                 var start=inside;
                 Walk(start,"inside front");var plan=visitPlan!;
-                var stove=plan.Levels[0].Single(b=>b.Kind=="Dapur");
-                var steps=plan.Routes[0][stove.Pad];
-                foreach(var p in steps)Walk(p,"kitchen route");
-                Check(feet.DistanceTo(stove.Pad)<.003f && Indoors && !CanWalk(stove.C),"cook standing pad / solid fixture");kitchens++;
-                foreach(var p in steps.Reverse())Walk(p,"return from kitchen");
+                string goalKind=!service||h.Use==0?"Dapur":h.Use switch{
+                    <14=>"Usaha",14=>"Lapak",16=>"Sajadah",17=>"Kelas",19=>"Daftar",21=>"Obat",22=>"Buku",_=>"Loket"};
+                // A row of market vendors may offer many service pads; use the
+                // nearest actual planned bay of the requested kind to the doorway.
+                var bay=plan.Levels[0].Where(b=>b.Kind==goalKind).OrderBy(b=>b.Pad.DistanceSquaredTo(start)).FirstOrDefault()
+                    ??throw new InvalidOperationException($"No use-specific functional bay: {goalKind}");
+                var steps=plan.Routes[0][bay.Pad];
+                foreach(var p in steps)Walk(p,"route to "+goalKind);
+                Check(feet.DistanceTo(bay.Pad)<.003f && Indoors,"standing space at "+goalKind);
+                if(goalKind=="Sajadah"){
+                    Walk(bay.C,"step onto prayer mat");Check(CanWalk(feet),"mat must not act like furniture");Walk(bay.Pad,"off mat");
+                }else Check(!CanWalk(bay.C),"solid furnishing at "+goalKind);
+                kitchens++;
+                foreach(var p in steps.Reverse())Walk(p,"return from "+goalKind);
                 Walk(start,"in front room");Walk(porch,"return outside");Use();
                 Check(!h.Open && visitPlan==null && !Indoors,"entrance remained open");
                 foreach(var point in approach.Reverse().Skip(1))Walk(point,"porch back along same approach");
                 Walk(street,"porch to street");returns++;
-                if(detours)GD.Print($"KAV2_HOME_APPROACH id={h.Key} street_segment={front.i} route_points={approach.Length} direct={approach.Length==1} face_street={facing}");
-                GD.Print($"KAV2_HOME rw={h.RW} storeys={h.Floors} key={h.Key} segment={front.i} kitchen=ok return=ok");
+                if(detours)GD.Print((service?"KAV2_SERVICE_APPROACH":"KAV2_HOME_APPROACH")+$" id={h.Key} street_segment={front.i} route_points={approach.Length} direct={approach.Length==1} face_street={facing}");
+                if(service)GD.Print("KAV2_SERVICE "+JsonSerializer.Serialize(new{rw=h.RW,key=h.Key,use=h.Use,
+                    role=h.Use==0?"RUMAH":Toko[h.Use],bay=goalKind,segment=front.i,approach=approach.Length,path_points=steps.Length,returned=true}));
+                else GD.Print($"KAV2_HOME rw={h.RW} storeys={h.Floors} key={h.Key} segment={front.i} kitchen=ok return=ok");
             }catch(Exception e){
                 var details=$"rw={h.RW} storeys={h.Floors} key={h.Key}: {e.Message}";
-                failures.Add(details);GD.Print("KAV2_HOME_FAILED "+details);
+                failures.Add(details);GD.Print((service?"KAV2_SERVICE_FAILED ":"KAV2_HOME_FAILED ")+details);
             }
             finally{LeaveHouse();}
             // Let queued streamed shell/fixture nodes be destroyed between wards.
@@ -111,7 +136,9 @@ public partial class PainterlyBenchmark
             if(census && count%100==0)GD.Print($"KAV2_CENSUS_PROGRESS checked={count} total={homes.Length} failures={failures.Count}");
             yield return count;
         }
-        if(census)GD.Print("KAV2_CENSUS "+JsonSerializer.Serialize(new{rw=rwFocus,expected=homes.Length,checked_homes=count,errors=failures.Count,
+        if(service)GD.Print("KAV2_SERVICES "+JsonSerializer.Serialize(new{expected=homes.Length,visited=count,errors=failures.Count,contacts=closed,opens=used,
+            service_pads=kitchens,returns,walked,uses=homes.Select(h=>h.Use).Distinct().Count(),wards=homes.Select(h=>h.RW).Distinct().Order().ToArray()}));
+        else if(census)GD.Print("KAV2_CENSUS "+JsonSerializer.Serialize(new{rw=rwFocus,expected=homes.Length,checked_homes=count,errors=failures.Count,
             contacts=closed,opens=used,kitchens,returns,walked}));
         if(failures.Count!=0)throw new InvalidOperationException($"KAV2 homes {count-failures.Count}/{count}; "+string.Join("; ",failures.Take(12)));
         if(census)yield break;

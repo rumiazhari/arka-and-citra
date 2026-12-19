@@ -62,7 +62,7 @@ public partial class PainterlyBenchmark
                 o[10].GetSingle(),o[11].GetSingle(),o[12].GetSingle());
             if(!work.Approach.ContainsKey(e.Yard) || e.Kind is not ("bangku" or "ambang" or "papan"))
                 throw new InvalidOperationException($"unknown KA built edge {e.Yard} {e.Kind}");
-            KaIndexEdge(e);KaDrawEdge(work,e);all.Add(e);
+            KaIndexEdge(e);kaFixedPorchByYard.Add(e.Yard,e);KaDrawEdge(work,e);all.Add(e);
         }
         int n(string kind)=>all.Count(e=>e.Kind==kind);
         if(all.Count<60 || all.Select(e=>e.Kind).Distinct().Count()!=3)

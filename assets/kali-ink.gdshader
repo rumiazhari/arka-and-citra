@@ -12,16 +12,25 @@ uniform float metal;
 uniform bool parallax;
 // Low/mobile: still retain close relief, but stop the height search earlier.
 uniform bool compact_relief=false;
+// Optional measured-budget comparison, disabled unless explicitly requested.
+uniform bool measured_relief=false;
 uniform bool soffit = false;
 uniform float wear;
 uniform bool indoor_finish = false;
 uniform float rainfall;
 uniform float bounce_energy;
+uniform vec2 ka_bridges=vec2(224.,601.);
+uniform vec3 ka_canal=vec3(1.66,1.,1.); // built halfwidth, day amount, clock runs
+
 uniform vec4 breeze;
 // Shared by an opened house's dry finishes, zero by default.
 uniform vec4 ka_entry=vec4(0.);
 uniform vec4 ka_entry_frame=vec4(0.);
 uniform vec3 ka_entry_reach=vec3(0.);
+uniform vec4 ka_story=vec4(0.);
+uniform vec4 ka_sash_pos[3];
+uniform vec4 ka_sash_frame[3];
+uniform vec4 ka_sash_limit[3];
 uniform int surface_id;
 varying vec3 site;
 varying vec3 plane;
@@ -137,11 +146,17 @@ void fragment(){
         vec2 shift=vec2(wash(uv*.77),wash(uv*.69+vec2(31.,17.)));
         uv+=(shift-.5)*vec2(.29,.17);
     }
-    // Keep the bank-distance UVs for the original river current.
+    vec3 channel=vec3(1.);
+    // The actual bank-distance chart follows each turn of the surveyed river.
+    // Freeze only its clock in still-photos and when physical weather is paused.
     if(surface_id==16){
-        float bend=(UV.x-UV.y)*.5;
-        uv.y+=.04*TIME+.032*sin(bend*.9+TIME*.21);
-        uv.x+=.045*sin(uv.y*2.7+TIME*.45);
+        channel=ka_channel_span(min(UV.x,UV.y),site.z,ka_bridges,ka_canal.x,0.);
+        vec2 water_m=vec2(UV.x,site.z);
+        mat3 current=ka_tile_frame(dFdx(water_m),dFdy(water_m),dFdx(site),dFdy(site));
+        if(current[2].x>.5){u=current[0];v=current[1];}
+        float tick=TIME*ka_canal.z;
+        uv=(vec2(water_m.x*.76,water_m.y*.49+tick*.082)
+            +vec2(.046,.019)*sin(water_m.y*.37+water_m.x*.25+tick*.31))/tile_metres;
     }
     vec2 dx=dFdx(uv),dy=dFdy(uv);
     vec3 eye=mat3(INV_VIEW_MATRIX)*VIEW;
@@ -158,7 +173,15 @@ void fragment(){
     float search_scale=(surface_id==1?.20:surface_id==2?.58:surface_id==3?.21:surface_id==7?.39:surface_id==14?.50:1.);
     if(parallax && fade>.001){
         vec3 ray=vec3(dot(eye,tangent),dot(eye,bitangent),dot(eye,n));
-        uv=occlusion_uv(uv,ray,dx,dy,fade*search_scale,patch_mix);
+        float resolved=1.;
+        if(measured_relief){
+            // Original depth field and material scale preserved. This is a
+            // conservative upper bound: even the full traced source depth
+            // could not offset a pigment by more than the projected distance.
+            vec2 travel=(ray.xy/max(.22,ray.z))*relief_metres*(fade*search_scale)/tile_metres;
+            resolved=ka_relief_visibility(travel,dx,dy);
+        }
+        if(resolved>.001)uv=occlusion_uv(uv,ray,dx,dy,fade*search_scale*resolved,patch_mix);
     }
     vec4 paint=pigment_at(uv,dx,dy,patch_mix);
     vec4 relief=textureGrad(relief_map,uv,dx,dy);
@@ -184,10 +207,6 @@ void fragment(){
     if(surface_id==5)tint=mix(tint,vec3(.52,.115,.044),.64);
     // Do not neutralise all the painted upper-storey panels into the same blue.
     if(surface_id==6)tint=mix(tint,vec3(.33,.405,.42),up?.37:.19);
-    if(surface_id==16){
-        float margin=smoothstep(.40,4.7,min(UV.x,UV.y)+.7*(cloud-.5));
-        tint=mix(vec3(.123,.081,.037),vec3(.052,.126,.124),margin);
-    }
     if(surface_id==7)tint=mix(tint,vec3(.095,.129,.16),.32);
     vec3 base=tint*paint.rgb*mix(vec3(1.25,1.15,1.02),vec3(.70,.81,.91),stain);
     // Coarse chipped colour breaks live in world space independently of the repeat.
@@ -303,6 +322,42 @@ void fragment(){
         relief.b=mix(1.,relief.b,civil.z);edge*=civil.z;
         relief.a=mix(surface_id==7?.86:.80,relief.a,.28+.20*repair);
     }
+    bool glazed_splash=indoor_finish && surface_id==1 && abs(COLOR.a-223./255.)<.0025;
+    bool cement_splash=indoor_finish && surface_id==1 && abs(COLOR.a-219./255.)<.0025;
+    if(glazed_splash || cement_splash){
+        // Reuses the interior skin draw call and its already present UV2.
+        // The tile is not full-wall: only the real wet bay emits this shape.
+        float grain=dot(paint.rgb,vec3(.23,.64,.13));
+        float joint=glazed_splash?ka_laid_joint(UV2,fwidth(UV2),vec2(.19),.0023,0.):0.;
+        base=tint*(glazed_splash?.895+.075*grain:.82+.145*grain)*(1.-.17*joint);
+        bumped=normalize(mix(n,bumped,glazed_splash?.16:.22));
+        relief.b=mix(1.,relief.b,.12+.14*joint);
+        relief.a=glazed_splash?mix(.34,.70,joint):.74;edge*=.25;
+    }
+    bool bridge_board=surface_id==8 && !indoor_finish && abs(COLOR.a-227./255.)<.0025;
+    if(bridge_board){
+        // Boards run across the deck. Foot traffic softens only their upper
+        // centre; side/end grain and replacement boards retain their own tone.
+        float tread=ka_channel_span(0.,site.z,ka_bridges,1.66,UV.x).z*(up?1.:0.);
+        float grain=dot(paint.rgb,vec3(.23,.64,.13));
+        base=tint*mix(.87,clamp(grain,.13,1.24),mix(.39,.16,tread));
+        bumped=normalize(mix(n,bumped,mix(.42,.20,tread)));
+        relief.b=mix(1.,relief.b,.37-.13*tread);relief.a=mix(.77,.60,tread);
+        edge*=.39-.13*tread;
+    }
+    if(surface_id==16){
+        // Turbid, opaque channel: most colour comes from the broad water body
+        // and real sky reflection, not pen-strokes pretending to be waves.
+        // Jakarta river photographs are visual analogues, not water chemistry.
+        vec3 edge_body=vec3(.118,.092,.054),mid_body=vec3(.081,.097,.078);
+        if(OUTPUT_IS_SRGB){
+            edge_body=pow(edge_body,vec3(.4545))*.82;mid_body=pow(mid_body,vec3(.4545))*.82;
+        }
+        base=mix(edge_body,mid_body,channel.x)*(.96+.034*cloud+.028*paint.a);
+        bumped=normalize(mix(n,bumped,(.12+.17*channel.x)*(.79+.21*channel.y)));
+        relief.b=.99;edge=.01;oxide=0.;
+        relief.a=.20+.065*(1.-channel.x)+.04*stain;
+    }
     // Sheltered tables, cloth, enamel and tools retain their local pigment.
     // Blend out *coarse weathering* but keep the existing authored map
     // values, joints and occlusion at contact edges. Exterior iron/timber is
@@ -388,6 +443,28 @@ void fragment(){
         // Damp soil or dark wood should not turn white when the door opens.
         float facing=clamp(.54+.48*dot(n,-vec3(ka_entry_frame.x,0.,ka_entry_frame.y))+.22*n.y,0.,1.);
         EMISSION+=ALBEDO*AO*vec3(.31,.38,.46)*aperture*ka_entry.w*facing;
+    }
+    if(indoor_finish && !soffit && ka_story.w>.002 && ka_story.z>.5){
+        float floor_index=floor((site.y-ka_story.x+.012)/max(.1,ka_story.y));
+        if(floor_index>=0. && floor_index<ka_story.z){
+            int f=int(floor_index);
+            vec4 opening=ka_sash_pos[f],jam=ka_sash_frame[f];
+            if(opening.w>.003){
+                float light=ka_window_diffuse(site-opening.xyz,jam,ka_sash_limit[f].xyz);
+                // Matte paper or a vessel across the sill is the receiver; no
+                // invisible emitting panel, and no false daylight in blackout.
+                float faces=clamp(.48+.42*dot(n,-vec3(jam.x,0.,jam.y))+.28*max(0.,n.y),0.,1.);
+                EMISSION+=ALBEDO*AO*vec3(.28,.36,.42)*light*opening.w*ka_story.w*faces;
+            }
+        }
+    }
+    if(surface_id==16){
+        // Existing radiance map + Fresnel, plus a bounded low-angle sky return
+        // in this renderer (no screen-copy/reflection plane). The bridge casts
+        // a normal geometry shadow; this only limits indirect sky, not albedo.
+        SPECULAR=.27;AO=.86+.13*channel.y;
+        float grazing=pow(1.-clamp(dot(n,eye),0.,1.),2.6);
+        EMISSION+=vec3(.037,.047,.055)*grazing*channel.y*ka_canal.y;
     }
     if(surface_id==11)BACKLIGHT=ALBEDO*.32;
 }

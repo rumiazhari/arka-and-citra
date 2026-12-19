@@ -122,3 +122,43 @@ float ka_eave_sky(vec2 chart){
     float lateral=1.-smoothstep(.70,1.17,abs(chart.x));
     return lateral*smoothstep(-.08,.04,below)*(1.-smoothstep(.06,2.67,below));
 }
+
+// Receiving widths and crossings come from the actual canal & built deck.
+// Return open-channel fraction, local sky availability and tread polish. The
+// two sides of a bank or central tap never become green water by association.
+vec3 ka_channel_span(float bank,float along,vec2 crossings,float bridge_half,float across_deck){
+    float open= smoothstep(.18,3.65,bank);
+    float to_bridge=min(abs(along-crossings.x),abs(along-crossings.y));
+    float sky= smoothstep(max(.08,bridge_half-.62),bridge_half+1.15,to_bridge);
+    float tread=1.-smoothstep(.29,1.27,abs(across_deck));
+    return vec3(open,sky,tread);
+}
+
+// Invert the local UV Jacobian: UV travel -> screen pixels along that same
+// direction. A max-footprint approximation drops too much grazing relief on
+// narrow slanted ridges. On a singular chart, retain old relief (safe default).
+float ka_relief_visibility(vec2 travel,vec2 d_uvx,vec2 d_uvy) {
+    if(dot(travel,travel)<1e-14)return 0.;
+    float det=d_uvx.x*d_uvy.y-d_uvx.y*d_uvy.x;
+    if(abs(det)<1e-12)return 1.;
+    vec2 px=vec2(travel.x*d_uvy.y-travel.y*d_uvy.x,
+                 d_uvx.x*travel.y-d_uvx.y*travel.x)/det;
+    return smoothstep(.27,.91,length(px));
+}
+
+// Broad diffuse entry through real frosted/louvred glass, not a sun rectangle.
+// Same-side and partition reaches are geometric, not a room-wide gradient.
+float ka_window_diffuse(vec3 delta,vec4 frame,vec3 reach) {
+    float d=dot(delta.xz,frame.xy);
+    if(d<.022 || frame.z<=.05 || frame.w<=.06)return 0.;
+    float side=dot(delta.xz,vec2(frame.y,-frame.x));
+    float spread=frame.z+.37*d;
+    float raystop=mix(reach.y,side<0.?reach.x:reach.z,clamp(abs(side)/(.72*spread),0.,1.));
+    if(d>=raystop || abs(side)>=spread+.12)return 0.;
+    float edge=1.-smoothstep(.63*spread,spread+.12,abs(side));
+    float along=(1.-smoothstep(.14,max(.20,raystop),d));
+    float fall=abs(delta.y+.23*d);
+    float breadth=frame.w+.29*d;
+    float high=1.-smoothstep(breadth*.83,breadth+.42,fall);
+    return edge*along*high;
+}

@@ -148,8 +148,8 @@ a complete evidence archive contains 72 raw engine frames, plus indexes.
 ### Optional broad entrance census (not a short CI test)
 
 `--cek-kav2-sensus --kav2-rw=7` sweeps all **registered occupied parcels** in
-one selected RW, starting with homes within 25 m of the new public pockets and
-homes with businesses. Omit the RW filter to check the full 9,990, or use
+one selected RW, starting with homes within 25 m of the new public pockets, then
+nearby home blocks. Omit the RW filter to check the full 9,990, or use
 `--kav2-parcel=ID` to reproduce one failure (use `--kav2-parcels=ID,ID` for a single-launch batch). `--kav2-limit=N` is a partial
 diagnostic and must not be passed off as full coverage. The direct path is the
 projection from the front porch to the nearest public street centreline; a
@@ -184,3 +184,36 @@ kitchen, and 2.22 m into Pasar Sore 604423 towards a real stall across its
 interior aisle. The character then returns through and closes the same door.
 The two inside views must match the headless walk's actual feet/targets. With
 these, the full archive contains 74 unaltered engine frames, not 74 A/B pairs.
+
+### Shop and civic entrances are not household kitchens
+
+The checked-in registry has 9,990 homes with family registrations, **all use
+0**. The other 3,520 parcels contain 2,509 retail places of types 1–13, 1,002
+houses with no registered family, and nine civic facilities. Do not infer
+retail access from the occupied-home census.
+
+`--cek-kav2-service` selects the median parcel key per trade, cycling through
+all nine wards, plus every one of the nine civic uses. Each of the 22 cases
+follows a public-facing street → actual closed contact/E → its real functional
+bay → the same street. Targets are the trade's working bay, a market stall,
+class, registration/medicine counter or books, according to use. The musala's
+mat must be physically walked **on**, not collide like a shop counter. Use
+`python scripts/check_kav2_services.py LOG` to reconcile all keys, roles, wards,
+service pads and returns. `--kav2-all-nonresident` instead exercises the
+complete set of 3,520 without a registered family (use `--full` for the checker).
+Neither mode asks players to treat the shop, clinic or prayer room as a kitchen.
+
+### Gambar tambahan: kegiatan nyata pada kedua jembatan
+Perbandingan visual tetap memakai posisi/arah kamera yang dipakukan; mode ini
+**tidak** memberi bukti bahwa orang bergerak secara normal. Untuk itu gunakan
+`--gambar-kav2-warga` terpisah. Pemain masuk pada titik jembatan standar,
+berjalan ke mulut barat lewat collision biasa, menatap posisi kereta beras
+atau tempat bilas, lalu diam. Alur fisika, pemilihan stasiun dan pergerakan
+warga biasa tidak dihentikan. Tidak ada aktor yang dipanggil atau ditempatkan
+khusus untuk foto. Dua foto per tempat, setelah ~0,9 dan 2,4 detik simulasi,
+memakai sudut yang sama. Jumlah orang dalam frustum bukan hitungan orang yang
+pasti terlihat: dinding dan atap bisa menutupi, jadi foto diperiksa manual.
+`natural_yard_workers=0` berarti saat pengamatan itu tidak ada orang di
+stasiun tersebut, bukan alasan memunculkannya secara paksa. Nama/metadata
+dipisah dari foto before/after. Dua jembatan itu juga diperiksa lewat
+`--cek-kav2-bridge-work` untuk menguji kiosk/bak bukan sekadar dekorasi.

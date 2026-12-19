@@ -46,7 +46,7 @@ public partial class PainterlyBenchmark
             if(room.Open && Abs((feet-room.Front).Dot(room.D))<Body+.12f)return;
             room.Open=!room.Open;
             if(room.Leaf!=null)room.Leaf.Visible=!room.Open;
-            if(visitPlan is { Home.Open:true })KAV2DoorBounce(visitPlan);
+            if(visitPlan!=null)KAV2DoorBounce(visitPlan);
             return;
         }
         if(h==null || h.Entry==null)return;

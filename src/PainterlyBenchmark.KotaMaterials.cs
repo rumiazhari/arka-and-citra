@@ -11,8 +11,10 @@ public partial class PainterlyBenchmark
     private sealed record InkSurface(Texture2D Paint,Texture2D Relief,float Width,float Depth,float Metal);
     private readonly Dictionary<FinishKind,InkSurface> inkSurfaces=new();
     private float streetRain,streetBounce;
+    private bool measuredRelief;
 
     private void PrepareKotaMaterials(string[] args){
+        measuredRelief=args.Contains("--relief-terukur");
         mobileBudget=RenderingServer.GetCurrentRenderingMethod()=="mobile" || args.Contains("--mobile-budget");
         if(args.Contains("--cek-kelurahan"))KAV2CheckFinishChannels();
         shader=GD.Load<Shader>("res://assets/kali-ink.gdshader");
@@ -48,6 +50,11 @@ public partial class PainterlyBenchmark
         mat.SetShaderParameter("pigment",pigment);
         mat.SetShaderParameter("wear",wear);
         mat.SetShaderParameter("indoor_finish",indoor);
+        if(kind==FinishKind.Water){
+            mat.SetShaderParameter("ka_bridges",new Vector2(KAFirstBridge,KASecondBridge));
+            mat.SetShaderParameter("ka_canal",new Vector3(KABridgeDeckWidth*.5f,
+                Mathf.SmoothStep(-.11f,.27f,Sun.GlobalBasis.Z.Y), stillWeather ? 0f : 1f));
+        }
         mat.SetShaderParameter("rainfall",indoor?0f:streetRain);
         mat.SetShaderParameter("bounce_energy",streetBounce);
         mat.SetShaderParameter("tile_metres",maps.Width);
@@ -57,6 +64,7 @@ public partial class PainterlyBenchmark
         mat.SetShaderParameter("relief_map",maps.Relief);
         mat.SetShaderParameter("compact_relief",mobileBudget || tier==Tier.Low);
         mat.SetShaderParameter("parallax",HasParallax(kind));
+        mat.SetShaderParameter("measured_relief",measuredRelief);
         return mat;
     }
 }

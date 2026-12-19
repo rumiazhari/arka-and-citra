@@ -154,6 +154,7 @@ public partial class PainterlyBenchmark
         var b=KAV2FitFront(h,primary,span);
         if(b==null)return false;
         actualX=b.X;
+        if(KAV2BridgeCounter(h,b,wood,iron,paint,cloth))return true;
         float w=b.W,d=b.D,minZ=b.Z-d*.5f;
         float X(float x)=>b.X+w*x;
         float Z(float z)=>minZ+d*z;

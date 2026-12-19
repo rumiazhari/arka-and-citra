@@ -38,6 +38,7 @@ public partial class PainterlyBenchmark
     }
 
     private void CaptureMaterials(){
+        if(budgetProof){CaptureBudgetProof();return;}
         if(proofFrames++==0){ProofCamera();return;}
         if(proofFrames<3)return;
         using var image=GetViewport().GetTexture().GetImage();

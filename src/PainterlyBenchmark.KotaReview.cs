@@ -20,7 +20,7 @@ public partial class PainterlyBenchmark {
     private void CaptureRooms(){
         int i=reviewIndex/2;
         var (id,f,name,focus)=v2ProofSet!=null
-            ?(v2ProofSet[i].Key,0,v2ProofSet[i].Name,v2ProofSet[i].Kind)
+            ?(v2ProofSet[i].Key,v2ProofSet[i].Floor,v2ProofSet[i].Name,v2ProofSet[i].Kind)
             :RoomViews[i];
         bool eye=reviewIndex%2!=0;
         if(reviewFrame++==0){
@@ -32,6 +32,8 @@ public partial class PainterlyBenchmark {
             if(plan.Home!=h)throw new InvalidOperationException($"Unexpected entrance for {id}");
             level=f;
             foreach(var bay in plan.Levels[f])if(bay.Enclosed)bay.Open=true;
+            KAV2DoorBounce(plan); // proof changed partition leaves without going through E
+
             bool detail=name.EndsWith("-dekat",StringComparison.Ordinal);
             var b=focus=="Tangga"?plan.Flight!:plan.Levels[f].FirstOrDefault(b=>b.Kind==focus);
             if(detail && b==null)throw new InvalidOperationException($"Fokus {focus} tidak ditemukan di {id}");
@@ -64,6 +66,8 @@ public partial class PainterlyBenchmark {
             if(cameraHelp!=null)cameraHelp.Visible=false;
             if(detail && eye){
                 float y=v2ProofSet!=null?v2ProofSet[i].Piece switch{
+                    "etalase-lauk" or "etalase-kue"=>.99f,"seduh-kopi" or "gerobak-mi"=>.86f,
+                    "gudang-karung"=>.51f,"mesin-cuci"=>.51f,"timbang-beras"=>.89f,"terima-cucian"=>.85f,
                     "lemari-sekat"=>1.04f,"mesin-jahit"=>.86f,"bak-cuci"=>.68f,_=>.75f
                 }:focus switch{"Tamu"=>.48f,"Usaha"=>1.08f,"Daftar"=>1.14f,_=>.83f};
                 if(!CanWalk(feet) || !InsideClear(feet,out _,out _))

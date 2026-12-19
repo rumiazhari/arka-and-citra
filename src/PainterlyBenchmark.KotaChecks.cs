@@ -82,13 +82,14 @@ public partial class PainterlyBenchmark
             Require(CanWalk(feet) && !CanWalk(h.Door),"ambang tertutup");
             E();Require(h.Open && h.Inside!=null,"buka dari gang");
             var plan=visitPlan!;
-            KAV2VerifyDoorBounce(h,true);KAV2CheckFloorCourses(plan);
+            KAV2VerifyDoorBounce(h,true);KAV2CheckFloorCourses(plan);V2CheckLiningMesh(plan);
             VerifyFootprints(plan);
             CheckV2RoomGeometry(plan,v2RoomEvidence);
             Require(dryFinishes.Count>0 && dryFinishes.Values.All(m=>m.GetShaderParameter("rainfall").AsSingle()==0),"hujan di dalam");
             Require(plasterCeiling!=null && plasterCeiling.GetShaderParameter("soffit").AsBool() &&
                 plasterCeiling.GetShaderParameter("rainfall").AsSingle()==0,"plafon");
-            if(h.Use<14)Require(plan.Levels[0].Any(b=>b.Kind=="Dapur"),"dapur");
+            if(V2WorkingShop(h))V2AuditWorkSite(plan);
+            else if(h.Use<14)Require(plan.Levels[0].Any(b=>b.Kind=="Dapur"),"dapur");
             if(h.Use is >0 and <14)Require(plan.Levels[0].Any(b=>b.Kind=="Usaha"),"zona usaha");
             if(h.Use>=14)Require(plan.Levels.All(l=>l.All(b=>b.Kind is not ("Kamar" or "Lipat" or "Tirai"))),"hunian di fasilitas");
             if(h.Families>1)Require(plan.Levels.Skip(1).Sum(l=>l.Count(b=>b.Kind=="Kamar"))>=2,"kontrakan");
@@ -151,6 +152,7 @@ public partial class PainterlyBenchmark
         FinishV2RoomChecks(v2RoomEvidence);
         CheckV2ArrivalRooms();
         if(streetWalks!=centres.Count)throw new InvalidOperationException($"Street samples {streetWalks}/{centres.Count}");
+        V2FinishLiningChecks();V2ReportSkySashes();
         GD.Print($"KAV2_MATERIAL doorway_open_close={tested} tiled_floor_homes={tested}");
         GD.Print($"STREET_ROOM sampel={streetWalks} kembali=ok");
         GD.Print($"INTERIOR sampel={tested} tangga={flights} pintu={doors} kembali=ok");

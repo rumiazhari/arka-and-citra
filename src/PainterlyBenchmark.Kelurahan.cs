@@ -85,9 +85,15 @@ public partial class PainterlyBenchmark
         }
         ReadWalkways(map);
         BuildStreets(map);
-        if(args.Contains("--cek-kav2-lebar-jalan")){
+        if(args.Contains("--cek-kav2-talang")){
             SetProcess(false);SetPhysicsProcess(false);
-            try{KAV2CheckRoadWidths();GetTree().Quit();}
+            try{KAV2CheckRoofDrains();GetTree().Quit();}
+            catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+            return;
+        }
+        if(args.Contains("--cek-kav2-lebar-jalan") || args.Contains("--cek-kav2-atap-gang")){
+            SetProcess(false);SetPhysicsProcess(false);
+            try{if(args.Contains("--cek-kav2-atap-gang"))KAV2CanopyCensus();else KAV2CheckRoadWidths();GetTree().Quit();}
             catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
             return;
         }
@@ -127,8 +133,10 @@ public partial class PainterlyBenchmark
         if(cameraHelp!=null)cameraHelp.Visible=false;
         Arrive(0);
         GD.Print($"KELURAHAN bangunan={parcels.Count} ruas={paths.Count} warga_aktif={neighbours.Count}");
+        if(args.Contains("--cek-kav2-warga") || args.Contains("--gambar-kav2-warga")){V2LiveStart(args.Contains("--gambar-kav2-warga"));return;}
+        if(args.Contains("--cek-kav2-rw07") || args.Contains("--gambar-kav2-rw07")){V2RW07Start(args.Contains("--gambar-kav2-rw07"));return;}
         if(args.Contains("--cek-kav2-aisles") || args.Contains("--gambar-kav2-aisles")){V2AisleStart(args.Contains("--gambar-kav2-aisles"));return;}
-        if(args.Contains("--cek-kav2-sensus")){v2DistrictWalk=V2SampleHomeWalks(args).GetEnumerator();return;}
+        if(args.Contains("--cek-kav2-sensus") || args.Contains("--cek-kav2-service")){v2DistrictWalk=V2SampleHomeWalks(args).GetEnumerator();return;}
         if(args.Contains("--cek-kav2-homes")){v2DistrictWalk=V2SampleHomeWalks().GetEnumerator();return;}
         if(args.Contains("--cek-kav2-district")){v2DistrictWalk=V2WalkDistrict().GetEnumerator();return;}
         if(args.Contains("--cek-kav2-pocket") || args.Contains("--gambar-kav2-pocket")){V2ProofStart(args.Contains("--gambar-kav2-pocket"),true);return;}
@@ -138,9 +146,27 @@ public partial class PainterlyBenchmark
             catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
             return;
         }
+        if(args.Contains("--cek-kuliner-v2")){
+            SetProcess(false);SetPhysicsProcess(false);traceRoutes=true;
+            try{V2CheckBusinessCohort(V2FoodViews(),"FOOD");GetTree().Quit();}
+            catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+            return;
+        }
+        if(args.Contains("--gambar-kuliner-v2")){traceRoutes=true;v2ProofSet=V2FoodViews();}
+        if(args.Contains("--cek-toko-v2")){
+            SetProcess(false);SetPhysicsProcess(false);
+            try{CheckV2TradingWalk();GetTree().Quit();}
+            catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+            return;
+        }
+        if(args.Contains("--gambar-toko-v2")){traceRoutes=true;v2ProofSet=V2TradingViews();}
         if(args.Contains("--gambar-interior-v2")){traceRoutes=true;v2ProofSet=FindV2ProofRooms();}
         if(args.Contains("--gambar-interior") || v2ProofSet!=null){traceRoutes=true;roomProof=true;worldShot=0;guide.Visible=false;}
+        if(args.Contains("--gambar-tepi-v2")||args.Contains("--cek-kamera-tepi-v2")){KAV2BankPhotoStart(args.Contains("--gambar-tepi-v2"));return;}
         if(args.Contains("--gambar-material")){materialProof=true;worldShot=0;}
+        if(args.Contains("--gambar-relief-kav2") || args.Contains("--cek-relief-kav2")){
+            budgetCheck=args.Contains("--cek-relief-kav2");budgetProof=true;materialProof=true;worldShot=0;
+        }
         if(args.Contains("--gambar-kelurahan")){captureTown=true;guide.Visible=false;worldShot=0;}
         if(args.Contains("--cek-finish-kav2")){
             try{KAV2CheckLiveFinish();}
@@ -176,6 +202,7 @@ public partial class PainterlyBenchmark
     }
     private bool captureTown;
     private void KotaCapture(){
+        if(v2LiveIndex>=0){V2LiveReviewTick();return;}
         if(v2DistrictWalk!=null){V2DistrictTick();return;}
         if(v2Route!=null){V2ProofTick();return;}
         if(roomProof){CaptureRooms();return;}

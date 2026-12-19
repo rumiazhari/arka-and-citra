@@ -89,7 +89,7 @@ public partial class PainterlyBenchmark
         party.OffsetLeft = 30;
         party.OffsetTop = -84;
         party.OffsetBottom = -24;
-        hints = Type(hud, "R   Roof       D   Dialogue       Wheel   Zoom", 14, "#efe5d2");
+        hints = Type(hud, "F3   Kali Anyar      R   Roof      D   Dialogue      Wheel   Zoom", 14, "#efe5d2");
         hints.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         hints.Position -= new Vector2(30, 31);
 

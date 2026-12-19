@@ -21,12 +21,13 @@ public partial class PainterlyBenchmark
     private static readonly Color[] KaApronJoints = [new("#87867c"),new("#718575"),new("#866e5a")];
 
     private sealed record KaApron(int Yard,int Road,int Rw,int Rt,int Finish,Vector2[] Points);
-    private sealed record KaWashInlet(int Road,float T,int Side);
+    private sealed record KaWashInlet(int Road,float T,int Side,int Id,bool Open);
     private sealed class KaStreetConstruction
     {
         // Chunk by world position rather than a separate node or material per lid.
         public readonly Dictionary<(Vector2I,FinishKind),Sculpt> Batches=new();
         public readonly List<KaApron> Aprons=new();
+        public readonly List<KaLateral> Laterals=new();
         public readonly Dictionary<int,List<KaWashInlet>> Inlets=new();
         public readonly Dictionary<int,(Vector2 From,Vector2 Inside)> Approach=new();
         public readonly Dictionary<int,(string Place,Vector2[] Wing)> Foci=new();
@@ -39,9 +40,11 @@ public partial class PainterlyBenchmark
             if(!Batches.TryGetValue(key,out var mesh))Batches[key]=mesh=new();
             return mesh;
         }
-        public void Mark(int road,float t,int side){
+        public void Mark(int road,float t,int side,int id=-1,bool open=false){
             if(!Inlets.TryGetValue(road,out var all))Inlets[road]=all=new();
-            if(!all.Any(i=>i.Side==side&&Abs(i.T-t)<.30f))all.Add(new(road,t,side));
+            int index=all.FindIndex(i=>i.Side==side&&Abs(i.T-t)<.30f);
+            if(index<0)all.Add(new(road,t,side,id,open));
+            else if(id>=0)all[index]=new(road,t,side,id,open);
         }
     }
 
@@ -72,10 +75,17 @@ public partial class PainterlyBenchmark
             work.Foci.Add(a[0].GetInt32(),(a[1].GetString()!,ReadPairs(a[2])));
         foreach(var a in root.GetProperty("washInlets").EnumerateArray())
             work.Mark(a[0].GetInt32(),a[1].GetSingle(),a[2].GetInt32());
+        return work;
+    }
+    private void KaCollectAcceptedWash(KaStreetConstruction work,JsonElement map)
+    {
         // Any additional furnished wash pockets receive working drain mouths as
         // well. Find each closest genuine surveyed footway just once on load.
         List<Vector2> taps=new(); KAV2CollectSocialWash(taps);
-        if(taps.Count>0){
+        List<(int Id,Vector2 P,Vector2 Out,bool Open)> sources=new();
+        KAV2DescribeWashDischarge(sources);
+        if(sources.Count>0)KaBuildLateralReceivers(work,map,sources);
+        else if(taps.Count>0){
             var nearest=taps.Select(_=>(dist:float.MaxValue,road:-1,t:0f,side:1)).ToArray();
             int serial=-1;
             foreach(var row in map.GetProperty("roads").EnumerateArray()){
@@ -94,7 +104,6 @@ public partial class PainterlyBenchmark
             }
             foreach(var x in nearest)if(x.road>=0 && x.dist<72.25f)work.Mark(x.road,x.t,x.side);
         }
-        return work;
     }
     private static void KaUpQuad(Sculpt mesh,Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color tint){
         if((b-a).Cross(c-a).Y<=0)mesh.FlatQuad(a,b,c,d,tint);else mesh.FlatQuad(a,d,c,b,tint);
@@ -142,11 +151,12 @@ public partial class PainterlyBenchmark
             int panels=Math.Max(1,(int)Round(len/(blind?.91f:1.13f)));
             mesh.Runoff=.88f;
             KaUpQuad(mesh,At(0,0,.014f),At(0,cover,.014f),At(len,cover,.014f),At(len,0,.014f),KaLidSeam);
+            KaIndexBuiltDrainLip(At(0,0,.014f),At(len,0,.014f));
             int k=0;float start=0;
             while(k<panels){
                 float end=k+1==panels?len:(k+1+.11f*Sin((k+1)*1.63f+.17f*id))*len/panels;
                 float piece=end-start;
-                bool tapped=false;
+                bool tapped=false,flowing=false;
                 if(inlets!=null){
                     foreach(var source in inlets){
                         // Each actual discharge feeds exactly one physical mouth.
@@ -155,7 +165,7 @@ public partial class PainterlyBenchmark
                         float t0=source.T-chain;
                         if(t0<start || (t0>=end&&!(i==n-2&&k==panels-1)))continue;
                         if(t0>end+.001f || work.TapMouths.Contains(source))continue;
-                        if(source.Side==side){tapped=true;work.TapMouths.Add(source);continue;}
+                        if(source.Side==side){tapped=true;flowing|=source.Open;work.TapMouths.Add(source);continue;}
                         float reach=Min(.22f,cover),half=Min(.27f,piece*.35f);
                         Vector3 Other(float x,float offset,float lift){
                             float u=Mathf.Clamp(x/len,0,1);
@@ -163,8 +173,9 @@ public partial class PainterlyBenchmark
                             return GroundAt(a.Lerp(b,u)-side*normal*(w*.5f-.035f-offset),.024f+lift);
                         }
                         float from=Mathf.Clamp(t0-half,start,end-.003f),to=Mathf.Clamp(t0+half,from+.002f,end);
-                        mesh.Runoff=-1f;KaUpQuad(mesh,Other(from,0,.016f),Other(from,reach,.016f),
+                        mesh.Runoff=source.Open?-1f:.88f;KaUpQuad(mesh,Other(from,0,.016f),Other(from,reach,.016f),
                             Other(to,reach,.016f),Other(to,0,.016f),KaWetThroat);
+                        KaIndexBuiltDrainLip(Other(from,0,.016f),Other(to,0,.016f));
                         for(int gr=0;gr<4;gr++){
                             float f=Mathf.Lerp(from,to,(gr+.1f)/4f),e=Mathf.Lerp(from,to,(gr+.62f)/4f);
                             KaUpQuad(mesh,Other(f,.01f,.026f),Other(f,reach-.01f,.026f),
@@ -181,7 +192,7 @@ public partial class PainterlyBenchmark
                 float s=start+inset*.60f,t=end-inset;
                 float lip=Max(.007f,cover*.035f);
                 float top=repaired?.027f:.023f;
-                mesh.Runoff=tapped?-.83f:inlet?.48f:.16f;
+                mesh.Runoff=flowing?-.83f:inlet?.48f:.16f;
                 if(inlet && t-s>.30f){
                     // Real 2–3 cm intake below three concrete fingers; the floor
                     // behind stays continuous and passable, even for tiny feet.
@@ -193,7 +204,7 @@ public partial class PainterlyBenchmark
                         KaUpQuad(mesh,At(c-g,l,top),At(c-g,r,top),At(c+g,r,top),At(c+g,l,top),tint);
                     }
                     // Damp, slightly sunken inlet mouth is visible through gaps.
-                    mesh.Runoff=tapped?-1f:1f;
+                    mesh.Runoff=flowing?-1f:1f;
                     KaUpQuad(mesh,At(c-g,lip,.017f),At(c-g,cover-lip,.017f),At(c+g,cover-lip,.017f),At(c+g,lip,.017f),KaWetThroat);
                     work.ServiceLids++;
                 }else{
@@ -289,9 +300,7 @@ public partial class PainterlyBenchmark
         return Cut(Cut(ring,x,1),x+width,-1);
     }
     private void EndKAStreetWorks(KaStreetConstruction work,JsonElement map){
-        BuildKAAprons(work,map);
-        KaBuildStreetThresholds(work);
-        KaBuildShoulders(work);
+        KaLayLateralCovers(work);
         var root=Group("KAV2GangDanSaluran",Vector3.Zero);
         int chunks=0;
         foreach(var (key,surface) in work.Batches){
@@ -307,8 +316,10 @@ public partial class PainterlyBenchmark
            || work.Approach.Count!=work.Aprons.Count || work.WingsDrawn!=work.Foci.Count || work.WingsDrawn<12
            || work.Length<48000 || work.ServiceLids<100 || work.Triangles>220000 || work.Inlets.Values.Sum(v=>v.Count)!=work.TapMouths.Count)
             throw new InvalidOperationException($"KA streetworks out of contract roads={work.Roads} aprons={work.ApronsDrawn} RT={work.BuiltRT.Count} dry={work.LeastDry} length={work.Length} triangles={work.Triangles}");
-        GD.Print($"KAV2STREETS alleys={work.Roads} length_m={work.Length:F0} covers={work.Lids} inlets={work.ServiceLids} source_mouths={work.TapMouths.Count} recasts={work.Recast} aprons={work.ApronsDrawn} rt={work.BuiltRT.Count} focus={work.WingsDrawn} west={work.Aprons.Count(a=>a.Rw==0)} min_dry={work.LeastDry:F2} triangles={work.Triangles} batches={chunks}");
+        GD.Print($"KAV2STREETS alleys={work.Roads} length_m={work.Length:F0} covers={work.Lids} inlets={work.ServiceLids} source_mouths={work.TapMouths.Count} flowing_mouths={work.TapMouths.Count(s=>s.Open)} recasts={work.Recast} aprons={work.ApronsDrawn} rt={work.BuiltRT.Count} focus={work.WingsDrawn} west={work.Aprons.Count(a=>a.Rw==0)} min_dry={work.LeastDry:F2} triangles={work.Triangles} batches={chunks}");
         work.Batches.Clear();
+        if(OS.GetCmdlineUserArgs().Contains("--cek-bibir-saluran-v2"))
+            Callable.From(KAV2CheckAvailableLips).CallDeferred();
         if(OS.GetCmdlineUserArgs().Contains("--cek-pelataran-v2"))
             Callable.From(()=>KaAuditStreetBodies(work)).CallDeferred();
     }

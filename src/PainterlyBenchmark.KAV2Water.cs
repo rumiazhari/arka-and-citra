@@ -22,7 +22,7 @@ public partial class PainterlyBenchmark
             // remains stable when the whole court is rotated to its street.
             st.SetUV((site.At(x,z)-site.At(sx,sz)));st.AddVertex(new(x,h,z));
         }
-        const float x0=-.477f,x1=.477f,z0=-.476f,z1=-.164f;
+        const float x0=-.477f,x1=.064f,z0=-.476f,z1=-.164f;
         WaterPoint(x0,z0);WaterPoint(x1,z0);WaterPoint(x1,z1);
         WaterPoint(x0,z0);WaterPoint(x1,z1);WaterPoint(x0,z1);
         if(on){

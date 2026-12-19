@@ -1,5 +1,5 @@
 extends SceneTree
-# Render the actual finish include on a 64-column probe. No C#, online services,
+# Render the actual finish include on a 88-column probe. No C#, online services,
 # external photo textures or reimplementation of the shading equations.
 # Run with an actual graphics device, e.g. xvfb-run -a godot --path . \
 #     --rendering-method gl_compatibility --script scripts/check_kav2_material.gd
@@ -13,19 +13,19 @@ func test() -> void:
     if DisplayServer.get_name() == "headless":
         push_error("KAV2: this pixel test needs a graphics device and display (or Xvfb), not the dummy renderer"); quit(2); return
     var viewport := SubViewport.new()
-    viewport.size = Vector2i(256, 8)
+    viewport.size = Vector2i(352, 8)
     viewport.use_hdr_2d = false
     viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     root.add_child(viewport)
     var quad := ColorRect.new()
-    quad.size = Vector2(256, 8)
+    quad.size = Vector2(352, 8)
     viewport.add_child(quad)
     var shader := Shader.new()
     shader.code = """shader_type canvas_item;
 render_mode unshaded;
 """ + finish + """
 void fragment(){
-    int i = int(floor(UV.x * 64.0));
+    int i = int(floor(UV.x * 88.0));
     float runoff = i%4==0 ? 0.0 : i%4==1 ? 0.9 : i%4==2 ? -0.9 : -0.2;
     float rainfall = i/4==0 ? 0.0 : i/4==1 ? 0.45 : 1.0;
     float height_m = i/4==0 ? 0.05 : i/4==1 ? 0.35 : i/4==2 ? 1.85 : 3.22;
@@ -77,6 +77,30 @@ void fragment(){
         float joint=ka_laid_joint(x,vec2(.0005),cell,i<62?.0041:.0021,i<62?.5:0.);
         COLOR=vec4(vec3(joint),1.);
     }
+    if(i>=64){
+        float bank=i==64?.05:i==65?2.1:12.5;
+        float km=i==67?224.:i==68?601.:180.;
+        vec3 sample_v=ka_channel_span(bank,km,vec2(224.,601.),1.66,i==69?.01:i==70?.83:1.61);
+        COLOR=vec4(sample_v,1.);
+    }
+    if(i>=72){
+        vec2 u=vec2(.004,0.),v=vec2(0.,.004);
+        // Flat/front-lit dry render, tiny normal-visible shift, transition,
+        // resolved near brick/zinc, grazing along broad vs narrow axes,
+        // and singular projection guard. These are screen pixels, not FPS.
+        vec2 t=i==72?vec2(0.):i==73?u*.15:i==74?u*.58:i==75?u*2.3:u*1.5;
+        if(i==76 || i==77){u=vec2(.034,0.);v=vec2(0.,.002);t=i==76?vec2(.006,0.):vec2(0.,.006);}
+        if(i==78){u=vec2(0.,.004);v=vec2(-.004,0.);t=vec2(-.00232,0.);}
+        if(i==79){u=vec2(.004);v=vec2(.004);t=u;}
+        COLOR=vec4(vec3(ka_relief_visibility(t,u,v)),1.);
+    }
+    if(i>=80){
+        vec4 sash=vec4(0.,1.,i==87?0.:.52,.48);
+        vec3 v=i==81?vec3(1.21,-.3,.4):i==82?vec3(0.,1.9,.4):i==83?vec3(0.,-.3,-.27):
+               i==84?vec3(-.45,-.2,.79):i==85?vec3(.45,-.2,.79):vec3(0.,-.32,.42);
+        if(i==86){sash.xy=vec2(.6,.8);v.xz=sash.xy*.42;}
+        COLOR=vec4(vec3(ka_window_diffuse(v,sash,vec3(.31,1.95,1.87))),1.);
+    }
 }"""
     var material := ShaderMaterial.new()
     material.shader = shader
@@ -88,7 +112,7 @@ void fragment(){
     if image.is_empty():
         push_error("KAV2: no rendered pixels; use a graphics device"); quit(1); return
     var p: Array[Color] = []
-    for x in range(64): p.append(image.get_pixel(x * 4 + 2, 4))
+    for x in range(88): p.append(image.get_pixel(x * 4 + 2, 4))
     # Compare readback values (not thresholds in linear shader space) so this
     # is meaningful on either of Godot's linear/sRGB viewport configurations.
     var checks := {
@@ -131,4 +155,16 @@ void fragment(){
     if not (p[60].r>.90 && p[61].r<.02 && p[62].r<.02 && p[63].r>.90):
         push_error("KAV2: brick bond or ceramic joint changed phase across storey"); quit(1); return
     print("KAV2_MATERIAL masonry_pixels: brick forms a half-lap; tile joints stack")
+    if not (p[64].r<.02 && p[65].r>.20 && p[66].r>p[65].r+.20 && p[66].g>.97 &&
+            p[67].g<.02 && p[68].g<.02 && p[69].b>.92 && p[70].b+.12<p[69].b && p[71].b<.02):
+        push_error("KAV2: canal bank/bridges and worn deck span failed"); quit(1); return
+    print("KAV2_MATERIAL canal_pixels: both bridge shadows local, graded bank, worn centre only")
+    if not (p[72].r<.02 && p[73].r<.02 && p[74].r>.3 && p[74].r<.69 && p[75].r>.98 &&
+            p[76].r<.02 && p[77].r>.98 && absf(p[78].r-p[74].r)<.025 && p[79].r>.98):
+        push_error("KAV2: resolution budget lost real grazing or rotated relief"); quit(1); return
+    print("KAV2_MATERIAL relief_pixels: unresolved only; brick, rotated, grazing and singular guard")
+    if not (p[80].r>.79 && p[81].r<.02 && p[82].r<.02 && p[83].r<.02 &&
+            p[84].r<.02 && p[85].r>.32 && absf(p[86].r-p[80].r)<.025 && p[87].r<.02):
+        push_error("KAV2: sash leaks outside, above or through tall furniture"); quit(1); return
+    print("KAV2_MATERIAL window_pixels: actual frame, open side, cabinet shadow and muted high-angle return")
     quit(0)

@@ -24,6 +24,9 @@ public partial class PainterlyBenchmark
         // repaired window-band sharing the inexpensive far shell batch.
         public bool MasonryBody;
         public bool SideSky;
+        // Only actual boards of the two surveyed footbridges supply this chart.
+        public Vector2? BridgeDeck;
+        public (Vector2 origin,Vector2 along,float bottom,byte code)? WashPanel;
         // Metre chart only on the physical wall owning an overhang. The same
         // rigid vertices do not use fabric-wind or storm-drain UV2 channels.
         public (Vector2 Centre,Vector2 Along,float InvHalf,float Elevation,float InvReach)? SkyLip;
@@ -40,13 +43,20 @@ public partial class PainterlyBenchmark
                 color.A=(SideSky?231f:235f)/255f;
                 st.SetUV2(new((xz-lip.Centre).Dot(lip.Along)*lip.InvHalf,
                     (point.Y-lip.Elevation)*lip.InvReach));
+            }else if(WashPanel is {} wetWall){
+                color.A=wetWall.code/255f;
+                st.SetUV2(new Vector2((new Vector2(point.X,point.Z)-wetWall.origin).Dot(wetWall.along),
+                    point.Y-wetWall.bottom));
             }else {
                 if(MasonryBody)color.A=239f/255f;
                 st.SetUV2(new Vector2(Flex?.Invoke(point)??0,Runoff));
             }
+            if(BridgeDeck.HasValue)color.A=227f/255f;
             st.SetColor(color);
             if(MasonryBaseY is float grade)st.SetUV(new Vector2(1f,point.Y-grade));
-            else if(FloorCourse is {} frame){
+            else if(BridgeDeck is Vector2 axis){
+                st.SetUV(new Vector2(point.Z-axis.Y,point.X-axis.X));
+            }else if(FloorCourse is {} frame){
                 var d=new Vector2(point.X,point.Z)-frame.origin;
                 st.SetUV(new(d.Dot(frame.across),-d.Dot(frame.across.Orthogonal())));
             }

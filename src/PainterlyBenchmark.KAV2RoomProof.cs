@@ -9,7 +9,7 @@ public partial class PainterlyBenchmark
 {
     // Additional views; never add these to the fixed comparison series. The
     // manifests describe actual built pieces, not a precomposed diorama.
-    private readonly record struct V2ProofRoom(int Key,string Kind,string Piece,string Name);
+    private readonly record struct V2ProofRoom(int Key,string Kind,string Piece,string Name,int Floor=0);
     private V2ProofRoom[]? v2ProofSet;
     private V2ProofRoom[] FindV2ProofRooms(){
         (string kind,string label,int prefer,Func<Persil,bool> pred)[] wanted=[
@@ -35,6 +35,7 @@ public partial class PainterlyBenchmark
 
     private void CheckV2ProofRooms(){
         traceRoutes=true;
+        V2CheckLaneWindows();
         var chosen=v2ProofSet??=FindV2ProofRooms();
         var counts=new Dictionary<string,int>();int walked=0;
         foreach(var t in chosen){
@@ -52,6 +53,7 @@ public partial class PainterlyBenchmark
                 new Vector2(n.Position.X,n.Position.Z).DistanceSquaredTo(b.C)<.00001f);
             if(fixture==null)throw new InvalidOperationException("Proof missing mesh "+t.Piece);
             CheckV2RoomGeometry(p,counts);
+            V2CheckDailyStorage(p,b,fixture);
             var path=p.Routes[0][b.Pad];
             void Move(Vector2 v){
                 if(!StrideKota(v-feet)||feet.DistanceSquaredTo(v)>.002f*.002f)

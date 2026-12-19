@@ -163,13 +163,62 @@ public partial class PainterlyBenchmark
         GD.Print($"KAV2_MATERIAL brick_geometry homes={homes} wall_vertices={mainFaces} trim_vertices={returned}");
     }
 
+    private void KAV2CheckActualBridges(){
+        int waterVerts=0,deckVerts=0;
+        bool first=false,second=false;
+        foreach(var child in world.GetChildren()){
+            if(child is not MeshInstance3D mi || mi.Mesh is not ArrayMesh ||
+               mi.GetActiveMaterial(0) is not ShaderMaterial mat || mat.Shader!=shader)continue;
+            int typ=mat.GetShaderParameter("surface_id").AsInt32();
+            if(typ!=(int)FinishKind.Water && typ!=(int)FinishKind.Wood)continue;
+            using var a=mi.Mesh.SurfaceGetArrays(0);
+            if(a[(int)Godot.Mesh.ArrayType.TexUV].VariantType!=Variant.Type.PackedVector2Array)continue;
+            var uv=a[(int)Godot.Mesh.ArrayType.TexUV].AsVector2Array();
+            var v=a[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+            if(uv.Length!=v.Length)continue;
+            if(typ==(int)FinishKind.Water){
+                var bridge=mat.GetShaderParameter("ka_bridges").AsVector2();
+                var clock=mat.GetShaderParameter("ka_canal").AsVector3();
+                if(bridge.DistanceTo(new(KAFirstBridge,KASecondBridge))>.01f ||
+                   Mathf.Abs(clock.X-KABridgeDeckWidth*.5f)>.01f || (clock.Z<.01f)!=stillWeather ||
+                   (Sun.GlobalBasis.Z.Y<-.11f && clock.Y>.01f))
+                    throw new InvalidOperationException("KAV2 water clock/bridge/sky disconnected from weather or built crossings");
+                for(int k=0;k<v.Length;k++){
+                    var p=mi.ToGlobal(v[k]);
+                    if(Mathf.Abs(uv[k].X+uv[k].Y-25)>.02f ||
+                       Mathf.Abs((p.X-Kali(p.Z)+25)-uv[k].X)>.05f)
+                        throw new InvalidOperationException("KAV2 water fibre not attached to surveyed channel");
+                }
+                waterVerts+=v.Length;
+            }else{
+                if(a[(int)Godot.Mesh.ArrayType.Color].VariantType!=Variant.Type.PackedColorArray)continue;
+                var tint=a[(int)Godot.Mesh.ArrayType.Color].AsColorArray();
+                if(tint.Length!=v.Length)continue;
+                for(int k=0;k<v.Length;k++){
+                    if(Mathf.Abs(tint[k].A-227f/255f)>.0025f)continue;
+                    var p=mi.ToGlobal(v[k]);
+                    bool one=Mathf.Abs(p.Z-KAFirstBridge)<KABridgeDeckWidth*.52f;
+                    float station=one?KAFirstBridge:KASecondBridge;
+                    if(Mathf.Abs((p.Z-station)-uv[k].X)>.025f ||
+                       Mathf.Abs((p.X-Kali(station))-uv[k].Y)>.035f ||
+                       Mathf.Abs(uv[k].X)>KABridgeDeckWidth*.52f)
+                        throw new InvalidOperationException("KAV2 plank wear not attached to true deck");
+                    first|=one;second|=!one;deckVerts++;
+                }
+            }
+        }
+        if(!first || !second || waterVerts<340 || deckVerts<2400)
+            throw new InvalidOperationException($"KAV2 missing canal or one of two wood decks {waterVerts}/{deckVerts}");
+        GD.Print($"KAV2_MATERIAL canal_geometry channel_vertices={waterVerts} deck_vertices={deckVerts} crossings=2 still={stillWeather}");
+    }
+
     // Integration gate: inspect the same *submitted* ArrayMeshes which a camera
     // sees after arriving at the market. Unit samples alone cannot catch a
     // batch assembler which discards the authored tags or binds the wrong shader.
     // Only read the bounded curb/fixture/shell roots; never inspect every house.
     private void KAV2CheckLiveFinish()
     {
-        KAV2CheckLipGeometry();KAV2CheckSidelineSky();KAV2CheckKilnSurface();
+        KAV2CheckLipGeometry();KAV2CheckSidelineSky();KAV2CheckKilnSurface();KAV2CheckActualBridges();
         static void Require(bool ok,string reason) {
             if(!ok)throw new InvalidOperationException("KAV2 real materials: "+reason);
         }

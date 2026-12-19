@@ -10,6 +10,7 @@ public partial class PainterlyBenchmark
     // never per-frame/per-pixel ray-cast, and share it among cached dry finishes.
     private void KAV2DoorBounce(HousePlan? plan)
     {
+        V2UpdateSashLight(plan);
         Vector4 mouth=Vector4.Zero,frame=Vector4.Zero;
         Vector3 reaches=Vector3.Zero;
         if(plan is not null && plan.Home.Open){
@@ -63,6 +64,7 @@ public partial class PainterlyBenchmark
 
     private void KAV2VerifyDoorBounce(Persil h,bool expectedOpen)
     {
+        V2CheckSkySashes(h,expectedOpen);
         if(dryFinishes.Count==0)throw new InvalidOperationException("KAV2 no rendered room finish to inspect");
         foreach(var m in dryFinishes.Values){
             var mouth=m.GetShaderParameter("ka_entry").AsVector4();

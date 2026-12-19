@@ -17,31 +17,10 @@ public partial class PainterlyBenchmark
         return (V2Dwelling)(KAHouseholdSeed(h,floor,147)%4);
     }
 
-    // Exactly the sash rule used by FurnishHouse to draw an interior window.
-    // A narrow front flanking the entrance need not have any sash at all.
-    private static bool V2Sash(Persil h,int floor,int edge,float length,out float offset,out float half){
-        bool front=edge==0 && floor==0;
-        offset=front?.2f*length:length*.5f;
-        half=Min(.55f,offset-.07f);
-        if(front)half=Min(half,length*.29f-h.EntryWidth*.5f-.08f);
-        return length>2.25f && half>=.19f;
-    }
-    private static Vector2? V2WindowFocus(Persil h,int f){
-        float best=float.NegativeInfinity;Vector2? target=null;
-        for(int i=0;i<h.V.Length;i++){
-            Vector2 a=h.V[i],b=h.V[(i+1)%h.V.Length],axis=a.DirectionTo(b);
-            if(!V2Sash(h,f,i,a.DistanceTo(b),out float at,out float half))continue;
-            Vector2 pos=a+axis*at-axis.Orthogonal()*.19f;
-            // Frontage gets a small preference, not a synthetic extra aperture.
-            float score=half*3-(f==0?.27f:.09f)*pos.DistanceTo(h.Door)+(i==0?.6f:0);
-            if(score>best){best=score;target=pos;}
-        }
-        return target;
-    }
-
     // Shared by rendering and the audit. A planned bay is not proof that
     // a mesh was instantiated: the visual check records those separately.
     private static string? V2PieceOf(Persil h,Space b,int floor){
+        if(V2WorkType(h,b,floor) is {} daytime)return daytime;
         bool resident=KAHabited(h);
         bool tailor=floor==0 && h.Use==7 && b.Kind=="Usaha";
         if(!resident && !tailor)return null;
@@ -65,6 +44,7 @@ public partial class PainterlyBenchmark
     // or put a second bed into a corridor just to meet a decor counter.
     private static bool KAV2RoomPiece(HousePlan p,Space b,int floor,Node3D node,KitRoom k,string wood,string dye){
         Persil h=p.Home;
+        if(V2DayEquipment(h,floor,b,node,k,wood,dye))return true;
         string? type=V2PieceOf(h,b,floor);
         if(type==null)return false;
         float w=b.W-.08f,d=b.L-.08f;
@@ -85,6 +65,11 @@ public partial class PainterlyBenchmark
         if(b.Kind=="Tamu"){
             // Different silhouettes: sitting/storage edge, floor study, and
             // meal preparation. Supported objects gather around their users.
+            if(V2SharedWashMat(p,b,floor)){
+                V2WashMat(k,w,d,wood,dye);
+                Tag("tikar-keluarga","alas keluarga;bangku lipat cucian;tumpukan handuk kering;keranjang anyam");
+                node.SetMeta("kav2_wet_mat",true);return true;
+            }
             V2FamilyMat(k,w,d,use,seed,wood,dye);
             Tag("tikar-keluarga",use switch{
                 V2Dwelling.School when w>.83f && d>.54f=>"tikar berbingkai;meja belajar asimetris;buku latihan terbuka;lampu baca;tas;rak buku",
@@ -98,12 +83,14 @@ public partial class PainterlyBenchmark
             // terraces cannot accommodate a full low cooking line.
             bool low=type=="dapur-rendah";
             V2CookingLine(k,w,d,low,seed,wood,dye);
-            Tag(low?"dapur-rendah":"dapur-berdiri","kompor gas;kuali cekung;rak tiris;piring tegak;bak cuci;tabung gas;selang;ambalan bumbu");
+            V2KitchenTools(k,w,d,low,wood,dye);
+            Tag(low?"dapur-rendah":"dapur-berdiri","kompor gas;kuali cekung;rak tiris;piring tegak;bak cuci;tabung gas;selang;ambalan bumbu;rak cangkir;centong;sendok sayur");
             return true;
         }
         if(b.Kind=="Cuci"){
             V2WashTrough(k,w,d,wood,dye);
-            Tag("bak-cuci","bak terbuka;keran dan pipa;saluran lantai;rak sabun");
+            V2WashStorage(k,w,d,wood,dye);
+            Tag("bak-cuci","bak terbuka;keran dan pipa;saluran lantai;rak sabun;rel handuk berlipat;keranjang anyam berlubang");
             return true;
         }
         return false;
