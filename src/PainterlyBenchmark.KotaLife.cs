@@ -164,6 +164,7 @@ public partial class PainterlyBenchmark
             for(int j=0;j<6;j++)
                 pieces.Plank(x+span*(j/6f-.42f),1.66f,.69f,span*.14f,.265f,.033f,Pick(Awnings,h.Key+j/2));
             }
+            KADenseShopStock(h,x,span,timber,canvas,hardware,pieces);
         }else if(w>4.6f && h.Key%4==0 && h.RoadWidth>=2.6f){
             Bike(root,new(Mathf.Sign(x)*(w/2-1.06f),0,.45f),PI/2+.08f);
         }else if(h.RoadWidth>1.55f || h.Key%3==1){

@@ -13,7 +13,9 @@ public partial class PainterlyBenchmark {
         (94588,1,"warung-atas","Kamar"),(640844,0,"musala","Wudu"),
         (531444,0,"puskesmas","Periksa"),
         (511549,0,"petak-belajar","Tamu"),(456705,0,"bantaran-makan","Tamu"),
-        (531444,0,"puskesmas-daftar","Daftar")];
+        (531444,0,"puskesmas-daftar","Daftar"),
+        (511549,0,"petak-belajar-dekat","Tamu"),(456705,0,"bantaran-makan-dekat","Tamu"),
+        (94588,0,"warung-dagang-dekat","Usaha"),(531444,0,"puskesmas-daftar-dekat","Daftar")];
 
     private void CaptureRooms(){
         var (id,f,name,focus)=RoomViews[reviewIndex/2];bool eye=reviewIndex%2!=0;
@@ -26,18 +28,24 @@ public partial class PainterlyBenchmark {
             if(plan.Home!=h)throw new InvalidOperationException($"Unexpected entrance for {id}");
             level=f;
             foreach(var bay in plan.Levels[f])if(bay.Enclosed)bay.Open=true;
-            var b=focus=="Tangga"?plan.Flight!:plan.Levels[f].FirstOrDefault(b=>b.Kind==focus)??plan.Levels[f].First();
+            bool detail=name.EndsWith("-dekat",StringComparison.Ordinal);
+            var b=focus=="Tangga"?plan.Flight!:plan.Levels[f].FirstOrDefault(b=>b.Kind==focus);
+            if(detail && b==null)throw new InvalidOperationException($"Fokus {focus} tidak ditemukan di {id}");
+            b??=plan.Levels[f].First();
             feet=b.Pad;
             if(eye){
-                float best=0;
+                float best=detail?float.NegativeInfinity:0;
                 int span=focus=="Usaha"?11:6;
+                float limit=detail?1.32f:3.45f;
+                float targetDistance=Mathf.Clamp(b.W*.78f+.15f,.92f,1.90f);
                 for(int j=-span;j<=span;j++){
                     var direction=(-b.D).Rotated(j*.14f);
-                    for(float r=.12f;r<3.45f;r+=.12f){
+                    for(float r=.12f;r<limit;r+=.12f){
                         var p=b.Pad+direction*r;
                         if(!CanWalk(p)|| !Geometry2D.IsPointInPolygon(p,h.V) || plan.Flight is {} s &&
                             Abs(s.Local(p).X)<s.W/2 && Abs(s.Local(p).Y)<s.L/2)break;
-                        float score=r-.065f*Abs(j-2);
+                        float score=detail?-Abs(p.DistanceTo(b.C)-targetDistance)-.043f*Abs(j-2)
+                            :r-.065f*Abs(j-2);
                         if(score>best){best=score;feet=p;}
                     }
                 }
@@ -50,7 +58,22 @@ public partial class PainterlyBenchmark {
             walker.Position=WalkingPoint();
             SetFirstPerson(eye);KotaCamera();guide.Visible=false;
             if(cameraHelp!=null)cameraHelp.Visible=false;
-            if(!eye){
+            if(detail && eye){
+                float y=focus switch{"Tamu"=>.48f,"Usaha"=>1.08f,"Daftar"=>1.14f,_=>.83f};
+                if(!CanWalk(feet) || !InsideClear(feet,out _,out _))
+                    throw new InvalidOperationException($"Kamera {name} di luar jalur");
+                camera.Fov=focus=="Tamu"?61:68;
+                var at=b.C+b.D*(b.L*.08f);
+                camera.LookAt(new(at.X,plan.Base+f*plan.Rise+y,at.Y));
+                PrintRoomDetail(plan,b,f,name);
+            }else if(detail){
+                float height=plan.Base+f*plan.Rise+.37f;
+                var target=new Vector3(b.C.X,height,b.C.Y);
+                camera.Size=Mathf.Clamp(Max(b.W,b.L)*1.34f,2.15f,4.75f);
+                var offset=-b.D*11+b.U*8;
+                camera.Position=target+new Vector3(offset.X,23,offset.Y);
+                camera.LookAt(target);
+            }else if(!eye){
                 var target=new Vector3(h.Centre.X,plan.Base+f*plan.Rise+.43f,h.Centre.Y);
                 camera.Size=Max(5,h.V.Max(p=>p.DistanceTo(h.Centre))*1.78f);
                 if(name is "petak-belajar" or "bantaran-makan" or "puskesmas-daftar"){
@@ -73,5 +96,22 @@ public partial class PainterlyBenchmark {
         GD.Print($"KOTA_ROOM {label}");
         reviewFrame=0;
         if(++reviewIndex>=RoomViews.Length*2)GetTree().Quit();
+    }
+
+    // Track real room groups if the recipe chose to author metadata; material
+    // batches or primitives are not a proxy for the number of furnishings.
+    private void PrintRoomDetail(HousePlan plan,Space b,int floor,string name){
+        var h=plan.Home;float area=0;
+        for(int i=0;i<h.V.Length;i++)
+            area+=(h.V[i]-h.Centre).Cross(h.V[(i+1)%h.V.Length]-h.Centre);
+        area=Abs(area)*.5f;
+        float reserved=plan.Levels[floor].Sum(v=>v.W*v.L)+(plan.Flight is {} s?s.W*s.L:0);
+        if(!plan.Routes[floor].TryGetValue(b.Pad,out var path))
+            throw new InvalidOperationException($"Jalur {name} tidak tercatat");
+        var room=storeys[floor].Root.GetNodeOrNull<Node3D>(b.Kind);
+        int batches=room?.GetChildren().Count(v=>v is MeshInstance3D)??0;
+        string groups=room?.GetMeta("ka_den_groups","").AsString()??"";
+        var labelled=groups.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
+        GD.Print(FormattableString.Invariant($"KA_DETAIL {name} id={h.Key} recipe={b.Kind} bay={b.W*b.L:F2}m2 reserved={reserved:F2}m2 floor={area:F2}m2 route_points={path.Length} batches={batches} object_groups={labelled.Length} labels={groups}"));
     }
 }

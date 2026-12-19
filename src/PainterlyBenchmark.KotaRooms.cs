@@ -142,6 +142,7 @@ public partial class PainterlyBenchmark
                     foreach(float y in new[]{1f,2.05f})skin.Part(FinishKind.Wood).Beam(V(x-half,y,.034f),V(x+half,y,.034f),.04f,"#644837");
                 }
             }
+            if(f==0)KAResidentialThreshold(h,full);
             if(f==0 && h.Use<14){
                 // The entry pad has 38 cm of free radius even in the narrowest terrace.
                 // The woven mat is walkable and doubles as a seat. Tiny plots

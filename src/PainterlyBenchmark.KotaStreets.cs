@@ -170,7 +170,9 @@ public partial class PainterlyBenchmark
             Place(sides,"#b9ab95",world,.58f,FinishKind.Iron);serial++;
         }
         var plants=new Joinery();var stems=new Joinery();var beds=new Joinery();var soil=new Joinery();var drums=new Joinery();
+        int kaYardIndex=0;
         foreach(var y in map.GetProperty("yards").EnumerateArray()){
+            int kaYard=kaYardIndex++;
             var v=ReadPairs(y);if(v.Length<3)continue;
             var tris=Geometry2D.TriangulatePolygon(v);
             float largest=0;var c=v[0];
@@ -180,6 +182,7 @@ public partial class PainterlyBenchmark
                 soil.Shape.FlatTri(GroundAt(a,.057f),GroundAt(b,.057f),GroundAt(d,.057f),new("#705939"));
                 if(area>largest){largest=area;c=(a+b+d)/3;}
             }
+            if(KADensityYard(kaYard,v))continue;
             // A narrow joint remains paved. Place props inside the
             // inscribed clearance of each separate court, never at the
             // centroid of a concave gap or across the neighbour's wall.

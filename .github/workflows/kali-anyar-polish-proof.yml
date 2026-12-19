@@ -56,17 +56,19 @@ jobs:
           grep -F 'KELURAHAN lokasi=12 gang_pasar=terbuka' "$out/walk.log"
           grep -F 'STREET_ROOM sampel=5 kembali=ok' "$out/walk.log"
           grep -F 'KALINKS rute_rumah_pasar=terbuka pintu=2' "$out/walk.log"
+          grep -E '^KADENSITY ruang=(1[6-9]|20) bidang=[1-9][0-9]*' "$out/walk.log"
           grep -E 'INTERIOR sampel=30 tangga=26 pintu=[1-9][0-9]* kembali=ok' "$out/walk.log"
           for mode in interior kelurahan; do
             timeout 9m xvfb-run -a -s '-screen 0 1280x720x24' "$GODOT_EXE" --path . --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1056x672 --disable-vsync -- --kelurahan "--gambar-$mode" --still --quality=low 2>&1 | tee "$out/render-$mode.log"
           done
           if grep -E 'SHADER ERROR:|SCRIPT ERROR:|^ERROR:|Unhandled exception' "$out"/*.log; then exit 1; fi
+          test "$(grep -c '^KA_DETAIL ' "$out/render-interior.log")" -eq 4
           /usr/bin/python3 - <<'PY'
           import hashlib,os,pathlib
           from PIL import Image,ImageStat
           out=pathlib.Path(os.environ['ARKA_REVIEW_DIR']); seen=set()
-          rooms=('petak','bantaran-1','bantaran-2','warung','warung-atas','musala','puskesmas','petak-belajar','bantaran-makan','puskesmas-daftar')
-          names=[f'kelurahan-{i:02}.jpg' for i in range(12)] + [f'{n}-{v}.png' for n in rooms for v in ('iso','fp')]
+          rooms=('petak','bantaran-1','bantaran-2','warung','warung-atas','musala','puskesmas','petak-belajar','bantaran-makan','puskesmas-daftar','petak-belajar-dekat','bantaran-makan-dekat','warung-dagang-dekat','puskesmas-daftar-dekat')
+          names=[f'kelurahan-{i:02}.jpg' for i in range(16)] + [f'{n}-{v}.png' for n in rooms for v in ('iso','fp')]
           for name in names:
               with Image.open(out/name) as raw:
                   assert raw.size==(1056,672), (name,raw.size)

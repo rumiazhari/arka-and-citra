@@ -45,6 +45,7 @@ public partial class PainterlyBenchmark
         mat.SetShaderParameter("surface_id",(int)kind);
         mat.SetShaderParameter("pigment",pigment);
         mat.SetShaderParameter("wear",wear);
+        mat.SetShaderParameter("indoor_finish",indoor);
         mat.SetShaderParameter("rainfall",indoor?0f:streetRain);
         mat.SetShaderParameter("bounce_energy",streetBounce);
         mat.SetShaderParameter("tile_metres",maps.Width);

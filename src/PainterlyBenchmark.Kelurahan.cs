@@ -94,6 +94,7 @@ public partial class PainterlyBenchmark
         }
         ReadWalkways(map);
         BuildStreets(map);
+        GD.Print($"KADENSITY ruang={KADensityBuilt} bidang={KADensityFurnishings.Count}");
         foreach(int id in new[]{14,15,16,17,18,19,20,21,22}){
             var h=parcels.Single(p=>p.Use==id);
             var path=paths.MinBy(p=>Geometry2D.GetClosestPointToSegment(h.Door,p.a,p.b).DistanceSquaredTo(h.Door));
@@ -160,16 +161,31 @@ public partial class PainterlyBenchmark
         if(materialProof){CaptureMaterials();return;}
         if(!captureTown)return;
         int[] samples=[0,11,2,4,9,10];
+        (Vector2 eye,Vector2 target)[] pockets=[
+            (new(-59.265f,478.383f),new(-58.766f,475.837f)),
+            (new(-108.719f,532.808f),new(-112.425f,533.301f)),
+            (new(-106.470f,504.343f),new(-109.714f,503.517f)),
+            (new(-195.139f,216.144f),new(-197.664f,215.895f))];
         if(frames++==0){
-            SetFirstPerson(worldShot%2!=0);
-            Arrive(samples[worldShot/2]);guide.Visible=false;
+            if(worldShot<samples.Length*2){
+                SetFirstPerson(worldShot%2!=0);
+                Arrive(samples[worldShot/2]);
+            }else{
+                var shot=pockets[worldShot-samples.Length*2];
+                LeaveHouse();feet=shot.eye;lastBlock=new(-500,-500);
+                StreamKota();SetFirstPerson(true);
+                walker.Position=WalkingPoint();KotaCamera();
+                camera.Fov=63;
+                camera.LookAt(GroundAt(shot.target,.66f));
+            }
+            guide.Visible=false;
             if(cameraHelp!=null)cameraHelp.Visible=false;
         }
         if(frames<3)return;
         using var img=GetViewport().GetTexture().GetImage();
         img.SaveJpg(ReviewFile($"kelurahan-{worldShot:00}.jpg"),.94f);
         frames=0;
-        if(++worldShot==samples.Length*2){captureTown=false;GetTree().Quit();}
+        if(++worldShot==samples.Length*2+pockets.Length){captureTown=false;GetTree().Quit();}
     }
     private void Arrive(int index){
         LeaveHouse();
@@ -219,6 +235,7 @@ public partial class PainterlyBenchmark
         float u=pos.X-Kali(pos.Y);
         if(pos.Y<.4f||pos.Y>849.6f||u< -74.7f||pos.X>eastLimit-.3f)return false;
         if(u<.22f&&u> -25.22f&&Abs(pos.Y-224)>1.34f&&Abs(pos.Y-601)>1.34f)return false;
+        if(level==0 && !KADensityClear(pos))return false;
         foreach(var h in around){
             if(pos.DistanceSquaredTo(h.Centre)>625)continue;
             if(level>0 && visitPlan?.Home!=h)continue;
@@ -235,7 +252,7 @@ public partial class PainterlyBenchmark
         return InsideClear(pos,out _,out _);
     }
     private void KotaStep(float dt){
-        if(materialProof || roomProof)return;
+        if(materialProof || roomProof || (captureTown && worldShot>=12))return;
         if(atlas.Visible)return;
         float f=(Input.IsKeyPressed(Key.W)||Input.IsKeyPressed(Key.Up)?1:0)-(Input.IsKeyPressed(Key.S)||Input.IsKeyPressed(Key.Down)?1:0);
         float r=(Input.IsKeyPressed(Key.D)||Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.A)||Input.IsKeyPressed(Key.Left)?1:0);

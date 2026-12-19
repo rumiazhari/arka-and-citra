@@ -13,7 +13,8 @@ public partial class PainterlyBenchmark
         int pick=(h.Key+f+h.RT*7+h.RW*3)%6;
         string dye=Awnings[pick],wood=pick%2==0?"#945536":"#794935",cream="#f4d699";
         const FinishKind cloth=FinishKind.Fabric,iron=FinishKind.Iron,tile=FinishKind.Ceramic;
-        if(KAInteriorDress(h,b,f,k,dye,wood)){k.Finish();return;}
+        KAResidentialNote(plan,b,f,baseNode);
+        if(KAResidentialDress(plan,b,f,k,dye,wood)){k.Finish();return;}
         if(b.Enclosed){
             w=b.W;l=b.L;back=l/2;
             bool wet=b.Kind is "WC" or "Wudu",curtain=b.Kind=="Tirai";
@@ -69,6 +70,7 @@ public partial class PainterlyBenchmark
                     k.Rod(new(tap,1.08f,back-.17f),new(tap,1,back-.17f),.022f,"#aec5bc");
                     k.Box(tap,1.135f,back-.07f,.09f,.035f,.04f,"#b84327",iron);
                 }
+                if(b.Kind=="WC")KADenseWashShelf(h,k,w,l,back);
             }else if(b.Kind=="Periksa"){
                 // Freestanding examination couch with enamelled frame,
                 // rubber shoes, a thin vinyl pad and separate chart desk.
@@ -126,21 +128,7 @@ public partial class PainterlyBenchmark
                 }
             }
         }else if(b.Kind=="Dapur" || b.Kind=="Cuci"){
-            float y=.85f;
-            k.Box(0,.41f,0,w-.02f,.82f,l-.02f,"#467575");
-            k.Box(0,y,0,w,.058f,l,"#ead2aa",tile);
-            k.Box(-w*.24f,y+.036f,0,w*.43f,.023f,l*.74f,"#273c49",iron);
-            k.Box(-w*.24f,y+.052f,0,w*.34f,.015f,l*.59f,"#608087",iron);
-            k.Rod(new(-w*.24f,y,back*.88f),new(-w*.24f,y+.37f,back*.88f),.022f,"#bbc1ae");
-            k.Rod(new(-w*.24f,y+.37f,back*.88f),new(-w*.24f,y+.37f,0),.022f,"#bbc1ae");
-            if(b.Kind=="Dapur"){
-                float x=w*.232f;
-                k.Box(x,y+.076f,0,w*.42f,.096f,l*.77f,"#425064",iron);
-                k.Rod(new(x,y+.125f,0),new(x,y+.15f,0),Min(.164f,w*.17f),"#262627");
-                k.Rod(new(x,y+.15f,0),new(x,y+.33f,0),Min(.13f,w*.17f),"#b85036");
-                k.Box(0,1.58f,back-.119f,w,.058f,.225f,wood);
-                for(int j=0;j<4;j++)k.Box(w*(j-1.5f)*.22f,1.714f,back-.109f,Min(.11f,w*.175f),.209f,.12f,j%2==0?cream:dye,tile);
-            }
+            KADenseService(h,b,k,w,l,dye,wood);
         }else if(b.Kind=="Lipat"){
             k.Box(0,.099f,0,w,.198f,l,dye,cloth);
             k.Box(-w*.23f,.246f,0,w*.42f,.094f,l*.83f,cream,cloth);
@@ -155,6 +143,9 @@ public partial class PainterlyBenchmark
             }else k.Box(0,.088f,0,w*.61f,.128f,l*.81f,dye,cloth);
         }else FurnishBusiness(plan,b,k,w,l,dye);
         KACivicInside(plan,b,f,k);
+        KADenseCivic(plan,b,f,k,baseNode,full);
+        if(f==0 && h.Use==13 && b.Kind=="Usaha")baseNode.SetMeta("ka_den_groups","rak dua tingkat;botol;kotak stok;paket gantung;buku bon;etalase");
+        if(f==0 && h.Use==19 && b.Kind=="Daftar")baseNode.SetMeta("ka_den_groups","meja daftar;nomor antrean;rak berkas;kotak formulir;pompa sabun;monitor");
         k.Finish();
     }
 }

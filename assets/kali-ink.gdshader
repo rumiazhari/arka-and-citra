@@ -11,6 +11,7 @@ uniform float metal;
 uniform bool parallax;
 uniform bool soffit = false;
 uniform float wear;
+uniform bool indoor_finish = false;
 uniform float rainfall;
 uniform float bounce_energy;
 uniform vec4 breeze;
@@ -150,11 +151,20 @@ void fragment(){
     base*=1.-.17*smoothstep(.62,.66,cloud+.07*paint.a);
     float oxide=smoothstep(.14,.39,paint.r-paint.b);
     if(surface_id==1){
-        // Break up repeated flaked patches on long shared façades.
-        float flakes=smoothstep(.08,.32,paint.r-paint.b);
-        float damage=smoothstep(.39,.60,cloud+.06*wear);
-        vec3 masonry_tint=mix(tint*.66,vec3(.36,.092,.036),damage);
-        base=mix(base,masonry_tint,flakes*(.74-.19*damage));
+        // Paint maintenance differs between buildings. Interior wash is
+        // smoother; outside patches concentrate low on the wall and on older lots.
+        float wall_low=1.-smoothstep(.25,1.45,fract(site.y*.335)*2.98);
+        float material_age=smoothstep(.09,.61,wear);
+        float damage=smoothstep(.49,.72,cloud+.11*material_age);
+        float age_amount=indoor_finish?.08:mix(.13,.70,material_age);
+        float paint_strength=indoor_finish?.28:mix(.46,.87,material_age);
+        base=tint*mix(vec3(.87),paint.rgb,paint_strength);
+        base*=1.-(.07+.10*age_amount)*stain;
+        float flakes=smoothstep(.12,.39,paint.r-paint.b);
+        vec3 masonry_tint=mix(tint*.63,vec3(.42,.22,.13),damage);
+        base=mix(base,masonry_tint,flakes*damage*age_amount*(.40+.60*wall_low));
+        bumped=normalize(mix(n,bumped,indoor_finish?.38:mix(.62,.92,material_age)));
+        edge*=indoor_finish?.37:mix(.55,.98,material_age);
     }
     if(soffit){
         // Thin chalk paint on the underside of the deck. Keep only

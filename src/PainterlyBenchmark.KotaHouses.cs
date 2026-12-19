@@ -145,13 +145,8 @@ public partial class PainterlyBenchmark
                     for(int j=-2;j<=2;j++)Bar(a+span*j*.15f,y+.95f,a+span*j*.15f,y+2.07f,.018f,"#a59378",.069f);
                     Bar(a-span*.55f,y+.91f,a+span*.55f,y+.91f,.046f,"#c9b598");
                 }
-                if(f>0&&seed%3!=0&&w>2.6f){
-                    float b=Min(w*.45f,2.4f);
-                    wood.Shape.FlatQuad(F(-b,y,0),F(b,y,0),F(b,y,.55f),F(-b,y,.55f),new("#78604b"));
-                    Bar(-b,y+.89f,b,y+.89f,.036f,"#615349",.55f);
-                    for(float x=-b;x<=b;x+=.24f)Bar(x,y,x,y+.89f,.021f,"#745946",.54f);
-                    for(int j=0;j<3;j++)Panel(clothBatch,-b+.43f+j*.67f,y+.24f,.54f,.68f,.57f,Pick(ScrapCloth,seed+j));
-                }
+                KADenseWallUse(h,F,y,f,wood,tin,floor);
+                KADenseBalcony(h,F,y,f,wood,tin,clothBatch,floor);
             }
             KAExteriorAmbang(h,root,wood,tin,clothBatch,floor,accent,baseY);
             if(seed%4==0&&h.Floors>1){
@@ -172,7 +167,9 @@ public partial class PainterlyBenchmark
         }
         var finish=h.Use<14 && seed%5==3?FinishKind.Brick:
             seed%4==0?FinishKind.Concrete:FinishKind.Limewash;
-        Place(outer,lime,root,.24f,finish);
+        // Age varies by repaired facade, not by building category or resident.
+        float wallWear=.08f+((seed/17)%9)*.067f;
+        Place(outer,lime,root,wallWear,finish);
         Place(roof,cap,root,.46f,flat?FinishKind.Concrete:seed%7>=5?FinishKind.Zinc:FinishKind.Clay);
     }
 }
