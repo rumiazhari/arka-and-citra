@@ -39,21 +39,40 @@ public partial class PainterlyBenchmark
         return target;
     }
 
+    // Shared by rendering and the audit. A planned bay is not proof that
+    // a mesh was instantiated: the visual check records those separately.
+    private static string? V2PieceOf(Persil h,Space b,int floor){
+        bool resident=KAHabited(h);
+        bool tailor=floor==0 && h.Use==7 && b.Kind=="Usaha";
+        if(!resident && !tailor)return null;
+        float w=b.W-.08f,d=b.L-.08f;
+        if(w<.30f || d<.30f)return null;
+        var use=V2Program(h,floor);
+        return b.Kind switch {
+            "Usaha" when tailor && w>=.96f && d>=.62f=>"mesin-jahit",
+            "Meja" when use==V2Dwelling.Textile && w>=.96f && d>=.62f=>"mesin-jahit",
+            "Lemari"=>"lemari-sekat",
+            "Tamu"=>"tikar-keluarga",
+            "Dapur" when w>=.68f && d>=.31f=>use is V2Dwelling.Meals or V2Dwelling.Tea?"dapur-rendah":"dapur-berdiri",
+            "Cuci"=>"bak-cuci",
+            _=>null
+        };
+    }
+
     // A new piece owns only the convex, grid-reserved furniture bay. The
     // reference-derived use is visible in the *form*, not a material swap.
     // Prioritise adequate width/depth: don't miniaturise a sewing machine
     // or put a second bed into a corridor just to meet a decor counter.
     private static bool KAV2RoomPiece(HousePlan p,Space b,int floor,Node3D node,KitRoom k,string wood,string dye){
         Persil h=p.Home;
-        if(!KAHabited(h))return false;
+        string? type=V2PieceOf(h,b,floor);
+        if(type==null)return false;
         float w=b.W-.08f,d=b.L-.08f;
-        if(w<.30f || d<.30f)return false;
         var use=V2Program(h,floor);uint seed=KABaySeed(h,b,floor);
         void Tag(string type,string objects){
             node.SetMeta("kav2_piece",type);node.SetMeta("ka_den_groups",objects);
         }
-        if(b.Kind=="Usaha" && h.Use==7 && w>=.96f && d>=.62f ||
-           b.Kind=="Meja" && use==V2Dwelling.Textile && w>=.96f && d>=.62f){
+        if(type=="mesin-jahit"){
             V2Treadle(k,w,d,wood,dye);
             Tag("mesin-jahit","mesin jahit berongga;roda tangan;pedal dan rangka besi;bangku;kain di bawah jarum;benang");
             return true;
@@ -68,8 +87,8 @@ public partial class PainterlyBenchmark
             // meal preparation. Supported objects gather around their users.
             V2FamilyMat(k,w,d,use,seed,wood,dye);
             Tag("tikar-keluarga",use switch{
-                V2Dwelling.School when w>.83f && d>.54f=>"tikar berbingkai;meja belajar rendah;buku latihan;penggaris;tas",
-                V2Dwelling.Meals when w>.83f && d>.54f=>"tikar berbingkai;meja makan rendah;tudung saji;piring;gelas",
+                V2Dwelling.School when w>.83f && d>.54f=>"tikar berbingkai;meja belajar asimetris;buku latihan terbuka;lampu baca;tas;rak buku",
+                V2Dwelling.Meals when w>.83f && d>.54f=>"tikar berbingkai;nampan saji rendah;tudung saji anyam;piring;gelas;penanak nasi",
                 _=>"tikar berbingkai;kasur gulung;bantal;kotak simpan"
             });
             return true;
@@ -77,8 +96,7 @@ public partial class PainterlyBenchmark
         if(b.Kind=="Dapur"){
             // Small bays keep the compact two-use service unit: cramped
             // terraces cannot accommodate a full low cooking line.
-            if(w<.68f || d<.31f)return false;
-            bool low=use is V2Dwelling.Meals or V2Dwelling.Tea;
+            bool low=type=="dapur-rendah";
             V2CookingLine(k,w,d,low,seed,wood,dye);
             Tag(low?"dapur-rendah":"dapur-berdiri","kompor gas;kuali cekung;rak tiris;piring tegak;bak cuci;tabung gas;selang;ambalan bumbu");
             return true;
@@ -171,7 +189,8 @@ public partial class PainterlyBenchmark
         for(int n=0;n<5;n++)foreach(int side in new[]{-1,1})
             k.Box(side*w*(.31f+n*.028f),.033f,0,w*.009f,.003f,d*.84f,n%2==0?dye:warp,KACloth);
         if((use is V2Dwelling.School or V2Dwelling.Meals) && w>.83f && d>.54f){
-            KAOccupiedTable(k,w,d,use==V2Dwelling.School?0:1,v,wood,true);
+            if(use==V2Dwelling.School)V2FloorDesk(k,w,d,v,wood,dye);
+            else V2MealCircle(k,w,d,v,wood,dye);
             return;
         }
         float r=Min(.105f,d*.19f);

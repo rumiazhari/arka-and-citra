@@ -94,8 +94,13 @@ jobs:
             $route = & $console.FullName --headless --quit-after 240 -- --kelurahan --first-person --quality=low --cek-kav2-route 2>&1
             $routeCode = $LASTEXITCODE
             $route | Write-Host
-            if ($routeCode -ne 0 -or ($route -join "`n") -notmatch 'KAV2_ROUTE .+"spawns":1') {
+            $marker = ($route | Select-String '^KAV2_ROUTE ' | Select-Object -Last 1).Line
+            if ($routeCode -ne 0 -or !$marker -or ($route -join "`n") -match '^ERROR:|Unhandled exception' ) {
               throw 'Packaged Kali Anyar continuous route did not pass'
+            }
+            $walk = ($marker -replace '^KAV2_ROUTE ', '') | ConvertFrom-Json
+            if ($walk.spawns -ne 1 -or $walk.waypoints -ne 42 -or !$walk.returned -or $walk.distance -lt 190 -or $walk.entries -ne 3 -or $walk.exits -ne 3 -or $walk.closed_contacts -ne 3) {
+              throw 'Packaged Kali Anyar route summary is incomplete'
             }
             @(
               '@echo off',
@@ -103,6 +108,13 @@ jobs:
               'start "" "%~dp0ArkaAndCitra.exe" -- --kelurahan --first-person --weather=overcast'
             ) | Set-Content -Encoding ascii 'build/windows/Play Kali Anyar.cmd'
             $env:GITHUB_SHA | Set-Content -Encoding ascii 'build/windows/commit.txt'
+            @(
+              'KALI ANYAR / ARKA & CITRA',
+              'Extract the whole ZIP together; do not move only the EXE.',
+              'Open Play Kali Anyar.cmd to enter the district.',
+              'WASD: move. E: door. V: camera. Tab: destinations. M: map.',
+              'Unmerged branch playtest. commit.txt identifies this exact build.'
+            ) | Set-Content -Encoding ascii 'build/windows/READ ME.txt'
           }
       - uses: actions/upload-artifact@v6
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/environment/kali-anyar-rebuild' && contains(github.event.head_commit.message, '[playtest]'))

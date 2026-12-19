@@ -82,6 +82,7 @@ public partial class PainterlyBenchmark
             Require(CanWalk(feet) && !CanWalk(h.Door),"ambang tertutup");
             E();Require(h.Open && h.Inside!=null,"buka dari gang");
             var plan=visitPlan!;
+            KAV2VerifyDoorBounce(h,true);
             VerifyFootprints(plan);
             CheckV2RoomGeometry(plan,v2RoomEvidence);
             Require(dryFinishes.Count>0 && dryFinishes.Values.All(m=>m.GetShaderParameter("rainfall").AsSingle()==0),"hujan di dalam");
@@ -95,7 +96,8 @@ public partial class PainterlyBenchmark
             var start=h.Door-h.Out*.42f;
             Go(start,"serambi");
             Go(h.Door-h.Out*.345f,"sisi dalam");E();Require(!h.Open && !CanWalk(h.Door),"tutup dari dalam");
-            E();Require(h.Open,"buka dari dalam");Go(start,"kembali");
+            KAV2VerifyDoorBounce(h,false);
+            E();Require(h.Open,"buka dari dalam");KAV2VerifyDoorBounce(h,true);Go(start,"kembali");
             var s=plan.Flight;
             for(int f=0;f<h.Floors;f++){
                 walker.Position=WalkingPoint();
@@ -148,6 +150,7 @@ public partial class PainterlyBenchmark
         }
         FinishV2RoomChecks(v2RoomEvidence);
         if(streetWalks!=centres.Count)throw new InvalidOperationException($"Street samples {streetWalks}/{centres.Count}");
+        GD.Print($"KAV2_MATERIAL doorway_open_close={tested}");
         GD.Print($"STREET_ROOM sampel={streetWalks} kembali=ok");
         GD.Print($"INTERIOR sampel={tested} tangga={flights} pintu={doors} kembali=ok");
     }

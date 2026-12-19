@@ -7,7 +7,7 @@ def attach(before,after):
     if sha!=BASE: raise ValueError('comparison baseline changed')
     src=before/'src/PainterlyBenchmark.Kelurahan.cs'
     hooks=[
-     ('        if(args.Contains("--gambar-interior"))','        if(args.Contains("--cek-kav2-route") || args.Contains("--gambar-kav2-route")){V2ProofStart(args.Contains("--gambar-kav2-route"));return;}\n        if(args.Contains("--gambar-interior"))'),
+     ('        if(args.Contains("--gambar-interior"))','        if(args.Contains("--cek-kav2-pocket") || args.Contains("--gambar-kav2-pocket")){V2ProofStart(args.Contains("--gambar-kav2-pocket"),true);return;}\n        if(args.Contains("--cek-kav2-route") || args.Contains("--gambar-kav2-route")){V2ProofStart(args.Contains("--gambar-kav2-route"));return;}\n        if(args.Contains("--gambar-interior"))'),
      ('        if(roomProof){CaptureRooms();return;}','        if(v2Route!=null){V2ProofTick();return;}\n        if(roomProof){CaptureRooms();return;}'),
      ('        if(materialProof || roomProof || (captureTown && worldShot>=12))return;','        if(v2Route!=null || materialProof || roomProof || (captureTown && worldShot>=12))return;')]
     s=src.read_text()
@@ -17,6 +17,7 @@ def attach(before,after):
     dest=before/'src/PainterlyBenchmark.KAV2Proof.cs'
     if dest.exists():raise ValueError('instrument only a clean baseline')
     shutil.copyfile(after/dest.relative_to(before),dest)
+    shutil.copyfile(after/'src/PainterlyBenchmark.KAV2PocketProof.cs',before/'src/PainterlyBenchmark.KAV2PocketProof.cs')
     src.write_text(s)
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('before',type=Path);p.add_argument('after',type=Path)

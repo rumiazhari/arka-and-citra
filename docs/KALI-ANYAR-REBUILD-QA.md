@@ -77,6 +77,70 @@ coexist in the exact candidate walk log: extended roofs actually inspected at
 both LODs, working surfaces and street construction across 106 RTs, mounted
 household clusters (including a treadle, a woven mat, a wardrobe divider and a
 low stove), social uses and matching resident slots. A separate GPU script
-samples six materials. Seven pixel deltas plus the above checks demonstrate
+samples six materials. Ten paired views plus the above checks demonstrate
 that the right systems changed and can coexist. They are not aesthetic scores
 or permission to merge.
+
+
+### Three additional matched social pockets
+
+These three eye-height views are **not** additional stops on the market walk.
+At each documented real yard in the simulation, spawn at its street approach,
+walk 28 cm towards the fixture using the playable body, capture the perspective
+at the actual standing position, and walk back. Run the same coordinates, aim,
+weather, virtual lens and resolution on the old and new build. The separate
+`KAV2_POCKETS` log must contain three approaches and three returns.
+
+| Frame | Useful reviewer question |
+|---|---|
+| halte-warung-rw01 | Does the counter and its sheltered service edge read from the public lane without blocking it? |
+| teras-baca-rw07 | Is there somewhere identifiable to read together, rather than the same stool arrangement repeated in another yard? |
+| ceruk-cuci | Can a player recognize where one would stand, set a basin down, and drain water? |
+
+The 10 paired frames (7 from the continuous route, 3 independent pocket
+approaches) and 44 candidate-only legacy angles total 64 images (48 PNGs and 16 JPEGs) across both
+builds. Running `--cek-kav2-pocket` alone tests access, not visuals.
+
+### Street to kitchen across nine RW
+
+`--cek-kav2-homes` takes the median registered parcel key in each RW ×
+one/two/three-storey cohort with resident families. All 27 cases are selected
+before testing; a blocked door cannot be replaced with a better-looking house.
+Each case starts on the nearest actual street centreline, sweeps to the front,
+physically bumps the locked door, opens it with E, reaches the kitchen's
+standing space and tests that the stove itself blocks the body. It walks the
+same route back out, closes the home and regains the original street point.
+There is one initial spawn **per test home**, no relocation between entering the
+door, reaching the stove and returning. This validates a stratified sample;
+it does not claim all 13,510 parcels were visited. A separate audit verifies all
+13,510 generated plans, not their complete in-engine routes.
+
+### Diagnostic headless cost (not FPS)
+
+The first integrated build (`51e3674`) and the source-pinned control ran the same
+197.63 m route three times, alternating the runs on the same Linux machine. Median
+elapsed time was 12.86 s vs 11.87 s, and median peak RSS was 1,052,020 KiB vs
+1,029,664 KiB. These small, shared-runner samples include launch and procedural
+streaming, not GPU rendering or a Windows frame-rate benchmark. The extra work
+appears tolerable for the headless route; live rendering and traversal on Windows
+remain separate checks.
+
+### Quick review archive
+
+For quick review, the **kali-anyar-lihat-dulu** Actions artifact is much
+smaller than the raw archive. Its individual JPGs are full-size encodings of
+the actual Godot PNGs, accompanied by a comparison-free contact sheet and the
+SHA-256 of each input. If a capture fails midway, only actually completed
+views are included. Use the raw evidence archive for comparisons and tests;
+gallery availability is not a successful build report.
+
+
+### Eight more views inside occupied homes
+
+The eight candidate-only `v2-*-dekat` images show a low kitchen, sewing
+workspace, wardrobe divider and wash fixture, each in cutaway and from the
+player's eye. For each image, CI matches the actual *parcel key and furniture
+type* against an independent test walking from that home's threshold to the
+standing pad and back. A nonempty PNG of another home cannot pass. These are
+not paired baseline photographs. Including the 64 exterior/legacy images above,
+a complete evidence archive contains 72 raw engine frames, plus indexes.

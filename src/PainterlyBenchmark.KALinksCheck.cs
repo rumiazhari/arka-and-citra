@@ -10,6 +10,7 @@ public partial class PainterlyBenchmark
     {
         KAV2SocialCheck();
         KAV2FrontCheck();
+        KAV2CheckBenches();
         LeaveHouse();
         feet=KALinksWalk[0]; lastBlock=new(-500,-500); StreamKota();
         void WalkTo(Vector2 target)

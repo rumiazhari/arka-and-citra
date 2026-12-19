@@ -44,10 +44,25 @@ public partial class PainterlyBenchmark
         return Min(Min(KADensityDistance(a,c,d),KADensityDistance(b,c,d)),
                    Min(KADensityDistance(c,a,b),KADensityDistance(d,a,b)));
     }
+    // Static surfaces are checked by every pedestrian. A yard-wide scan for
+    // each substep makes density grow directly into frame time. Each oriented
+    // fixture reserves the few 24 m bins its *swept* bounds actually meet.
+    private readonly Dictionary<Vector2I,List<KADensityFoot>> kav2FootBins=new();
+    private int kav2IndexedFootCount;
     private bool KADensityClear(Vector2 pos)
     {
-        foreach(var o in KADensityFurnishings){
-            var d=pos-o.P;if(d.LengthSquared()>6.25f)continue;
+        while(kav2IndexedFootCount<KADensityFurnishings.Count){
+            var o=KADensityFurnishings[kav2IndexedFootCount++];
+            Vector2 half=o.S.Abs()*o.W+o.F.Abs()*o.L+new Vector2(Body+.008f,Body+.008f);
+            var lo=BlockOf(o.P-half);var hi=BlockOf(o.P+half);
+            for(int x=lo.X;x<=hi.X;x++)for(int y=lo.Y;y<=hi.Y;y++){
+                var k=new Vector2I(x,y);if(!kav2FootBins.TryGetValue(k,out var e))kav2FootBins.Add(k,e=new());
+                e.Add(o);
+            }
+        }
+        if(!kav2FootBins.TryGetValue(BlockOf(pos),out var bin))return true;
+        foreach(var o in bin){
+            var d=pos-o.P;
             float x=Max(0,Abs(d.Dot(o.S))-o.W),z=Max(0,Abs(d.Dot(o.F))-o.L);
             if(x*x+z*z<Body*Body)return false;
         }

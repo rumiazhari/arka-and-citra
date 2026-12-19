@@ -18,7 +18,11 @@ public partial class PainterlyBenchmark {
         (94588,0,"warung-dagang-dekat","Usaha"),(531444,0,"puskesmas-daftar-dekat","Daftar")];
 
     private void CaptureRooms(){
-        var (id,f,name,focus)=RoomViews[reviewIndex/2];bool eye=reviewIndex%2!=0;
+        int i=reviewIndex/2;
+        var (id,f,name,focus)=v2ProofSet!=null
+            ?(v2ProofSet[i].Key,0,v2ProofSet[i].Name,v2ProofSet[i].Kind)
+            :RoomViews[i];
+        bool eye=reviewIndex%2!=0;
         if(reviewFrame++==0){
             var h=parcels.First(p=>p.Key==id);
             if(visitPlan?.Home!=h){
@@ -59,7 +63,9 @@ public partial class PainterlyBenchmark {
             SetFirstPerson(eye);KotaCamera();guide.Visible=false;
             if(cameraHelp!=null)cameraHelp.Visible=false;
             if(detail && eye){
-                float y=focus switch{"Tamu"=>.48f,"Usaha"=>1.08f,"Daftar"=>1.14f,_=>.83f};
+                float y=v2ProofSet!=null?v2ProofSet[i].Piece switch{
+                    "lemari-sekat"=>1.04f,"mesin-jahit"=>.86f,"bak-cuci"=>.68f,_=>.75f
+                }:focus switch{"Tamu"=>.48f,"Usaha"=>1.08f,"Daftar"=>1.14f,_=>.83f};
                 if(!CanWalk(feet) || !InsideClear(feet,out _,out _))
                     throw new InvalidOperationException($"Kamera {name} di luar jalur");
                 camera.Fov=focus=="Tamu"?61:68;
@@ -87,6 +93,13 @@ public partial class PainterlyBenchmark {
                 var at=b.C;
                 camera.LookAt(new(at.X,plan.Base+f*plan.Rise+(focus=="Tangga"?1.36f:.83f),at.Y));
             }
+            if(v2ProofSet!=null){
+                var t=v2ProofSet[i];
+                bool hit=storeys[f].Root.GetChildren().OfType<Node3D>().Any(n=>n.HasMeta("kav2_piece") &&
+                    n.GetMeta("kav2_piece").AsString()==t.Piece && new Vector2(n.Position.X,n.Position.Z).DistanceSquaredTo(b.C)<.00001f);
+                if(!hit)throw new InvalidOperationException($"View {name}: requested furnishing missing, refusing wrong image");
+                GD.Print($"KAV2_ROOM_CAMERA {name}-{(eye?"fp":"iso")} id={id} piece={t.Piece}");
+            }
             return;
         }
         if(reviewFrame<3)return;
@@ -95,7 +108,7 @@ public partial class PainterlyBenchmark {
         if(img.SavePng(ReviewFile(label+".png"))!=Error.Ok)throw new InvalidOperationException(label);
         GD.Print($"KOTA_ROOM {label}");
         reviewFrame=0;
-        if(++reviewIndex>=RoomViews.Length*2)GetTree().Quit();
+        if(++reviewIndex>=(v2ProofSet?.Length??RoomViews.Length)*2)GetTree().Quit();
     }
 
     // Track real room groups if the recipe chose to author metadata; material

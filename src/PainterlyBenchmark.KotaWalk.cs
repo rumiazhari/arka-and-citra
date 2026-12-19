@@ -82,7 +82,9 @@ public partial class PainterlyBenchmark
         }
     }
     private bool KAV2StationReserved(KAV2ActivitySlot slot) =>
-        neighbours.Any(p=>p.Actor.Visible && p.Station==slot);
+        neighbours.Any(p=>p.Actor.Visible && p.Station is {} other &&
+            (other==slot || other.RenderP.DistanceSquaredTo(slot.RenderP)<.36f ||
+                other.P.DistanceSquaredTo(slot.P)<.36f));
 
     private bool TryKAV2Station(Passer person){
         if(Indoors)return false;
@@ -96,7 +98,7 @@ public partial class PainterlyBenchmark
         if(best is not {} found)return false;
         var face=found.Face;
         var actor=person.Actor;
-        actor.Position=GroundAt(found.P,.076f);
+        actor.Position=KAV2StationRoot(found,actor);
         actor.Rotation=new(0,Atan2(face.X,face.Y),0);
         person.Station=found;
         actor.Visible=person.Stationary=true;
@@ -106,7 +108,8 @@ public partial class PainterlyBenchmark
     private int CheckKAV2CrowdStop(){
         var used=neighbours.Where(p=>p.Actor.Visible && p.Station!=null).ToArray();
         if(used.Select(p=>p.Station).Distinct().Count()!=used.Length ||
-           used.Any(p=>!CanWalk(p.Station!.P) || p.Actor.CollisionLayer!=0))
+           used.Any(p=>!CanWalk(p.Station!.P) || p.Actor.CollisionLayer!=0 ||
+                      p.Actor.Position.DistanceSquaredTo(KAV2StationRoot(p.Station!,p.Actor))>.0001f))
             throw new InvalidOperationException("KAV2 residents obstruct the route or duplicate an activity");
         return used.Length;
     }
@@ -127,6 +130,12 @@ public partial class PainterlyBenchmark
         return neighbours.All(p=>!p.Actor.Visible || p.Actor.Position.DistanceSquaredTo(point)>.68f);
     }
     private void StreetCrowd(float dt){
+        // A freshly streamed stop fills actual work/seating positions before
+        // decorative passers-by can reserve the only clear approach.
+        if(dt==0 && !Indoors){
+            for(int i=0;i<neighbours.Count;i+=3)
+                if(!neighbours[i].Actor.Visible)TryKAV2Station(neighbours[i]);
+        }
         for(int i=0;i<neighbours.Count;i++){
             var person=neighbours[i];var actor=person.Actor;
             if(!actor.Visible || actor.Position.DistanceTo(walker.Position)>46)
@@ -134,7 +143,7 @@ public partial class PainterlyBenchmark
             if(!actor.Visible)continue;
             if(person.Stationary){
                 if(person.Station is {} slot){
-                    if(slot.P.DistanceSquaredTo(feet)<.6f){
+                    if(slot.Pose!=Activity.Sit && slot.RenderP.DistanceSquaredTo(feet)<.6f){
                         actor.Visible=false;person.Station=null;continue;
                     }
                     actor.Pose(slot.Pose,idleTime+i);

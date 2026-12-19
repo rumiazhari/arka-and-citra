@@ -10,11 +10,12 @@ public partial class PainterlyBenchmark
     // Exactly the same roof profile is used for the drawn canopy, the roof
     // penetration's flashing and determining who actually gets a side window.
     private readonly record struct KAV2RoofSpine(int Kind,Vector2 Normal,Vector2 Centre,
-                                                float Lo,float Hi,float Ridge,float Pitch){
+                                                float Lo,float Hi,float Ridge,float Pitch,KAV2Wing Wing){
         public float Offset(Vector2 p)=>Normal.Dot(p-Centre)-Ridge;
-        public float Height(Vector2 p){
+        public float Height(Vector2 p)=>Wing.InShed(p)?Wing.ShedY(p):CoreY(p);
+        public float CoreY(Vector2 p){
             float t=Normal.Dot(p-Centre);
-            return .045f+Pitch*(Kind is 5 or 6 ?(Hi-t)*.5f:
+            return Wing.Collar+.045f+Pitch*(Kind is 5 or 6 ?(Hi-t)*.5f:
                 (Hi-Lo)*.5f*(1-Mathf.Clamp(Abs(t-Ridge)/Max(.0001f,t<Ridge?Ridge-Lo:Hi-Ridge),0,1)));
         }
     }
@@ -22,9 +23,10 @@ public partial class PainterlyBenchmark
         int kind=h.Use==16?0:h.Key%7;
         var normal=kind is 1 or 2?h.Out.Orthogonal():h.Out;
         float lo=float.PositiveInfinity,hi=float.NegativeInfinity;
-        foreach(var p in h.V){float t=normal.Dot(p-h.Centre);lo=Min(lo,t);hi=Max(hi,t);}
+        var wing=KAV2WingFor(h);
+        foreach(var p in wing.Active?wing.CoreRing():h.V){float t=normal.Dot(p-h.Centre);lo=Min(lo,t);hi=Max(hi,t);}
         return new(kind,normal,h.Centre,lo,hi,Mathf.Lerp(lo,hi,KAV2PeakFraction(h)),
-            kind==0?0:Min(.38f,2.9f/Max(.1f,hi-lo)));
+            kind==0?0:Min(.38f,2.9f/Max(.1f,hi-lo)),wing);
     }
 
     // Each parcel in a terrace has its own (often only 12 mm separated)
@@ -37,7 +39,7 @@ public partial class PainterlyBenchmark
     private float KAV2RoofWorld(Persil mate,Vector2 at,bool includeParapet){
         if(!kaMateRoofs.TryGetValue(mate.Key,out var spine))kaMateRoofs.Add(mate.Key,spine=KAV2RoofOf(mate));
         float baseY=Grade(mate.Door)+.078f,rise=2.79f+(mate.Key%8)*.067f;
-        return baseY+rise*mate.Floors+spine.Height(at)+(spine.Kind==0 && includeParapet?.41f:0);
+        return baseY+rise*mate.Floors+spine.Height(at)+(spine.Kind==0 && !spine.Wing.InShed(at) && includeParapet?.41f:0);
     }
     private readonly record struct KAInsetLot(Persil H,Rect2 Bounds);
     private readonly Dictionary<Vector2I,List<KAInsetLot>> kaLotCells=new();
@@ -84,9 +86,10 @@ public partial class PainterlyBenchmark
                 float owner=Grade(h.Door)+.078f+h.Floors*(2.79f+(h.Key%8)*.067f);
                 var s=kaMateRoofs[nbr.Key];
                 float offA=s.Offset(l+outv*.085f),offB=s.Offset(r+outv*.085f);
-                fold=s.Kind is >=1 and <=4 && offA*offB<0;
+                bool shedA=s.Wing.InShed(l+outv*.085f),shedB=s.Wing.InShed(r+outv*.085f);
+                fold=!shedA && !shedB && s.Kind is >=1 and <=4 && offA*offB<0;
                 if(fold){cut=l.Lerp(r,offA/(offA-offB));yc=KAV2RoofWorld(nbr,cut+outv*.085f,false);}
-                flash=Max(Max(yl,yr),fold?yc:yl)+.31f<owner && s.Kind!=0;
+                flash=shedA==shedB && Max(Max(yl,yr),fold?yc:yl)+.31f<owner && (s.Kind!=0 || shedA);
             }
             profiles[i]=new(limit,flash,l,r,yl,yr,cut,yc,fold);
         }

@@ -31,6 +31,154 @@ public partial class PainterlyBenchmark
         env.FogDepthBegin=38;env.FogDepthEnd=92;
     }
 
+    // Integration gate: inspect the same *submitted* ArrayMeshes which a camera
+    // sees after arriving at the market. Unit samples alone cannot catch a
+    // batch assembler which discards the authored tags or binds the wrong shader.
+    // Only read the bounded curb/fixture/shell roots; never inspect every house.
+    private void KAV2CheckLiveFinish()
+    {
+        static void Require(bool ok,string reason) {
+            if(!ok)throw new InvalidOperationException("KAV2 real materials: "+reason);
+        }
+        static bool FloorLike(FinishKind id)=>id is FinishKind.Concrete or FinishKind.Asphalt or FinishKind.Paver
+            or FinishKind.Soil or FinishKind.Ceramic;
+        bool Rendered(MeshInstance3D mi,out FinishKind kind) {
+            kind=FinishKind.Paint;
+            if(mi.Mesh is not ArrayMesh || mi.Mesh.GetSurfaceCount()!=1 ||
+                mi.GetActiveMaterial(0) is not ShaderMaterial m || m.Shader!=shader) return false;
+            kind=(FinishKind)m.GetShaderParameter("surface_id").AsInt32();
+            return true;
+        }
+        static Vector2[] Tex2(Godot.Collections.Array a,Godot.Mesh.ArrayType k) {
+            var v=a[(int)k];return v.VariantType==Variant.Type.PackedVector2Array?v.AsVector2Array():[];
+        }
+        var roads=world.GetNodeOrNull<Node3D>("KAV2GangDanSaluran");
+        Require(roads!=null,"missing playable streetworks root");
+        int collectorBatches=0,sourceBatches=0;
+        foreach(var child in roads!.GetChildren()){
+            if(child is not MeshInstance3D mi || !Rendered(mi,out var kind) || !FloorLike(kind))continue;
+            using var a=mi.Mesh.SurfaceGetArrays(0);
+            var uv2=Tex2(a,Godot.Mesh.ArrayType.TexUV2);
+            if(uv2.Any(t=>t.Y>.40f))collectorBatches++;
+            if(uv2.Any(t=>t.Y<-.40f))sourceBatches++;
+        }
+        Require(collectorBatches>=8 && sourceBatches>0,
+            $"wet gutters missing, collector batches={collectorBatches} tap batches={sourceBatches}");
+
+        int washSites=0,dryCourts=0,crowns=0;
+        void ReadCourtsAndCrowns(){
+            foreach(var child in world.GetChildren()){
+                if(child.IsQueuedForDeletion())continue;
+                // The actual surveyed road ribbons, not the new gutter or test mesh.
+                if(crowns<4 && child is MeshInstance3D road && Rendered(road,out var roadKind) &&
+                    roadKind==FinishKind.Paver){
+                    using var a=road.Mesh.SurfaceGetArrays(0);
+                    var uv2=Tex2(a,Godot.Mesh.ArrayType.TexUV2);
+                    if(uv2.Length>24 && uv2.All(t=>Mathf.Abs(t.Y)<.001f))crowns++;
+                }
+                if(child is not Node3D court || !court.Name.ToString().StartsWith("KAV2_",StringComparison.Ordinal))continue;
+                bool wash=court.Name.ToString().StartsWith("KAV2_Wash_",StringComparison.Ordinal);
+                bool receptacle=false,drain=false,ordinary=false,collector=false;
+                foreach(var item in court.GetChildren()){
+                    if(item is not MeshInstance3D mi || !Rendered(mi,out var kind) || !FloorLike(kind))continue;
+                    using var a=mi.Mesh.SurfaceGetArrays(0);
+                    var uv2=Tex2(a,Godot.Mesh.ArrayType.TexUV2);
+                    var v=a[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+                    if(uv2.Length!=v.Length || uv2.Length==0)continue;
+                    for(int k=0;k<v.Length;k++){
+                        float flag=uv2[k].Y,localY=v[k].Y;
+                        if(flag<-.4f){
+                            Require(wash,"active water on non-wash yard "+court.Name);
+                            // Above ground in a trough and at the separate low drain.
+                            if(localY>.35f)receptacle=true;
+                            if(localY<.12f)drain=true;
+                        }else if(Mathf.Abs(flag)<.001f)ordinary=true;
+                        else if(flag>.30f)collector=true;
+                    }
+                }
+                if(wash){
+                    Require(ordinary,"no dry approach at "+court.Name);
+                    if(receptacle || drain){Require(receptacle && drain,"active tap missing receiver or drain at "+court.Name);washSites++;}
+                    else Require(collector,"idle wash has neither a source nor a rain collector at "+court.Name);
+                }else if(ordinary)dryCourts++;
+            }
+        }
+        ReadCourtsAndCrowns();
+        // The renderer streams working fixtures by player distance. At Pasar
+        // there need not be a tap in the active radius. Actually visit the
+        // surveyed public entrance to the RW07 wash recess, then restore Pasar.
+        var initial=feet;
+        feet=new Vector2(-292.535f,616.545f);lastBlock=new(-500,-500);
+        StreamKota();KotaCamera();ReadCourtsAndCrowns();
+        feet=initial;lastBlock=new(-500,-500);StreamKota();KotaCamera();
+        Require(crowns==4 && washSites>0 && dryCourts>0,
+            $"missing dry crowns/courts or basins ({crowns}/{dryCourts}/{washSites})");
+
+        int parcelSamples=0;
+        foreach(var h in around){
+            if(h.Shell==null || !h.Shell.IsVisibleInTree() || h.Shell.IsQueuedForDeletion())continue;
+            foreach(var child in h.Shell.GetChildren()){
+                if(child is not MeshInstance3D mi || !Rendered(mi,out var kind) || kind!=FinishKind.Limewash)continue;
+                using var a=mi.Mesh.SurfaceGetArrays(0);
+                var uv=Tex2(a,Godot.Mesh.ArrayType.TexUV);
+                var v=a[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+                if(uv.Length!=v.Length || uv.Length==0 || !uv.Any(x=>x.X>.99f))continue;
+                float grade=Grade(h.Door)+.078f;
+                bool low=false,high=false;
+                for(int i=0;i<v.Length;i++){
+                    Require(Mathf.Abs(uv[i].X-1)<.004f &&
+                        Mathf.Abs(uv[i].Y-(mi.ToGlobal(v[i]).Y-grade))<.045f,
+                        $"plinth height not based on floor of parcel {h.Key}");
+                    if(uv[i].Y<.25f)low=true;
+                    if(uv[i].Y>2.2f)high=true;
+                }
+                Require(low && high,"missing floor/upstairs separation "+h.Key);
+                parcelSamples++;break;
+            }
+            if(parcelSamples==4)break;
+        }
+        Require(parcelSamples==4,"four real grade-coded limewash facades required; sampled="+parcelSamples);
+        GD.Print($"KAV2_MATERIAL live_geometry gutters={collectorBatches} active_mouths={sourceBatches} dry_crowns={crowns} wet_courts={washSites} dry_courts={dryCourts} facade_grade={parcelSamples}");
+    }
+
+    // Camera-streamed real balcony linens / valances: at least one triangle
+    // on each counted house must join a fixed UPHILL edge to a movable lower
+    // edge. Verify the finish actually participates in the existing gust clock.
+    private void KAV2CheckLiveLinen()
+    {
+        int houses=0,fixtures=0;
+        foreach(var h in around){
+            if(!h.Detail || h.Shell==null || h.Shell.IsQueuedForDeletion())continue;
+            bool found=false;
+            foreach(var child in h.Shell.GetChildren()){
+                if(child is not MeshInstance3D mi || mi.Mesh is not ArrayMesh ||
+                    mi.GetActiveMaterial(0) is not ShaderMaterial m || m.Shader!=shader ||
+                    m.GetShaderParameter("surface_id").AsInt32()!=(int)FinishKind.Fabric)continue;
+                using var a=mi.Mesh.SurfaceGetArrays(0);
+                var p=a[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+                var f=a[(int)Godot.Mesh.ArrayType.TexUV2].AsVector2Array();
+                if(f.Length!=p.Length || !f.Any(v=>v.X>.002f))continue;
+                if(!movingMaterials.Contains(m))throw new InvalidOperationException("KAV2 real linen missing from gust clock");
+                var indices=a[(int)Godot.Mesh.ArrayType.Index];
+                var idx=indices.VariantType==Variant.Type.PackedInt32Array?indices.AsInt32Array():[];
+                int length=idx.Length>0?idx.Length:p.Length;
+                int VertexIndex(int j)=>idx.Length>0?idx[j]:j;
+                for(int j=0;j+2<length;j+=3){
+                    float highestPinned=float.NegativeInfinity,lowestHem=float.PositiveInfinity;
+                    for(int k=0;k<3;k++){
+                        int vi=VertexIndex(j+k);
+                        if(f[vi].X<.0001f)highestPinned=Mathf.Max(highestPinned,p[vi].Y);
+                        if(f[vi].X>.002f)lowestHem=Mathf.Min(lowestHem,p[vi].Y);
+                    }
+                    if(highestPinned>lowestHem+.045f){found=true;fixtures++;break;}
+                }
+            }
+            if(found && ++houses>=8)break;
+        }
+        if(houses<3)throw new InvalidOperationException("KAV2 defined, but no anchored linen on actual streamed facades: "+houses);
+        GD.Print($"KAV2_MATERIAL linen_meshes={fixtures} facades={houses} pinned_upper_edge=ok");
+    }
+
     // Exercise actual SurfaceTool arrays; reading material names or counting
     // meshes cannot catch a write to the wrong UV component or missing grade.
     private static void KAV2CheckFinishChannels()

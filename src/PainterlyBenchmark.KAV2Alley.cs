@@ -28,8 +28,10 @@ public partial class PainterlyBenchmark
         public readonly Dictionary<(Vector2I,FinishKind),Sculpt> Batches=new();
         public readonly List<KaApron> Aprons=new();
         public readonly Dictionary<int,List<KaWashInlet>> Inlets=new();
+        public readonly Dictionary<int,(Vector2 From,Vector2 Inside)> Approach=new();
+        public readonly Dictionary<int,(string Place,Vector2[] Wing)> Foci=new();
         public readonly HashSet<(int,int)> BuiltRT=new();
-        public int Roads,Lids,ServiceLids,Recast,ApronsDrawn,JointCuts,Triangles;
+        public int Roads,Lids,ServiceLids,Recast,ApronsDrawn,WingsDrawn,JointCuts,Triangles;
         public readonly HashSet<KaWashInlet> TapMouths=new();
         public float LeastDry=float.PositiveInfinity,Length;
         public Sculpt At(Vector2 p,FinishKind kind){
@@ -64,6 +66,10 @@ public partial class PainterlyBenchmark
             work.Aprons.Add(new(a[0].GetInt32(),a[1].GetInt32(),a[3].GetInt32(),a[4].GetInt32(),
                                 a[5].GetInt32(),ReadPairs(a[6])));
         }
+        foreach(var a in root.GetProperty("approaches").EnumerateArray())
+            work.Approach.Add(a[0].GetInt32(),(new(a[1].GetSingle(),a[2].GetSingle()),new(a[3].GetSingle(),a[4].GetSingle())));
+        foreach(var a in root.GetProperty("foci").EnumerateArray())
+            work.Foci.Add(a[0].GetInt32(),(a[1].GetString()!,ReadPairs(a[2])));
         foreach(var a in root.GetProperty("washInlets").EnumerateArray())
             work.Mark(a[0].GetInt32(),a[1].GetSingle(),a[2].GetInt32());
         // Any additional furnished wash pockets receive working drain mouths as
@@ -240,6 +246,32 @@ public partial class PainterlyBenchmark
                     }
                 }
             }
+            if(work.Foci.TryGetValue(info.Yard,out var focus)){
+                // A real tapered ramp from a surveyed route or civic frontage, not
+                // a square deck painted in the opposite lane. Height follows the
+                // nearest road, matching the raised yard edge within 4 mm.
+                var wing=focus.Wing;var ix=Geometry2D.TriangulatePolygon(wing);
+                if(ix.Length<3)throw new InvalidOperationException($"bad curb turnout {info.Yard}");
+                float width=roads[info.Road][0].GetSingle();
+                var axis=work.Approach[info.Yard].From;
+                var normal=axis.DirectionTo(work.Approach[info.Yard].Inside);
+                float reach=Min(.58f,Max(.24f,width*.145f));
+                Vector3 Ramp(Vector2 pos,float delta=0){
+                    float across=(pos-axis).Dot(normal);
+                    return GroundAt(pos,Mathf.Lerp(.059f,.069f,Mathf.Clamp((across-width*.5f+reach)/reach,0,1))+delta);
+                }
+                var concre=work.At(c,FinishKind.Concrete);concre.Runoff=.08f;
+                var toe=info.Finish==1?new Color("#aaa99b"):new Color("#aaa08c");
+                for(int j=0;j<ix.Length;j+=3)KaUpTri(concre,Ramp(wing[ix[j]]),Ramp(wing[ix[j+1]]),Ramp(wing[ix[j+2]]),toe);
+                // Slotted score lines across the toe, unlike the deeper channel grilles.
+                var v=(dir+normal*.18f).Normalized();float mark=wing.Average(q=>q.Dot(v));
+                foreach(float off in new[]{-.34f,.31f}) {
+                    var band=KaTrimBand(wing.ToList(),v,mark+off,.019f);
+                    for(int j=2;j<band.Count;j++)KaUpTri(concre,Ramp(band[0],.0025f),
+                        Ramp(band[j-1],.0025f),Ramp(band[j],.0025f),new Color("#7c796e"));
+                }
+                concre.Runoff=0;work.WingsDrawn++;
+            }
             work.ApronsDrawn++;work.BuiltRT.Add((info.Rw,info.Rt));
         }
     }
@@ -270,9 +302,38 @@ public partial class PainterlyBenchmark
         // completeness claim. No collision mesh was added to the path network.
         if(work.Roads!=map.GetProperty("roads").EnumerateArray().Count(r=>r[1].GetInt32()==0)
            || work.ApronsDrawn!=work.Aprons.Count || work.BuiltRT.Count!=106 || work.LeastDry<.82f
+           || work.Approach.Count!=work.Aprons.Count || work.WingsDrawn!=work.Foci.Count || work.WingsDrawn<12
            || work.Length<48000 || work.ServiceLids<100 || work.Triangles>220000 || work.Inlets.Values.Sum(v=>v.Count)!=work.TapMouths.Count)
             throw new InvalidOperationException($"KA streetworks out of contract roads={work.Roads} aprons={work.ApronsDrawn} RT={work.BuiltRT.Count} dry={work.LeastDry} length={work.Length} triangles={work.Triangles}");
-        GD.Print($"KAV2STREETS alleys={work.Roads} length_m={work.Length:F0} covers={work.Lids} inlets={work.ServiceLids} source_mouths={work.TapMouths.Count} recasts={work.Recast} aprons={work.ApronsDrawn} rt={work.BuiltRT.Count} min_dry={work.LeastDry:F2} triangles={work.Triangles} batches={chunks}");
+        GD.Print($"KAV2STREETS alleys={work.Roads} length_m={work.Length:F0} covers={work.Lids} inlets={work.ServiceLids} source_mouths={work.TapMouths.Count} recasts={work.Recast} aprons={work.ApronsDrawn} rt={work.BuiltRT.Count} focus={work.WingsDrawn} min_dry={work.LeastDry:F2} triangles={work.Triangles} batches={chunks}");
         work.Batches.Clear();
+        if(OS.GetCmdlineUserArgs().Contains("--cek-pelataran-v2"))
+            Callable.From(()=>KaAuditStreetBodies(work)).CallDeferred();
+    }
+    // Test-only: render/stream neighbourhoods exactly as in play and walk the
+    // real player into and out of each target. No teleport within either sweep.
+    private async void KaAuditStreetBodies(KaStreetConstruction work){
+        try{
+            bool all=OS.GetCmdlineUserArgs().Contains("--semua-pelataran");
+            var sites=all?work.Aprons:work.Aprons.GroupBy(h=>h.Rw).Select(v=>v.First())
+                .Concat(work.Aprons.Where(h=>work.Foci.ContainsKey(h.Yard))).Distinct().ToList();
+            int passed=0;List<int> bad=new(); HashSet<int> rws=new(); int focus=0;
+            foreach(var h in sites){
+                var run=work.Approach[h.Yard];
+                LeaveHouse();feet=run.From;lastBlock=new(-500,-500);StreamKota();
+                bool ok=CanWalk(feet);
+                foreach(var target in new[]{run.Inside,run.From}){
+                    if(!ok || !StrideKota(target-feet) || feet.DistanceTo(target)>.002f){
+                        ok=false;break;
+                    }
+                }
+                if(ok){passed++;rws.Add(h.Rw);if(work.Foci.ContainsKey(h.Yard))focus++;}
+                else {bad.Add(h.Yard);GD.PrintErr($"KAV2_APRON_BLOCKED yard={h.Yard} rw={h.Rw} at={feet} from={run.From} to={run.Inside}");}
+                // Let Godot release queued previous stream regions before the next.
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            }
+            GD.Print($"KAV2_APRON_WALK passed={passed}/{sites.Count} rw={rws.Count} focus={focus} mode={(all?"all":"sample")} failed={bad.Count}");
+            GetTree().Quit(bad.Count==0 && rws.Count==9 && focus==work.Foci.Count?0:1);
+        }catch(Exception e){GD.PrintErr(e);GetTree().Quit(1);}
     }
 }

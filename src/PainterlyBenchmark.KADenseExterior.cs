@@ -61,10 +61,14 @@ public partial class PainterlyBenchmark
                 float high=y+(type==2?1.17f:.88f),low=high-(i%2==0?.69f:.37f);
                 if(type==2)tin.Beam(p(c-b,high,.07f),p(c-b,high,reach),.015f,frame,4);
                 var dye=new Color(Pick(ScrapCloth,h.Key+i+3*floor));
+                float pinY=p(c,high,reach-.015f).Y;
+                // Weight follows local garment drop even on sloping parcels.
+                cloth.Shape.Flex=v=>.034f*Mathf.Clamp((pinY-v.Y)/Mathf.Max(.05f,high-low),0f,1f);
                 for(int j=0;j<3;j++){
                     float a=c-b+2*b*j/3,q=a+2*b/3,z=reach-(j%2)*.035f;
                     cloth.Shape.FlatQuad(p(a,low+.039f*(j%2),z),p(q,low+.04f*((j+1)%2),z),p(q,high,reach-.015f),p(a,high,reach-.015f),j==1?dye.Darkened(.12f):dye);
                 }
+                cloth.Shape.Flex=null;
             }
             if(type==2)tin.Beam(p(l,y+1.17f,reach),p(r,y+1.17f,reach),.017f,frame,5);
         }

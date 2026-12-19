@@ -65,6 +65,17 @@ jobs:
         run: |
           set -euo pipefail
           /usr/bin/python3 after/scripts/check_kav2_evidence.py "$RUNNER_TEMP/kav2/before" "$RUNNER_TEMP/kav2/after" "$RUNNER_TEMP/kav2/comparison"
+      - name: Prepare original-view compact gallery
+        if: always()
+        shell: bash
+        run: /usr/bin/python3 after/scripts/kav2_contact_review.py "$RUNNER_TEMP/kav2/after" "$RUNNER_TEMP/kav2-review"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kali-anyar-lihat-dulu-${{ github.sha }}
+          path: ${{ runner.temp }}/kav2-review/
+          if-no-files-found: ignore
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:

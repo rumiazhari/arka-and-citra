@@ -18,6 +18,10 @@ uniform bool indoor_finish = false;
 uniform float rainfall;
 uniform float bounce_energy;
 uniform vec4 breeze;
+// Shared by an opened house's dry finishes, zero by default.
+uniform vec4 ka_entry=vec4(0.);
+uniform vec4 ka_entry_frame=vec4(0.);
+uniform vec3 ka_entry_reach=vec3(0.);
 uniform int surface_id;
 varying vec3 site;
 varying vec3 plane;
@@ -28,6 +32,9 @@ void vertex(){
         VERTEX+=vec3(.013,.002,.009)*gust*sin(dot(VERTEX.xz,vec2(.47,.23))-breeze.x*2.);
     }
     site=VERTEX;
+    // Keep printed pattern attached to its fabric, even as the free hem moves.
+    if(surface_id==10 && UV2.x>.0001)
+        VERTEX+=ka_linen_wind(VERTEX.xz,UV2.x,breeze);
     plane=NORMAL;
 }
 
@@ -135,7 +142,9 @@ void fragment(){
     float cloud=wash(p*.32)*.64+wash(p*1.27)*.36;
     float stain=smoothstep(.50,.78,cloud+.1*wear);
     float edge=1.-relief.b;
-    vec3 tint=mix(COLOR.rgb,pigment.rgb,.18);
+    // Domestic stocks carry their original catalogue/paint pigments. Do not
+    // tint a white rice tin the same ochre as its supporting street structure.
+    vec3 tint=mix(COLOR.rgb,pigment.rgb,indoor_finish?.075:.18);
     // Neutral white vertices are used by several single-pigment meshes.
     if(min(COLOR.r,min(COLOR.g,COLOR.b))>.98)tint=pigment.rgb;
     if(surface_id==2){
@@ -202,6 +211,23 @@ void fragment(){
         bumped=normalize(mix(n,bumped,indoor_finish?.38:mix(.62,.92,material_age)));
         edge*=indoor_finish?.37:mix(.55,.98,material_age);
     }
+    // Sheltered tables, cloth, enamel and tools retain their local pigment.
+    // Blend out *coarse weathering* but keep the existing authored map
+    // values, joints and occlusion at contact edges. Exterior iron/timber is
+    // unchanged, as are the ceramic, concrete and real-source wash response.
+    if(indoor_finish && !soffit){
+        vec3 finish=ka_shop_finish(surface_id,wear);
+        if(finish.x>0.){
+            float grain=dot(paint.rgb,vec3(.23,.64,.13));
+            float contact=clamp(relief.b,0.,1.);
+            vec3 maintained=tint*(.70+.25*grain+.065*contact);
+            base=mix(base,maintained,finish.x);
+            bumped=normalize(mix(n,bumped,finish.y));
+            relief.a=mix(relief.a,finish.z,finish.x);
+            edge*=mix(1.,.62,finish.x);
+            if(surface_id==12)oxide*=1.-.70*finish.x;
+        }
+    }
     if(soffit){
         // Thin chalk paint on the underside of the deck. Keep only
         // faint moisture blooms and the fine grain of the paint normal.
@@ -260,5 +286,12 @@ void fragment(){
     // proportional to pigment and occlusion so pen lines stay black.
     vec3 bounce=mix(vec3(.026,.023,.021),vec3(.045,.064,.092),.5+.5*bumped.y);
     EMISSION=bounce*sqrt(max(ALBEDO,vec3(0.)))*AO*bounce_energy;
+    if(indoor_finish && !soffit && ka_entry.w>.005){
+        float aperture=ka_entrance_view(site-ka_entry.xyz,ka_entry_frame,ka_entry_reach);
+        // Very short, pigmented sky contact, not an emissive luminous panel.
+        // Damp soil or dark wood should not turn white when the door opens.
+        float facing=clamp(.54+.48*dot(n,-vec3(ka_entry_frame.x,0.,ka_entry_frame.y))+.22*n.y,0.,1.);
+        EMISSION+=ALBEDO*AO*vec3(.31,.38,.46)*aperture*ka_entry.w*facing;
+    }
     if(surface_id==11)BACKLIGHT=ALBEDO*.32;
 }

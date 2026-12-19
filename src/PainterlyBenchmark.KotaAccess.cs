@@ -17,6 +17,7 @@ public partial class PainterlyBenchmark
         if(visitPlan is {} active){
             var h=active.Home;
             h.Open=false;
+            KAV2DoorBounce(null);
             if(h.Entry!=null)h.Entry.Visible=true;
             if(h.Inside!=null){h.Inside.Hide();h.Inside.QueueFree();h.Inside=null;}
         }
@@ -45,6 +46,7 @@ public partial class PainterlyBenchmark
             if(room.Open && Abs((feet-room.Front).Dot(room.D))<Body+.12f)return;
             room.Open=!room.Open;
             if(room.Leaf!=null)room.Leaf.Visible=!room.Open;
+            if(visitPlan is { Home.Open:true })KAV2DoorBounce(visitPlan);
             return;
         }
         if(h==null || h.Entry==null)return;
@@ -56,6 +58,7 @@ public partial class PainterlyBenchmark
         }
         h.Open=!h.Open;h.Entry.Visible=!h.Open;
         if(!h.Open && !Indoors)LeaveHouse();
+        else KAV2DoorBounce(visitPlan);
         ShowStorey();
     }
 

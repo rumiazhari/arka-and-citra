@@ -14,6 +14,23 @@ public partial class PainterlyBenchmark
             float x=Max(0,Abs(v.Dot(S))-W*.5f),z=Max(0,Abs(v.Dot(F))-D*.5f);
             return x*x+z*z < pad*pad;
         }
+        // This differs from the conservative planning envelope: the gap
+        // beside a barber's short stool or an empty refill rack stays open
+        // right up to the visible edge. Coordinates match the authored models.
+        private bool HitsBox(Vector2 p,float pad,float cx,float cz,float sx,float sz)
+        {
+            var v=p-P;float x=Max(0,Abs(v.Dot(S)-cx*W)-W*sx*.5f),
+                z=Max(0,Abs(v.Dot(F)-(cz-.5f)*D)-D*sz*.5f);
+            return x*x+z*z<pad*pad;
+        }
+        public bool HitsSolid(Vector2 p,float pad,int use)=>use switch{
+            4=>HitsBox(p,pad,0,.48f,.56f,.55f)||HitsBox(p,pad,0,.26f,.88f,.49f),
+            10=>HitsBox(p,pad,0,.22f,.89f,.37f)||HitsBox(p,pad,0,.42f,.93f,.67f),
+            11=>HitsBox(p,pad,0,.47f,.91f,.78f),
+            2=>HitsBox(p,pad,-.09f,.43f,.764f,.728f)||HitsBox(p,pad,.34f,.55f,.18f,.39f),
+            7=>HitsBox(p,pad,0,.50f,.94f,.91f),
+            _=>HitsBox(p,pad,0,.50f,.91f,.87f)
+        };
         public bool Cuts(Vector2 a,Vector2 b,float clearance){
             if(KADensityDistance(P,a,b)>W+D+clearance)return false;
             if(Touch(a,clearance)||Touch(b,clearance))return true;
@@ -27,7 +44,7 @@ public partial class PainterlyBenchmark
     // while the fixture is modelled; door opens and body checks are separate.
     private readonly Dictionary<int,KAV2Front?> kav2FrontByParcel=new();
     private bool KAV2HitsFront(Persil h,Vector2 pos)=>h.Shell!=null && h.Detail && h.Use>0 && h.Use<15 &&
-        kav2FrontByParcel.TryGetValue(h.Key,out var bay) && bay!=null && bay.Touch(pos,Body);
+        kav2FrontByParcel.TryGetValue(h.Key,out var bay) && bay!=null && bay.HitsSolid(pos,Body,h.Use);
 
     // Building fronts are static. Index each street segment just once rather
     // than walking the entire road network whenever a shop first streams in.
@@ -109,7 +126,7 @@ public partial class PainterlyBenchmark
         if(plans.Count<8 || groups.Count(i=>i>0)<4)
             throw new InvalidOperationException($"KAV2 cakupan toko belum cukup: {plans.Count}");
         GD.Print($"KAV2FRONTS terpasang={plans.Count} jenis={groups.Count(i=>i>0)} terlihat={open} " +
-            $"pintu_jalan=ok RW={plans.Select(h=>h.RW).Distinct().Count()}");
+            $"pintu_jalan=ok RW={plans.Where(h=>h.RW>0).Select(h=>h.RW).Distinct().Count()}");
     }
 
     // Geometry local to a certified working bay, authored as functions with

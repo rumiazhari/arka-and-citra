@@ -121,12 +121,26 @@ public partial class PainterlyBenchmark
         if(cameraHelp!=null)cameraHelp.Visible=false;
         Arrive(0);
         GD.Print($"KELURAHAN bangunan={parcels.Count} ruas={paths.Count} warga_aktif={neighbours.Count}");
+        if(args.Contains("--cek-kav2-homes")){v2DistrictWalk=V2SampleHomeWalks().GetEnumerator();return;}
         if(args.Contains("--cek-kav2-district")){v2DistrictWalk=V2WalkDistrict().GetEnumerator();return;}
+        if(args.Contains("--cek-kav2-pocket") || args.Contains("--gambar-kav2-pocket")){V2ProofStart(args.Contains("--gambar-kav2-pocket"),true);return;}
         if(args.Contains("--cek-kav2-route") || args.Contains("--gambar-kav2-route")){V2ProofStart(args.Contains("--gambar-kav2-route"));return;}
-        if(args.Contains("--gambar-interior")){traceRoutes=true;roomProof=true;worldShot=0;guide.Visible=false;}
+        if(args.Contains("--cek-interior-v2")){
+            try{CheckV2ProofRooms();GetTree().Quit();}
+            catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+            return;
+        }
+        if(args.Contains("--gambar-interior-v2")){traceRoutes=true;v2ProofSet=FindV2ProofRooms();}
+        if(args.Contains("--gambar-interior") || v2ProofSet!=null){traceRoutes=true;roomProof=true;worldShot=0;guide.Visible=false;}
         if(args.Contains("--gambar-material")){materialProof=true;worldShot=0;}
         if(args.Contains("--gambar-kelurahan")){captureTown=true;guide.Visible=false;worldShot=0;}
+        if(args.Contains("--cek-finish-kav2")){
+            try{KAV2CheckLiveFinish();}
+            catch(Exception e){GD.PushError(e.Message);GetTree().Quit(1);return;}
+            if(!args.Contains("--cek-kelurahan")){GetTree().Quit(0);return;}
+        }
         if(args.Contains("--cek-kelurahan")){
+            KAV2CheckLiveLinen();
             if(junctions.Any(j=>j.Next.Length==0 || j.Next.Any(n=>junctions[n].Point==j.Point)))
                 throw new InvalidOperationException("Jalur warga kosong");
             if(community.Sum()!=31317 || parcels.Sum(p=>p.Families)!=10408 ||

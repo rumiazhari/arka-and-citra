@@ -268,6 +268,8 @@ public partial class PainterlyBenchmark
         for(int i=1;i<6;i++)if(counts[i]<12 || !done[i])
             throw new InvalidOperationException($"KAV2: tipe fasad {i} tidak hadir di kelurahan");
         KAV2CheckPartyWalls();
+        KAV2CheckRoofWings();
+        KAV2CheckHatches();
         GD.Print($"KAV2_MASSING persil={parcels.Count} polos={counts[0]} teritis={counts[1]} angin={counts[2]} anjung_seng={counts[3]} anjung_papan={counts[4]} loggia={counts[5]} mesh_teruji={meshTests}");
     }
 }

@@ -11,7 +11,13 @@ public partial class PainterlyBenchmark
     // Each pocket has a public apron toward the real surveyed approach. All
     // fixed objects, even the support behind the shelf, remain in its disc.
     // Runtime slots are metric XZ and independent of stream/render quality.
-    private sealed record KAV2ActivitySlot(int YardId, Vector2 P, Vector2 Face, Activity Pose);
+    private sealed record KAV2ActivitySlot(int YardId, Vector2 P, Vector2 Face, Activity Pose) {
+        // P is clear for approach/occupancy; RenderP can lie over a solid
+        // bench. These are deliberately not the same for a seated person.
+        public Vector2 RenderP {get;init;}=P;
+        public float SeatTop {get;init;}
+    }
+    private const float KAV2SeatY=.397f, KAV2SeatPad=.025f;
     private readonly List<KAV2ActivitySlot> kav2ActivitySlots=new();
     private sealed record KAV2Court(int Id,KADensitySeed Seed,Vector2 F,Vector2 Side) {
         public Node3D? Root;
@@ -38,7 +44,14 @@ public partial class PainterlyBenchmark
             KADensityKind.Sit=>id%2==0?Activity.Sweep:Activity.Stand,
             KADensityKind.Produce=>id%3==0?Activity.Carry:Activity.Stand,
             _=>Activity.Stand};
-        kav2ActivitySlots.Add(new(id,court.At(-.19f,.36f),-court.F,pose));
+        if(q.Kind==KADensityKind.Sit){
+            const float seatX=-.147f,seatZ=-.226f;
+            var tileCentre=court.At(seatX,-.31f);
+            kav2ActivitySlots.Add(new(id,court.At(seatX,.36f),court.F,Activity.Sit){
+                RenderP=court.At(seatX,seatZ),
+                SeatTop=Grade(tileCentre)+.066f+KAV2SeatY+KAV2SeatPad/2
+            });
+        }else kav2ActivitySlots.Add(new(id,court.At(-.19f,q.Kind==KADensityKind.Wash?.27f:.36f),-court.F,pose));
         if(q.Radius>=1.42f && q.Kind is KADensityKind.Produce or KADensityKind.Sit){
             // Off-axis counterpart, leaving the approach and passage open.
             kav2ActivitySlots.Add(new(id,court.At(-.58f,.59f),(court.F*.52f+court.Side*(-.85f)).Normalized()*-1,
@@ -73,6 +86,7 @@ public partial class PainterlyBenchmark
             if(!KADensityClear(slot.P) || Abs(slot.Face.Length()-1)>.005f)
                 throw new InvalidOperationException($"Kali Anyar: titik kegiatan tidak aman {slot.YardId}");
         }
+        KAV2WalkCourtsIfRequested();
         GD.Print($"KAV2SOCIAL baru={KAV2SocialSites.Count} ruang_aktif={kav2Courts.Count} kios={counts[KADensityKind.Produce]} duduk={counts[KADensityKind.Sit]} cuci={counts[KADensityKind.Wash]} kerja={counts[KADensityKind.Repair]} baca={counts[KADensityKind.Read]} slot={kav2ActivitySlots.Count}");
     }
 
@@ -191,13 +205,21 @@ public partial class PainterlyBenchmark
                 Pl(slab,0,h-.075f,z+s*(d*.5f-.024f),w,.28f,.048f,"#9b9e8f");
                 Pl(slab,s*(w*.5f-.024f),h-.075f,z,.046f,.28f,d,"#8e978b");
             }
-            wet.Shape.Runoff=-.78f;
-            Pl(wet,0,.515f,z,w-.115f,.013f,d-.118f,"#728f85");
+            wet.Shape.Runoff=KAV2ActiveTap(id)?-.78f:.55f;
+            // Saturated inner face at the actual waterline, not a damp
+            // rectangle painted over the whole apron. Side and floor readings
+            // change only at active taps or in rain; the pool stays inside.
+            foreach(int s in new[]{-1,1}){
+                Pl(wet,0,.538f,z+s*(d*.5f-.051f),w-.093f,.042f,.010f,"#818d7e");
+                Pl(wet,s*(w*.5f-.051f),.538f,z,.010f,.042f,d-.098f,"#828e80");
+            }
+            KAV2BasinWater(c);
             Rod(steel,-.38f,.06f,-.50f,-.38f,1.23f,-.50f,.023f,"#c4c8b8");
             Rod(steel,-.38f,1.23f,-.50f,-.12f,1.23f,-.50f,.023f,"#c4c8b8");
             Rod(steel,-.12f,1.23f,-.50f,-.12f,1.23f,-.31f,.022f,"#9b987f");
             Rod(steel,-.12f,1.23f,-.31f,-.12f,1.15f,-.31f,.019f,"#9b987f");
-            Rod(steel,-.19f,1.255f,-.394f,-.052f,1.255f,-.394f,.013f,"#57817b");
+            if(KAV2ActiveTap(id))Rod(steel,-.12f,1.255f,-.458f,-.12f,1.255f,-.33f,.013f,"#57817b");
+            else Rod(steel,-.19f,1.255f,-.394f,-.052f,1.255f,-.394f,.013f,"#57817b");
             Rod(steel,.38f,.231f,-.119f,.38f,.231f,.006f,.034f,"#aba997");
             Rod(steel,.38f,.231f,.006f,.38f,.069f,.006f,.034f,"#aba997");
             foreach(float x in new[]{.27f,.34f,.41f,.48f})Pl(steel,x,.034f,.14f,.033f,.018f,.18f,"#565c53");
@@ -210,17 +232,20 @@ public partial class PainterlyBenchmark
             for(int i=0;i<3;i++){
                 float x=.015f+i*.18f,ht=1.867f+.006f*i,bot=ht-.36f-.08f*(i%2);
                 var dye=new Color(i==0?"#bba987":i==1?"#808d9a":"#98695e");
+                // Two pinned top corners stay put. Local terrain slope is not fabric flex.
+                cloth.Shape.Flex=p=>Mathf.Clamp((ht-(p.Y-Y(p.X,p.Z)))/Mathf.Max(.05f,ht-bot),0f,1f)*.024f;
                 foreach(int j in new[]{0,1}){
                     float a=x-.07f+j*.071f;
                     cloth.Shape.FlatQuad(Floor(a,-.492f,ht),Floor(a+.07f,-.508f,ht),Floor(a+.073f,-.49f,bot+.013f*j),Floor(a,-.475f,bot),dye.Darkened(.08f*j));
                 }
+                cloth.Shape.Flex=null;
             }
             break;}
         case KADensityKind.Sit:{
             // Low tiled plinth with two masonry feet, not café tables in the alley.
-            foreach(int s in new[]{-1,1})Pl(slab,s*.42f,.204f,-.34f,.192f,.393f,.35f,"#978f7b");
-            Pl(slab,0,.432f,-.31f,1.32f,.061f,.42f,"#878c7f");
-            for(int i=0;i<9;i++)Pl(slab,-.582f+i*.145f,.473f,-.31f,.14f,.025f,.41f,i%3==0?"#64796f":"#718676");
+            foreach(int s in new[]{-1,1})Pl(slab,s*.42f,.170f,-.34f,.192f,.329f,.35f,"#978f7b");
+            Pl(slab,0,.359f,-.31f,1.32f,.057f,.42f,"#878c7f");
+            for(int i=0;i<9;i++)Pl(slab,-.582f+i*.145f,KAV2SeatY,-.31f,.14f,KAV2SeatPad,.41f,i%3==0?"#64796f":"#718676");
             Pl(slab,0,.86f,-.557f,1.29f,1.49f,.074f,"#c0b394");
             for(int i=0;i<7;i++){
                 // Geometric painted band, not a copied mural or lettering.

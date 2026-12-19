@@ -11,7 +11,7 @@ public partial class PainterlyBenchmark
     // Explicitly inspect geometry from the *instantiated* household; semantic
     // labels alone are not proof that a safe or distinct object was drawn.
     private void CheckV2RoomGeometry(HousePlan plan,Dictionary<string,int> counts){
-        if(plan.Home.Use>=14 || plan.Home.People<=0)return;
+        if(plan.Home.Use>=14)return;
         for(int f=0;f<storeys.Count;f++){
             var root=storeys[f].Root;
             foreach(var obj in root.GetChildren()){

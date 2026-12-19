@@ -229,7 +229,9 @@ public partial class PainterlyBenchmark
     }
     private void AuditPlans(){
         traceRoutes=true;
-        int errors=0;
+        int errors=0,homesV2=0,shopsV2=0;
+        var v2Bays=new Dictionary<string,int>();
+        var v2First=new Dictionary<string,string>();
         var totals=new Dictionary<string,int>();
         void Add(string k)=>totals[k]=totals.GetValueOrDefault(k)+1;
         foreach(var h in parcels){
@@ -261,10 +263,21 @@ public partial class PainterlyBenchmark
                 if(h.Families>1)Add("kontrakan");
                 foreach(var rooms in p.Levels)foreach(var space in rooms)
                     if(space.Enclosed || space.Kind is "RakDinding" or "BangkuDinding" or "MejaSamping")Add(space.Kind);
+                bool revised=false;
+                for(int f=0;f<p.Levels.Length;f++)
+                    foreach(var b in p.Levels[f]){
+                        var kind=V2PieceOf(h,b,f);
+                        if(kind==null)continue;
+                        revised=true;v2Bays[kind]=v2Bays.GetValueOrDefault(kind)+1;
+                        v2First.TryAdd(kind,$"{h.Key}/{f}/{b.Kind}");
+                    }
+                if(revised){if(KAHabited(h))homesV2++;else shopsV2++;}
                 if(h.Use>=14)GD.Print($"SITE {h.Use} {string.Join(',',p.Levels[0].Select(b=>b.Kind))}");
             }catch(Exception e){errors++;if(errors<30)GD.Print($"ERRORKEY {h.Key} {e.Message}");}
         }
 
+        GD.Print($"KAV2_ROOM_PLAN homes={homesV2} day_shops={shopsV2} "+string.Join(" ",v2Bays.OrderBy(k=>k.Key).Select(k=>$"{k.Key}={k.Value}")));
+        GD.Print("KAV2_PLAN_EXAMPLES "+string.Join(" ",v2First.OrderBy(k=>k.Key).Select(k=>$"{k.Key}={k.Value}")));
         GD.Print($"PLANS parcels={parcels.Count} errors={errors} {string.Join(',',totals)}");
         if(errors>0)throw new InvalidOperationException("Interior geometry audit failed");
     }

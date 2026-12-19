@@ -27,3 +27,45 @@ float ka_lap_line(float phase, float pitch, float width, float footprint) {
     float aa=clamp(footprint,0.0005,0.16);
     return (1.0-smoothstep(0.30*width,width+aa,distance_m))*(1.0-smoothstep(width*1.5,width*8.0,aa));
 }
+
+// finish id -> preserved macro pigment / normal intensity / nominal roughness.
+// Only selected sheltered materials use this. Shell timber, exposed sheet and
+// raw public aprons keep their own outdoor response; these are not weather presets.
+vec3 ka_shop_finish(int kind, float age) {
+    vec3 finish=vec3(0.,1.,.62);
+    if(kind==0)finish=vec3(.78,.37,.55);       // painted panel, storage box, enamel
+    if(kind==8)finish=vec3(.60,.65,.56);       // indoor joinery: cut grain still reads
+    if(kind==10)finish=vec3(.57,.69,.87);      // cloth/curtain: matte, not oxidised
+    if(kind==12)finish=vec3(.69,.48,.35);      // cleaned iron: small satin highlights
+    if(kind==17)finish=vec3(.70,.53,.82);      // rubber soles, hoses on returned stock
+    finish.x*=1.-.42*clamp(age,0.,1.);
+    return finish;
+}
+
+// Diffuse sky at the floor/wall immediately *inside* an actual doorway.
+// Three sampled reaches in its local frame suppress spill behind obstructions.
+// Height is measured above that home's floor, not above sea level.
+float ka_entrance_view(vec3 delta,vec4 frame,vec3 reaches) {
+    if(frame.z<.01)return 0.;
+    float depth=dot(delta.xz,frame.xy);
+    float side=dot(delta.xz,vec2(frame.y,-frame.x));
+    float span=max(.12,frame.z+.08*max(0.,depth));
+    float at=clamp(side/span,-1.,1.);
+    float reach=mix(reaches.y,at<0.?reaches.x:reaches.z,min(1.,abs(at)/.76));
+    if(reach<.06 || depth<-.025 || depth>reach || delta.y<-.04 || delta.y>=frame.w)return 0.;
+    float in_width=1.-smoothstep(span*.68,span+.10,abs(side));
+    float in_depth=1.-smoothstep(.02,max(.08,reach),max(depth,0.));
+    float in_height=1.-smoothstep(frame.w*.62,frame.w,delta.y);
+    return in_width*in_depth*in_height;
+}
+
+// UV2.x is an authored maximum free-tip bend in metres. Pins have exactly
+// zero, so an awning or rail never slides off its mounting. Observer is
+// identical for shadow and colour; paused weather/remote LOD stays static.
+vec3 ka_linen_wind(vec2 site_xz, float mobility_m, vec4 breeze_sample) {
+    float radius=length(site_xz-breeze_sample.zw);
+    float scale=clamp(mobility_m,0.,.10)*clamp(breeze_sample.y,0.,1.)*(1.-smoothstep(18.,38.,radius));
+    float phase=dot(site_xz,vec2(.438,.157));
+    float sway=.69*sin(breeze_sample.x*1.64+phase)+.26*sin(breeze_sample.x*2.87-phase*.53);
+    return scale*vec3(.88*sway,.12*abs(sway),.41*sway);
+}

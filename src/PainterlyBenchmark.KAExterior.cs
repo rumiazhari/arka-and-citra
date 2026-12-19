@@ -29,8 +29,12 @@ public partial class PainterlyBenchmark
             surface.Shape.FlatQuad(P(a,high,0),P(b,high,0),P(b,low,reach),P(a,low,reach),new(dye));
             if(!home&&!civic&&!service){
                 float m=(a+b)*.5f;
+                // The sloping canopy is bolted down; only its sewn valance has play.
+                float seamY=baseY+low;
+                cloth.Shape.Flex=v=>.016f*Mathf.Clamp((seamY-v.Y)/.14f,0f,1f);
                 cloth.Shape.FlatQuad(P(a,low,reach),P(m,low,reach),P(m,low-.14f,reach),P(a,low-.08f,reach),new(dye));
                 cloth.Shape.FlatQuad(P(m,low,reach),P(b,low,reach),P(b,low-.08f,reach),P(m,low-.14f,reach),new(dye));
+                cloth.Shape.Flex=null;
             }
         }
         if(home||service||civic)tin.Beam(P(x0,low,reach),P(x1,low,reach),civic ? .045f : .026f,"#546660",5);

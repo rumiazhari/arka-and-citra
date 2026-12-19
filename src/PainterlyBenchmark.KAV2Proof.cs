@@ -14,9 +14,9 @@ public partial class PainterlyBenchmark
     private V2Pose? v2Pose;
     private int v2Wait;
     private bool v2Pictures;
-    private void V2ProofStart(bool pictures)
+    private void V2ProofStart(bool pictures,bool pockets=false)
     {
-        v2Pictures=pictures;v2Route=V2ProofWalk().GetEnumerator();
+        v2Pictures=pictures;v2Route=(pockets?V2PocketWalk():V2ProofWalk()).GetEnumerator();
         if(!pictures) V2ProofTick();
     }
     private IEnumerable<V2Pose> V2ProofWalk()

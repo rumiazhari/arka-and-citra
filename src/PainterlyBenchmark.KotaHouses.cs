@@ -11,18 +11,19 @@ public partial class PainterlyBenchmark
     private static readonly string[] RoofTiles=["#9f5e43","#854832","#9b5639","#796758","#8b9190","#bc7551","#a29985"];
     // Split each roof face at the ridge. A long row house gets parallel
     // slopes even when one side of the parcel follows a dogleg in the lane.
-    private static float KotaRoof(Persil h,Joinery roof,Joinery wall,float top,string tile,string lime){
-        var spine=KAV2RoofOf(h);int kind=spine.Kind;
+    private static float KotaRoof(Persil h,KAV2RoofSpine spine,Joinery roof,Joinery wingSheet,Joinery wall,float top,string tile,string lime){
+        int kind=spine.Kind;var w=spine.Wing;
         float Offset(Vector2 p)=>spine.Offset(p);
-        float Height(Vector2 p)=>spine.Height(p);
+        float Height(Vector2 p)=>spine.CoreY(p);
         Vector3 Eave(Vector2 p)=>new(p.X,top+Height(p),p.Y);
         Vector3 Base(Vector2 p)=>new(p.X,top,p.Y);
         Vector2 Cut(Vector2 a,Vector2 b)=>a.Lerp(b,Offset(a)/(Offset(a)-Offset(b)));
-        var indices=Geometry2D.TriangulatePolygon(h.V);
+        var core=w.Active?w.CoreRing():h.V;
+        var indices=Geometry2D.TriangulatePolygon(core);
         bool gable=kind is >=1 and <=4;
         var color=new Color(tile);
         for(int j=0;j<indices.Length;j+=3){
-            var tri=new[]{h.V[indices[j]],h.V[indices[j+1]],h.V[indices[j+2]]};
+            var tri=new[]{core[indices[j]],core[indices[j+1]],core[indices[j+2]]};
             if(!gable){
                 roof.Shape.FlatTri(Eave(tri[0]),Eave(tri[1]),Eave(tri[2]),color);
                 continue;
@@ -53,13 +54,24 @@ public partial class PainterlyBenchmark
                 if(h.Detail)roof.Beam(Eave(a)+up,Eave(b)+up,.074f,"#9b9584",5);
             }
         }
-        for(int i=0;i<h.V.Length;i++){
-            var a=h.V[i];var b=h.V[(i+1)%h.V.Length];
-            if(gable && Offset(a)*Offset(b)<0){
+        if(w.Active)KAV2WingRoof(spine,wingSheet,wall,top,h.Detail,KAFrontTin[(h.Key/19)%KAFrontTin.Length],lime);
+        void Segment(Vector2 a,Vector2 b){
+            if(w.InShed((a+b)*.5f)){
+                var hiA=Base(a)+Vector3.Up*w.ShedY(a);var hiB=Base(b)+Vector3.Up*w.ShedY(b);
+                wall.Shape.FlatQuad(Base(a),Base(b),hiB,hiA,new(lime));
+                if(h.Detail)wingSheet.Beam(hiA,hiB,.038f,"#807e6c",4);
+            }else if(gable && Offset(a)*Offset(b)<0){
                 var c=Cut(a,b);Close(a,c);Close(c,b);
             }else Close(a,b);
         }
-        return Height(h.Centre);
+        for(int i=0;i<h.V.Length;i++){
+            var a=h.V[i];var b=h.V[(i+1)%h.V.Length];
+            float za=w.Depth(a)-w.Core,zb=w.Depth(b)-w.Core;
+            if(w.Active && Min(za,zb)<-.00016f && Max(za,zb)>.00016f){
+                var c=a.Lerp(b,za/(za-zb));Segment(a,c);Segment(c,b);
+            }else Segment(a,b);
+        }
+        return spine.Height(h.Centre);
     }
     private void RaiseHouse(Persil h){
         var root=h.Shell=Group("Persil"+h.Key,Vector3.Zero);
@@ -81,22 +93,24 @@ public partial class PainterlyBenchmark
         }
         void Bar(float x,float y,float a,float b,float radius,string color,float depth=.044f)=>
             wood.Beam(F(x,y,depth),F(a,b,depth),radius,color,5);
+        var spine=KAV2RoofOf(h);
         var crown=h.Centre;
         bool flat=h.Use==16 || seed%7==0;
         if(flat)cap="#b8ad99";
-        float roofHeight=KotaRoof(h,roof,outer,top,cap,lime);
+        var frontageZinc=detail && (shape.Kind!=KAFrontKind.Plain || spine.Wing.Active)?new Joinery():null;
+        float roofHeight=KotaRoof(h,spine,roof,frontageZinc??roof,outer,top,cap,lime);
         float opening=h.EntryWidth;
+        var serving=KAV2ServingOpening(h);
         var floor=new Joinery();
         var glass=new Joinery();var clothBatch=new Joinery();
-        var frontageZinc=detail && shape.Kind!=KAFrontKind.Plain?new Joinery():null;
         KAV2BuildFront(shape,F,detail,outer,detail?wood:outer,frontageZinc??outer,detail?tin:outer);
+        KAV2HatchJoinery(serving,F,wood,floor);
         for(int i=0;i<v.Length;i++){
             Vector2 a=v[i],b=v[(i+1)%v.Length];
             float foot=Min(Grade(a),Grade(b))-.14f;
             var color=new Color(lime).Darkened(i==0?0:.09f);
             if(i==0&&detail){
-                Panel(outer,-(w+opening)/4,-.24f,(w-opening)/2,2.49f,0,lime);
-                Panel(outer,(w+opening)/4,-.24f,(w-opening)/2,2.49f,0,lime);
+                KAV2PierBand(w,opening,serving,(l,r,y,t)=>Panel(outer,(l+r)*.5f,y,r-l,t-y,0,lime));
                 Panel(outer,0,2.25f,w,top-baseY-2.25f,0,lime);
             }else outer.Shape.FlatQuad(V(a,foot),V(b,foot),V(b,top),V(a,top),color);
             if(!detail)continue;
@@ -145,7 +159,7 @@ public partial class PainterlyBenchmark
                 if(f>0)Bar(-w*.5f,y,w*.5f,y,.09f,"#d9cba8");
                 foreach(int side in new[]{-1,1}){
                     float a=w*.30f*side,span=Min(1.41f,w*.306f);
-                    if(w<3.15f&&f==0 || w<1.63f)continue;
+                    if(w<3.15f&&f==0 || w<1.63f || (f==0 && serving.Active && side==serving.Side))continue;
                     Panel(wood,a,y+.89f,span,1.22f,.025f,"#514639");
                     Panel(glass,a,y+.98f,span-.12f,1.04f,.046f,f%2==0?"#3b504f":"#687a75");
                     for(int j=-2;j<=2;j++)Bar(a+span*j*.15f,y+.95f,a+span*j*.15f,y+2.07f,.018f,"#a59378",.069f);
@@ -157,7 +171,7 @@ public partial class PainterlyBenchmark
             }
             KAExteriorAmbang(h,root,wood,tin,clothBatch,floor,accent,baseY);
             if(seed%4==0&&h.Floors>1){
-                var pt=V(crown,top+roofHeight);
+                var pt=KAV2TankSeat(h,spine,top,tin);
                 Spin(tin,pt,"#b87136",(.52f,0),(.54f,.22f),(.54f,.96f),(.31f,1.19f),(0,1.19f));
                 tin.Beam(pt,pt+new Vector3(.08f,2.91f,0),.019f,"#534335");
             }
