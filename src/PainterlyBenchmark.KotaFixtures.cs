@@ -13,6 +13,7 @@ public partial class PainterlyBenchmark
         int pick=(h.Key+f+h.RT*7+h.RW*3)%6;
         string dye=Awnings[pick],wood=pick%2==0?"#945536":"#794935",cream="#f4d699";
         const FinishKind cloth=FinishKind.Fabric,iron=FinishKind.Iron,tile=FinishKind.Ceramic;
+        if(KAInteriorDress(h,b,f,k,dye,wood)){k.Finish();return;}
         if(b.Enclosed){
             w=b.W;l=b.L;back=l/2;
             bool wet=b.Kind is "WC" or "Wudu",curtain=b.Kind=="Tirai";
@@ -153,6 +154,7 @@ public partial class PainterlyBenchmark
                 k.Rod(new(0,.26f,0),new(0,.39f,0),.067f,cream,tile);
             }else k.Box(0,.088f,0,w*.61f,.128f,l*.81f,dye,cloth);
         }else FurnishBusiness(plan,b,k,w,l,dye);
+        KACivicInside(plan,b,f,k);
         k.Finish();
     }
 }

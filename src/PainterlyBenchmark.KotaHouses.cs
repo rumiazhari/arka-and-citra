@@ -153,22 +153,7 @@ public partial class PainterlyBenchmark
                     for(int j=0;j<3;j++)Panel(clothBatch,-b+.43f+j*.67f,y+.24f,.54f,.68f,.57f,Pick(ScrapCloth,seed+j));
                 }
             }
-            if(w>1.86f){
-                float b=Min(w*.46f,3.45f),reach=h.Use>0?1.07f:.48f;
-                for(int k=0;k<12;k++){
-                    float a=-b+k*b/6,r=a+b/6;
-                    var cloth=new Color(k%3==0&&h.Use>0?"#e3c999":accent);
-                    clothBatch.Shape.FlatQuad(F(a,2.75f,0),F(r,2.75f,0),F(r,2.42f,reach),F(a,2.42f,reach),cloth);
-                    Panel(clothBatch,(a+r)/2,2.31f,b/6,.12f,reach,cloth.ToHtml(false));
-                }
-                foreach(int side in new[]{-1,1})wood.Beam(F(side*b,2.11f,0),F(side*b,2.43f,reach),.023f,"#75634a");
-                if(h.Use>0){
-                    var anchor=Group("Papan",F(0,2.66f,reach+.03f),root);
-                    anchor.Rotation=new(0,Atan2(n.X,n.Y),0);
-                    Panel(wood,0,2.43f,2*b,.48f,reach+.018f,"#493a32");
-                    Sign(anchor,Toko[h.Use],new(0,0,.02f),Min(.285f,b*2.6f/Toko[h.Use].Length));
-                }
-            }
+            KAExteriorAmbang(h,root,wood,tin,clothBatch,floor,accent,baseY);
             if(seed%4==0&&h.Floors>1){
                 var pt=V(crown,top+roofHeight);
                 Spin(tin,pt,"#b87136",(.52f,0),(.54f,.22f),(.54f,.96f),(.31f,1.19f),(0,1.19f));

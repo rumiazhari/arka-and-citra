@@ -1,0 +1,84 @@
+name: Kali Anyar district proof
+on:
+  push:
+    branches: [environment/kali-anyar-jakarta-polish]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GODOT_TAG: 4.8-stable
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Install verified Godot and virtual display
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth mesa-vulkan-drivers vulkan-tools python3-pil
+          asset="Godot_v${GODOT_TAG}_mono_linux_x86_64.zip"
+          digest=$(gh api "repos/godotengine/godot-builds/releases/tags/$GODOT_TAG" --jq ".assets[] | select(.name==\"$asset\") | .digest")
+          test -n "$digest"
+          gh release download "$GODOT_TAG" --repo godotengine/godot-builds --pattern "$asset" --dir "$RUNNER_TEMP"
+          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/$asset" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/godot"
+          executable=$(find "$RUNNER_TEMP/godot" -type f -name 'Godot*_mono_linux.x86_64' -print -quit)
+          test -x "$executable"
+          echo "GODOT_EXE=$executable" >> "$GITHUB_ENV"
+      - name: Import and compile
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_EXE" --headless --path . --editor --import
+          dotnet build --nologo
+      - name: Check generation, joined routes and capture district
+        shell: bash
+        env:
+          ARKA_REVIEW_DIR: ${{ runner.temp }}/kali-proof
+        run: |
+          set -euo pipefail
+          out="$ARKA_REVIEW_DIR"; mkdir -p "$out"
+          printf '%s\n' "$GITHUB_SHA" > "$out/commit.txt"
+          "$GODOT_EXE" --version > "$out/godot-version.txt"
+          timeout 16m "$GODOT_EXE" --headless --path . --quit-after 2 -- --kelurahan --audit-interiors 2>&1 | tee "$out/audit.log"
+          grep -F 'PLANS parcels=13510 errors=0' "$out/audit.log"
+          timeout 10m "$GODOT_EXE" --headless --path . --quit-after 3 -- --kelurahan --cek-kelurahan --first-person --wet --quality=low 2>&1 | tee "$out/walk.log"
+          grep -F 'KELURAHAN lokasi=12 gang_pasar=terbuka' "$out/walk.log"
+          grep -F 'STREET_ROOM sampel=5 kembali=ok' "$out/walk.log"
+          grep -F 'KALINKS rute_rumah_pasar=terbuka pintu=2' "$out/walk.log"
+          grep -E 'INTERIOR sampel=30 tangga=26 pintu=[1-9][0-9]* kembali=ok' "$out/walk.log"
+          for mode in interior kelurahan; do
+            timeout 9m xvfb-run -a -s '-screen 0 1280x720x24' "$GODOT_EXE" --path . --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1056x672 --disable-vsync -- --kelurahan "--gambar-$mode" --still --quality=low 2>&1 | tee "$out/render-$mode.log"
+          done
+          if grep -E 'SHADER ERROR:|SCRIPT ERROR:|^ERROR:|Unhandled exception' "$out"/*.log; then exit 1; fi
+          /usr/bin/python3 - <<'PY'
+          import hashlib,os,pathlib
+          from PIL import Image,ImageStat
+          out=pathlib.Path(os.environ['ARKA_REVIEW_DIR']); seen=set()
+          rooms=('petak','bantaran-1','bantaran-2','warung','warung-atas','musala','puskesmas','petak-belajar','bantaran-makan','puskesmas-daftar')
+          names=[f'kelurahan-{i:02}.jpg' for i in range(12)] + [f'{n}-{v}.png' for n in rooms for v in ('iso','fp')]
+          for name in names:
+              with Image.open(out/name) as raw:
+                  assert raw.size==(1056,672), (name,raw.size)
+                  assert raw.format==('PNG' if name.endswith('.png') else 'JPEG'), name
+                  im=raw.convert('RGB'); assert max(ImageStat.Stat(im).stddev)>3, name
+                  digest=hashlib.sha256(im.tobytes()).digest(); assert digest not in seen,name; seen.add(digest)
+          print(len(seen),'distinct rendered frames')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kali-anyar-proof-${{ github.sha }}
+          path: ${{ runner.temp }}/kali-proof/
+          if-no-files-found: warn
+          retention-days: 7

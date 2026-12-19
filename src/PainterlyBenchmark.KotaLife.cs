@@ -136,13 +136,15 @@ public partial class PainterlyBenchmark
         var pots=new Joinery();var foliage=new Joinery();var hardware=new Joinery();
         bool market=pos.DistanceTo(destinations[0])<31 && h.RoadWidth>4.2f;
         if(h.Use==14)Pasar(h,root,pieces);
-        if(market && h.Use>0 && h.Key%3!=1)Terpal(canvas,w,1.64f+.14f*(h.Key%5),h.Key/7);
+        if(market && h.Use>0 && h.Use!=16 && h.Use!=19 && h.Key%3!=1)Terpal(canvas,w,1.64f+.14f*(h.Key%5),h.Key/7);
         float x=(h.Key%2==0?1:-1)*(w*.5f-.48f);
         // Local +X is the reverse of the parcel perimeter direction.
         if(h.Use>0 && w>3.6f && h.RoadWidth>=2.2f){
             float sign=Mathf.Sign(x);
             float span=Min(w*.5f-.95f,2.29f);
             x=sign*(.84f+span/2);
+            if(h.Use is 13 or 16 or 19)KACivicFront(h.Use,x,span,timber,hardware,pieces);
+            else{
             for(int j=0;j<9;j++)timber.Plank(x+span*(j/9f-.444f),.414f,.36f,span/9-.005f,.828f,.62f,Pick(ScrapWood,h.Key+j));
             timber.Plank(x,.846f,.36f,span+.06f,.066f,.71f,"#af8450");
             if(h.Use==14 || market && h.Key%3==0)Produce(pieces,x,span,h.Key);
@@ -161,6 +163,7 @@ public partial class PainterlyBenchmark
             pieces.Plank(x,1.82f,.69f,span,.07f,.062f,"#664831");
             for(int j=0;j<6;j++)
                 pieces.Plank(x+span*(j/6f-.42f),1.66f,.69f,span*.14f,.265f,.033f,Pick(Awnings,h.Key+j/2));
+            }
         }else if(w>4.6f && h.Key%4==0 && h.RoadWidth>=2.6f){
             Bike(root,new(Mathf.Sign(x)*(w/2-1.06f),0,.45f),PI/2+.08f);
         }else if(h.RoadWidth>1.55f || h.Key%3==1){
@@ -182,7 +185,7 @@ public partial class PainterlyBenchmark
             }
             if(clear){
                 h.Fixture=fixture;
-                if(h.Key%5==0 || h.Use==14)Pushcart(root,cx,cz,h.Key);
+                if((h.Key%5==0 && h.Use!=16 && h.Use!=19) || h.Use==14)Pushcart(root,cx,cz,h.Key);
                 else Bike(root,new(cx,0,cz),PI/2+.17f*Sin(h.Key));
             }
         }
@@ -207,6 +210,81 @@ public partial class PainterlyBenchmark
         Place(foliage,"#629047",root,.42f,FinishKind.Leaf);
         Place(hardware,"#bfb9a1",root,.29f,FinishKind.Iron);
         Place(pieces,"#d2bd9f",root,.43f,FinishKind.Paint);
+    }
+
+    // Reuse the market-counter envelope: no extra footprint enters the gang.
+    // x and z are in Serambi's local frame (+z points out from the facade).
+    private static void KACivicFront(int use,float x,float span,Joinery wood,Joinery iron,Joinery painted){
+        const string green="#447970",ink="#344044",birch="#b98b61",cream="#eee1be";
+        if(use==16){ // Sandals are left outside. No shoes on the prayer carpet.
+            float w=Min(span,1.46f);
+            foreach(float y in new[]{.13f,.38f,.65f})
+                wood.Plank(x,y,.26f,w,.038f,.32f,birch);
+            foreach(int s in new[]{-1,1})wood.Plank(x+s*(w/2-.026f),.35f,.26f,.044f,.69f,.32f,"#684f44");
+            // Pairs of slip-ons on two shelves; leave some cubbies empty.
+            for(int i=0;i<3;i++)for(int side=-1;side<=1;side+=2){
+                float a=x+(i-1)*w*.274f+side*.054f,y=i==1?.411f:.161f;
+                float z=.259f+side*.011f;
+                painted.Plank(a,y,z,.089f,.024f,.21f,i==1?"#474e5c":ink);
+                painted.Beam(new(a-.033f,y+.013f,z+.032f),new(a,y+.05f,z+.060f),.012f,cream,5);
+                painted.Beam(new(a,y+.05f,z+.060f),new(a+.033f,y+.013f,z+.032f),.012f,cream,5);
+            }
+        }else if(use==19){ // Street-side waiting bench, rather than merchandise.
+            float w=Min(span,1.75f);
+            foreach(int s in new[]{-1,1}){
+                iron.Plank(x+s*w*.40f,.21f,.36f,.055f,.42f,.32f,ink);
+                iron.Plank(x+s*w*.40f,.59f,.17f,.045f,.67f,.049f,ink);
+            }
+            for(int j=0;j<3;j++)wood.Plank(x,.451f,.225f+j*.112f,w,.058f,.099f,birch);
+            for(int j=0;j<2;j++)painted.Plank(x,.65f+.133f*j,.167f,w,.103f,.043f,green);
+            // Wall notice in a rain cover; a functional prop, not a real sign/facsimile.
+            painted.Plank(x,1.28f,.066f,w*.49f,.49f,.04f,green);
+            painted.Plank(x,1.27f,.095f,w*.41f,.35f,.018f,cream);
+            for(int j=0;j<3;j++)
+                painted.Plank(x,1.35f-.076f*j,.111f,w*(.27f-.04f*j),.018f,.012f,ink);
+        }else{ // Warung: side hatch with a narrow hinged ledge and biscuit jars.
+            float w=Min(span,1.62f);const string red="#95523d";
+            wood.Plank(x,.43f,.156f,w,.85f,.22f,"#76563e");
+            for(int j=0;j<5;j++)wood.Plank(x+(j-2)*w*.18f,.45f,.28f,w*.16f,.68f,.028f,birch);
+            wood.Plank(x,.891f,.30f,w,.064f,.48f,birch);
+            foreach(int s in new[]{-1,1})
+                iron.Beam(new(x+s*w*.36f,.57f,.22f),new(x+s*w*.36f,.855f,.49f),.022f,ink,6);
+            for(int j=0;j<3;j++){
+                float a=x+(j-1)*w*.26f,r=Min(.092f,w*.085f);
+                painted.Beam(new(a,.926f,.30f),new(a,1.139f,.30f),r,j==1?cream:"#c59366",10);
+                iron.Beam(new(a,1.139f,.30f),new(a,1.165f,.30f),r+.006f,red,10);
+            }
+        }
+    }
+
+    // All objects below are above existing counters/benches or flush with the
+    // wet-zone floor. They reuse the reserved bay and do not create collision.
+    private static void KACivicInside(HousePlan p,Space b,int floor,KitRoom k){
+        if(floor!=0)return;
+        float w=b.W-.04f,l=b.L-.04f;
+        const FinishKind metal=FinishKind.Iron,paint=FinishKind.Paint,paper=FinishKind.Fabric;
+        const string cream="#f1e2bc",ink="#364449",green="#447970";
+        if(p.Home.Use==13 && b.Kind=="Usaha"){
+            float x=-.022f*w,z=-.33f*l,a=Min(.21f,.18f*w),d=Min(.16f,.23f*l);
+            k.Box(x,1.164f,z,a,.022f,d,"#8c4938"); // Buku bon on glass counter.
+            k.Box(x,1.179f,z,a*.91f,.008f,d*.91f,cream,paper);
+            k.Box(x-a*.34f,1.187f,z,.012f,.006f,d*.83f,ink,paint);
+        }else if(p.Home.Use==16 && b.Kind=="Wudu"){
+            // Flush drain under the two taps not occupied by the bak.
+            float inner=b.W-.23f,back=b.L/2-.11f,cx=-inner*.25f,strip=Min(.63f,inner*.35f);
+            k.Box(cx,.024f,back-.23f,strip,.010f,.13f,"#465e5d",metal);
+            for(int i=-3;i<=3;i++)k.Box(cx+i*strip*.135f,.032f,back-.23f,.014f,.005f,.113f,"#a6bab1",metal);
+        }else if(p.Home.Use==19 && b.Kind=="Daftar"){
+            // Paperwork to the side of the existing monitor, inside the counter.
+            float x=-w*.31f,z=-.245f*l,d=Min(.23f,l*.25f),a=Min(.29f,w*.24f);
+            k.Box(x,.884f,z,a,.035f,d,green,paint);
+            k.Box(x,.907f,z,a*.86f,.012f,d*.86f,cream,paper);
+            k.Box(x,.917f,z+d*.28f,a*.32f,.008f,.02f,ink,metal);
+        }else if(p.Home.Use==19 && b.Kind=="Tunggu"){
+            float z=-l*.14f;
+            foreach(int s in new[]{-1,1})k.Box(s*w*.39f,.59f,z,.038f,.34f,.039f,ink,metal);
+            k.Box(0,.723f,z,w*.93f,.17f,.043f,green,paint);
+        }
     }
 
     private void Pushcart(Node3D root,float x,float z,int seed){

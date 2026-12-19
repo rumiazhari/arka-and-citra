@@ -122,6 +122,7 @@ public partial class PainterlyBenchmark
         pin=new ColorRect{Size=new(10,10),Color=new Color("#ff351c")};atlas.AddChild(pin);
         kotaLegend=new Label{Text="KALI ANYAR  /  M tutup peta\n\n1   Pasar Sore\n2   Kantor Kelurahan\n3   Musala\n4   SD Negeri\n5   Pos RW\n6   Puskesmas\n7   Balai Warga\n8   Apotek\n9   Rumah Baca\n10 Jembatan Utara\n11 Jembatan Selatan\n12 Gang Pasar\n\nMerah    Posisi Anda\nHitam     Jalan aspal\nKrem      Gang\nJingga    Usaha & fasilitas"};
         kotaLegend.AddThemeConstantOverride("outline_size",6);atlas.AddChild(kotaLegend);
+        KALinksInstall();
         camera.Far=125; viewSize=15;
         StreamKota();
         SetupView(args);
@@ -148,6 +149,7 @@ public partial class PainterlyBenchmark
                 for(int j=0;j<=steps;j++)
                     if(!CanWalk(a.Lerp(b,j/(float)steps)))throw new InvalidOperationException("Gang Pasar terhalang");
             }
+            KALinksCheck();
             CheckKotaInteriors();
             GD.Print($"KELURAHAN lokasi={destinations.Count} gang_pasar=terbuka");GetTree().Quit();
         }

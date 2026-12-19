@@ -36,7 +36,15 @@ public partial class PainterlyBenchmark
     }
     private void CheckKotaInteriors(){
         traceRoutes=true;
-        int tested=0,flights=0,doors=0;
+        int tested=0,flights=0,doors=0,streetWalks=0;
+        // Two metres along the actual street centre, then across to each door.
+        var centres=new Dictionary<int,(Vector2 start,Vector2 turn)>{
+            [511549]=(new(-263.29090f,668.05376f),new(-265.04546f,667.09380f)),
+            [456705]=(new(-324.97156f,630.00118f),new(-323.97553f,628.26684f)),
+            [94588]=(new(-305.22387f,601.93729f),new(-307.22345f,601.89650f)),
+            [640844]=(new(-202.54097f,213.19801f),new(-204.51830f,213.49826f)),
+            [531444]=(new(135.42631f,120.05208f),new(133.57450f,120.80760f))
+        };
         var cases=new[]{119553,511549,33515,456705,654709,94588,669497,411913,232206}
             .Select(id=>parcels.First(h=>h.Key==id))
             .Concat(Enumerable.Range(1,12).Select(use=>parcels.First(h=>h.Use==use && h.Floors==2)))
@@ -60,6 +68,15 @@ public partial class PainterlyBenchmark
             LeaveHouse();around.Clear();
             around.AddRange(parcels.Where(p=>p.Centre.DistanceTo(h.Centre)<26));
             feet=h.Door+h.Out*.49f;
+            bool checkStreet=centres.TryGetValue(h.Key,out var street);
+            if(checkStreet){
+                feet=street.start;
+                lastBlock=new(-500,-500);
+                StreamKota();
+                Require(CanWalk(feet),"jalan awal");
+                Go(street.turn,"sepanjang gang");
+                Go(h.Door+h.Out*.49f,"jalan ke ambang");
+            }
             if(h.Entry==null){DropHouse(h);h.Detail=true;RaiseHouse(h);}
             Require(CanWalk(feet) && !CanWalk(h.Door),"ambang tertutup");
             E();Require(h.Open && h.Inside!=null,"buka dari gang");
@@ -115,11 +132,20 @@ public partial class PainterlyBenchmark
                 Path(plan.Routes[f-1][s.Pad],true);
             }
             Go(h.Door+h.Out*.49f,"pulang");E();Require(!h.Open && h.Inside==null,"lepas");
+            if(checkStreet){
+                Go(street.turn,"ambang ke tengah jalan");
+                Go(street.start,"balik menyusuri gang");
+                Go(street.turn,"kembali ke fasad");
+                Go(h.Door+h.Out*.49f,"kunjungan kedua");
+                streetWalks++;
+            }
             E();Require(h.Open && h.Inside!=null,"kunjungan ulang");
             LeaveHouse();Require(storeys.Count==0 && visitPlan==null && h.Inside==null,"bersihkan interior");
             GD.Print($"PERSIL {h.Key} use={h.Use} floors={h.Floors} {string.Join('/',plan.Levels.Select(l=>string.Join(',',l.Select(b=>b.Kind))))}");
             tested++;
         }
+        if(streetWalks!=centres.Count)throw new InvalidOperationException($"Street samples {streetWalks}/{centres.Count}");
+        GD.Print($"STREET_ROOM sampel={streetWalks} kembali=ok");
         GD.Print($"INTERIOR sampel={tested} tangga={flights} pintu={doors} kembali=ok");
     }
 }

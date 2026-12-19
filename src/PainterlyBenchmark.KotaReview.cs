@@ -11,7 +11,9 @@ public partial class PainterlyBenchmark {
         (511549,0,"petak","Tirai"),(456705,0,"bantaran-1","Tangga"),
         (456705,1,"bantaran-2","Kamar"),(94588,0,"warung","Usaha"),
         (94588,1,"warung-atas","Kamar"),(640844,0,"musala","Wudu"),
-        (531444,0,"puskesmas","Periksa")];
+        (531444,0,"puskesmas","Periksa"),
+        (511549,0,"petak-belajar","Tamu"),(456705,0,"bantaran-makan","Tamu"),
+        (531444,0,"puskesmas-daftar","Daftar")];
 
     private void CaptureRooms(){
         var (id,f,name,focus)=RoomViews[reviewIndex/2];bool eye=reviewIndex%2!=0;
@@ -51,7 +53,12 @@ public partial class PainterlyBenchmark {
             if(!eye){
                 var target=new Vector3(h.Centre.X,plan.Base+f*plan.Rise+.43f,h.Centre.Y);
                 camera.Size=Max(5,h.V.Max(p=>p.DistanceTo(h.Centre))*1.78f);
-                camera.Position=target+new Vector3(16,39,19);camera.LookAt(target);
+                if(name is "petak-belajar" or "bantaran-makan" or "puskesmas-daftar"){
+                    target=new Vector3(b.C.X,target.Y,b.C.Y);
+                    camera.Size=Max(3.8f,camera.Size*.63f);
+                    camera.Position=target+new Vector3(13,34,23);
+                }else camera.Position=target+new Vector3(16,39,19);
+                camera.LookAt(target);
             }else{
                 camera.Fov=focus is "Usaha" or "Periksa"?86:78;
                 var at=b.C;
