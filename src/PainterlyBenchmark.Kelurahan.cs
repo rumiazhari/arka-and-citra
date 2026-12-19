@@ -35,6 +35,9 @@ public partial class PainterlyBenchmark
         public Node3D? Shell,Inside,Entry;
         public bool Open,Detail;
         public float RoadWidth;
+        public float FloorY;
+        public bool Flood;
+        public float Rise=>2.79f+(Key%8)*.067f;
         public Vector2? Fixture;
         public int RW,RT,People,Families;
         public float Width=>V[0].DistanceTo(V[1]);
@@ -76,6 +79,9 @@ public partial class PainterlyBenchmark
         var register=map.GetProperty("register").EnumerateArray();
         foreach(var r in map.GetProperty("homes").EnumerateArray()){
             var h=new Persil(r[0].GetInt32(),r[1].GetInt32(),r[2].GetInt32(),ReadPairs(r[3]));
+            // Use the same slab for the exterior, threshold, and furnished interior.
+            h.FloorY=h.V.Max(Grade)+.105f;
+            h.Flood=h.Door.X-Kali(h.Door.Y)<90;
             register.MoveNext();
             var row=register.Current;
             h.RW=row[0].GetInt32();h.RT=row[1].GetInt32();

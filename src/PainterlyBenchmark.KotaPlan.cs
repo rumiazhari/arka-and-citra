@@ -47,9 +47,9 @@ public partial class PainterlyBenchmark
         public Space? Flight;
         public readonly List<Dictionary<Vector2,Vector2[]>> Routes=new();
         public bool Shared=>Home.Use<14 && !Levels[0].Any(b=>b.Kind=="WC");
-        public float Rise=>2.79f+(Home.Key%8)*.067f;
-        public float Base;
-        public bool Flood;
+        public float Rise=>Home.Rise;
+        public float Base=>Home.FloorY;
+        public bool Flood=>Home.Flood;
     }
 
     // A free grid cell is certified by the distance of its centre to *every*

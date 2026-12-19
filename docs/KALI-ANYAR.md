@@ -29,14 +29,22 @@ Semua 13.510 persil dapat dimasuki. Lihat [panduan tangga, denah dan galeri inte
 
 ## Tampilan dalam gim
 
-[Lihat bahan dan cuplikan Kali Anyar](KALI-ANYAR-MATERIAL.md). Gambar di bawah merekam denah sebelum pembaruan material.
+Keempat pasang gambar berikut memakai titik kamera, cuaca kering, dan jam yang sama. Kolom kiri merekam versi `b8386b9`. Lihat perubahan bukaan warung, jarak antara ambang dan jalur pejalan kaki, sambungan atap, serta dinding samping yang menghadap kali.
 
-| Pasar Sore | Gang Pasar |
+| Sebelum | Sesudah |
 | --- | --- |
-| ![Gapura dan lapak](qa/kali-anyar/pasar.jpg) | ![Gang menuju tikungan](qa/kali-anyar/gang.jpg) |
-| ![Pasar dari atas](qa/kali-anyar/pasar-atas.jpg) | ![Mulut gang dari atas](qa/kali-anyar/gang-atas.jpg) |
+| ![Pasar Sore sebelum perubahan](qa/kali-anyar/fasad/pasar-lama.jpg) | ![Etalase, pintu lipat dan lapak Pasar Sore](qa/kali-anyar/fasad/pasar.jpg) |
+| ![Gang Pasar sebelum perubahan](qa/kali-anyar/fasad/gang-lama.jpg) | ![Ambang keramik dan teralis di Gang Pasar](qa/kali-anyar/fasad/gang.jpg) |
+| ![Atap Pasar Sore sebelum perubahan](qa/kali-anyar/fasad/pasar-atas-lama.jpg) | ![Atap genteng, seng dan dak di sekitar pasar](qa/kali-anyar/fasad/pasar-atas.jpg) |
+| ![Jembatan Utara sebelum perubahan](qa/kali-anyar/fasad/utara-lama.jpg) | ![Bukaan samping dan jemuran di ujung Jembatan Utara](qa/kali-anyar/fasad/utara.jpg) |
 
-[Jembatan Utara](qa/kali-anyar/jembatan-utara.jpg) · [Jembatan Selatan](qa/kali-anyar/jembatan-selatan.jpg)
+| Mulut Gang Pasar | Jembatan Selatan |
+| --- | --- |
+| ![Atap di tikungan gang](qa/kali-anyar/fasad/gang-atas.jpg) | ![Rumah di seberang Jembatan Selatan](qa/kali-anyar/fasad/selatan.jpg) |
+| **Musala** | **Pos RW** |
+| ![Jendela musala](qa/kali-anyar/fasad/musala.jpg) | ![Papan pengumuman Pos RW](qa/kali-anyar/fasad/pos-rw.jpg) |
+
+[Lihat bahan dan cuplikan Kali Anyar](KALI-ANYAR-MATERIAL.md).
 
 Gambar diambil dari Godot 4.8 .NET di Linux dengan mode Compatibility dan kualitas Low. Pencahayaan dan bayangan dapat berbeda pada Forward+ di Windows.
 
@@ -55,7 +63,7 @@ Denah 47,83 ha di timur kali memuat 12.392 bangunan. Ada 1.118 bangunan tambahan
 
 Data 31.317 jiwa dan 10.408 KK dialokasikan pada persil di 106 RT dan 9 RW. Gim memakai ulang 54 model warga aktif di sekitar pemain. Sebagian menyapu atau berdiri di serambi. Pejalan kaki memilih jalan lanjutan di simpang dan bisa melintasi kedua jembatan. Pergerakannya belum mencakup antrean atau saling menghindar.
 
-Rumah menggunakan atap pelana, seng miring atau dak berpagar. Pasar ditandai gapura hijau, terpal, lapak hasil bumi dan gerobak. Seluruh lantai bangunan dalam daftar persil dapat dikunjungi. Balkon dan panggung di luar pagar kali merupakan bagian visual. Perdagangan, layanan publik dan jaringan banjir lama belum disimulasikan di seluruh kelurahan.
+Rumah memakai atap pelana, limasan, seng miring atau dak dengan tembok keliling. Pada 3.186 persil berbentuk L atau T, sayap belakang beratap seng sendiri. Lebar gang membatasi juluran kanopi dan balkon. Di dataran rendah, kaki dinding berlapis keramik dan beberapa lantai atas memakai kayu atau seng. Jendela samping dan rak jemuran mengikuti ruang yang tersisa di antara bangunan. Pasar ditandai gapura hijau, terpal, lapak hasil bumi dan gerobak. Seluruh lantai bangunan dalam daftar persil dapat dikunjungi. Balkon dan panggung di luar pagar kali merupakan bagian visual. Perdagangan, layanan publik dan jaringan banjir lama belum disimulasikan di seluruh kelurahan.
 
 ## Berkas pengembangan
 

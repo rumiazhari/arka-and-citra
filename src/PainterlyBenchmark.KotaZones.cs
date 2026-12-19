@@ -21,7 +21,7 @@ public partial class PainterlyBenchmark
         float left=Max(0,rear.Min(X)),right=Min(w,rear.Max(X));
         float area=w*d+(right-left)*(end-d);
         bool wing=end-d>.1f,deep=d>=4.5f;
-        var plan=new HousePlan(h){Base=h.V.Max(Grade)+.105f,Flood=h.Door.X-Kali(h.Door.Y)<90};
+        var plan=new HousePlan(h);
         if(h.Floors>1){
             // Leave a full return at each end. A shallow house turns the
             // flight through 90 degrees and follows the long back wall.

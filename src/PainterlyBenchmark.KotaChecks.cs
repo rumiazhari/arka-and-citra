@@ -64,6 +64,9 @@ public partial class PainterlyBenchmark
             Require(CanWalk(feet) && !CanWalk(h.Door),"ambang tertutup");
             E();Require(h.Open && h.Inside!=null,"buka dari gang");
             var plan=visitPlan!;
+            Require(h.Entry!=null && !h.Entry.Visible &&
+                h.Entry.GlobalPosition.DistanceTo(new(h.Door.X,plan.Base,h.Door.Y))<.002f &&
+                h.Entry.GlobalBasis.Z.Dot(new(h.Out.X,0,h.Out.Y))>.999f,"posisi dan arah pintu");
             VerifyFootprints(plan);
             Require(dryFinishes.Count>0 && dryFinishes.Values.All(m=>m.GetShaderParameter("rainfall").AsSingle()==0),"hujan di dalam");
             Require(plasterCeiling!=null && plasterCeiling.GetShaderParameter("soffit").AsBool() &&

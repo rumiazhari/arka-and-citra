@@ -136,10 +136,10 @@ public partial class PainterlyBenchmark
         var pots=new Joinery();var foliage=new Joinery();var hardware=new Joinery();
         bool market=pos.DistanceTo(destinations[0])<31 && h.RoadWidth>4.2f;
         if(h.Use==14)Pasar(h,root,pieces);
-        if(market && h.Use>0 && h.Key%3!=1)Terpal(canvas,w,1.64f+.14f*(h.Key%5),h.Key/7);
+        if(market && h.Use is >0 and <=14 && h.Key%3!=1)Terpal(canvas,w,1.64f+.14f*(h.Key%5),h.Key/7);
         float x=(h.Key%2==0?1:-1)*(w*.5f-.48f);
         // Local +X is the reverse of the parcel perimeter direction.
-        if(h.Use>0 && w>3.6f && h.RoadWidth>=2.2f){
+        if(h.Use is >0 and <=14 and not (2 or 9) && w>3.6f && h.RoadWidth>=2.2f){
             float sign=Mathf.Sign(x);
             float span=Min(w*.5f-.95f,2.29f);
             x=sign*(.84f+span/2);
@@ -182,18 +182,17 @@ public partial class PainterlyBenchmark
             }
             if(clear){
                 h.Fixture=fixture;
-                if(h.Key%5==0 || h.Use==14)Pushcart(root,cx,cz,h.Key);
+                if(h.Use==14 || h.Use<14 && h.Key%5==0)Pushcart(root,cx,cz,h.Key);
                 else Bike(root,new(cx,0,cz),PI/2+.17f*Sin(h.Key));
             }
         }
-        if(h.Families>0){
-            pieces.Plank(.958f,1.72f,.047f,.51f,.228f,.073f,"#345e59");
-            Sign(root,$"RT {h.RT:00}",new(.958f,1.72f,.095f),.105f);
+        if(w>3.65f && h.Key%3!=0){
+            float meter=Mathf.Sign(x)*(h.Use is >0 and <=14?.31f-w*.5f:w*.5f-.174f);
+            pieces.Plank(meter,1.72f,.086f,.225f,.31f,.148f,"#747468");
+            pieces.Plank(meter,1.78f,.165f,.16f,.099f,.027f,"#363b36");
+            pieces.Beam(new(meter,1.84f,.096f),new(meter,2.78f,.096f),.015f,"#383732");
         }
-        pieces.Plank(-.86f,1.8f,.08f,.27f,.36f,.14f,"#747468");
-        pieces.Plank(-.86f,1.83f,.16f,.18f,.11f,.032f,"#363b36");
-        pieces.Beam(new(-.86f,1.96f,.05f),new(-.86f,2.88f,.05f),.016f,"#383732");
-        if(h.Key%3==1){
+        if(h.Key%13==1 && h.RoadWidth>=2.6f){
             var top=new Vector3(.72f,3.68f,.73f);
             pieces.Beam(new(.72f,1.98f,.05f),top,.019f,"#685238");
             for(int j=0;j<2;j++){
