@@ -58,16 +58,7 @@ public partial class PainterlyBenchmark
         GetTree().SetMeta("visit",false);
         PrepareKotaMaterials(args);
         Daylight();Quality(args);Monsoon(args);
-        // Keep a cool fill on the Low preset where SSIL is disabled.
-        float day=Mathf.SmoothStep(-.11f,.27f,Sun.GlobalBasis.Z.Y);
-        Atmosphere.AmbientLightSource=Godot.Environment.AmbientSource.Sky;
-        Atmosphere.AmbientLightSkyContribution=.24f;
-        Atmosphere.ReflectedLightSource=Godot.Environment.ReflectionSource.Sky;
-        Atmosphere.AmbientLightColor=new Color("#8498c1").Lerp(new Color("#bed3ed"),day);
-        Atmosphere.AmbientLightEnergy=Mathf.Lerp(.20f,.71f,day);
-        Atmosphere.TonemapExposure=.84f;
-        streetBounce=Mathf.Lerp(.12f,1f,day);
-        Atmosphere.FogDepthBegin=38;Atmosphere.FogDepthEnd=92;
+        KAV2Daylight(args);
         using var stream=typeof(PainterlyBenchmark).Assembly.GetManifestResourceStream("Kelurahan")!;
         using var data=JsonDocument.Parse(stream);
         var map=data.RootElement;
@@ -130,6 +121,8 @@ public partial class PainterlyBenchmark
         if(cameraHelp!=null)cameraHelp.Visible=false;
         Arrive(0);
         GD.Print($"KELURAHAN bangunan={parcels.Count} ruas={paths.Count} warga_aktif={neighbours.Count}");
+        if(args.Contains("--cek-kav2-district")){v2DistrictWalk=V2WalkDistrict().GetEnumerator();return;}
+        if(args.Contains("--cek-kav2-route") || args.Contains("--gambar-kav2-route")){V2ProofStart(args.Contains("--gambar-kav2-route"));return;}
         if(args.Contains("--gambar-interior")){traceRoutes=true;roomProof=true;worldShot=0;guide.Visible=false;}
         if(args.Contains("--gambar-material")){materialProof=true;worldShot=0;}
         if(args.Contains("--gambar-kelurahan")){captureTown=true;guide.Visible=false;worldShot=0;}
@@ -139,9 +132,11 @@ public partial class PainterlyBenchmark
             if(community.Sum()!=31317 || parcels.Sum(p=>p.Families)!=10408 ||
                 parcels.Where(p=>p.People>0).Select(p=>(p.RW,p.RT)).Distinct().Count()!=106)
                 throw new InvalidOperationException("Data penduduk tidak lengkap");
+            int occupiedStations=0;
             foreach(int k in Enumerable.Range(0,destinations.Count)){
                 Arrive(k);
                 if(!CanWalk(feet) || !neighbours.Any(p=>p.Actor.Visible))throw new InvalidOperationException($"Akses tertutup di titik {k}");
+                occupiedStations+=CheckKAV2CrowdStop();
             }
             // The last stop is the alley. Walk its centreline around the bend.
             for(int i=1;i<marketCourt.Length;i++){
@@ -152,11 +147,14 @@ public partial class PainterlyBenchmark
             }
             KALinksCheck();
             CheckKotaInteriors();
+            CheckKAV2Crowd(occupiedStations);
             GD.Print($"KELURAHAN lokasi={destinations.Count} gang_pasar=terbuka");GetTree().Quit();
         }
     }
     private bool captureTown;
     private void KotaCapture(){
+        if(v2DistrictWalk!=null){V2DistrictTick();return;}
+        if(v2Route!=null){V2ProofTick();return;}
         if(roomProof){CaptureRooms();return;}
         if(materialProof){CaptureMaterials();return;}
         if(!captureTown)return;
@@ -213,6 +211,7 @@ public partial class PainterlyBenchmark
             for(int i=-5;i<=5;i++)for(int j=-5;j<=5;j++)
                 if(blocks.TryGetValue(key+new Vector2I(i,j),out var group))around.AddRange(group);
             LocalStreets(key);lastBlock=key;
+            KAV2StreamSocial();
         }
         foreach(var h in around){
             float distance=feet.DistanceTo(h.Centre);
@@ -239,6 +238,7 @@ public partial class PainterlyBenchmark
         foreach(var h in around){
             if(pos.DistanceSquaredTo(h.Centre)>625)continue;
             if(level>0 && visitPlan?.Home!=h)continue;
+            if(level==0 && KAV2HitsFront(h,pos))return false;
             if(h.Fixture is {} fixture){
                 var local=pos-fixture;
                 if(Abs(local.Dot(h.Out))<.55f && Abs(local.Dot(h.Out.Orthogonal()))<1.04f)return false;
@@ -252,7 +252,8 @@ public partial class PainterlyBenchmark
         return InsideClear(pos,out _,out _);
     }
     private void KotaStep(float dt){
-        if(materialProof || roomProof || (captureTown && worldShot>=12))return;
+        if(v2DistrictWalk!=null)return;
+        if(v2Route!=null || materialProof || roomProof || (captureTown && worldShot>=12))return;
         if(atlas.Visible)return;
         float f=(Input.IsKeyPressed(Key.W)||Input.IsKeyPressed(Key.Up)?1:0)-(Input.IsKeyPressed(Key.S)||Input.IsKeyPressed(Key.Down)?1:0);
         float r=(Input.IsKeyPressed(Key.D)||Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.A)||Input.IsKeyPressed(Key.Left)?1:0);

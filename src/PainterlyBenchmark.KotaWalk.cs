@@ -15,6 +15,8 @@ public partial class PainterlyBenchmark
         public int From,To;
         public float Distance;
         public bool Stationary;
+        public KAV2ActivitySlot? Station;
+        public float NextWalkProbe;
     }
     private readonly List<Junction> junctions=new();
     private readonly List<Passer> neighbours=new();
@@ -44,6 +46,9 @@ public partial class PainterlyBenchmark
     private void PlaceNeighbour(Passer person,int index){
         var actor=person.Actor;
         actor.Visible=false;
+        person.Station=null;
+        person.NextWalkProbe=0;
+        if (index%3==0 && TryKAV2Station(person)) return;
         bool inMarket=feet.DistanceTo(destinations[0])<35;
         // Keep a few residents at local shop counters or sweeping their stoops.
         if(index%4==0){
@@ -71,10 +76,51 @@ public partial class PainterlyBenchmark
             float limit=attempt<45 && index<(inMarket?36:22)?17:39;
             if(p.DistanceTo(feet)>limit || !RoomForPerson(p))continue;
             person.From=i;person.To=j;person.Distance=a.DistanceTo(p);
+            actor.Position=GroundAt(p,.076f);
             actor.Visible=true;
             return;
         }
     }
+    private bool KAV2StationReserved(KAV2ActivitySlot slot) =>
+        neighbours.Any(p=>p.Actor.Visible && p.Station==slot);
+
+    private bool TryKAV2Station(Passer person){
+        if(Indoors)return false;
+        KAV2ActivitySlot? best=null;
+        float distance=26*26;
+        foreach(var slot in kav2ActivitySlots){
+            float d=slot.P.DistanceSquaredTo(feet);
+            if(d>=distance || KAV2StationReserved(slot) || !RoomForPerson(slot.P))continue;
+            distance=d;best=slot;
+        }
+        if(best is not {} found)return false;
+        var face=found.Face;
+        var actor=person.Actor;
+        actor.Position=GroundAt(found.P,.076f);
+        actor.Rotation=new(0,Atan2(face.X,face.Y),0);
+        person.Station=found;
+        actor.Visible=person.Stationary=true;
+        return true;
+    }
+
+    private int CheckKAV2CrowdStop(){
+        var used=neighbours.Where(p=>p.Actor.Visible && p.Station!=null).ToArray();
+        if(used.Select(p=>p.Station).Distinct().Count()!=used.Length ||
+           used.Any(p=>!CanWalk(p.Station!.P) || p.Actor.CollisionLayer!=0))
+            throw new InvalidOperationException("KAV2 residents obstruct the route or duplicate an activity");
+        return used.Length;
+    }
+
+    private void CheckKAV2Crowd(int occupied){
+        // Piggyback the existing twelve destination visits. No second reload
+        // of the same blocks just to count the actors that stood on their pads.
+        if(kav2ActivitySlots.Count<6 || kav2ActivitySlots.Any(s=>s.Face.LengthSquared()<.25f) ||
+           kav2ActivitySlots.Select(s=>s.P).Distinct().Count()!=kav2ActivitySlots.Count)
+            throw new InvalidOperationException("KAV2 activity station data incomplete");
+        if(occupied==0)throw new InvalidOperationException("KAV2 no actor reached a local station");
+        GD.Print($"KAV2_CROWD stasiun={kav2ActivitySlots.Count} pemakaian_uji={occupied}");
+    }
+
     private bool RoomForPerson(Vector2 pt){
         if(pt.DistanceTo(feet)<(firstPerson?3.6f:1.7f) || !CanWalk(pt))return false;
         var point=GroundAt(pt,.076f);
@@ -87,7 +133,12 @@ public partial class PainterlyBenchmark
                 PlaceNeighbour(person,i);
             if(!actor.Visible)continue;
             if(person.Stationary){
-                actor.Pose(i%8==0?Activity.Sweep:Activity.Stand,idleTime+i);
+                if(person.Station is {} slot){
+                    if(slot.P.DistanceSquaredTo(feet)<.6f){
+                        actor.Visible=false;person.Station=null;continue;
+                    }
+                    actor.Pose(slot.Pose,idleTime+i);
+                } else actor.Pose(i%8==0?Activity.Sweep:Activity.Stand,idleTime+i);
                 continue;
             }
             person.Distance+=dt*(.86f+.084f*(i%7));
@@ -105,7 +156,14 @@ public partial class PainterlyBenchmark
             // Ease back to the centre on tight corners. Opposing walkers
             // keep left along straight stretches, including the two bridges.
             float inset=Min(.16f,Min(person.Distance,at.DistanceTo(b))*.45f);
-            actor.Position=GroundAt(at+axis.Orthogonal()*inset,.076f);
+            at+=axis.Orthogonal()*inset;
+            // Spread clearance probes across actors; test only near the streamed player.
+            // Keep NPC visual motion out of house walls without multiplying path checks every frame.
+            if(idleTime>=person.NextWalkProbe && !Indoors && at.DistanceSquaredTo(feet)<23*23){
+                person.NextWalkProbe=idleTime+.24f+.03f*(i%7);
+                if(!CanWalk(at)){actor.Visible=false;continue;}
+            }
+            actor.Position=GroundAt(at,.076f);
             actor.Rotation=new(0,Atan2(axis.X,axis.Y),0);
             actor.Pose(i%5==1?Activity.Carry:Activity.Walk,idleTime+i);
         }

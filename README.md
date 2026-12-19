@@ -9,6 +9,8 @@ Kampung utama kini memakai denah baru seluas 47,83 ha. Buka dengan **F3** dari k
 
 [Peta](assets/kali-anyar.png) · [Panduan dan riset Jakarta](docs/KALI-ANYAR.md) · [Material PBR dan cuplikan close-up](docs/KALI-ANYAR-MATERIAL.md) · [Interior dan galeri 3D](docs/KALI-ANYAR-INTERIORS.md)
 
+[Rombakan kelurahan: fitur, kontrol dan bukti Godot](docs/KALI-ANYAR-REBUILD.md)
+
 The milestone notes below describe earlier builds. Use `-- --kampung --kampung-lama` for the previous settlement.
 
 ## P00

@@ -34,16 +34,17 @@ public partial class PainterlyBenchmark
             var list=plan.Levels[f];
             if(plan.Flight is {} steps && !grid.Place(steps,f==h.Floors-1))
                 throw new InvalidOperationException($"Stair clearance {h.Key}");
+            Vector2? preferFurniture=null; // set only after kitchen/bed/entry are committed
             bool Put(string kind,float weight,params (int w,int d)[] sizes){
                 foreach(var size in sizes){
-                    if(grid.Fixture(kind,size.w,size.d,weight) is not {} fixture)continue;
+                    if(grid.Fixture(kind,size.w,size.d,weight,prefer:preferFurniture) is not {} fixture)continue;
                     list.Add(fixture);return true;
                 }
                 return false;
             }
             bool AgainstWall(string kind,float side,params (int w,int d)[] sizes){
                 foreach(var size in sizes){
-                    if(grid.Fixture(kind,size.w,size.d,side,wall:true) is not {} furniture)continue;
+                    if(grid.Fixture(kind,size.w,size.d,side,wall:true,prefer:preferFurniture) is not {} furniture)continue;
                     list.Add(furniture);return true;
                 }
                 return false;
@@ -140,14 +141,24 @@ public partial class PainterlyBenchmark
                 }
                 Put("Tamu",shop?.4f:-.8f,(8,4),(6,4),(4,2),(2,2));
                 if(f==0 && plan.Shared)Put("Cuci",1,(4,2),(2,2));
+                // Furniture marks the boundary between a sleeping edge and the
+                // social front. Optional desks favour an actual sash; tiny/no-window
+                // terraces fall back to the original fit rather than inventing light.
+                bool inhabited=KAHabited(h);
+                Vector2? daylight=inhabited?V2WindowFocus(h,f):null;
+                preferFurniture=inhabited?list.FirstOrDefault(b=>b.Kind is "Kamar" or "Tirai" or "Lipat")?.Front:null;
                 if(area>23)Put("Lemari",.45f,(6,4),(4,2));
+                preferFurniture=daylight;
                 if(area>32)Put("Meja",0,(8,6),(6,4));
+                preferFurniture=null;
                 // Core fixtures are already committed to this floor. Each
                 // additional object earns both a pad and a connected route.
                 if(h.People>0){
                     AgainstWall("RakDinding",.60f,(6,2),(4,2),(2,2));
                     if(area>19)AgainstWall("BangkuDinding",-.45f,(8,2),(6,2),(4,2));
+                    preferFurniture=daylight;
                     if(area>29)AgainstWall("MejaSamping",.28f,(6,4),(6,2),(4,2));
+                    preferFurniture=null;
                     if(area>46)AgainstWall("RakDinding",-.25f,(6,2),(4,2));
                 }
             }

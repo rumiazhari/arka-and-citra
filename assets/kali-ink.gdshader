@@ -8,7 +8,10 @@ uniform vec4 pigment : source_color;
 uniform float tile_metres;
 uniform float relief_metres;
 uniform float metal;
+#include "res://assets/kav2-weather.gdshaderinc"
 uniform bool parallax;
+// Low/mobile: still retain close relief, but stop the height search earlier.
+uniform bool compact_relief=false;
 uniform bool soffit = false;
 uniform float wear;
 uniform bool indoor_finish = false;
@@ -50,7 +53,7 @@ vec4 pigment_at(vec2 uv,vec2 dx,vec2 dy,float patch_mix){
 // March through the same height field that generated the normals. Explicit
 // gradients keep the chosen mip stable when adjacent rays stop at different layers.
 vec2 occlusion_uv(vec2 origin,vec3 eye,vec2 dx,vec2 dy,float fade,float patch_mix){
-    float layers=mix(24.,10.,clamp(eye.z,0.,1.));
+    float layers=mix(compact_relief?12.:24.,compact_relief?6.:10.,clamp(eye.z,0.,1.));
     vec2 stride=eye.xy/max(.22,eye.z)*relief_metres*fade/(tile_metres*layers);
     vec2 uv=origin;
     float depth=0.;
@@ -76,7 +79,7 @@ void fragment(){
     bool masonry=surface_id==1 || surface_id==2 || surface_id==3;
     vec3 u=abs(n.x)>abs(n.z) && !up?vec3(0.,0.,1.):vec3(1.,0.,0.);
     bool trim=surface_id==4 && abs(n.y)<.98;
-    if((masonry && !up) || trim)u=normalize(vec3(n.z,0.,-n.x));
+    if(((masonry || surface_id==6) && !up) || trim)u=normalize(vec3(n.z,0.,-n.x));
     if((surface_id==5 || surface_id==6) && up && abs(n.y)<.999)
         u=normalize(vec3(n.z,0.,-n.x));
     vec3 v=up?vec3(0.,0.,1.):vec3(0.,-1.,0.);
@@ -111,7 +114,7 @@ void fragment(){
     // Orthographic camera stands ~45 m above the actor at every zoom.
     // Its visible width gives a useful equivalent viewing distance.
     float distance_m=PROJECTION_MATRIX[3][3]>.5?1.65/PROJECTION_MATRIX[1][1]:length(VERTEX);
-    float fade=1.-smoothstep(11.,23.,distance_m);
+    float fade=compact_relief?1.-smoothstep(6.,12.,distance_m):1.-smoothstep(11.,23.,distance_m);
     if(parallax && fade>.001){
         vec3 ray=vec3(dot(eye,tangent),dot(eye,bitangent),dot(eye,n));
         uv=occlusion_uv(uv,ray,dx,dy,fade,patch_mix);
@@ -140,7 +143,8 @@ void fragment(){
         if(OUTPUT_IS_SRGB)tint=pow(tint,vec3(.4545))*.69;
     }
     if(surface_id==5)tint=mix(tint,vec3(.52,.115,.044),.64);
-    if(surface_id==6)tint=mix(tint,vec3(.26,.342,.375),.60);
+    // Do not neutralise all the painted upper-storey panels into the same blue.
+    if(surface_id==6)tint=mix(tint,vec3(.33,.405,.42),up?.37:.19);
     if(surface_id==16){
         float margin=smoothstep(.40,4.7,min(UV.x,UV.y)+.7*(cloud-.5));
         tint=mix(vec3(.123,.081,.037),vec3(.052,.126,.124),margin);
@@ -150,16 +154,48 @@ void fragment(){
     // Coarse chipped colour breaks live in world space independently of the repeat.
     base*=1.-.17*smoothstep(.62,.66,cloud+.07*paint.a);
     float oxide=smoothstep(.14,.39,paint.r-paint.b);
+    if(surface_id==6){
+        // Read the existing corrugation and oxide channels. A newer sheet
+        // diminishes oxide on just its panel, not on adjoining joists or doors.
+        float along=dot(site,u),down=dot(site,v);
+        float panel=clamp(wash(vec2(floor(along/.81)+.5,floor(down/2.85)+.5)),0.,1.);
+        float replace=smoothstep(.67,.83,panel)*(1.-.40*wear);
+        float lap=ka_lap_line(along-.10,.81,.009,fwidth(along));
+        float hem=ka_lap_line(down+.22,2.85,.015,fwidth(down));
+        float ridge=clamp(relief.b,0.,1.);
+        vec3 zinc=tint*(.62+.43*ridge+.12*paint.a);
+        base=mix(base,zinc,replace*.76);
+        base*=1.-.22*lap-.18*hem;
+        oxide*=1.-.86*replace;
+        relief.a=mix(relief.a,.39,replace*(1.-.32*hem));
+    }
+    if(surface_id==4){
+        // Preserve coloured glaze; the joints (low heights, occluded relief)
+        // stay mineral/matte. A glazed tile should not look like varnished wood.
+        float face=smoothstep(.24,.53,paint.a)*smoothstep(.32,.86,relief.b);
+        vec3 glaze=tint*(.72+.35*paint.rgb);
+        base=mix(base,glaze,.48*face);
+        relief.a=mix(.70,clamp(relief.a,.26,.42),face);
+    }
     if(surface_id==1){
         // Paint maintenance differs between buildings. Interior wash is
         // smoother; outside patches concentrate low on the wall and on older lots.
-        float wall_low=1.-smoothstep(.25,1.45,fract(site.y*.335)*2.98);
+        // Only explicitly surveyed ground-touching faces have UV.x == 1.
+        // Elevated floors have no repeated "rising damp" horizon.
+        bool grounded=UV.x>.99 && !indoor_finish && abs(plane.y)<.42;
+        float wall_low=grounded?ka_plinth_damp(UV.y,cloud,wear):0.;
         float material_age=smoothstep(.09,.61,wear);
         float damage=smoothstep(.49,.72,cloud+.11*material_age);
         float age_amount=indoor_finish?.08:mix(.13,.70,material_age);
         float paint_strength=indoor_finish?.28:mix(.46,.87,material_age);
         base=tint*mix(vec3(.87),paint.rgb,paint_strength);
-        base*=1.-(.07+.10*age_amount)*stain;
+        base*=1.-(.045+.075*age_amount)*stain;
+        if(grounded){
+            float mineral_height=mix(.10,.38,cloud);
+            float salt=1.-smoothstep(.014,.065,abs(UV.y-mineral_height));
+            base*=1.-.24*wall_low;
+            base=mix(base,vec3(.45,.42,.34),salt*.13*material_age);
+        }
         float flakes=smoothstep(.12,.39,paint.r-paint.b);
         vec3 masonry_tint=mix(tint*.63,vec3(.42,.22,.13),damage);
         base=mix(base,masonry_tint,flakes*damage*age_amount*(.40+.60*wall_low));
@@ -176,26 +212,36 @@ void fragment(){
     }
     bool paving=surface_id==7 || surface_id==14;
     bool roof=surface_id==5 || surface_id==6;
+    bool floor_kind=paving || surface_id==3 || surface_id==4 || surface_id==15;
     float wet=0.,pool=0.;
-    if(rainfall>0. && surface_id!=16){
-        wet=rainfall*(.65+.35*stain);
-        if(abs(n.y)<.42 && (masonry || surface_id==8)){
-            // Narrow streams under the eaves, slowly varying with height.
-            float along=dot(site,u);
-            float streak=wash(vec2(along*8.,site.y*.51))*.66+
-                         wash(vec2(along*29.+.12*cloud,site.y*1.33))*.34;
-            wet=rainfall*(.48+.12*stain+.40*smoothstep(.49,.68,streak));
-        }
-        if(paving && n.y>.94){
-            // A local waterline spreads from the gutters into depressions.
-            // The filtered height collects runoff, the fine sample keeps
-            // individual pores and the top edges of pavers above the water.
-            vec2 q=site.xz;
-            float basin=.56*wash(q*.94)+.28*wash(q*2.46)+.16*wash(q*6.2);
-            float ground=mix(paint.a,textureLod(paint_map,uv,2.).a,.42);
-            float level=(surface_id==14?.603:.598)+1.43*(basin-.5)-.52*(1.-rainfall);
-            pool=rainfall*smoothstep(-.042,.052,level-ground);
-            bumped=normalize(mix(bumped,n,.995*pool));
+    // Decide upper/lower face on ORIGINAL mesh normal, not its view-facing
+    // normal; on two-sided wall meshes the underside must not collect water.
+    // Some legacy upward sheets are wound with inverted normals. Tagged wash
+    // pads/gutters are intentional receiving surfaces regardless of winding.
+    bool receiving=floor_kind && (plane.y>.90 || (abs(UV2.y)>.001 && abs(plane.y)>.90)) && !soffit;
+    // A tagged running tap may wet its own surface under cover. Sky rain never
+    // makes an untagged indoor floor or a roof soffit wet.
+    if(!soffit && surface_id!=16 && ((!indoor_finish && rainfall>0.) || (receiving && UV2.y<-.001))){
+        if(receiving){
+            vec2 film=ka_runoff_response(UV2.y,indoor_finish?0.:rainfall,stain);
+            wet=film.x;
+            // Only collectors need a waterline. No new sampler, no height
+            // fetch or fine noise at all for the untagged/dry middle of a gang.
+            if(film.y>.001){
+                float ground=paint.a;
+                float waterline=.45+.39*film.y+.14*(cloud-.5);
+                pool=film.y*smoothstep(-.08,.09,waterline-ground);
+                bumped=normalize(mix(bumped,n,.88*pool));
+            }
+        }else{
+            // Rain can damp an exposed wall even if the horizontal path is
+            // almost dry; fabric, rubber, and painted goods are not puddles.
+            wet=rainfall*(roof?.54+.30*stain:.13+.18*stain);
+            if(abs(plane.y)<.42 && (masonry || surface_id==8)){
+                float along=dot(site,u);
+                float streak=wash(vec2(along*8.,site.y*.51));
+                wet=rainfall*(.12+.12*stain+.34*smoothstep(.55,.77,streak));
+            }
         }
     }
     NORMAL=mat3(VIEW_MATRIX)*bumped;
@@ -205,10 +251,10 @@ void fragment(){
     AO_LIGHT_AFFECT=.32;
     METALLIC=metal*(1.-oxide);
     float film=roof?.115:paving?.38:.28;
-    ROUGHNESS=mix(clamp(mix(relief.a,film,wet),.09,.98),.052,pool);
+    ROUGHNESS=mix(clamp(mix(relief.a,film,wet),.12,.98),.105,pool);
     SPECULAR=mix(.42,roof?.68:.51,wet);
     // Clear water has a second, smooth air/water interface above the stone.
-    CLEARCOAT=.63*pool;
+    CLEARCOAT=.47*pool;
     CLEARCOAT_ROUGHNESS=.052;
     // A faint cool return from the upper hemisphere. Keep the residual
     // proportional to pigment and occlusion so pen lines stay black.

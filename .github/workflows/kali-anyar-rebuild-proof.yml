@@ -1,0 +1,74 @@
+name: Kali Anyar playable rebuild evidence
+on:
+  push:
+    branches: [environment/kali-anyar-rebuild]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kav2-proof-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BASE_COMMIT: bc36f6b787e6f38d9d007c6f5307c577da57daed
+  GODOT_TAG: 4.8-stable
+  LIBGL_ALWAYS_SOFTWARE: '1'
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: after
+          lfs: true
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_COMMIT }}
+          path: before
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: after/global.json
+      - name: Install verified renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth mesa-vulkan-drivers python3-pil python3-shapely python3-numpy
+          asset="Godot_v${GODOT_TAG}_mono_linux_x86_64.zip"
+          digest=$(gh api "repos/godotengine/godot-builds/releases/tags/$GODOT_TAG" --jq ".assets[] | select(.name==\"$asset\") | .digest")
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          gh release download "$GODOT_TAG" --repo godotengine/godot-builds --pattern "$asset" --dir "$RUNNER_TEMP"
+          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/$asset" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/godot"
+          exe=$(find "$RUNNER_TEMP/godot" -type f -name 'Godot*_mono_linux.x86_64' -print -quit)
+          test -x "$exe"; echo "GODOT_EXE=$exe" >> "$GITHUB_ENV"
+      - name: Headless regression and rendered candidate views
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -m unittest discover -s after/scripts/tests -p 'test_kav2_*.py'
+          bash after/scripts/kav2_capture.sh after "$RUNNER_TEMP/kav2/after" candidate
+      - name: Re-render original build with identical test-only cameras
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 after/scripts/instrument_kav2_baseline.py before after
+          git -C before status --short
+          bash after/scripts/kav2_capture.sh before "$RUNNER_TEMP/kav2/before" baseline
+      - name: Validate and pair the real frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 after/scripts/check_kav2_evidence.py "$RUNNER_TEMP/kav2/before" "$RUNNER_TEMP/kav2/after" "$RUNNER_TEMP/kav2/comparison"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kali-anyar-rebuild-${{ github.sha }}
+          path: ${{ runner.temp }}/kav2/
+          if-no-files-found: warn
+          retention-days: 7

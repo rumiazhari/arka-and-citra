@@ -154,7 +154,7 @@ public partial class PainterlyBenchmark
             return paths;
         }
         private readonly List<(float score,int x,int y,int w,int l,int dir,int pad,int end)> options=new();
-        public Space? Fixture(string kind,int width,int length,float rear,bool wall=false){
+        public Space? Fixture(string kind,int width,int length,float rear,bool wall=false,Vector2? prefer=null){
             if((width|length)%2!=0)throw new ArgumentException("Centres must lie on the route lattice");
 
             options.Clear();
@@ -174,6 +174,9 @@ public partial class PainterlyBenchmark
                     var place=World(x+w/2,y+l/2);
                     if(wall && RimDistance(h.V,place+d*(length*S*.5f))>.31f)continue;
                     float score=rear*depth[c]+.55f*(place-h.Centre).Dot(d);
+                    // Optional occupied furniture: use an actual window/sleeping edge
+                    // as a soft preference, never a replacement for the route test.
+                    if(prefer is {} target)score-=.53f*place.DistanceSquaredTo(target);
                     // Small deterministic left/right bias breaks equal scores.
                     score+=.09f*((h.Key+h.RT)%2==1?1:-1)*(place-h.Door).Dot(h.Out.Orthogonal());
                     options.Add((score,x,y,w,l,dir,pad,end));

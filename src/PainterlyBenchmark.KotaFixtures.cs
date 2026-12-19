@@ -13,6 +13,7 @@ public partial class PainterlyBenchmark
         int pick=(h.Key+f+h.RT*7+h.RW*3)%6;
         string dye=Awnings[pick],wood=pick%2==0?"#945536":"#794935",cream="#f4d699";
         const FinishKind cloth=FinishKind.Fabric,iron=FinishKind.Iron,tile=FinishKind.Ceramic;
+        if(KAV2RoomPiece(plan,b,f,baseNode,k,wood,dye)){k.Finish();return;}
         KAResidentialNote(plan,b,f,baseNode);
         if(KAResidentialDress(plan,b,f,k,dye,wood)){k.Finish();return;}
         if(b.Enclosed){
@@ -23,6 +24,9 @@ public partial class PainterlyBenchmark
             string paint=wet?"#a3c4b9":curtain?dye:"#c49765";
             void Walls(Node3D owner,float tall,bool detail){
                 var wall=new KitRoom(this,LocalRoom(owner,"Sekat "+b.Kind,b.C,b.D));
+                if(curtain && detail){
+                    V2CurtainFrame(wall,b,h,dye,wood);wall.Finish();return;
+                }
                 bool exterior=b.Exterior(h,b.At(-w/2,back),b.At(w/2,back));
                 if(!exterior)wall.Box(0,tall/2,back-thick/2,w,tall,thick,paint,screen);
                 foreach(int i in new[]{-1,1}){
@@ -44,9 +48,13 @@ public partial class PainterlyBenchmark
             Walls(full,plan.Rise-.065f,true);Walls(low,.41f,false);
             var leaf=b.Leaf=LocalRoom(root,"Geser "+b.Kind,b.C,b.D);
             var panel=new KitRoom(this,leaf);
+            if(curtain)V2CurtainLeaf(panel,b,dye);
+            else{
             for(int j=0;j<9;j++)panel.Box((j-4)*gap/9,1.034f,-back+.036f+(j%2)*.008f,gap/9,2.06f,.035f,
                 j%3==1?dye:wet?"#5e9b9f":"#aa694c",curtain?cloth:FinishKind.Wood);
-            panel.Box(gap*.34f,1,-back+.05f,.043f,.19f,.094f,cream,iron);panel.Finish();
+            panel.Box(gap*.34f,1,-back+.05f,.043f,.19f,.094f,cream,iron);
+            }
+            panel.Finish();
             w-=2*thick+.03f;back-=thick+.01f;
             l=ServiceDepth(b)-thick-.05f;
             if(wet){

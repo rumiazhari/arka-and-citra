@@ -143,28 +143,19 @@ public partial class PainterlyBenchmark
             float sign=Mathf.Sign(x);
             float span=Min(w*.5f-.95f,2.29f);
             x=sign*(.84f+span/2);
-            if(h.Use is 13 or 16 or 19)KACivicFront(h.Use,x,span,timber,hardware,pieces);
-            else{
-            for(int j=0;j<9;j++)timber.Plank(x+span*(j/9f-.444f),.414f,.36f,span/9-.005f,.828f,.62f,Pick(ScrapWood,h.Key+j));
-            timber.Plank(x,.846f,.36f,span+.06f,.066f,.71f,"#af8450");
-            if(h.Use==14 || market && h.Key%3==0)Produce(pieces,x,span,h.Key);
-            else if(h.Use is 1 or 8 or 12){
-                for(int j=0;j<3;j++){
-                    float a=x+span*(j-1)*.306f;
-                    Spin(hardware,new(a,.88f,.35f),j==1?"#af8862":"#aeb4a5",(.118f,0),(.171f,.165f),(.183f,.21f),(.034f,.261f),(0,.303f));
-                }
+            if(h.Use<15){
+                // Fit the working face against street/door/route clearance, not
+                // one generic timber counter and a row of bottles for every use.
+                if(KAV2InstallFront(h,x,span,timber,hardware,pieces,canvas,out var useX))x=useX;
+            }else if(h.Use is 16 or 19){
+                KACivicFront(h.Use,x,span,timber,hardware,pieces);
+                KADenseShopStock(h,x,span,timber,canvas,hardware,pieces);
             }else{
-                for(int j=0;j<5;j++){
-                    float a=x+span*(j-2)*.18f;
-                    Spin(pieces,new(a,.881f,.4f),Pick(Awnings,h.Key+j),(.075f,0),(.085f,.24f),(.046f,.3f),(.046f,.341f),(0,.341f));
-                }
+                // Institutional doorways remain visibly public, not retail.
+                timber.Plank(x,1.45f,.059f,span*.61f,.43f,.077f,"#826c52");
+                pieces.Plank(x,1.45f,.103f,span*.55f,.345f,.016f,"#d4d0b8");
+                for(int j=0;j<3;j++)pieces.Plank(x,1.51f-j*.069f,.114f,span*(.41f-.048f*j),.014f,.009f,"#778777");
             }
-            foreach(int s in new[]{-1,1})pieces.Plank(x+s*span*.49f,1.19f,.69f,.048f,2.37f,.048f,"#6e523d");
-            pieces.Plank(x,1.82f,.69f,span,.07f,.062f,"#664831");
-            for(int j=0;j<6;j++)
-                pieces.Plank(x+span*(j/6f-.42f),1.66f,.69f,span*.14f,.265f,.033f,Pick(Awnings,h.Key+j/2));
-            }
-            KADenseShopStock(h,x,span,timber,canvas,hardware,pieces);
         }else if(w>4.6f && h.Key%4==0 && h.RoadWidth>=2.6f){
             Bike(root,new(Mathf.Sign(x)*(w/2-1.06f),0,.45f),PI/2+.08f);
         }else if(h.RoadWidth>1.55f || h.Key%3==1){

@@ -55,7 +55,9 @@ public partial class PainterlyBenchmark
     }
     private bool KADensityYard(int id,Vector2[] yard)
     {
-        if(!KADensitySites.TryGetValue(id,out var q))return false;
+        bool original=KADensitySites.TryGetValue(id,out var q);
+        if(!original && !KAV2SocialSites.TryGetValue(id,out q))return false;
+        if(q==null)return false;
         var p=q.P;float radius=q.Radius;
         if(!Geometry2D.IsPointInPolygon(p,yard)||RimDistance(yard,p)<radius+.035f)return false;
         // Roads are buffered by half-width, navigation and doors by the player
@@ -78,8 +80,11 @@ public partial class PainterlyBenchmark
                     KADensitySegments(p,q.Toward,a,b)<Body+.09f)return false;
             }
         }
-        KADensityPlace(id,q);
-        KADensityBuilt++;
+        // Narrow original pockets keep the compact legacy kit. Larger pads are
+        // re-authored as usable recesses; original landmark count stays a distinct metric.
+        if(q.Radius>=.94f) KAV2RegisterCourt(id,q);
+        else KADensityPlace(id,q);
+        if(original)KADensityBuilt++;
         return true;
     }
 

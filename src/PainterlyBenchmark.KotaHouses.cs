@@ -12,15 +12,9 @@ public partial class PainterlyBenchmark
     // Split each roof face at the ridge. A long row house gets parallel
     // slopes even when one side of the parcel follows a dogleg in the lane.
     private static float KotaRoof(Persil h,Joinery roof,Joinery wall,float top,string tile,string lime){
-        int kind=h.Use==16?0:h.Key%7;
-        var normal=kind is 1 or 2?h.Out.Orthogonal():h.Out;
-        float lo=h.V.Min(v=>normal.Dot(v-h.Centre));
-        float hi=h.V.Max(v=>normal.Dot(v-h.Centre));
-        float ridge=(lo+hi)*.5f;
-        float pitch=kind==0?0:Min(.38f,2.9f/Max(.1f,hi-lo));
-        float Offset(Vector2 p)=>normal.Dot(p-h.Centre)-ridge;
-        float Height(Vector2 p)=>.045f+pitch*(kind is 5 or 6
-            ?(hi-normal.Dot(p-h.Centre))*.5f:(hi-lo)*.5f-Abs(Offset(p)));
+        var spine=KAV2RoofOf(h);int kind=spine.Kind;
+        float Offset(Vector2 p)=>spine.Offset(p);
+        float Height(Vector2 p)=>spine.Height(p);
         Vector3 Eave(Vector2 p)=>new(p.X,top+Height(p),p.Y);
         Vector3 Base(Vector2 p)=>new(p.X,top,p.Y);
         Vector2 Cut(Vector2 a,Vector2 b)=>a.Lerp(b,Offset(a)/(Offset(a)-Offset(b)));
@@ -52,12 +46,11 @@ public partial class PainterlyBenchmark
         void Close(Vector2 a,Vector2 b){
             if(a.DistanceTo(b)<.002f)return;
             wall.Shape.FlatQuad(Base(a),Base(b),Eave(b),Eave(a),new(lime));
-            if(!h.Detail)return;
-            roof.Beam(Eave(a),Eave(b),.055f,"#564839",5);
+            if(h.Detail)roof.Beam(Eave(a),Eave(b),.055f,"#564839",5);
             if(kind==0){
                 var up=Vector3.Up*.41f;
                 wall.Shape.FlatQuad(Eave(a),Eave(b),Eave(b)+up,Eave(a)+up,new(lime));
-                roof.Beam(Eave(a)+up,Eave(b)+up,.074f,"#9b9584",5);
+                if(h.Detail)roof.Beam(Eave(a)+up,Eave(b)+up,.074f,"#9b9584",5);
             }
         }
         for(int i=0;i<h.V.Length;i++){
@@ -78,6 +71,9 @@ public partial class PainterlyBenchmark
         var cap=RoofTiles[(seed/11)%RoofTiles.Length];
         float rise=2.79f+(seed%8)*.067f,baseY=Grade(h.Door)+.078f,top=baseY+rise*h.Floors;
         Vector3 V(Vector2 p,float y)=>new(p.X,y,p.Y);
+        outer.Shape.MasonryBaseY=baseY;
+        var shape=KAV2FrontFor(h);
+        var sideProfiles=detail?KAV2SideProfileFor(h):null;
         var u=v[0].DirectionTo(v[1]);var n=h.Out;float w=h.Width;
         Vector3 F(float dx,float dy,float dz)=>V(h.Door+u*dx+n*dz,baseY+dy);
         void Panel(Joinery batch,float x,float y,float span,float height,float depth,string color){
@@ -92,6 +88,8 @@ public partial class PainterlyBenchmark
         float opening=h.EntryWidth;
         var floor=new Joinery();
         var glass=new Joinery();var clothBatch=new Joinery();
+        var frontageZinc=detail && shape.Kind!=KAFrontKind.Plain?new Joinery():null;
+        KAV2BuildFront(shape,F,detail,outer,detail?wood:outer,frontageZinc??outer,detail?tin:outer);
         for(int i=0;i<v.Length;i++){
             Vector2 a=v[i],b=v[(i+1)%v.Length];
             float foot=Min(Grade(a),Grade(b))-.14f;
@@ -104,14 +102,22 @@ public partial class PainterlyBenchmark
             if(!detail)continue;
             var outward=a.DirectionTo(b).Orthogonal();
             if(i>0){
+                var sideWall=sideProfiles![i];
+                KAV2SideFlashing(sideWall,outward,frontageZinc??tin);
                 if(a.DistanceTo(b)>2.3f){
                     var offset=a.DirectionTo(b).Orthogonal()*.02f;
                     var c=a.Lerp(b,.5f)+offset;
                     var axis=a.DirectionTo(b)*.47f;
                     for(int j=0;j<h.Floors;j++){
-                        float y=baseY+rise*j+1.2f;
-                        glass.Shape.FlatQuad(V(c-axis,y),V(c+axis,y),V(c+axis,y+.66f),V(c-axis,y+.66f),new("#474b42"));
-                        for(int k=0;k<6;k++)wood.Beam(V(c-axis+offset,y+.112f*k),V(c+axis+offset,y+.112f*k),.027f,accent,4);
+                        float sill=baseY+rise*j+1.2f,head=sill+.66f,y=KAV2FreeSill(sill,sideWall.Cover);
+                        float clear=head-y;
+                        if(clear<.235f)continue;
+                        glass.Shape.FlatQuad(V(c-axis,y),V(c+axis,y),V(c+axis,head),V(c-axis,head),new("#474b42"));
+                        int bars=Math.Clamp((int)Ceiling(clear/.113f),2,6);
+                        for(int k=0;k<bars;k++){
+                            float rail=y+.025f+k*(clear-.05f)/(bars-1);
+                            wood.Beam(V(c-axis+offset,rail),V(c+axis+offset,rail),.022f,accent,4);
+                        }
                     }
                 }
             }
@@ -146,7 +152,8 @@ public partial class PainterlyBenchmark
                     Bar(a-span*.55f,y+.91f,a+span*.55f,y+.91f,.046f,"#c9b598");
                 }
                 KADenseWallUse(h,F,y,f,wood,tin,floor);
-                KADenseBalcony(h,F,y,f,wood,tin,clothBatch,floor);
+                if(f!=1 || shape.Kind is not (KAFrontKind.ZincBay or KAFrontKind.TimberBay or KAFrontKind.ScreenLoggia))
+                    KADenseBalcony(h,F,y,f,wood,tin,clothBatch,floor);
             }
             KAExteriorAmbang(h,root,wood,tin,clothBatch,floor,accent,baseY);
             if(seed%4==0&&h.Floors>1){
@@ -161,6 +168,7 @@ public partial class PainterlyBenchmark
             StreetTrade(h,root);
             Place(wood,"#d6c5a4",root,.45f,FinishKind.Wood);
             Place(tin,"#c8bcab",root,.32f,FinishKind.Iron);
+            if(frontageZinc!=null)Place(frontageZinc,"#c4c6b9",root,.22f,FinishKind.Zinc);
             Place(clothBatch,"#d9c9aa",root,.36f,FinishKind.Fabric);
             Place(glass,"#526d75",root,.26f,FinishKind.Glass);
             Place(floor,"#d9cbb2",root,.39f,FinishKind.Ceramic);

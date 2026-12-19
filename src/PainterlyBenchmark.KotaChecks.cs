@@ -37,6 +37,7 @@ public partial class PainterlyBenchmark
     private void CheckKotaInteriors(){
         traceRoutes=true;
         int tested=0,flights=0,doors=0,streetWalks=0;
+        var v2RoomEvidence=new Dictionary<string,int>();
         // Two metres along the actual street centre, then across to each door.
         var centres=new Dictionary<int,(Vector2 start,Vector2 turn)>{
             [511549]=(new(-263.29090f,668.05376f),new(-265.04546f,667.09380f)),
@@ -82,6 +83,7 @@ public partial class PainterlyBenchmark
             E();Require(h.Open && h.Inside!=null,"buka dari gang");
             var plan=visitPlan!;
             VerifyFootprints(plan);
+            CheckV2RoomGeometry(plan,v2RoomEvidence);
             Require(dryFinishes.Count>0 && dryFinishes.Values.All(m=>m.GetShaderParameter("rainfall").AsSingle()==0),"hujan di dalam");
             Require(plasterCeiling!=null && plasterCeiling.GetShaderParameter("soffit").AsBool() &&
                 plasterCeiling.GetShaderParameter("rainfall").AsSingle()==0,"plafon");
@@ -144,6 +146,7 @@ public partial class PainterlyBenchmark
             GD.Print($"PERSIL {h.Key} use={h.Use} floors={h.Floors} {string.Join('/',plan.Levels.Select(l=>string.Join(',',l.Select(b=>b.Kind))))}");
             tested++;
         }
+        FinishV2RoomChecks(v2RoomEvidence);
         if(streetWalks!=centres.Count)throw new InvalidOperationException($"Street samples {streetWalks}/{centres.Count}");
         GD.Print($"STREET_ROOM sampel={streetWalks} kembali=ok");
         GD.Print($"INTERIOR sampel={tested} tangga={flights} pintu={doors} kembali=ok");

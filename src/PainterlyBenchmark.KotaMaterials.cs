@@ -13,6 +13,8 @@ public partial class PainterlyBenchmark
     private float streetRain,streetBounce;
 
     private void PrepareKotaMaterials(string[] args){
+        mobileBudget=RenderingServer.GetCurrentRenderingMethod()=="mobile" || args.Contains("--mobile-budget");
+        if(args.Contains("--cek-kelurahan"))KAV2CheckFinishChannels();
         shader=GD.Load<Shader>("res://assets/kali-ink.gdshader");
         streetRain=args.Contains("--wet")?1f:args.Contains("--damp")?.45f:0;
         using var source=typeof(PainterlyBenchmark).Assembly.GetManifestResourceStream("KaliInk")!;
@@ -53,6 +55,7 @@ public partial class PainterlyBenchmark
         mat.SetShaderParameter("metal",maps.Metal);
         mat.SetShaderParameter("paint_map",maps.Paint);
         mat.SetShaderParameter("relief_map",maps.Relief);
+        mat.SetShaderParameter("compact_relief",mobileBudget || tier==Tier.Low);
         mat.SetShaderParameter("parallax",HasParallax(kind));
         return mat;
     }

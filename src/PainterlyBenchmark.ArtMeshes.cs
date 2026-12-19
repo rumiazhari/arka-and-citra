@@ -15,11 +15,17 @@ public partial class PainterlyBenchmark
         public int Triangles {get;private set;}
         public Sculpt(){st.Begin(Godot.Mesh.PrimitiveType.Triangles);}
         public Func<Vector3,float>? Flex;
+        // Mesh-local signed runoff: 0 dry/passive crown, +1 exposed drain under rain,
+        // -1 at an active water source. UV2.x remains untouched for wind animation.
+        public float Runoff;
+        // Set only for masonry whose actual grade is known in mesh coordinates.
+        public float? MasonryBaseY;
         public bool Animated {get;private set;}
         private void Vertex(Vector3 point,Color color){
             Animated |= Flex!=null;
             st.SetColor(color);
-            st.SetUV2(new Vector2(Flex?.Invoke(point)??0,0));
+            st.SetUV2(new Vector2(Flex?.Invoke(point)??0,Runoff));
+            if(MasonryBaseY is float grade)st.SetUV(new Vector2(1f,point.Y-grade));
             st.AddVertex(point);
         }
         public void Tri(Vector3 a,Vector3 b,Vector3 c,Color tint)

@@ -47,7 +47,7 @@ jobs:
         shell: pwsh
         run: ./scripts/verify.ps1 -Godot $env:GODOT_EXE
       - name: Install matching .NET export templates
-        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/environment/kali-anyar-rebuild' && contains(github.event.head_commit.message, '[playtest]'))
         shell: pwsh
         run: |
           $asset = "Godot_v$env:GODOT_TAG`_mono_export_templates.tpz"
@@ -66,7 +66,7 @@ jobs:
           New-Item -ItemType Directory -Force $folder | Out-Null
           Copy-Item "$dest/templates/*" $folder -Recurse -Force
       - name: Export Windows x64 and smoke test package
-        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/environment/kali-anyar-rebuild' && contains(github.event.head_commit.message, '[playtest]'))
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build/windows | Out-Null
@@ -90,8 +90,22 @@ jobs:
           $p03 | Write-Host
           if ($code -ne 0 -or ($p03 -join "`n") -notmatch 'P03_SMOKE_RESULT:PASS failures=0') { throw 'Kampung traversal failed' }
           & ./scripts/verify-population.ps1 -Godot $console.FullName
+          if ($env:GITHUB_REF -eq 'refs/heads/environment/kali-anyar-rebuild') {
+            $route = & $console.FullName --headless --quit-after 240 -- --kelurahan --first-person --quality=low --cek-kav2-route 2>&1
+            $routeCode = $LASTEXITCODE
+            $route | Write-Host
+            if ($routeCode -ne 0 -or ($route -join "`n") -notmatch 'KAV2_ROUTE .+"spawns":1') {
+              throw 'Packaged Kali Anyar continuous route did not pass'
+            }
+            @(
+              '@echo off',
+              'cd /d "%~dp0"',
+              'start "" "%~dp0ArkaAndCitra.exe" -- --kelurahan --first-person --weather=overcast'
+            ) | Set-Content -Encoding ascii 'build/windows/Play Kali Anyar.cmd'
+            $env:GITHUB_SHA | Set-Content -Encoding ascii 'build/windows/commit.txt'
+          }
       - uses: actions/upload-artifact@v6
-        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/environment/kali-anyar-rebuild' && contains(github.event.head_commit.message, '[playtest]'))
         with:
           name: Arka-and-Citra-Windows-x64
           path: build/windows/

@@ -8,6 +8,8 @@ public partial class PainterlyBenchmark
     // Only called by the validation path, not a per-frame subsystem.
     private void KALinksCheck()
     {
+        KAV2SocialCheck();
+        KAV2FrontCheck();
         LeaveHouse();
         feet=KALinksWalk[0]; lastBlock=new(-500,-500); StreamKota();
         void WalkTo(Vector2 target)
@@ -37,6 +39,7 @@ public partial class PainterlyBenchmark
             for(int i=1;i<=n;i++){StreamKota(); WalkTo(start.Lerp(target,(float)i/n));}
         }
         CrossFront(604423);
+        KAV2CheckMassing();
         GD.Print("KALINKS rute_rumah_pasar=terbuka pintu=2");
     }
 }

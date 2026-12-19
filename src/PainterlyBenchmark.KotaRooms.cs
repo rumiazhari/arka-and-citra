@@ -131,11 +131,7 @@ public partial class PainterlyBenchmark
                     door.Box(0,1.12f,.018f,h.EntryWidth,2.24f,.034f,"#794634");
                     door.Box(.28f,1,.05f,.08f,.12f,.06f,"#d4a04c",FinishKind.Iron);door.Finish();
                 }else Wall(0,w,0,plan.Rise);
-                if(w>2.25f){
-                    float x=i==0 && f==0?.2f*w:w/2;
-                    float half=Min(.55f,x-.07f);
-                    if(i==0 && f==0)half=Min(half,w*.29f-h.EntryWidth*.5f-.08f);
-                    if(half<.19f)continue;
+                if(V2Sash(h,f,i,w,out float x,out float half)){
                     skin.Part(FinishKind.Glass).Shape.FlatQuad(V(x-half,1.04f,.021f),V(x+half,1.04f,.021f),
                         V(x+half,2.01f,.021f),V(x-half,2.01f,.021f),new("#90b6c3"));
                     for(int j=-2;j<=2;j++)skin.Part(FinishKind.Wood).Beam(V(x+half*j/2,1,.033f),V(x+half*j/2,2.05f,.033f),.024f,"#603b30");
