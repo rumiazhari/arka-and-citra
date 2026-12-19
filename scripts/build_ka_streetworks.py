@@ -45,7 +45,7 @@ pavement={}
 def reserved(path):
     return set(map(int,re.findall(r'\[(\d+)\]\s*=\s*new\(new\(',path.read_text()))) if path.is_file() else set()
 social=Path(os.getenv('KA_SOCIAL_SURVEY',ROOT/'src/PainterlyBenchmark.KAV2SocialSites.cs'))
-claimed=reserved(ROOT/'src/PainterlyBenchmark.KADensity.cs')|reserved(social)
+claimed=reserved(ROOT/'src/PainterlyBenchmark.KADensity.cs')|reserved(social)|{861} # goods transfer at the northern crossing
 for yi,y in enumerate(yards):
     if y.area<.91 or yi in claimed:continue
     anchor=y.representative_point()

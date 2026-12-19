@@ -47,11 +47,14 @@ public partial class PainterlyBenchmark
                     tries++;bool pass=CanWalk(feet)&&StrideKota(target-feet)&&feet.DistanceTo(target)<.003f;
                     if(pass){
                         float x=k==2?.33f:.21f;
-                        float expected=Mathf.Lerp(.073f+.073f*opening,.082f+.094f*opening,(.54f-x)/(1-x));
+                        float hipY=Grade(toe.Lerp(outer,x))+.073f+.073f*opening;
+                        float outerY=Grade(outer)+.082f+.094f*opening;
+                        float expected=Mathf.Lerp(hipY,outerY,(.54f-x)/(1-x));
                         // 5mm tolerance allows a true cross-grade slope and float
                         // quantization. Old asphalt is too low at the high check.
-                        var y=WalkingPoint().Y-Grade(target);
+                        var y=WalkingPoint().Y;
                         pass=Abs(y-expected)<.005f;
+                        if(!pass)GD.PrintErr($"KAV2_BAHU_HEIGHT house={id} y={y:F5} mesh_expected={expected:F5} raw_grade={Grade(target):F5}");
                         if(pass&&opening>.9f)deck++;
                     }
                     pass=pass&&StrideKota(lead-feet)&&feet.DistanceTo(lead)<.003f;

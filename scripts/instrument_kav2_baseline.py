@@ -11,8 +11,17 @@ def attach(before,after):
      ('        if(roomProof){CaptureRooms();return;}','        if(v2Route!=null){V2ProofTick();return;}\n        if(roomProof){CaptureRooms();return;}'),
      ('        if(materialProof || roomProof || (captureTown && worldShot>=12))return;','        if(v2Route!=null || materialProof || roomProof || (captureTown && worldShot>=12))return;')]
     s=src.read_text()
+    candidate=(after/src.relative_to(before)).read_text()
     for a,b in hooks:
-        if s.count(a)!=1 or b not in (after/src.relative_to(before)).read_text(): raise ValueError('baseline/candidate hooks do not match')
+        # The old neighbours are baseline anchors only: a candidate may legally
+        # insert other proof modes beside the same dispatch (or extend its
+        # legacy interior switch). Never backport those neighbouring features.
+        if s.count(a)!=1:raise ValueError('baseline anchor missing or duplicated: '+a.strip())
+        diagnostic=[line.strip() for line in b.splitlines() if 'V2ProofStart(' in line or 'V2ProofTick(' in line or 'v2Route!=null ||' in line]
+        if not diagnostic:raise ValueError('empty diagnostic instrumentation')
+        for line in diagnostic:
+            if sum(l.strip()==line for l in candidate.splitlines())!=1:
+                raise ValueError('candidate diagnostic missing or duplicated: '+line)
         s=s.replace(a,b)
     dest=before/'src/PainterlyBenchmark.KAV2Proof.cs'
     if dest.exists():raise ValueError('instrument only a clean baseline')

@@ -93,7 +93,8 @@ void fragment(){
     bool masonry=surface_id==1 || surface_id==2 || surface_id==3;
     // Opaque front piers underneath built projecting bays share the UV2
     // storage of rigid triangles; their chart must NEVER become a water tag.
-    bool has_lip=masonry && !indoor_finish && UV.x>.99 && abs(plane.y)<.42 && abs(COLOR.a-235./255.)<.0025;
+    bool shade_tag=abs(COLOR.a-235./255.)<.0025 || abs(COLOR.a-231./255.)<.0025;
+    bool has_lip=masonry && !indoor_finish && UV.x>.99 && abs(plane.y)<.42 && shade_tag;
     float runoff_tag=has_lip?0.:UV2.y;
     float under_roof=has_lip?ka_eave_sky(UV2):0.;
     vec3 u=abs(n.x)>abs(n.z) && !up?vec3(0.,0.,1.):vec3(1.,0.,0.);

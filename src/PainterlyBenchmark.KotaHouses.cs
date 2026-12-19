@@ -117,6 +117,7 @@ public partial class PainterlyBenchmark
                 Panel(outer,0,2.25f,w,top-baseY-2.25f,0,lime);
             }else if(i>0 && laneBays[i].Active){
                 var q=laneBays[i];
+                KAV2SetupSideSkyLip(q,outer.Shape,baseY);
                 Vector3 At(float x,float y)=>V(q.At(x,0),baseY+y);
                 KAV2SideBand(q,foot-baseY,top-baseY,(l,r,y,t)=>
                     outer.Shape.FlatQuad(At(l,y),At(r,y),At(r,t),At(l,t),color));

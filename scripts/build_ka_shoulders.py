@@ -20,6 +20,30 @@ hero=s.LineString([(float(x),float(z)) for x,z in re.findall(r'new\(\s*(-?[\d.]+
 hubs=[s.Point(pts(h[3])[:2].mean(axis=0)) for h in D['homes'] if h[2]>=14]
 focus=s.STRtree(hubs)
 housePoly=[s.Polygon(pts(h[3])) for h in D['homes']];houseTree=s.STRtree(housePoly)
+# Existing parked carts/motorcycles are active collisions, not decorative pixels.
+# Mirror StreetTrade's static admission and fitted collision envelope; never use
+# a shuttered or obstructed roadside stand as the official crossing into a deck.
+doorpts=[]; fronts=[]
+for h in D['homes']:
+    pts0=pts(h[3]);edge=pts0[1]-pts0[0];wid=np.linalg.norm(edge);axis=edge/wid;n=np.array([axis[1],-axis[0]])
+    pt=pts0[:2].mean(axis=0);doorpts.append(s.Point(pt));fronts.append((pt,axis,n,wid))
+doorTree=s.STRtree(doorpts);fitted=[]
+for i,(h,(door,axis,n,wid)) in enumerate(zip(D['homes'],fronts)):
+    key,_,use=h[:3]
+    if not (wid>4.55 and (key%4!=0 or use>0)):continue
+    probe=s.Point(door+n*.35)
+    roadWidth=max([D['roads'][ri][0] for ri in T.query(probe,predicate='dwithin',distance=8)
+                  if L[ri].distance(probe)<D['roads'][ri][0]/2] or [1])
+    if roadWidth<4.2:continue
+    sign=1 if key%2==0 else -1
+    cx=(-sign if use>0 else 1)*(wid*.5-1.06);pos=door+n*.74-axis*cx
+    accept=True
+    for j in doorTree.query(s.Point(pos),predicate='dwithin',distance=math.sqrt(5)+.002):
+        other,_,on,_=fronts[j];d=other+on*.21-pos
+        if abs(np.dot(d,n))<.8 and abs(np.dot(d,axis))<1.26:accept=False;break
+    if accept:
+        fitted.append(s.Polygon([pos+axis*xx+n*zz for xx,zz in [(-1.04,-.55),(1.04,-.55),(1.04,.55),(-1.04,.55)]]))
+fixtureTree=s.STRtree(fitted)
 all_rows=[]
 # Some real roads meet side walls of a house entered from a gang. These
 # frontages cannot be classified from door coordinates alone. Their modest
@@ -93,6 +117,7 @@ for hi,ei,p in frontages:
       # No sweep through any building, not even the neighbouring corner return.
       guards=s.unary_union(runs).buffer(.315,quad_segs=5)
       if len(houseTree.query(guards,predicate='intersects')):continue
+      if len(fixtureTree.query(s.unary_union(runs).buffer(.034,quad_segs=3),predicate='intersects')):continue
       accepted_shape=rows,poly;break
     if accepted_shape is None:continue
     rows,poly=accepted_shape

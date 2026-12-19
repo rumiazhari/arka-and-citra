@@ -23,6 +23,7 @@ public partial class PainterlyBenchmark
         // Distinguish the main masonry from painted flashing / timber / a
         // repaired window-band sharing the inexpensive far shell batch.
         public bool MasonryBody;
+        public bool SideSky;
         // Metre chart only on the physical wall owning an overhang. The same
         // rigid vertices do not use fabric-wind or storm-drain UV2 channels.
         public (Vector2 Centre,Vector2 Along,float InvHalf,float Elevation,float InvReach)? SkyLip;
@@ -36,7 +37,7 @@ public partial class PainterlyBenchmark
                 var xz=new Vector2(point.X,point.Z);
                 // Sentinel on otherwise opaque construction only. UV2 remains
                 // continuous across triangles; no new GPU stream per facade.
-                color.A=235f/255f;
+                color.A=(SideSky?231f:235f)/255f;
                 st.SetUV2(new((xz-lip.Centre).Dot(lip.Along)*lip.InvHalf,
                     (point.Y-lip.Elevation)*lip.InvReach));
             }else {

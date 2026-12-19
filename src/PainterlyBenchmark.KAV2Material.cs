@@ -44,12 +44,63 @@ public partial class PainterlyBenchmark
     };
 
     private static void KAV2SetupSkyLip(Persil h,KAFront f,Sculpt shape,bool front,float baseY){
+        shape.SideSky=false;
         if(!front || f.Kind==KAFrontKind.Plain || f.Reach<.18f || f.Right-f.Left<.2f){
             shape.SkyLip=null;return;
         }
         var axis=h.V[0].DirectionTo(h.V[1]);
         shape.SkyLip=(h.Door+axis*((f.Left+f.Right)*.5f),axis,2f/(f.Right-f.Left),
             baseY+KAV2FrontUnderside(f),1f/f.Reach);
+    }
+
+    // The surveyed side/rear wash or serving hatch has its own axis, mouth
+    // and spring height, not the front doorway's width or timber projection.
+    private static void KAV2SetupSideSkyLip(KAV2LaneBay q,Sculpt shape,float baseY){
+        if(!q.Active || q.Z<.16f || q.ER-q.EL<.20f){shape.SkyLip=null;return;}
+        shape.SideSky=true;
+        shape.SkyLip=(q.At((q.EL+q.ER)*.5f,0),q.Along,2f/(q.ER-q.EL),
+            baseY+q.Spring-.061f,1f/q.Z);
+    }
+
+    private void KAV2CheckSidelineSky(){
+        int homes=0,vertices=0;
+        foreach(var h in around){
+            if(h.Shell==null || !h.Detail || h.Shell.IsQueuedForDeletion())continue;
+            var bays=KAV2SideBaysFor(h);
+            if(!bays.Any(q=>q.Active))continue;
+            float grade=Grade(h.Door)+.078f;
+            bool sampled=false;
+            foreach(var child in h.Shell.GetChildren()){
+                if(child is not MeshInstance3D mi || mi.Mesh is not ArrayMesh ||
+                   mi.GetActiveMaterial(0) is not ShaderMaterial sm ||
+                   (FinishKind)sm.GetShaderParameter("surface_id").AsInt32() is not
+                       (FinishKind.Limewash or FinishKind.Brick or FinishKind.Concrete))continue;
+                using var a=mi.Mesh.SurfaceGetArrays(0);
+                if(a[(int)Godot.Mesh.ArrayType.Color].VariantType!=Variant.Type.PackedColorArray)continue;
+                var c=a[(int)Godot.Mesh.ArrayType.Color].AsColorArray();
+                var flag=a[(int)Godot.Mesh.ArrayType.TexUV2].AsVector2Array();
+                var v=a[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+                if(v.Length!=c.Length || v.Length!=flag.Length)continue;
+                for(int j=0;j<v.Length;j++){
+                    if(Mathf.Abs(c[j].A-231f/255f)>.0025f)continue;
+                    var pt=mi.ToGlobal(v[j]);var xz=new Vector2(pt.X,pt.Z);
+                    bool belongs=false;
+                    foreach(var q in bays){
+                        if(!q.Active || Mathf.Abs((xz-q.Mid).Dot(q.Normal))>.045f)continue;
+                        var centre=q.At((q.EL+q.ER)*.5f,0);
+                        float expectedX=(xz-centre).Dot(q.Along)*2/(q.ER-q.EL);
+                        float expectedY=(pt.Y-(grade+q.Spring-.061f))/q.Z;
+                        if(Mathf.Abs(flag[j].X-expectedX)>.07f || Mathf.Abs(flag[j].Y-expectedY)>.09f)continue;
+                        belongs=true;break;
+                    }
+                    if(!belongs)throw new InvalidOperationException("KAV2 side shade without attached overhang: "+h.Key);
+                    vertices++;sampled=true;
+                }
+            }
+            if(sampled && ++homes==5)break;
+        }
+        if(homes<2)throw new InvalidOperationException("KAV2 surveyed side service shade missing: "+homes);
+        GD.Print($"KAV2_MATERIAL side_shelter homes={homes} vertices={vertices} real_side_projection=ok");
     }
 
     private void KAV2CheckLipGeometry(){
@@ -101,7 +152,7 @@ public partial class PainterlyBenchmark
                 var c=a[(int)Godot.Mesh.ArrayType.Color].AsColorArray();
                 var uv=a[(int)Godot.Mesh.ArrayType.TexUV].AsVector2Array();
                 if(uv.Length==0 || uv.Length!=c.Length || !uv.Any(x=>x.X>.99f))continue;
-                int body=c.Count(col=>Mathf.Abs(col.A-239f/255f)<.0025f || Mathf.Abs(col.A-235f/255f)<.0025f);
+                int body=c.Count(col=>Mathf.Abs(col.A-239f/255f)<.0025f || Mathf.Abs(col.A-235f/255f)<.0025f || Mathf.Abs(col.A-231f/255f)<.0025f);
                 int trim=c.Count(col=>col.A>.999f);
                 if(body==0)throw new InvalidOperationException("KAV2 all brick wall skin lost at "+h.Key);
                 mainFaces+=body;returned+=trim;homes++;
@@ -118,7 +169,7 @@ public partial class PainterlyBenchmark
     // Only read the bounded curb/fixture/shell roots; never inspect every house.
     private void KAV2CheckLiveFinish()
     {
-        KAV2CheckLipGeometry();KAV2CheckKilnSurface();
+        KAV2CheckLipGeometry();KAV2CheckSidelineSky();KAV2CheckKilnSurface();
         static void Require(bool ok,string reason) {
             if(!ok)throw new InvalidOperationException("KAV2 real materials: "+reason);
         }
