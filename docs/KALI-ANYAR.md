@@ -42,6 +42,8 @@ Gambar diambil dari Godot 4.8 .NET di Linux dengan mode Compatibility dan kualit
 
 ## Dasar rancangan
 
+Untuk membandingkan bangunan dan jalan Kali Anyar dengan Jakarta, buka [set foto acuan](ACT1-CILIWUNG-VISUAL-REFERENCES.md).
+
 - [Pemkot Jakarta Timur, Geografi Kampung Melayu](https://timur.jakarta.go.id/kelurahan/kampung-melayu/geografi) memberikan acuan 47,83 ha, 9 RW, 106 RT, 10.408 KK dan 31.317 jiwa. Sungai menjadi batas barat. Dalam gim, kelurahan utama berada di timur kali. Permukiman tambahan di seberang sungai berada di luar luas dan hitungan penduduk tersebut.
 - [Kajian lingkungan Kampung Pulo](https://journal.gioarchitect.co.id/index.php/localengineering/article/download/72/version/104/70/412) menjelaskan hubungan antara dataran rendah, sempadan kali dan koridor Jatinegara Barat. Di Kali Anyar, jalur besar di sisi timur melayani permukiman yang turun sekitar 5,6 m menuju air. Angka ketinggian ini merupakan keputusan desain.
 - [Liputan Kebon Pala, Kompas](https://megapolitan.kompas.com/read/2026/03/05/17083521/tiga-dekade-diterjang-banjir-warga-kebon-pala-bertahan-dengan-rumah) memberi konteks adaptasi permukiman yang kerap terkena banjir.
