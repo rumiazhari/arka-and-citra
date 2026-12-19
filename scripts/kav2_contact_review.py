@@ -11,6 +11,8 @@ PICKS=(
  ('teras', 'kav2-teras-baca-rw07.png','Teras baca RW 07'),
  ('cuci', 'kav2-ceruk-cuci.png','Ceruk cuci dan jalan lewat'),
  ('pasar', 'kav2-ambang-pasar.png','Masuk ke Pasar Sore'),
+ ('rumah-dari-dalam', 'kav2-rumah-sesudah-tiga-langkah.png','Sesudah masuk rumah di gang'),
+ ('pasar-dari-dalam', 'kav2-lorong-pasar-dalam.png','Di lorong Pasar Sore'),
  ('dapur', 'v2-dapur-dekat-fp.png','Berdiri di ruang masak'),
  ('jahit', 'v2-jahit-dekat-fp.png','Ruang kerja penjahit'),
  ('lemari', 'v2-lemari-dekat-iso.png','Lemari sebagai penyekat'),

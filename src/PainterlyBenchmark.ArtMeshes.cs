@@ -20,12 +20,35 @@ public partial class PainterlyBenchmark
         public float Runoff;
         // Set only for masonry whose actual grade is known in mesh coordinates.
         public float? MasonryBaseY;
+        // Distinguish the main masonry from painted flashing / timber / a
+        // repaired window-band sharing the inexpensive far shell batch.
+        public bool MasonryBody;
+        // Metre chart only on the physical wall owning an overhang. The same
+        // rigid vertices do not use fabric-wind or storm-drain UV2 channels.
+        public (Vector2 Centre,Vector2 Along,float InvHalf,float Elevation,float InvReach)? SkyLip;
+        // Only an actual floor slab carries this metre UV measured at its own
+        // door. Other ceramic meshes retain world/part mapping, no extra stream.
+        public (Vector2 origin,Vector2 across)? FloorCourse;
         public bool Animated {get;private set;}
         private void Vertex(Vector3 point,Color color){
             Animated |= Flex!=null;
+            if(SkyLip is {} lip){
+                var xz=new Vector2(point.X,point.Z);
+                // Sentinel on otherwise opaque construction only. UV2 remains
+                // continuous across triangles; no new GPU stream per facade.
+                color.A=235f/255f;
+                st.SetUV2(new((xz-lip.Centre).Dot(lip.Along)*lip.InvHalf,
+                    (point.Y-lip.Elevation)*lip.InvReach));
+            }else {
+                if(MasonryBody)color.A=239f/255f;
+                st.SetUV2(new Vector2(Flex?.Invoke(point)??0,Runoff));
+            }
             st.SetColor(color);
-            st.SetUV2(new Vector2(Flex?.Invoke(point)??0,Runoff));
             if(MasonryBaseY is float grade)st.SetUV(new Vector2(1f,point.Y-grade));
+            else if(FloorCourse is {} frame){
+                var d=new Vector2(point.X,point.Z)-frame.origin;
+                st.SetUV(new(d.Dot(frame.across),-d.Dot(frame.across.Orthogonal())));
+            }
             st.AddVertex(point);
         }
         public void Tri(Vector3 a,Vector3 b,Vector3 c,Color tint)

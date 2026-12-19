@@ -20,15 +20,96 @@ public partial class PainterlyBenchmark
         var env=Atmosphere;
         env.AmbientLightSource=Godot.Environment.AmbientSource.Sky;
         env.ReflectedLightSource=Godot.Environment.ReflectionSource.Sky;
-        env.AmbientLightSkyContribution=Mathf.Lerp(.22f,.53f,cover);
+        env.AmbientLightSkyContribution=Mathf.Lerp(.27f,.49f,cover);
+        // Rendered street A/B: white cement and the market canopy looked
+        // like midday sun even in humid/wet weather. Reduce direct incident
+        // energy under cloud, not every pixel; keep real awning shadows.
+        Sun.LightEnergy*=Mathf.Lerp(1f,.60f,day*cover);
+        Sun.ShadowOpacity=Mathf.Lerp(.94f,.62f,day*cover);
+        if(tier>=Tier.High)Sun.LightAngularDistance+=.83f*day*cover;
         // Neutral chalk stays warm under a canopy; cooler reflected sky still
         // separates silhouettes in narrow streets. Do not flatten night into day.
         var daylight=new Color("#c0cfe1").Lerp(new Color("#cdd7d6"),cover);
         env.AmbientLightColor=new Color("#8091ad").Lerp(daylight,day);
-        env.AmbientLightEnergy=Mathf.Lerp(.19f,Mathf.Lerp(.62f,.78f,cover),day);
-        env.TonemapExposure=Mathf.Lerp(.84f,.88f,day*cover);
+        env.AmbientLightEnergy=Mathf.Lerp(.19f,Mathf.Lerp(.59f,.71f,cover),day);
+        env.TonemapExposure=Mathf.Lerp(.84f,.82f,day*cover);
         streetBounce=Mathf.Lerp(.11f,Mathf.Lerp(.73f,.93f,cover),day);
         env.FogDepthBegin=38;env.FogDepthEnd=92;
+    }
+
+    private static float KAV2FrontUnderside(KAFront f)=>f.Kind switch{
+        KAFrontKind.LeanTo=>f.Rise-.015f-.052f,                 // folded back sheet, not outer drip edge
+        KAFrontKind.VentEave=>f.Rise+.22f+.04f-.052f,         // cap above pierced vent
+        _=>f.Rise+.055f-.12f                                   // underside of joisted projection
+    };
+
+    private static void KAV2SetupSkyLip(Persil h,KAFront f,Sculpt shape,bool front,float baseY){
+        if(!front || f.Kind==KAFrontKind.Plain || f.Reach<.18f || f.Right-f.Left<.2f){
+            shape.SkyLip=null;return;
+        }
+        var axis=h.V[0].DirectionTo(h.V[1]);
+        shape.SkyLip=(h.Door+axis*((f.Left+f.Right)*.5f),axis,2f/(f.Right-f.Left),
+            baseY+KAV2FrontUnderside(f),1f/f.Reach);
+    }
+
+    private void KAV2CheckLipGeometry(){
+        int homes=0,verts=0; // bounded; one homogeneous chart per real front
+        foreach(var h in around){
+            if(h.Shell is null || !h.Detail || h.Shell.IsQueuedForDeletion())continue;
+            var f=KAV2FrontFor(h);
+            if(f.Kind==KAFrontKind.Plain)continue;
+            var axis=h.V[0].DirectionTo(h.V[1]);
+            var centre=h.Door+axis*((f.Left+f.Right)*.5f);
+            float elev=Grade(h.Door)+.078f+KAV2FrontUnderside(f);
+            bool counted=false;
+            foreach(var child in h.Shell.GetChildren()){
+                if(child is not MeshInstance3D mi || mi.Mesh is not ArrayMesh || mi.GetActiveMaterial(0) is not ShaderMaterial sm)continue;
+                var kind=(FinishKind)sm.GetShaderParameter("surface_id").AsInt32();
+                if(kind is not (FinishKind.Limewash or FinishKind.Brick or FinishKind.Concrete))continue;
+                using var a=mi.Mesh.SurfaceGetArrays(0);
+                if(a[(int)Godot.Mesh.ArrayType.Color].VariantType!=Variant.Type.PackedColorArray)continue;
+                var colors=a[(int)Godot.Mesh.ArrayType.Color].AsColorArray();
+                var uv2=a[(int)Godot.Mesh.ArrayType.TexUV2].AsVector2Array();
+                var pos=a[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+                if(uv2.Length!=pos.Length || colors.Length!=pos.Length)continue;
+                for(int i=0;i<pos.Length;i++){
+                    if(Mathf.Abs(colors[i].A-235f/255f)>.003f)continue;
+                    var p=mi.ToGlobal(pos[i]);var xz=new Vector2(p.X,p.Z);
+                    if(Mathf.Abs((xz-h.Door).Dot(h.Out))>.065f ||
+                       Mathf.Abs(uv2[i].X-(xz-centre).Dot(axis)*2/(f.Right-f.Left))>.07f ||
+                       Mathf.Abs(uv2[i].Y-(p.Y-elev)/f.Reach)>.08f)
+                        throw new InvalidOperationException("KAV2 hovering roof shade not bound to actual wall: "+h.Key);
+                    verts++;counted=true;
+                }
+            }
+            if(counted && ++homes==5)break;
+        }
+        if(homes<3)throw new InvalidOperationException("KAV2 real front shade missing: "+homes);
+        GD.Print($"KAV2_MATERIAL shelter_geometry frontages={homes} vertices={verts} actual_projection=ok");
+    }
+
+    private void KAV2CheckKilnSurface(){
+        int homes=0,mainFaces=0,returned=0;
+        foreach(var h in around){
+            if(h.Shell==null || h.Shell.IsQueuedForDeletion() || !h.Detail)continue;
+            foreach(var child in h.Shell.GetChildren()){
+                if(child is not MeshInstance3D mi || mi.Mesh is not ArrayMesh ||
+                   mi.GetActiveMaterial(0) is not ShaderMaterial sm ||
+                   sm.GetShaderParameter("surface_id").AsInt32()!=(int)FinishKind.Brick)continue;
+                using var a=mi.Mesh.SurfaceGetArrays(0);
+                if(a[(int)Godot.Mesh.ArrayType.Color].VariantType!=Variant.Type.PackedColorArray)continue;
+                var c=a[(int)Godot.Mesh.ArrayType.Color].AsColorArray();
+                var uv=a[(int)Godot.Mesh.ArrayType.TexUV].AsVector2Array();
+                if(uv.Length==0 || uv.Length!=c.Length || !uv.Any(x=>x.X>.99f))continue;
+                int body=c.Count(col=>Mathf.Abs(col.A-239f/255f)<.0025f || Mathf.Abs(col.A-235f/255f)<.0025f);
+                int trim=c.Count(col=>col.A>.999f);
+                if(body==0)throw new InvalidOperationException("KAV2 all brick wall skin lost at "+h.Key);
+                mainFaces+=body;returned+=trim;homes++;
+            }
+            if(homes>=5 && returned>0)break;
+        }
+        if(homes<3 || returned==0)throw new InvalidOperationException($"KAV2 brick batch cannot separate returned trim supplied by mesh ({homes}/{returned})");
+        GD.Print($"KAV2_MATERIAL brick_geometry homes={homes} wall_vertices={mainFaces} trim_vertices={returned}");
     }
 
     // Integration gate: inspect the same *submitted* ArrayMeshes which a camera
@@ -37,6 +118,7 @@ public partial class PainterlyBenchmark
     // Only read the bounded curb/fixture/shell roots; never inspect every house.
     private void KAV2CheckLiveFinish()
     {
+        KAV2CheckLipGeometry();KAV2CheckKilnSurface();
         static void Require(bool ok,string reason) {
             if(!ok)throw new InvalidOperationException("KAV2 real materials: "+reason);
         }
@@ -177,6 +259,34 @@ public partial class PainterlyBenchmark
         }
         if(houses<3)throw new InvalidOperationException("KAV2 defined, but no anchored linen on actual streamed facades: "+houses);
         GD.Print($"KAV2_MATERIAL linen_meshes={fixtures} facades={houses} pinned_upper_edge=ok");
+    }
+
+    private void KAV2CheckFloorCourses(HousePlan plan)
+    {
+        var home=plan.Home;
+        var across=home.V[0].DirectionTo(home.V[1]);
+        var inward=-home.Out;
+        int floors=0;
+        foreach(var storey in storeys){
+            foreach(var item in storey.Root.GetChildren()){
+                if(item is not MeshInstance3D mi || mi.Mesh is not ArrayMesh ||
+                    mi.GetActiveMaterial(0) is not ShaderMaterial m || m.Shader!=shader ||
+                    m.GetShaderParameter("surface_id").AsInt32()!=(int)FinishKind.Ceramic)continue;
+                using var a=mi.Mesh.SurfaceGetArrays(0);
+                var p=a[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+                var attr=a[(int)Godot.Mesh.ArrayType.TexUV];
+                if(attr.VariantType!=Variant.Type.PackedVector2Array)continue;
+                var uv=attr.AsVector2Array();
+                if(uv.Length!=p.Length || p.Length<3)continue;
+                for(int i=0;i<p.Length;i++){
+                    var d=new Vector2(p[i].X,p[i].Z)-home.Door;
+                    if(uv[i].DistanceTo(new(d.Dot(across),d.Dot(inward)))>.046f)
+                        throw new InvalidOperationException($"KAV2 tile course does not match jamb in actual house {home.Key}");
+                }
+                floors++;break;
+            }
+        }
+        if(floors!=home.Floors)throw new InvalidOperationException($"KAV2 actual charted tile slabs {floors}/{home.Floors} at home {home.Key}");
     }
 
     // Exercise actual SurfaceTool arrays; reading material names or counting

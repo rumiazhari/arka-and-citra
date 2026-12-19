@@ -43,24 +43,30 @@ public partial class PainterlyBenchmark
     // street survey, not visible-neighbour order. Actual blocking only applies
     // while the fixture is modelled; door opens and body checks are separate.
     private readonly Dictionary<int,KAV2Front?> kav2FrontByParcel=new();
-    private bool KAV2HitsFront(Persil h,Vector2 pos)=>h.Shell!=null && h.Detail && h.Use>0 && h.Use<15 &&
-        kav2FrontByParcel.TryGetValue(h.Key,out var bay) && bay!=null && bay.HitsSolid(pos,Body,h.Use);
+    private bool KAV2HitsFront(Persil h,Vector2 pos)
+    {
+        if(h.Shell==null||!h.Detail||h.Use<1||h.Use>=15)return false;
+        if(kav2FrontByParcel.TryGetValue(h.Key,out var bay)&&bay!=null)return bay.HitsSolid(pos,Body,h.Use);
+        return kav2NicheByParcel.TryGetValue(h.Key,out var shelf)&&shelf!=null&&shelf.Touch(pos,Body);
+    }
 
     // Building fronts are static. Index each street segment just once rather
     // than walking the entire road network whenever a shop first streams in.
-    // Four metres extends past the longest envelope + player margin.
-    private readonly Dictionary<Vector2I,List<(Vector2 a,Vector2 b)>> kav2StreetBuckets=new();
-    private static readonly List<(Vector2 a,Vector2 b)> kav2NoStreet=new();
-    private List<(Vector2 a,Vector2 b)> KAV2StreetEdges(Vector2 candidate)
+    // Pad by the greater of the full frontage margin and the road half-width.
+    // This same broad-phase grid serves commercial bays AND inhabited porches.
+    private readonly Dictionary<Vector2I,List<(Vector2 a,Vector2 b,float width)>> kav2StreetBuckets=new();
+    private static readonly List<(Vector2 a,Vector2 b,float width)> kav2NoStreet=new();
+    private List<(Vector2 a,Vector2 b,float width)> KAV2StreetEdges(Vector2 candidate)
     {
         if(kav2StreetBuckets.Count==0){
-            foreach(var (a,b,_) in paths){
-                var lo=BlockOf(new(Min(a.X,b.X)-4,Min(a.Y,b.Y)-4));
-                var hi=BlockOf(new(Max(a.X,b.X)+4,Max(a.Y,b.Y)+4));
+            foreach(var (a,b,width) in paths){
+                float reach=Max(4f,width*.5f);
+                var lo=BlockOf(new(Min(a.X,b.X)-reach,Min(a.Y,b.Y)-reach));
+                var hi=BlockOf(new(Max(a.X,b.X)+reach,Max(a.Y,b.Y)+reach));
                 for(int x=lo.X;x<=hi.X;x++)for(int z=lo.Y;z<=hi.Y;z++){
                     var key=new Vector2I(x,z);
                     if(!kav2StreetBuckets.TryGetValue(key,out var edges))kav2StreetBuckets.Add(key,edges=new());
-                    edges.Add((a,b));
+                    edges.Add((a,b,width));
                 }
             }
         }
@@ -72,39 +78,50 @@ public partial class PainterlyBenchmark
         if(kav2FrontByParcel.TryGetValue(home.Key,out var cached))return cached;
         Vector2 f=home.Out,s=f.Orthogonal();
         float width=Min(span,(home.Use is 6 or 7 or 9)?1.78f:1.98f),maxDepth=Min(.64f,home.RoadWidth*.184f);
-        var zone=BlockOf(home.Door);var ns=new List<Persil>();
-        for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
-            if(blocks.TryGetValue(zone+new Vector2I(i,j),out var list))
-                foreach(var h in list)if(h.Centre.DistanceSquaredTo(home.Door)<625)ns.Add(h);
+        var ns=KAV2NearParcels(home);
         foreach(float sign in new[]{Mathf.Sign(primary),-Mathf.Sign(primary)}){
             foreach(float squeeze in new[]{1f,.78f}){
                 float w=width*squeeze,d=maxDepth*squeeze;
                 float x=sign*(.85f+w*.5f),z=.048f+d/2;
                 var b=new KAV2Front(home.Door+s*x+f*z,s,f,w,d,x,z);
-                bool match=true;
-                // Every public centre-line is kept a real capsule width from
-                // the working face. Unlike a rendering-only AABB this also
-                // checks diagonal intersections at inside corners.
-                foreach(var (a,e) in KAV2StreetEdges(b.P)){
-                    if(KADensityDistance(b.P,a,e)<b.W+b.D+Body+.14f && b.Cuts(a,e,Body+.13f)){match=false;break;}
-                }
-                if(match)for(int i=1;i<KALinksWalk.Length;i++)
-                    if(b.Cuts(KALinksWalk[i-1],KALinksWalk[i],Body+.085f)){match=false;break;}
-                if(match)foreach(var old in kav2Courts.Values)
-                    if(b.Cuts(old.At(0,.30f),old.Seed.Toward,Body+.08f)){match=false;break;}
-                if(match)foreach(var slot in kav2ActivitySlots)
-                    if(b.Touch(slot.P,Body+.08f)){match=false;break;}
-                if(match)foreach(var h in ns){
-                    if(h==home)continue;
-                    if(b.Cuts(h.Door-h.Out*.07f,h.Door+h.Out*1.5f,Body+.13f)){match=false;break;}
-                    bool crosses=Geometry2D.IsPointInPolygon(b.P,h.V);
-                    for(int i=0;!crosses && i<h.V.Length;i++)crosses=b.Cuts(h.V[i],h.V[(i+1)%h.V.Length],.024f);
-                    if(crosses){match=false;break;}
-                }
+                bool match=KAV2FitsCorridor(home,b,ns);
                 if(match){kav2FrontByParcel[home.Key]=b;return b;}
             }
         }
         kav2FrontByParcel[home.Key]=null;return null;
+    }
+
+    private List<Persil> KAV2NearParcels(Persil home)
+    {
+        var zone=BlockOf(home.Door);var ns=new List<Persil>();
+        for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
+            if(blocks.TryGetValue(zone+new Vector2I(i,j),out var list))
+                foreach(var h in list)if(h.Centre.DistanceSquaredTo(home.Door)<625)ns.Add(h);
+        return ns;
+    }
+    private bool KAV2FitsCorridor(Persil home,KAV2Front b,List<Persil> ns)
+    {
+        bool match=true;
+        // Every public centre-line is kept a real capsule width from
+        // the working face. Unlike a rendering-only AABB this also
+        // checks diagonal intersections at inside corners.
+        foreach(var (a,e,_) in KAV2StreetEdges(b.P)){
+            if(KADensityDistance(b.P,a,e)<b.W+b.D+Body+.14f && b.Cuts(a,e,Body+.13f)){match=false;break;}
+        }
+        if(match)for(int i=1;i<KALinksWalk.Length;i++)
+            if(b.Cuts(KALinksWalk[i-1],KALinksWalk[i],Body+.085f)){match=false;break;}
+        if(match)foreach(var old in kav2Courts.Values)
+            if(b.Cuts(old.At(0,.30f),old.Seed.Toward,Body+.08f)){match=false;break;}
+        if(match)foreach(var slot in kav2ActivitySlots)
+            if(b.Touch(slot.P,Body+.08f)){match=false;break;}
+        if(match)foreach(var h in ns){
+            if(h==home)continue;
+            if(b.Cuts(h.Door-h.Out*.07f,h.Door+h.Out*1.5f,Body+.13f)){match=false;break;}
+            bool crosses=Geometry2D.IsPointInPolygon(b.P,h.V);
+            for(int i=0;!crosses && i<h.V.Length;i++)crosses=b.Cuts(h.V[i],h.V[(i+1)%h.V.Length],.024f);
+            if(crosses){match=false;break;}
+        }
+        return match;
     }
 
     // Test all fitted frontage parcels queried by real streaming so far. Every
@@ -118,7 +135,7 @@ public partial class PainterlyBenchmark
             if(h.Use<1 || h.Use>=groups.Length || !b.Touch(b.P,Body) ||
                b.Cuts(h.Door-h.Out*.11f,h.Door+h.Out*1.51f,Body+.06f))
                 throw new InvalidOperationException($"KAV2 counter/bukaan persil {h.Key}");
-            foreach(var (a,e) in KAV2StreetEdges(b.P))
+            foreach(var (a,e,_) in KAV2StreetEdges(b.P))
                 if(b.Cuts(a,e,Body+.11f))throw new InvalidOperationException($"KAV2 badan jalan persil {h.Key}");
             groups[h.Use]++;if(h.Shell!=null&&h.Detail){open++;if(!KAV2HitsFront(h,b.P))
                 throw new InvalidOperationException($"KAV2 furnitur tidak padat {h.Key}");}
@@ -181,19 +198,16 @@ public partial class PainterlyBenchmark
                         Box(paint,x,y+.009f,.557f,.066f,.021f,.013f,"#e7d8a4");
                     }
                 }
-            }else if(h.Use==5 || h.Use==14){
+            }else if(h.Use==14){
+                Box(wood,0,.236f,.50f,.90f,.049f,.70f,"#816442");
+                KAV2PasarGoods(b,wood,paint,cloth,top);
+            }else if(h.Use==5){
                 Box(wood,0,.23f,.50f,.90f,.049f,.61f,"#816442");
                 for(int i=0;i<3;i++){
                     float x=(i-1)*.286f;
                     Box(wood,x,top+.113f,.49f,.259f,.115f,.64f,"#a48152");
-                    if(h.Use==5){
-                        cloth.Plank(X(x),top+.187f,Z(.48f),w*.210f,.091f,d*.52f,i%2==0?"#b5a37a":"#c4b186");
-                        Box(paint,x,top+.178f,.788f,.10f,.045f,.025f,"#d8c994");
-                    }else for(int k=0;k<5;k++){
-                        float xi=x+(k%3-1)*.069f,zi=.42f+(k/3)*.255f;
-                        Beam(paint,xi,top+.178f,zi,xi,top+.237f,zi,Min(d*.09f,.043f),
-                              i==0?"#ba6646":i==1?"#839050":"#c19a55",7);
-                    }
+                    cloth.Plank(X(x),top+.187f,Z(.48f),w*.210f,.091f,d*.52f,i%2==0?"#b5a37a":"#c4b186");
+                    Box(paint,x,top+.178f,.788f,.10f,.045f,.025f,"#d8c994");
                 }
             }else{
                 // A tiled hot counter with cookware on two rings and a lid rack.

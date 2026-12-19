@@ -86,6 +86,7 @@ public partial class PainterlyBenchmark
         outer.Shape.MasonryBaseY=baseY;
         var shape=KAV2FrontFor(h);
         var sideProfiles=detail?KAV2SideProfileFor(h):null;
+        var laneBays=KAV2SideBaysFor(h);
         var u=v[0].DirectionTo(v[1]);var n=h.Out;float w=h.Width;
         Vector3 F(float dx,float dy,float dz)=>V(h.Door+u*dx+n*dz,baseY+dy);
         void Panel(Joinery batch,float x,float y,float span,float height,float depth,string color){
@@ -109,10 +110,24 @@ public partial class PainterlyBenchmark
             Vector2 a=v[i],b=v[(i+1)%v.Length];
             float foot=Min(Grade(a),Grade(b))-.14f;
             var color=new Color(lime).Darkened(i==0?0:.09f);
+            outer.Shape.MasonryBody=true;
+            KAV2SetupSkyLip(h,shape,outer.Shape,i==0,baseY);
             if(i==0&&detail){
                 KAV2PierBand(w,opening,serving,(l,r,y,t)=>Panel(outer,(l+r)*.5f,y,r-l,t-y,0,lime));
                 Panel(outer,0,2.25f,w,top-baseY-2.25f,0,lime);
+            }else if(i>0 && laneBays[i].Active){
+                var q=laneBays[i];
+                Vector3 At(float x,float y)=>V(q.At(x,0),baseY+y);
+                KAV2SideBand(q,foot-baseY,top-baseY,(l,r,y,t)=>
+                    outer.Shape.FlatQuad(At(l,y),At(r,y),At(r,t),At(l,t),color));
+                // The surrounding wall is masonry; the projecting hatch
+                // returns and sheet are NOT, even in the shared far mesh.
+                outer.Shape.MasonryBody=false;
+                outer.Shape.SkyLip=null;
+                KAV2BuildLaneBay(h,q,baseY,detail,outer,detail?wood:outer,frontageZinc??(detail?tin:roof),detail?floor:outer);
             }else outer.Shape.FlatQuad(V(a,foot),V(b,foot),V(b,top),V(a,top),color);
+            outer.Shape.MasonryBody=false;
+            outer.Shape.SkyLip=null;
             if(!detail)continue;
             var outward=a.DirectionTo(b).Orthogonal();
             if(i>0){
@@ -123,6 +138,7 @@ public partial class PainterlyBenchmark
                     var c=a.Lerp(b,.5f)+offset;
                     var axis=a.DirectionTo(b)*.47f;
                     for(int j=0;j<h.Floors;j++){
+                        if(j==0 && laneBays[i].Active)continue;
                         float sill=baseY+rise*j+1.2f,head=sill+.66f,y=KAV2FreeSill(sill,sideWall.Cover);
                         float clear=head-y;
                         if(clear<.235f)continue;

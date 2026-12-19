@@ -82,7 +82,7 @@ public partial class PainterlyBenchmark
             Require(CanWalk(feet) && !CanWalk(h.Door),"ambang tertutup");
             E();Require(h.Open && h.Inside!=null,"buka dari gang");
             var plan=visitPlan!;
-            KAV2VerifyDoorBounce(h,true);
+            KAV2VerifyDoorBounce(h,true);KAV2CheckFloorCourses(plan);
             VerifyFootprints(plan);
             CheckV2RoomGeometry(plan,v2RoomEvidence);
             Require(dryFinishes.Count>0 && dryFinishes.Values.All(m=>m.GetShaderParameter("rainfall").AsSingle()==0),"hujan di dalam");
@@ -149,8 +149,9 @@ public partial class PainterlyBenchmark
             tested++;
         }
         FinishV2RoomChecks(v2RoomEvidence);
+        CheckV2ArrivalRooms();
         if(streetWalks!=centres.Count)throw new InvalidOperationException($"Street samples {streetWalks}/{centres.Count}");
-        GD.Print($"KAV2_MATERIAL doorway_open_close={tested}");
+        GD.Print($"KAV2_MATERIAL doorway_open_close={tested} tiled_floor_homes={tested}");
         GD.Print($"STREET_ROOM sampel={streetWalks} kembali=ok");
         GD.Print($"INTERIOR sampel={tested} tangga={flights} pintu={doors} kembali=ok");
     }

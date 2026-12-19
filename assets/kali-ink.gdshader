@@ -32,6 +32,13 @@ void vertex(){
         VERTEX+=vec3(.013,.002,.009)*gust*sin(dot(VERTEX.xz,vec2(.47,.23))-breeze.x*2.);
     }
     site=VERTEX;
+    // Furniture assembled into one local bay still needs grain/weave aligned
+    // to that bay's actual rotation. Reuse UV0 where these two finishes did
+    // not consume it; distinct water, grade, wind and runoff are untouched.
+    if(indoor_finish && (surface_id==8 || surface_id==10)){
+        vec2 axis=MODEL_MATRIX[0].xz;
+        UV=dot(axis,axis)>.01?normalize(axis):vec2(1.,0.);
+    }
     // Keep printed pattern attached to its fabric, even as the free hem moves.
     if(surface_id==10 && UV2.x>.0001)
         VERTEX+=ka_linen_wind(VERTEX.xz,UV2.x,breeze);
@@ -84,6 +91,11 @@ void fragment(){
     // fixed projection for curved tubes to avoid swimming around their seams.
     bool up=abs(n.y)>.68;
     bool masonry=surface_id==1 || surface_id==2 || surface_id==3;
+    // Opaque front piers underneath built projecting bays share the UV2
+    // storage of rigid triangles; their chart must NEVER become a water tag.
+    bool has_lip=masonry && !indoor_finish && UV.x>.99 && abs(plane.y)<.42 && abs(COLOR.a-235./255.)<.0025;
+    float runoff_tag=has_lip?0.:UV2.y;
+    float under_roof=has_lip?ka_eave_sky(UV2):0.;
     vec3 u=abs(n.x)>abs(n.z) && !up?vec3(0.,0.,1.):vec3(1.,0.,0.);
     bool trim=surface_id==4 && abs(n.y)<.98;
     if(((masonry || surface_id==6) && !up) || trim)u=normalize(vec3(n.z,0.,-n.x));
@@ -95,7 +107,25 @@ void fragment(){
         v=normalize(cross(n,u));
         if(v.y>0.)v=-v;
     }
+    if(indoor_finish && (surface_id==8 || surface_id==10)){
+        if(up){
+            // Long shelf board, folded cloth and floor mat read along the
+            // furniture's own axis, not diagonally across a neighbouring home.
+            v=vec3(UV.x,0.,UV.y);
+            u=vec3(-UV.y,0.,UV.x);
+        }else if(abs(n.y)<.65){
+            u=normalize(vec3(n.z,0.,-n.x));
+        }
+    }
     vec2 uv=vec2(dot(site,u),dot(site,v))/tile_metres;
+    bool real_tile=false;
+    if(surface_id==4 && indoor_finish && up){
+        // Slabs carry actual unscaled metres from the front door; the first
+        // course runs parallel to the jamb and its normal follows that same
+        // frame. Other ceramic parts without a UV chart keep the fallback.
+        mat3 courses=ka_tile_frame(dFdx(UV),dFdy(UV),dFdx(site),dFdy(site));
+        if(courses[2].x>.5){u=courses[0];v=courses[1];uv=UV/tile_metres;real_tile=true;}
+    }
     float patch_mix=0.;
     if(surface_id==1){
         vec2 wall=site.xz+site.y*vec2(.49,-.83);
@@ -122,9 +152,12 @@ void fragment(){
     // Its visible width gives a useful equivalent viewing distance.
     float distance_m=PROJECTION_MATRIX[3][3]>.5?1.65/PROJECTION_MATRIX[1][1]:length(VERTEX);
     float fade=compact_relief?1.-smoothstep(6.,12.,distance_m):1.-smoothstep(11.,23.,distance_m);
+    // The source plate depth (23–32 mm) describes a severely damaged
+    // sample, not every intact patch of lime or poured footpath.
+    float search_scale=(surface_id==1?.20:surface_id==2?.58:surface_id==3?.21:surface_id==7?.39:surface_id==14?.50:1.);
     if(parallax && fade>.001){
         vec3 ray=vec3(dot(eye,tangent),dot(eye,bitangent),dot(eye,n));
-        uv=occlusion_uv(uv,ray,dx,dy,fade,patch_mix);
+        uv=occlusion_uv(uv,ray,dx,dy,fade*search_scale,patch_mix);
     }
     vec4 paint=pigment_at(uv,dx,dy,patch_mix);
     vec4 relief=textureGrad(relief_map,uv,dx,dy);
@@ -147,10 +180,6 @@ void fragment(){
     vec3 tint=mix(COLOR.rgb,pigment.rgb,indoor_finish?.075:.18);
     // Neutral white vertices are used by several single-pigment meshes.
     if(min(COLOR.r,min(COLOR.g,COLOR.b))>.98)tint=pigment.rgb;
-    if(surface_id==2){
-        tint=mix(vec3(.43,.105,.044),vec3(.78,.305,.113),cloud);
-        if(OUTPUT_IS_SRGB)tint=pow(tint,vec3(.4545))*.69;
-    }
     if(surface_id==5)tint=mix(tint,vec3(.52,.115,.044),.64);
     // Do not neutralise all the painted upper-storey panels into the same blue.
     if(surface_id==6)tint=mix(tint,vec3(.33,.405,.42),up?.37:.19);
@@ -163,6 +192,33 @@ void fragment(){
     // Coarse chipped colour breaks live in world space independently of the repeat.
     base*=1.-.17*smoothstep(.62,.66,cloud+.07*paint.a);
     float oxide=smoothstep(.14,.39,paint.r-paint.b);
+    if(surface_id==2){
+        bool real_body=UV.x<.99 || has_lip || abs(COLOR.a-239./255.)<.0025;
+        float grain=dot(paint.rgb,vec3(.23,.64,.13));
+        if(real_body){
+            // Real red brick and sand-cement bedding are different materials.
+            // Wall units are 240 x 93 mm; grain or a scratch is not a black
+            // mortar line. Keep slight firing variation within the kiln batch.
+            float fired=fract(wear*7.49+.21);
+            vec3 kiln=mix(vec3(.34,.137,.075),vec3(.48,.225,.125),fired);
+            vec3 bedding=mix(vec3(.30,.269,.222),vec3(.39,.358,.296),.35+.45*cloud);
+            if(OUTPUT_IS_SRGB){kiln=pow(kiln,vec3(.4545))*.82;bedding=pow(bedding,vec3(.4545))*.82;}
+            vec2 course=vec2(dot(site,u),UV.x>.99?UV.y:dot(site,v));
+            float joint=ka_laid_joint(course,fwidth(course),vec2(.24,.09333),.0041,.5);
+            float relief_face=smoothstep(.21,.64,paint.a);
+            vec3 terracotta=kiln*(.78+.16*grain+.095*relief_face+.07*(cloud-.5));
+            base=mix(terracotta,bedding*(.87+.13*grain),joint*.85);
+            bumped=normalize(mix(n,bumped,.44+.18*joint));
+            relief.b=mix(1.,relief.b,.40+.12*joint);
+            relief.a=mix(.79,.88,joint);edge*=.46;
+        }else{
+            // The shared shell batch also contains pigment-authored top rails,
+            // transom returns and patched gables. They are not raw brick.
+            base=tint*(.89+.10*grain);
+            bumped=normalize(mix(n,bumped,.19));
+            relief.b=mix(1.,relief.b,.23);relief.a=.76;edge*=.22;
+        }
+    }
     if(surface_id==6){
         // Read the existing corrugation and oxide channels. A newer sheet
         // diminishes oxide on just its panel, not on adjoining joists or doors.
@@ -185,6 +241,20 @@ void fragment(){
         vec3 glaze=tint*(.72+.35*paint.rgb);
         base=mix(base,glaze,.48*face);
         relief.a=mix(.70,clamp(relief.a,.26,.42),face);
+        if(real_tile){
+            // Household tiling is laid square and cleaned. Read the joint as
+            // unglazed mortar; don't repeat the source sample's cracked tile
+            // every 1.2 m across every kitchen, bed and classroom.
+            float grout=ka_laid_joint(UV,fwidth(UV),vec2(.24),.0021,0.);
+            float glaze_grain=dot(paint.rgb,vec3(.23,.64,.13));
+            vec3 smooth_glaze=tint*(.87+.10*glaze_grain+.035*face);
+            vec3 mortar=mix(tint,vec3(.38,.355,.30),.23)*.78;
+            base=mix(smooth_glaze,mortar,grout*.86);
+            bumped=normalize(mix(n,bumped,.17+.27*grout));
+            relief.b=mix(1.,relief.b,.19+.29*grout);
+            relief.a=mix(.385,.705,grout);
+            edge*=.29;
+        }
     }
     if(surface_id==1){
         // Paint maintenance differs between buildings. Interior wash is
@@ -193,23 +263,44 @@ void fragment(){
         // Elevated floors have no repeated "rising damp" horizon.
         bool grounded=UV.x>.99 && !indoor_finish && abs(plane.y)<.42;
         float wall_low=grounded?ka_plinth_damp(UV.y,cloud,wear):0.;
-        float material_age=smoothstep(.09,.61,wear);
-        float damage=smoothstep(.49,.72,cloud+.11*material_age);
-        float age_amount=indoor_finish?.08:mix(.13,.70,material_age);
-        float paint_strength=indoor_finish?.28:mix(.46,.87,material_age);
-        base=tint*mix(vec3(.87),paint.rgb,paint_strength);
-        base*=1.-(.045+.075*age_amount)*stain;
+        float aged=ka_repair_mask(wear,cloud,wall_low);
+        if(indoor_finish)aged*=.17;
+        vec3 coat=ka_civil_finish(1,aged);
+        float grain=dot(paint.rgb,vec3(.23,.64,.13));
+        base=tint*mix(.95,clamp(grain,.14,1.25),coat.x);
+        // One faint hand-mixed colour shift at lot scale, no blanket dark mould.
+        base*=mix(vec3(.975,.981,.985),vec3(1.022,1.015,1.004),cloud);
         if(grounded){
             float mineral_height=mix(.10,.38,cloud);
             float salt=1.-smoothstep(.014,.065,abs(UV.y-mineral_height));
-            base*=1.-.24*wall_low;
-            base=mix(base,vec3(.45,.42,.34),salt*.13*material_age);
+            base*=1.-.17*wall_low;
+            base=mix(base,vec3(.45,.42,.34),salt*.085*aged);
         }
-        float flakes=smoothstep(.12,.39,paint.r-paint.b);
-        vec3 masonry_tint=mix(tint*.63,vec3(.42,.22,.13),damage);
-        base=mix(base,masonry_tint,flakes*damage*age_amount*(.40+.60*wall_low));
-        bumped=normalize(mix(n,bumped,indoor_finish?.38:mix(.62,.92,material_age)));
-        edge*=indoor_finish?.37:mix(.55,.98,material_age);
+        float flakes=smoothstep(.14,.37,paint.r-paint.b);
+        base=mix(base,mix(tint*.76,vec3(.40,.24,.15),.42),flakes*aged*.27);
+        bumped=normalize(mix(n,bumped,coat.y));
+        relief.b=mix(1.,relief.b,coat.z);edge*=coat.z;
+        relief.a=mix(.86,relief.a,.22+.28*aged);
+    }
+    if(!soffit && (surface_id==3 || surface_id==7 || surface_id==14)){
+        // The first game captures read as a dry river bed: a black fissure in
+        // both colour and normals repeated every 2.3 m. Keep local repair and
+        // true geometry boundaries, but separate material grain from joints.
+        float collector=abs(runoff_tag);
+        float repair=ka_repair_mask(wear,cloud,collector*.47);
+        vec3 civil=ka_civil_finish(surface_id,repair);
+        float lightness=dot(paint.rgb,vec3(.23,.64,.13));
+        float mineral=mix(.90,clamp(lightness,.09,1.35),civil.x);
+        base=tint*mineral*mix(vec3(.955,.962,.965),vec3(1.022,1.018,1.006),cloud);
+        if(surface_id==14 && up){
+            // In this source map the eight blocks by sixteen courses occupy
+            // 1.8 m; its joint is sand, not a black pen line.
+            vec2 course=vec2(dot(site,u),dot(site,v));
+            base*=1.-.14*ka_paver_joint(course,fwidth(course));
+        }
+        bumped=normalize(mix(n,bumped,civil.y));
+        relief.b=mix(1.,relief.b,civil.z);edge*=civil.z;
+        relief.a=mix(surface_id==7?.86:.80,relief.a,.28+.20*repair);
     }
     // Sheltered tables, cloth, enamel and tools retain their local pigment.
     // Blend out *coarse weathering* but keep the existing authored map
@@ -244,12 +335,12 @@ void fragment(){
     // normal; on two-sided wall meshes the underside must not collect water.
     // Some legacy upward sheets are wound with inverted normals. Tagged wash
     // pads/gutters are intentional receiving surfaces regardless of winding.
-    bool receiving=floor_kind && (plane.y>.90 || (abs(UV2.y)>.001 && abs(plane.y)>.90)) && !soffit;
+    bool receiving=floor_kind && (plane.y>.90 || (abs(runoff_tag)>.001 && abs(plane.y)>.90)) && !soffit;
     // A tagged running tap may wet its own surface under cover. Sky rain never
     // makes an untagged indoor floor or a roof soffit wet.
-    if(!soffit && surface_id!=16 && ((!indoor_finish && rainfall>0.) || (receiving && UV2.y<-.001))){
+    if(!soffit && surface_id!=16 && ((!indoor_finish && rainfall>0.) || (receiving && runoff_tag<-.001))){
         if(receiving){
-            vec2 film=ka_runoff_response(UV2.y,indoor_finish?0.:rainfall,stain);
+            vec2 film=ka_runoff_response(runoff_tag,indoor_finish?0.:rainfall,stain);
             wet=film.x;
             // Only collectors need a waterline. No new sampler, no height
             // fetch or fine noise at all for the untagged/dry middle of a gang.
@@ -270,10 +361,14 @@ void fragment(){
             }
         }
     }
+    // Less sky and little rain under a real protruding slab. Keep emissive
+    // household goods, night lighting, side and upper walls independent.
+    wet*=1.-.88*under_roof;
+    base*=1.-.115*under_roof;
     NORMAL=mat3(VIEW_MATRIX)*bumped;
     float porosity=paving?.62:masonry || surface_id==8 || surface_id==15?.53:surface_id==5?.32:.16;
     ALBEDO=base*(1.-porosity*wet)*(1.-.25*pool);
-    AO=mix(clamp(relief.b*(1.-.21*stain*edge),.06,1.),1.,pool);
+    AO=mix(clamp(relief.b*(1.-.21*stain*edge),.06,1.),1.,pool)*(1.-.30*under_roof);
     AO_LIGHT_AFFECT=.32;
     METALLIC=metal*(1.-oxide);
     float film=roof?.115:paving?.38:.28;

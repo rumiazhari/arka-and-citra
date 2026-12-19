@@ -272,7 +272,7 @@ public partial class PainterlyBenchmark
                 }
                 concre.Runoff=0;work.WingsDrawn++;
             }
-            work.ApronsDrawn++;work.BuiltRT.Add((info.Rw,info.Rt));
+            work.ApronsDrawn++;if(info.Rw>0)work.BuiltRT.Add((info.Rw,info.Rt));
         }
     }
     private static List<Vector2> KaTrimBand(List<Vector2> ring,Vector2 axis,float x,float width){
@@ -290,6 +290,8 @@ public partial class PainterlyBenchmark
     }
     private void EndKAStreetWorks(KaStreetConstruction work,JsonElement map){
         BuildKAAprons(work,map);
+        KaBuildStreetThresholds(work);
+        KaBuildShoulders(work);
         var root=Group("KAV2GangDanSaluran",Vector3.Zero);
         int chunks=0;
         foreach(var (key,surface) in work.Batches){
@@ -305,7 +307,7 @@ public partial class PainterlyBenchmark
            || work.Approach.Count!=work.Aprons.Count || work.WingsDrawn!=work.Foci.Count || work.WingsDrawn<12
            || work.Length<48000 || work.ServiceLids<100 || work.Triangles>220000 || work.Inlets.Values.Sum(v=>v.Count)!=work.TapMouths.Count)
             throw new InvalidOperationException($"KA streetworks out of contract roads={work.Roads} aprons={work.ApronsDrawn} RT={work.BuiltRT.Count} dry={work.LeastDry} length={work.Length} triangles={work.Triangles}");
-        GD.Print($"KAV2STREETS alleys={work.Roads} length_m={work.Length:F0} covers={work.Lids} inlets={work.ServiceLids} source_mouths={work.TapMouths.Count} recasts={work.Recast} aprons={work.ApronsDrawn} rt={work.BuiltRT.Count} focus={work.WingsDrawn} min_dry={work.LeastDry:F2} triangles={work.Triangles} batches={chunks}");
+        GD.Print($"KAV2STREETS alleys={work.Roads} length_m={work.Length:F0} covers={work.Lids} inlets={work.ServiceLids} source_mouths={work.TapMouths.Count} recasts={work.Recast} aprons={work.ApronsDrawn} rt={work.BuiltRT.Count} focus={work.WingsDrawn} west={work.Aprons.Count(a=>a.Rw==0)} min_dry={work.LeastDry:F2} triangles={work.Triangles} batches={chunks}");
         work.Batches.Clear();
         if(OS.GetCmdlineUserArgs().Contains("--cek-pelataran-v2"))
             Callable.From(()=>KaAuditStreetBodies(work)).CallDeferred();
@@ -327,7 +329,7 @@ public partial class PainterlyBenchmark
                         ok=false;break;
                     }
                 }
-                if(ok){passed++;rws.Add(h.Rw);if(work.Foci.ContainsKey(h.Yard))focus++;}
+                if(ok){passed++;if(h.Rw>0)rws.Add(h.Rw);if(work.Foci.ContainsKey(h.Yard))focus++;}
                 else {bad.Add(h.Yard);GD.PrintErr($"KAV2_APRON_BLOCKED yard={h.Yard} rw={h.Rw} at={feet} from={run.From} to={run.Inside}");}
                 // Let Godot release queued previous stream regions before the next.
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);

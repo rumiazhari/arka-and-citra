@@ -17,7 +17,7 @@ def coords(v):return list(zip(v[::2],v[1::2]))
 roads=[s.LineString(coords(v)) for _,_,v in d['roads']]
 road_ids=[j for j,r in enumerate(d['roads']) if not r[1]]
 rtree=s.STRtree([roads[j] for j in road_ids]); yards=[s.Polygon(coords(v)) for v in d['yards']]
-home_ids=[j for j,r in enumerate(d['register']) if r[0]>0 and r[3]>0]
+home_ids=list(range(len(d['homes']))) # include true unregistered west-bank homes; never borrow a distant eastern RT
 htree=s.STRtree([s.Polygon(coords(d['homes'][j][3])) for j in home_ids])
 def frame(r,x):
     ln=roads[r];a=np.asarray(ln.interpolate(max(0,x-.18)).coords[0]);b=np.asarray(ln.interpolate(min(ln.length,x+.18)).coords[0])
@@ -31,6 +31,11 @@ for h in d['homes']:
     if 14<=h[2]<=22:
         q=np.array(coords(h[3])[:2]);fac=q.mean(axis=0)
         hubs['fasilitas-'+str(h[2])]=s.Point(*fac)
+# Include actual edge walks on either side of BOTH bridgeheads. They sit far
+# from the market route, so an even grid alone makes these scenes look generic.
+for zz in (224,601):
+    j=int(zz//5); bx=d['bank'][j]+(d['bank'][j+1]-d['bank'][j])*(zz/5-j)
+    for off,k in [(-28,'barat'),(3,'timur')]:hubs['jembatan-'+str(zz)+'-'+k]=s.Point(bx+off,zz)
 alltree=s.STRtree(roads)
 candidates=defaultdict(list);hub_candidates=defaultdict(list); entries={};wings={}
 pavement={}
@@ -89,7 +94,7 @@ for yi,y in enumerate(yards):
         huse=d['homes'][home][2]
         style=1 if huse in (1,3,5,6,7,8,11,12,13,14) else (yi*7+r)%3
         candidate=(min(4,g.area)-.3*contact,yi,r,home,rw,rt,style,flat,anchor)
-        if not d['roads'][r][1] and not assigned:
+        if rw>0 and not d['roads'][r][1] and not assigned:
             candidates[(rw,rt)].append(candidate);assigned=True
         if close_hubs:
             for tag in close_hubs:hub_candidates[tag].append(candidate)
@@ -129,6 +134,25 @@ for tag,point in hubs.items():
         if tag.startswith('rute-') and hero.distance(row[-1])>6.5:continue
         aprons.append(list(row[1:-1]));used.add(yi);foci.append([yi,tag,wings[(yi,r)]])
         break
+# A few genuinely roomy roadside shoulders along the main spine, selected by
+# original yard size, not repeating objects every N metres. Several of the
+# larger civic/market corners can support a real seat or workboard later.
+for tag in ('rute-0','rute-2','rute-4','rute-6','rute-8'):
+    hp=hubs[tag]; candidates2=hub_candidates[tag]
+    for rank in range(2):
+        def score(a):
+            key=a[1]; pp=a[-1]
+            proximity=hp.distance(pp)
+            wallscore=min(20,yards[key].area)
+            return proximity-.58*wallscore-.34*a[0],a[1]
+        for row in sorted(candidates2,key=score):
+            yi,r=row[1:3]
+            if yi in used or (yi,r) not in wings or yards[yi].area<6.8 or hero.distance(row[-1])>11.0:continue
+            # Pose points must be distinctive; do not add adjacent splits of a
+            # single frontage receiving apron at a sharp bend in the road.
+            if any(yards[j].representative_point().distance(row[-1])<4.1 for j,_,_ in foci):continue
+            aprons.append(list(row[1:-1]));used.add(yi);foci.append([yi,'tepi-'+tag+'-'+str(rank),wings[(yi,r)]])
+            break
 assert len([g for g in foci if g[1].startswith('rute-')])>=5, foci
 assert len([g for g in foci if g[1].startswith('fasilitas-')])>=7, foci
 # True tap/receiving sites are registered in-game at runtime too. These anchors

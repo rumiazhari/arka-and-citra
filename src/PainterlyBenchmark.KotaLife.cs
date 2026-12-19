@@ -147,6 +147,7 @@ public partial class PainterlyBenchmark
                 // Fit the working face against street/door/route clearance, not
                 // one generic timber counter and a row of bottles for every use.
                 if(KAV2InstallFront(h,x,span,timber,hardware,pieces,canvas,out var useX))x=useX;
+                else if(KAV2InstallNiche(h,timber,hardware,pieces,canvas,out var nicheX))x=nicheX;
             }else if(h.Use is 16 or 19){
                 KACivicFront(h.Use,x,span,timber,hardware,pieces);
                 KADenseShopStock(h,x,span,timber,canvas,hardware,pieces);
@@ -156,6 +157,10 @@ public partial class PainterlyBenchmark
                 pieces.Plank(x,1.45f,.103f,span*.55f,.345f,.016f,"#d4d0b8");
                 for(int j=0;j<3;j++)pieces.Plank(x,1.51f-j*.069f,.114f,span*(.41f-.048f*j),.014f,.009f,"#778777");
             }
+        }else if(h.Use>0 && h.Use<15){
+            // A narrow gang cannot host the same table as a broad street.
+            // Keep trade on the wall: real-size, flat-profile tools or stock.
+            if(KAV2InstallNiche(h,timber,hardware,pieces,canvas,out var nicheX))x=nicheX;
         }else if(w>4.6f && h.Key%4==0 && h.RoadWidth>=2.6f){
             Bike(root,new(Mathf.Sign(x)*(w/2-1.06f),0,.45f),PI/2+.08f);
         }else if(h.RoadWidth>1.55f || h.Key%3==1){

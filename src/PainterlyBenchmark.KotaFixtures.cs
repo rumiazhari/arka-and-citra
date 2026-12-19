@@ -13,6 +13,7 @@ public partial class PainterlyBenchmark
         int pick=(h.Key+f+h.RT*7+h.RW*3)%6;
         string dye=Awnings[pick],wood=pick%2==0?"#945536":"#794935",cream="#f4d699";
         const FinishKind cloth=FinishKind.Fabric,iron=FinishKind.Iron,tile=FinishKind.Ceramic;
+        if(h.Use==14 && b.Kind=="Lapak"){V2MarketBay(plan,b,f,baseNode,k);k.Finish();return;}
         if(KAV2RoomPiece(plan,b,f,baseNode,k,wood,dye)){k.Finish();return;}
         KAResidentialNote(plan,b,f,baseNode);
         if(KAResidentialDress(plan,b,f,k,dye,wood)){k.Finish();return;}
@@ -112,6 +113,8 @@ public partial class PainterlyBenchmark
                     medical.Box(x,.5f,cz-.573f+i%2*.032f,.07f,.08f,.028f,"#d2edda",cloth);
                 }
                 medical.Finish();
+            }else if(KAHabited(h) && b.Kind is "Kamar" or "Tirai"){
+                V2MakeSleep(k,h,b,f,baseNode,w,l,back,wood,dye);
             }else{
                 bool bunk=h.People>4 && f>0;
                 float width=Min(w,1.98f),cx=(width-w)*.5f;

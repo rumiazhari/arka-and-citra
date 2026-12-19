@@ -21,8 +21,13 @@ assert len([r for r,g in foci.values() if r.startswith('rute-')])>=5
 assert len([r for r,g in foci.values() if r.startswith('fasilitas-')])>=7
 for p in spec['aprons']:
     yi,r,house,rw,rt,profile=p[:6]; assert yi not in seen;seen.add(yi)
-    b=data['register'][house];assert (rw,rt)==tuple(b[:2]) and rw in range(1,10)
-    pairs.add((rw,rt)); areas[profile]+=1
+    b=data['register'][house];assert (rw,rt)==tuple(b[:2]) and rw in range(10)
+    if rw:pairs.add((rw,rt))
+    else:assert yi in foci and foci[yi][0].startswith('jembatan-'), ('RW0 is a separately labelled crossing',yi)
+    centre=yards[yi].representative_point()
+    nearest=int(bt.nearest(centre))
+    assert abs(centre.distance(homes[house])-centre.distance(homes[nearest]))<.001,('not the nearest real parcel',yi)
+    areas[profile]+=1
     geom=s.Polygon(ring(p[6]))
     assert geom.is_valid and geom.area>.40 and geom.area<16 and geom.difference(yards[yi]).area<.006, (yi,geom.area)
     rh=bt.query(geom); assert all(geom.intersection(homes[h]).area<.001 for h in rh), yi

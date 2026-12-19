@@ -113,6 +113,7 @@ public partial class PainterlyBenchmark
     }
     private Vector3 WalkingPoint(){
         var p=GroundAt(feet,.075f);
+        if(!Indoors)p.Y=KaShoulderFloor(feet,KaRaiseFeetToDeck(feet,p.Y));
         if(visitPlan is not {} a)return p;
         if(flight>=0 && a.Flight is {} s)
             p.Y=a.Base+a.Rise*(flight+.5f+s.Local(feet).Y/s.L);

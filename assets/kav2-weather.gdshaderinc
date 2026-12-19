@@ -69,3 +69,56 @@ vec3 ka_linen_wind(vec2 site_xz, float mobility_m, vec4 breeze_sample) {
     float sway=.69*sin(breeze_sample.x*1.64+phase)+.26*sin(breeze_sample.x*2.87-phase*.53);
     return scale*vec3(.88*sway,.12*abs(sway),.41*sway);
 }
+
+// U/V in actual world metres are not necessarily along X and Z. Recover the
+// tangent/bitangent in the same frame as colour, relief and glaze. Third column
+// is just a validity flag; a mesh without charts retains ordinary projection.
+mat3 ka_tile_frame(vec2 sx,vec2 sy,vec3 px,vec3 py) {
+    float uv_det=sx.x*sy.y-sx.y*sy.x;
+    if(abs(uv_det)<=1e-11)return mat3(vec3(0.),vec3(0.),vec3(0.));
+    return mat3(normalize((px*sy.y-py*sx.y)*sign(uv_det)),
+                normalize((py*sx.x-px*sy.x)*sign(uv_det)),vec3(1.));
+}
+
+// Source plates are painterly (with fully black cracks). A finished slab
+// is not an unscaled version of that plate. Return contrast / normal strength /
+// retained contact occlusion for this construction, leaving cloth and clay alone.
+vec3 ka_civil_finish(int kind,float old_repair) {
+    float r=clamp(old_repair,0.,1.);
+    if(kind==3)return mix(vec3(.13,.20,.24),vec3(.35,.39,.42),r);
+    if(kind==7)return mix(vec3(.18,.26,.37),vec3(.45,.46,.52),r);
+    if(kind==14)return mix(vec3(.25,.38,.42),vec3(.43,.50,.56),r);
+    if(kind==1)return mix(vec3(.09,.16,.19),vec3(.44,.48,.54),r);
+    return vec3(1.);
+}
+
+// Genuine grey sand-filled running joints on interlocking block, antialiased
+// in metres. This cannot add a fracture to poured concrete or hot asphalt.
+float ka_laid_joint(vec2 metre,vec2 px,vec2 cell,float halfseam,float bond){
+    float row=floor(metre.y/cell.y);
+    vec2 p=metre+vec2(mod(row,2.)*bond*cell.x,0.);
+    vec2 d=abs(fract(p/cell+.5)-.5)*cell;
+    vec2 w=clamp(px,vec2(.0003),vec2(.07));
+    vec2 line=(1.-smoothstep(vec2(.57*halfseam),vec2(halfseam)+w,d))*
+        (vec2(halfseam)/max(w,vec2(halfseam)));
+    return max(line.x,line.y);
+}
+float ka_paver_joint(vec2 metre,vec2 px){
+    return ka_laid_joint(metre,px,vec2(.225,.1125),.0028,.5);
+}
+// Reveal a small contiguous repair only if the finish is actually old. Low
+// contact can age locally at a damp plinth; it must not marble a whole block.
+float ka_repair_mask(float coat_age,float passage,float contact){
+    float o=smoothstep(.30,.66,coat_age);
+    return clamp(o*smoothstep(.68,.88,passage)+.54*contact*(.35+.65*o),0.,1.);
+}
+
+// A finite overhang occludes a portion of diffuse skylight on its actual
+// rear wall. x is metres across / true halfspan; y is metres above underside /
+// true projection. The open street, unroofed parcels and upper storeys are not
+// assigned this chart. This is not a universal dark stripe at a fixed height.
+float ka_eave_sky(vec2 chart){
+    float below=-chart.y;
+    float lateral=1.-smoothstep(.70,1.17,abs(chart.x));
+    return lateral*smoothstep(-.08,.04,below)*(1.-smoothstep(.06,2.67,below));
+}

@@ -91,6 +91,19 @@ public partial class PainterlyBenchmark
             if(landing.HasValue)entry=Index(landing.Value);
             must.Add(entry);
         }
+        // Reserving *reachable* points in a straight aisle also forbids new
+        // fixtures covering it. This is a public gallery, not extra collider.
+        public void KeepAisle(Vector2 door,Vector2 inside,float length,float halfWidth){
+            var lateral=inside.Orthogonal();
+            foreach(float x in new[]{-halfWidth,0f,halfWidth})
+            for(float depth=.46f;depth<=length+.002f;depth+=S){
+                var p=door+inside*depth+lateral*x;
+                int k=Index(p);
+                if(k<0 || k>=walk.Length || !walk[k])
+                    throw new InvalidOperationException($"Aisle outside floor {h.Key} at {p}");
+                if(!must.Contains(k))must.Add(k);
+            }
+        }
         private bool Linked(int x,int y,int w,int l,int pad,int end){
             int s=++stamp;
             for(int j=y-1;j<=y+l+1;j++)

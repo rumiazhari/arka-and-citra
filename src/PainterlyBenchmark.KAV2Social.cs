@@ -21,6 +21,7 @@ public partial class PainterlyBenchmark
     private readonly List<KAV2ActivitySlot> kav2ActivitySlots=new();
     private sealed record KAV2Court(int Id,KADensitySeed Seed,Vector2 F,Vector2 Side) {
         public Node3D? Root;
+        public KAV2Tie? Tie;
         public Vector2 At(float x,float z)=>Seed.P+Seed.Radius*(x*Side+z*F);
     }
     private readonly Dictionary<int,KAV2Court> kav2Courts=new();
@@ -29,6 +30,7 @@ public partial class PainterlyBenchmark
     {
         var f=q.P.DirectionTo(q.Toward);
         var court=new KAV2Court(id,q,f,f.Orthogonal());
+        court.Tie=KAV2FindWallTie(court);
         kav2Courts.Add(id,court);
         // One continuously backed fixture. This envelope holds the counter,
         // dry shelf or bench plus *all* posts and lower stock. Front is open.
@@ -86,7 +88,7 @@ public partial class PainterlyBenchmark
             if(!KADensityClear(slot.P) || Abs(slot.Face.Length()-1)>.005f)
                 throw new InvalidOperationException($"Kali Anyar: titik kegiatan tidak aman {slot.YardId}");
         }
-        KAV2WalkCourtsIfRequested();
+        KAV2CheckTies();
         GD.Print($"KAV2SOCIAL baru={KAV2SocialSites.Count} ruang_aktif={kav2Courts.Count} kios={counts[KADensityKind.Produce]} duduk={counts[KADensityKind.Sit]} cuci={counts[KADensityKind.Wash]} kerja={counts[KADensityKind.Repair]} baca={counts[KADensityKind.Read]} slot={kav2ActivitySlots.Count}");
     }
 
@@ -155,6 +157,7 @@ public partial class PainterlyBenchmark
             float a=-.715f+i*.277f+j*.019f,z=-.10f+j*.205f;
             Tile(a+.006f,a+.269f,z+.004f,z+.195f,(id+i+3*j)%7==0?"#a5a699":j==2?"#a39c8a":"#aba08a");
         }
+        float shelterH=0;
         bool sheltered=r>1.2f || q.Kind is KADensityKind.Produce or KADensityKind.Wash;
         switch(q.Kind){
         case KADensityKind.Produce:{
@@ -193,7 +196,7 @@ public partial class PainterlyBenchmark
                         Floor(x+(i%3-1)*.081f,-.28f+(i/3-.5f)*.10f,top+.155f),.043f,j==0?"#ad603d":j==1?"#889243":"#c29652",7);
                 }
             }
-            Posts(.58f,2.24f);Roof(.70f,-.60f,.33f,2.24f,sayur?"#a78954":"#708971",!sayur);
+            shelterH=2.24f;Posts(.58f,shelterH);Roof(.70f,-.60f,.33f,shelterH,sayur?"#a78954":"#708971",!sayur);
             SideCrate(true);break;}
         case KADensityKind.Wash:{
             // Hollow masonry wash trough: water falls *inside*, with a
@@ -227,7 +230,10 @@ public partial class PainterlyBenchmark
             Vessel(.59f,.025f,.26f,.127f,.31f,id%2==0?"#516f81":"#7e9b91");
             Rod(steel,.52f,.28f,.26f,.596f,.415f,.26f,.011f,"#a9ada2");
             Rod(steel,.596f,.415f,.26f,.66f,.28f,.26f,.011f,"#a9ada2");
-            Posts(.55f,2.08f);
+            Posts(.55f,2.12f);
+            if(c.Tie!=null || id%3==0){
+                shelterH=2.12f;Roof(.63f,-.59f,.10f,shelterH,"#8b9c8f",false);
+            }
             Rod(steel,-.55f,1.89f,-.51f,.55f,1.86f,-.51f,.009f,"#646c5d",4);
             for(int i=0;i<3;i++){
                 float x=.015f+i*.18f,ht=1.867f+.006f*i,bot=ht-.36f-.08f*(i%2);
@@ -253,7 +259,7 @@ public partial class PainterlyBenchmark
                 paint.Shape.FlatTri(Floor(x,-.516f,1.2f),Floor(x+.157f,-.516f,1.2f),Floor(x+.08f,-.516f,1.37f),
                                     new(i%2==0?"#809582":"#aa8663"));
             }
-            if(sheltered){Posts(.58f,2.16f);Roof(.70f,-.59f,.27f,2.16f,"#839087",true);}
+            if(sheltered){shelterH=2.16f;Posts(.58f,2.16f);Roof(.70f,-.59f,.27f,2.16f,"#839087",true);}
             SideCrate(false);
             Pl(wood,.59f,.30f,.26f,.125f,.30f,.145f,"#947351");
             break;}
@@ -266,6 +272,23 @@ public partial class PainterlyBenchmark
                 Rod(steel,x,1.32f,-.495f,x+.018f,1.11f-(i%2)*.08f,-.487f,.014f,"#969a8b",5);
                 Pl(steel,x,1.339f,-.495f,.052f,.038f,.021f,"#85918a");
             }
+            // The field bench is a workstation, not a loose board in a yard:
+            // upright posts physically support the toolboard and sloping roof.
+            shelterH=2.22f;Posts(.57f,shelterH);
+            Roof(.67f,-.60f,.20f,shelterH,id%2==0?"#8c9381":"#9a8c71",true);
+            // Two trays occupy the lower shelf. A coiled tube is hung at
+            // hand-height, with the service wheel still out in the side bay.
+            foreach(int k in new[]{-1,1}){
+                float xx=k*.24f;Pl(wood,xx,.268f,-.34f,.42f,.091f,.30f,"#918064");
+                for(int n=0;n<3;n++)Pl(steel,xx+(n-1)*.089f,.341f,-.35f,.060f,.057f,.165f,
+                    n%2==0?"#8c9487":"#616e64");
+            }
+            for(int n=0;n<12;n++){
+                float a=Tau*n/12,b=Tau*(n+1)/12;
+                Rod(paint,.34f+.11f*Cos(a),1.43f+.164f*Sin(a),-.445f,
+                    .34f+.11f*Cos(b),1.43f+.164f*Sin(b),-.445f,.015f,"#4c554d",5);
+            }
+            Rod(steel,.34f,1.63f,-.53f,.34f,1.63f,-.43f,.012f,"#90998c",4);
             // Bench vise and handcrank; wheel leaned in the side bay.
             Pl(steel,.39f,.873f,-.19f,.207f,.158f,.20f,"#57716d");
             Pl(steel,.46f,.967f,-.16f,.068f,.066f,.197f,"#969d90");
@@ -293,9 +316,10 @@ public partial class PainterlyBenchmark
             }
             SideCrate(false);
             Pl(wood,.59f,.28f,.26f,.188f,.13f,.229f,"#6f8a7a");
-            if(sheltered){Posts(.55f,2.17f);Roof(.70f,-.59f,.25f,2.17f,"#b8a474",false);}
+            if(sheltered){shelterH=2.17f;Posts(.55f,2.17f);Roof(.70f,-.59f,.25f,2.17f,"#b8a474",false);}
             break;}
         }
+        if(shelterH>0)KAV2ShelterReturn(c,shelterH,cloth,steel,wood);
         Place(slab,"#d0c8aa",root,.61f,FinishKind.Concrete);
         Place(steel,"#c3c6b6",root,.55f,FinishKind.Iron);
         Place(wood,"#c9ab87",root,.61f,FinishKind.Wood);

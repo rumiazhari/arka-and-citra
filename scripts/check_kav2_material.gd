@@ -1,5 +1,5 @@
 extends SceneTree
-# Render the actual finish include on a 40-column probe. No C#, online services,
+# Render the actual finish include on a 64-column probe. No C#, online services,
 # external photo textures or reimplementation of the shading equations.
 # Run with an actual graphics device, e.g. xvfb-run -a godot --path . \
 #     --rendering-method gl_compatibility --script scripts/check_kav2_material.gd
@@ -13,19 +13,19 @@ func test() -> void:
     if DisplayServer.get_name() == "headless":
         push_error("KAV2: this pixel test needs a graphics device and display (or Xvfb), not the dummy renderer"); quit(2); return
     var viewport := SubViewport.new()
-    viewport.size = Vector2i(160, 8)
+    viewport.size = Vector2i(256, 8)
     viewport.use_hdr_2d = false
     viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     root.add_child(viewport)
     var quad := ColorRect.new()
-    quad.size = Vector2(160, 8)
+    quad.size = Vector2(256, 8)
     viewport.add_child(quad)
     var shader := Shader.new()
     shader.code = """shader_type canvas_item;
 render_mode unshaded;
 """ + finish + """
 void fragment(){
-    int i = int(floor(UV.x * 40.0));
+    int i = int(floor(UV.x * 64.0));
     float runoff = i%4==0 ? 0.0 : i%4==1 ? 0.9 : i%4==2 ? -0.9 : -0.2;
     float rainfall = i/4==0 ? 0.0 : i/4==1 ? 0.45 : 1.0;
     float height_m = i/4==0 ? 0.05 : i/4==1 ? 0.35 : i/4==2 ? 1.85 : 3.22;
@@ -47,6 +47,36 @@ void fragment(){
         vec3 delta=ka_linen_wind(i==35?vec2(138.,21.):vec2(0.),i==32?0.:.034,wind);
         COLOR=vec4(clamp(length(delta)/.034,0.,1.),.5+delta.x/.068,0.,1.);
     }
+    if(i>=40){
+        vec3 a=vec3(.8,0.,.6),b=vec3(-.6,0.,.8);
+        vec2 dx=i==42?vec2(0.):i==41?vec2(-.003,.002):vec2(.004,.001);
+        vec2 dy=i==42?vec2(0.):vec2(.001,.003);
+        mat3 c=ka_tile_frame(dx,dy,dx.x*a+dx.y*b,dy.x*a+dy.y*b);
+        COLOR=vec4(max(0.,dot(c[0],a)),max(0.,dot(c[1],b)),c[2].x,1.);
+    }
+    if(i>=43 && i<48){
+        vec2 wall=i==44?vec2(1.55,-.11):i==45?vec2(0.,1.8):
+                  i==46?vec2(0.,-3.15):i==47?vec2(0.,-1.12):vec2(0.,-.11);
+        COLOR=vec4(vec3(ka_eave_sky(wall)),1.);
+    }
+    if(i>=48){
+        if(i<54){
+            int kind=i==48?3:i==49?3:i==50?1:i==51?1:i==52?14:7;
+            COLOR=vec4(ka_civil_finish(kind,i==49 || i==51?1.:0.),1.);
+        }else if(i<57){
+            float restore=ka_repair_mask(i==54?.15:.76,i==55?.27:.89,0.);
+            COLOR=vec4(vec3(restore),1.);
+        }else{
+            float joint=ka_paver_joint(i==57?vec2(0.,.052):i==58?vec2(.1125,.052):vec2(0.,.052),i==59?vec2(.06):vec2(.0005));
+            COLOR=vec4(vec3(joint),1.);
+        }
+    }
+    if(i>=60){
+        vec2 cell=i<62?vec2(.24,.09333):vec2(.24);
+        vec2 x=i==63?vec2(0.,.29):i==62?vec2(.12,.29):i==61?vec2(.12,.05):vec2(.12,.144);
+        float joint=ka_laid_joint(x,vec2(.0005),cell,i<62?.0041:.0021,i<62?.5:0.);
+        COLOR=vec4(vec3(joint),1.);
+    }
 }"""
     var material := ShaderMaterial.new()
     material.shader = shader
@@ -58,7 +88,7 @@ void fragment(){
     if image.is_empty():
         push_error("KAV2: no rendered pixels; use a graphics device"); quit(1); return
     var p: Array[Color] = []
-    for x in range(40): p.append(image.get_pixel(x * 4 + 2, 4))
+    for x in range(64): p.append(image.get_pixel(x * 4 + 2, 4))
     # Compare readback values (not thresholds in linear shader space) so this
     # is meaningful on either of Godot's linear/sRGB viewport configurations.
     var checks := {
@@ -86,4 +116,19 @@ void fragment(){
             absf(p[33].g-p[36].g)>0.15):
         push_error("KAV2: linen moves at the pins, in still air or outside near LOD "+str(p)); quit(1); return
     print("KAV2_MATERIAL linen_pixels: fixed pins, mobile hem, still and far LOD pass")
+    if not (p[40].r>0.97 && p[40].g>0.97 && p[41].r>0.97 && p[41].g>0.97 &&
+            p[42].b<0.02 && p[42].r<0.02):
+        push_error("KAV2: rotated or mirror-projected tile relief left the jamb-aligned UV frame"); quit(1); return
+    print("KAV2_MATERIAL keramik_pixels: rotated and mirrored projection frames pass")
+    if not (p[48].r<.20 && p[49].r>p[48].r+.15 && p[50].r<.18 && p[51].g>p[50].g+.23 &&
+            p[52].g>p[53].g+.07 && p[54].r<.02 && p[55].g<.02 && p[56].r>.88 &&
+            p[57].r>.90 && p[58].r<.02 && p[59].r<.12):
+        push_error("KAV2: paving/lime material grading, local repair, or mortar LOD failed "+str(p)); quit(1); return
+    print("KAV2_MATERIAL civil_pixels: local repair, fresh lime, asphalt and antialiased block joints pass")
+    if not (p[43].r>.92 && p[44].r<.02 && p[45].r<.02 && p[46].r<.02 && p[47].r>0.20 && p[47].r<p[43].r-.10):
+        push_error("KAV2: porch diffuse leaks above roof, onto side wall, or misses its receiving wall"); quit(1); return
+    print("KAV2_MATERIAL porch_pixels: soft near-field shade bounded by overhang width, reach and storey")
+    if not (p[60].r>.90 && p[61].r<.02 && p[62].r<.02 && p[63].r>.90):
+        push_error("KAV2: brick bond or ceramic joint changed phase across storey"); quit(1); return
+    print("KAV2_MATERIAL masonry_pixels: brick forms a half-lap; tile joints stack")
     quit(0)

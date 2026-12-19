@@ -36,6 +36,26 @@ def logs(path,pocket=False):
     routes=[json.loads(line[11:]) for line in parsed if line.startswith('KAV2_ROUTE ')]
     require(len(routes)==1,'missing/duplicate completed route')
     validate_route(routes[0]);return p,routes[0]
+AISLES=('rumah-sesudah-tiga-langkah','lorong-pasar-dalam')
+def inspect_aisles(folder):
+    def capture(path):
+        lines=path.read_text().splitlines()
+        require(not any('ERROR:' in l for l in lines) and lines.count('KAV2_AISLES actual_entrances=2 walked_inside=2 returns=2')==1,'aisle step or return failed')
+        rows=[json.loads(l[len('KAV2_AISLE '):]) for l in lines if l.startswith('KAV2_AISLE ')]
+        ps=validate_poses([json.loads(l[len('KAV2_POSE '):]) for l in lines if l.startswith('KAV2_POSE ')],AISLES)
+        require([(r['view'],r['id'],r['focus']) for r in rows]==[(AISLES[0],915266,'Dapur'),(AISLES[1],604423,'Lapak')],'wrong walked-in target')
+        for r,p,depth in zip(rows,ps,[1.78,2.22]):
+            require(abs(r['depth']-depth)<.015 and abs(r['camera_x']-p['x'])<.02 and abs(r['camera_z']-p['z'])<.02,'camera moved away from walked-in feet')
+        return rows,ps
+    rh,ph=capture(folder/'aisles.log');rr,pr=capture(folder/'render-aisles.log')
+    require(rh==rr,'render/test aimed at different features');check_alignment(ph,pr,AISLES)
+    files={}
+    for label in AISLES:
+        with Image.open(folder/('kav2-'+label+'.png')) as src:
+            require(src.format=='PNG' and src.size==(1056,672),'bad walked-in Hero frame');img=src.convert('RGB')
+        require(max(ImageStat.Stat(img).stddev)>6,'blank walked-in Hero frame')
+        digest=hashlib.sha256(img.tobytes()).hexdigest();require(digest not in files.values(),'duplicate walked-in frame');files[label]=digest
+    return dict(approaches=rr,poses=pr,frames=files)
 def read_run(folder):
     poses,route=logs(folder/'render-route.log')
     p2,r2=logs(folder/'route.log');check_alignment(p2,poses)
@@ -144,6 +164,7 @@ def generate(before,after,out):
     require(rb['source_sha']!=ra['source_sha'],'baseline and candidate are same source')
     require(all(len(r['source_sha'])==40 and all(c in '0123456789abcdef' for c in r['source_sha']) for r in (rb,ra)),'missing commit identity')
     check_alignment(rb['poses'],ra['poses']);ra['legacy_frames']=inspect_legacy(after);ra['district']=read_district(after/'district.log')
+    ra['hero_aisles']=inspect_aisles(after)
     ra['furnished_visits']=inspect_furnishings(after)
     ra['stratified_homes']=read_homes(after/'homes.log',Path(__file__).resolve().parents[1]/'geography/kelurahan.json')
     ra['features']=validate_signals((after/'walk.log').read_text())

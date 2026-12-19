@@ -50,7 +50,7 @@ public partial class PainterlyBenchmark
         if(!KAHabited(h))return false;
         uint v=KABaySeed(h,b,f);
         float w=b.W-.04f,d=b.L-.04f;
-        if(b.Kind is "Kamar" or "Tirai"){KASleepWall(k,b,h,f,v,wood);return false;}
+        if(b.Kind is "Kamar" or "Tirai")return false; // V2MakeSleep builds the whole coherent sleeping bay after its walls.
         if(b.Kind=="Lipat"){KAFoldedShelf(k,w,d,v,wood);return false;}
         if(b.Kind=="Lemari"){KAHouseStorage(k,w,d,v,wood);return true;}
         if(b.Kind=="Meja"){KAOccupiedTable(k,w,d,(int)(v%4),v,wood,false);return true;}
@@ -155,35 +155,6 @@ public partial class PainterlyBenchmark
             Pack(.255f,.16f,.28f,.42f,top+.037f,.018f,KAPaper);
             Pack(.30f,-.32f,.22f,.16f,top,.045f,KAReed,KACloth);
         }
-    }
-
-    private static void KASleepWall(KitRoom k,Space b,Persil h,int f,uint v,string wood){
-        float w=b.W-.19f, back=b.L*.5f-.09f, bed=Min(1.98f,w),x=(bed-w)*.5f;
-        float sleepD=Min(1.06f,ServiceDepth(b)-.13f);
-        if(sleepD<.59f)return; // avoid the forward edge in very shallow rooms
-        for(int i=0;i<3;i++){
-            float px=x+(i-1)*Min(.43f,bed*.30f),z=back-.39f,ww=Min(.34f+(i%2)*.035f,bed*.28f);
-            k.Box(px,.103f,z,ww,.202f,.33f,KATint(v,i),i==1?KACloth:FinishKind.Wood);
-            k.Box(px,.209f,z,ww+.011f,.029f,.338f,i==1?KAPaper:wood,KACloth);
-            k.Box(px,.132f,z-.166f,.083f,.025f,.018f,KADark);
-        }
-        // All vertical clutter occupies only the bed's rear/service part,
-        // high enough to clear the upper bunk and the window sash.
-        bool bunk=h.People>4 && f>0;
-        float sh=bunk?2.11f:2.075f,sx=x+bed*.15f,sw=Min(.88f,w*.48f);
-        k.Box(sx,sh,back-.136f,sw,.045f,.235f,wood);
-        foreach(int i in new[]{-1,1})
-            k.Box(sx+i*sw*.372f,sh-.087f,back-.09f,.035f,.151f,.14f,wood);
-        for(int j=0;j<3;j++){
-            float ox=sx+sw*(j-1)*.294f,ht=.095f+(j%2)*.074f;
-            k.Box(ox,sh+.024f+ht*.5f,back-.157f,sw*.228f,ht,.17f,KATint(v,2+j),KACloth);
-            k.Box(ox,sh+.024f+ht*.59f,back-.245f,sw*.161f,.019f,.009f,KAPaper,KACloth);
-        }
-        float wall=-w*.29f;
-        k.Box(wall,bunk?2.40f:2.31f,back-.034f,.29f,.22f,.028f,wood);
-        k.Box(wall,bunk?2.40f:2.31f,back-.051f,.251f,.177f,.009f,KAPaper,KAPaint);
-        for(int i=0;i<2;i++)
-            k.Box(wall-.04f+i*.096f,bunk?2.39f:2.30f,back-.057f,.055f,.062f,.005f,KATint(v,3+i),KAPaint);
     }
 
     private static void KAFoldedShelf(KitRoom k,float w,float d,uint v,string wood){

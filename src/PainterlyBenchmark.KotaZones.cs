@@ -32,6 +32,8 @@ public partial class PainterlyBenchmark
         for(int f=0;f<h.Floors;f++){
             var grid=new FloorGrid(h,along,f>0?plan.Flight!.Landing:null);
             var list=plan.Levels[f];
+            if(h.Key==915266 && f==0)grid.KeepAisle(h.Door,back,1.88f,.12f);
+            if(h.Key==604423)grid.KeepAisle(h.Door,back,Min(4.84f,d-.45f),.29f);
             if(plan.Flight is {} steps && !grid.Place(steps,f==h.Floors-1))
                 throw new InvalidOperationException($"Stair clearance {h.Key}");
             Vector2? preferFurniture=null; // set only after kitchen/bed/entry are committed
@@ -130,6 +132,15 @@ public partial class PainterlyBenchmark
                     if(Cut("WC",x,d-1.64f,w,d,along))
                         Cut(area<18?"Tirai":"Kamar",x,Max(1.34f,d-4.96f),w,d-1.64f,along);
                 }
+                // L-shaped RW06 household: put sleeping space in the projecting
+                // rear-left wing, WC in the right rear corner. The joining
+                // region is a sitting/kitchen room, not a closed door staring
+                // back at a newly arrived player.
+                if(f==0 && h.Key==915266){
+                    if(!Cut("Tirai",left,end-2.34f,left+2.15f,end,back) ||
+                       !Cut("WC",w-1.36f,d-1.68f,w,d,back))
+                        throw new InvalidOperationException("KAV2 rear-wing living plan did not fit");
+                }
                 if(f==0 && plan.Shared && (h.Floors>1 || !wing && w>=3.52f))Wash();
                 if(sleep){
                     if(!list.Any(b=>b.Kind is "Kamar" or "Tirai") && !Bedroom(false))Put("Lipat",.8f,(10,4),(8,4),(6,4),(4,2),(2,2));
@@ -137,9 +148,15 @@ public partial class PainterlyBenchmark
                 }
                 if(f==0){
                     if(plan.Shared && h.Floors==1 && (w>=3.52f || wing))Wash();
+                    // One side of the shared room doubles as a working kitchen;
+                    // keep its approach accessible from the long front aisle.
+                    if(h.Key==915266)preferFurniture=Point(w*.59f,2.40f);
                     if(!narrowStore)Put("Dapur",1,(8,4),(6,4),(6,2),(4,2),(2,2));
+                    if(h.Key==915266)preferFurniture=Point(1.02f,1.41f);
+
                 }
                 Put("Tamu",shop?.4f:-.8f,(8,4),(6,4),(4,2),(2,2));
+                preferFurniture=null;
                 if(f==0 && plan.Shared)Put("Cuci",1,(4,2),(2,2));
                 // Furniture marks the boundary between a sleeping edge and the
                 // social front. Optional desks favour an actual sash; tiny/no-window
@@ -266,7 +283,8 @@ public partial class PainterlyBenchmark
                 bool revised=false;
                 for(int f=0;f<p.Levels.Length;f++)
                     foreach(var b in p.Levels[f]){
-                        var kind=V2PieceOf(h,b,f);
+                        var kind=KAHabited(h) && b.Kind is "Kamar" or "Tirai"
+                            ?V2BedLabel(V2BedOf(h,b,f)):V2PieceOf(h,b,f);
                         if(kind==null)continue;
                         revised=true;v2Bays[kind]=v2Bays.GetValueOrDefault(kind)+1;
                         v2First.TryAdd(kind,$"{h.Key}/{f}/{b.Kind}");

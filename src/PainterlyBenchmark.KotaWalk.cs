@@ -17,6 +17,7 @@ public partial class PainterlyBenchmark
         public bool Stationary;
         public KAV2ActivitySlot? Station;
         public float NextWalkProbe;
+        public Activity StandingPose;
     }
     private readonly List<Junction> junctions=new();
     private readonly List<Passer> neighbours=new();
@@ -48,6 +49,7 @@ public partial class PainterlyBenchmark
         actor.Visible=false;
         person.Station=null;
         person.NextWalkProbe=0;
+        person.StandingPose=Activity.Stand;
         if (index%3==0 && TryKAV2Station(person)) return;
         bool inMarket=feet.DistanceTo(destinations[0])<35;
         // Keep a few residents at local shop counters or sweeping their stoops.
@@ -58,10 +60,22 @@ public partial class PainterlyBenchmark
                 int start=rng.Next(fronts.Length);
                 for(int k=0;k<fronts.Length;k++){
                     var h=fronts[(start+k)%fronts.Length];
+                    // Working poses belong at a surveyed usable end of
+                    // the counter, not in the centre of a public entrance.
+                    if(h.Use>0 && KAV2TradeStance(h,out var work,out var face,out var pose) &&
+                        RoomForPerson(work)){
+                        actor.Position=GroundAt(work,.076f);
+                        actor.Rotation=new(0,Atan2(face.X,face.Y),0);
+                        person.StandingPose=pose;
+                        actor.Visible=person.Stationary=true;
+                        return;
+                    }
+                    if(h.Use>0)continue;
                     var pt=h.Door+h.Out*(h.RoadWidth>3?1.1f:.52f);
                     if(!RoomForPerson(pt))continue;
                     actor.Position=GroundAt(pt,.076f);
                     actor.Rotation=new(0,Atan2(-h.Out.X,-h.Out.Y),0);
+                    person.StandingPose=index%8==0?Activity.Sweep:Activity.Stand;
                     actor.Visible=person.Stationary=true;
                     return;
                 }
@@ -147,7 +161,7 @@ public partial class PainterlyBenchmark
                         actor.Visible=false;person.Station=null;continue;
                     }
                     actor.Pose(slot.Pose,idleTime+i);
-                } else actor.Pose(i%8==0?Activity.Sweep:Activity.Stand,idleTime+i);
+                } else actor.Pose(person.StandingPose,idleTime+i);
                 continue;
             }
             person.Distance+=dt*(.86f+.084f*(i%7));

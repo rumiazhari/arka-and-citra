@@ -144,3 +144,43 @@ type* against an independent test walking from that home's threshold to the
 standing pad and back. A nonempty PNG of another home cannot pass. These are
 not paired baseline photographs. Including the 64 exterior/legacy images above,
 a complete evidence archive contains 72 raw engine frames, plus indexes.
+
+### Optional broad entrance census (not a short CI test)
+
+`--cek-kav2-sensus --kav2-rw=7` sweeps all **registered occupied parcels** in
+one selected RW, starting with homes within 25 m of the new public pockets and
+homes with businesses. Omit the RW filter to check the full 9,990, or use
+`--kav2-parcel=ID` to reproduce one failure (use `--kav2-parcels=ID,ID` for a single-launch batch). `--kav2-limit=N` is a partial
+diagnostic and must not be passed off as full coverage. The direct path is the
+projection from the front porch to the nearest public street centreline; a
+failure of this particular line is evidence for investigation, not proof the
+home is unreachable by all alternative approaches. Capture the exit code and
+`KAV2_CENSUS` marker and run
+`python scripts/check_kav2_census.py <log> --rw 7`. It independently checks every
+reported key, ward, storey count and the complete set against the JSON census.
+One parcel may house multiple families; 9,990 occupied parcels does not mean
+all 13,510 built shells or all 10,408 registered households.
+
+For a strict-line failure, `--kav2-parcel=ID --kav2-detour` keeps the
+**original street point and front door**, plans around the actual colliders,
+then requires the game controller to walk the chosen route in both directions.
+This is a separate replay with its own log and does not overwrite or hide the
+original blocked path. The bounded planner can disprove an obstruction when a
+route is found, but failure alone does not prove there is no route anywhere.
+
+If the nearest public street is *behind* the house, separately pass
+`--kav2-facing-street` to project to the closest public segment in front of
+the entry plane (within 20 m); the original failure remains recorded. This
+changes the starting road, not the parcel, its entrance, its fixtures or the
+actual walk to the kitchen and back.
+
+### Keep the uncomfortable original angle, then step into the room
+
+The original house/market threshold comparisons never change, even when a
+divider, counter or inconvenient camera direction makes them look bad. Two
+**additional** candidate-only eye views enter through the actual door and
+walk along its protected aisle: 1.78 m into house 915266 towards its active
+kitchen, and 2.22 m into Pasar Sore 604423 towards a real stall across its
+interior aisle. The character then returns through and closes the same door.
+The two inside views must match the headless walk's actual feet/targets. With
+these, the full archive contains 74 unaltered engine frames, not 74 A/B pairs.

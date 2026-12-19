@@ -85,6 +85,12 @@ public partial class PainterlyBenchmark
         }
         ReadWalkways(map);
         BuildStreets(map);
+        if(args.Contains("--cek-kav2-lebar-jalan")){
+            SetProcess(false);SetPhysicsProcess(false);
+            try{KAV2CheckRoadWidths();GetTree().Quit();}
+            catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+            return;
+        }
         GD.Print($"KADENSITY ruang={KADensityBuilt} bidang={KADensityFurnishings.Count}");
         foreach(int id in new[]{14,15,16,17,18,19,20,21,22}){
             var h=parcels.Single(p=>p.Use==id);
@@ -121,6 +127,8 @@ public partial class PainterlyBenchmark
         if(cameraHelp!=null)cameraHelp.Visible=false;
         Arrive(0);
         GD.Print($"KELURAHAN bangunan={parcels.Count} ruas={paths.Count} warga_aktif={neighbours.Count}");
+        if(args.Contains("--cek-kav2-aisles") || args.Contains("--gambar-kav2-aisles")){V2AisleStart(args.Contains("--gambar-kav2-aisles"));return;}
+        if(args.Contains("--cek-kav2-sensus")){v2DistrictWalk=V2SampleHomeWalks(args).GetEnumerator();return;}
         if(args.Contains("--cek-kav2-homes")){v2DistrictWalk=V2SampleHomeWalks().GetEnumerator();return;}
         if(args.Contains("--cek-kav2-district")){v2DistrictWalk=V2WalkDistrict().GetEnumerator();return;}
         if(args.Contains("--cek-kav2-pocket") || args.Contains("--gambar-kav2-pocket")){V2ProofStart(args.Contains("--gambar-kav2-pocket"),true);return;}
@@ -139,6 +147,7 @@ public partial class PainterlyBenchmark
             catch(Exception e){GD.PushError(e.Message);GetTree().Quit(1);return;}
             if(!args.Contains("--cek-kelurahan")){GetTree().Quit(0);return;}
         }
+        if(KAV2QueuePublicWalk(args))return;
         if(args.Contains("--cek-kelurahan")){
             KAV2CheckLiveLinen();
             if(junctions.Any(j=>j.Next.Length==0 || j.Next.Any(n=>junctions[n].Point==j.Point)))
@@ -233,9 +242,7 @@ public partial class PainterlyBenchmark
             bool detail=distance<(h.Detail?35:30);
             if(detail && h.RoadWidth==0){
                 var probe=h.Door+h.Out*.35f;
-                h.RoadWidth=paths.Where(p=>p.a.DistanceSquaredTo(probe)<144 &&
-                    Geometry2D.GetClosestPointToSegment(probe,p.a,p.b).DistanceTo(probe)<p.width*.5f)
-                    .Select(p=>p.width).DefaultIfEmpty(1).Max();
+                h.RoadWidth=KAV2RoadWidthAt(probe);
             }
             if(h.Shell!=null && h.Detail==detail)continue;
             DropHouse(h);h.Detail=detail;RaiseHouse(h);
@@ -249,6 +256,7 @@ public partial class PainterlyBenchmark
         if(pos.Y<.4f||pos.Y>849.6f||u< -74.7f||pos.X>eastLimit-.3f)return false;
         if(u<.22f&&u> -25.22f&&Abs(pos.Y-224)>1.34f&&Abs(pos.Y-601)>1.34f)return false;
         if(level==0 && !KADensityClear(pos))return false;
+        if(level==0 && !KaAlleyEdgeAllows(pos))return false;
         foreach(var h in around){
             if(pos.DistanceSquaredTo(h.Centre)>625)continue;
             if(level>0 && visitPlan?.Home!=h)continue;

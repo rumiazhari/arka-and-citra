@@ -73,6 +73,7 @@ public partial class PainterlyBenchmark
             var underside=new Joinery();
             var finish=FinishKind.Ceramic;
             var tile=slab.Part(finish);
+            tile.Shape.FloorCourse=(h.Door,h.V[0].DirectionTo(h.V[1]));
             var triangles=Geometry2D.TriangulatePolygon(h.V);
             for(int i=0;i<triangles.Length;i+=3){
                 var a=h.V[triangles[i]];var b=h.V[triangles[i+1]];var c=h.V[triangles[i+2]];

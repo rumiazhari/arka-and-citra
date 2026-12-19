@@ -5,19 +5,27 @@ using Godot;
 namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
-    // Opt-in QA within --cek-kelurahan. Shard by district order independently
-    // of Dictionary iteration; bound peak memory from queued Godot meshes.
-    private void KAV2WalkCourtsIfRequested()
+    // Standalone test: frames between visits release queued streaming meshes.
+    // Do not append eight long-distance rebuilds to a synchronous district
+    // smoke test; keeping all of those worlds pending in one frame grows RSS.
+    private bool KAV2QueuePublicWalk(string[] args)
     {
         const string flag="--cek-kav2-public=";
-        var arg=OS.GetCmdlineUserArgs().SingleOrDefault(a=>a.StartsWith(flag,StringComparison.Ordinal));
-        if(arg==null)return;
-        var pair=arg[flag.Length..].Split('/');
+        var arg=args.SingleOrDefault(a=>a.StartsWith(flag,StringComparison.Ordinal));
+        if(arg==null)return false;
+        SetPhysicsProcess(false);SetProcess(false);
+        Callable.From(()=>KAV2RunPublicShard(arg[flag.Length..])).CallDeferred();
+        return true;
+    }
+    private async void KAV2RunPublicShard(string spec)
+    {
+        try {
+        var pair=spec.Split('/');
         if(pair.Length!=2 || !int.TryParse(pair[0],out var shard) || !int.TryParse(pair[1],out var n) ||
            n<6 || n>16 || shard<1 || shard>n)throw new ArgumentException("pakai --cek-kav2-public=1/8 ... 8/8");
         var courts=kav2Courts.Values.OrderBy(c=>c.Seed.P.Y).ThenBy(c=>c.Id).ToList();
         var ids=new List<int>();int points=0;
-        LeaveHouse();var initial=feet;
+        LeaveHouse();
         void Walk(Vector2 to,int id,string where){
             if(!StrideKota(to-feet) || feet.DistanceTo(to)>.003f || Indoors)
                 throw new InvalidOperationException($"KAV2 akses {id} {where} terhalang di {feet}→{to}");
@@ -37,8 +45,11 @@ public partial class PainterlyBenchmark
                 Walk(middle,c.Id,"balik-muka");points++;
             }
             Walk(c.Seed.Toward,c.Id,"balik-gang");ids.Add(c.Id);
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
         }
-        feet=initial;lastBlock=new(-500,-500);StreamKota();
         GD.Print($"KAV2WALK pecahan={shard}/{n} total={courts.Count} yard={string.Join(',',ids)} titik={points} pulang=ok");
+        GetTree().Quit();
+        } catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
     }
 }

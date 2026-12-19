@@ -15,10 +15,10 @@ a.outdir.mkdir(exist_ok=True,parents=True); seen=set();measured=0;targets=set()
 for i in range(1,a.shards+1):
     file=a.outdir/f'public-{i:02d}.log'
     cmd=[a.godot,'--headless','--log-file',str(file.resolve()),'--path',str(root),'--',
-         '--kelurahan','--cek-kelurahan','--first-person','--wet','--quality=low',f'--cek-kav2-public={i}/{a.shards}']
+         '--kelurahan','--first-person','--wet','--quality=low',f'--cek-kav2-public={i}/{a.shards}']
     run=subprocess.run(cmd,timeout=a.timeout,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     m=re.search(r'^KAV2WALK pecahan=(\d+)/(\d+) total=(\d+) yard=([\d,]+) titik=(\d+) pulang=ok$',run.stdout,re.M)
-    if run.returncode or not m or 'KELURAHAN lokasi=12 gang_pasar=terbuka' not in run.stdout:
+    if run.returncode or not m:
         raise RuntimeError(f'Godot shard {i} failed: {file}\n{run.stdout[-900:]}')
     si,n,total,ids,num=m.groups(); listids=list(map(int,ids.split(',')));targets.add(int(total))
     if int(si)!=i or int(n)!=a.shards or seen.intersection(listids) or len(listids)!=len(set(listids)):

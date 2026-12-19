@@ -8,7 +8,9 @@
   <ItemGroup>
     <EmbeddedResource Include="geography/act1.json" LogicalName="Act1Survey" />
     <EmbeddedResource Include="geography/kelurahan.json" LogicalName="Kelurahan" />
-    <EmbeddedResource Include="assets/kali-ink/surfaces.json" LogicalName="KaliInk" />
     <EmbeddedResource Include="geography/kali-anyar-streetworks.json" LogicalName="KAStreetworks" />
+    <EmbeddedResource Include="geography/kali-anyar-thresholds.json" LogicalName="KAStreetEdges" />
+    <EmbeddedResource Include="geography/kali-anyar-shoulders.json" LogicalName="KAShoulders" />
+    <EmbeddedResource Include="assets/kali-ink/surfaces.json" LogicalName="KaliInk" />
   </ItemGroup>
 </Project>

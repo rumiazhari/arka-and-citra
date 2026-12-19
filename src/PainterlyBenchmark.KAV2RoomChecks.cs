@@ -15,8 +15,10 @@ public partial class PainterlyBenchmark
         for(int f=0;f<storeys.Count;f++){
             var root=storeys[f].Root;
             foreach(var obj in root.GetChildren()){
-                if(obj is not Node3D bay || !bay.HasMeta("kav2_piece"))continue;
-                var kind=bay.GetMeta("kav2_piece").AsString();
+                if(obj is not Node3D bay)continue;
+                bool sleep=bay.HasMeta("kav2_sleep");
+                if(!sleep && !bay.HasMeta("kav2_piece"))continue;
+                var kind=bay.GetMeta(sleep?"kav2_sleep":"kav2_piece").AsString();
                 counts[kind]=counts.GetValueOrDefault(kind)+1;
                 var space=plan.Levels[f].FirstOrDefault(b=>
                     b.C.DistanceSquaredTo(new(bay.Position.X,bay.Position.Z))<.00001f);
@@ -30,6 +32,21 @@ public partial class PainterlyBenchmark
                     box.End.X>space.W*.5f+.012f || box.Position.Z<-space.L*.5f-.012f ||
                     box.End.Z>space.L*.5f+.012f)
                     throw new InvalidOperationException($"Interior asset overhang {plan.Home.Key}/{f}/{kind} {box} vs {space.W} x {space.L}");
+                if(sleep){
+                    if(box.Position.Z<space.L*.5f-ServiceDepth(space)-.003f)
+                        throw new InvalidOperationException($"New bed occupies the standing band {plan.Home.Key}/{f}/{kind}");
+                    // A label or a pair of ladder rings cannot satisfy the
+                    // test: sample the width and depth of the real mattress top.
+                    var vertices=meshes.SelectMany(n=>n.Mesh!.GetFaces()).ToArray();
+                    bool SurfaceAt(float y){
+                        var mid=vertices.Where(p=>Abs(p.Y-y)<.019f).ToArray();
+                        return mid.Length>=8 && mid.Max(p=>p.X)-mid.Min(p=>p.X)>1.59f &&
+                            mid.Max(p=>p.Z)-mid.Min(p=>p.Z)>.44f;
+                    }
+                    if(!SurfaceAt(kind=="kasur-lantai"?.135f:.446f) ||
+                       kind=="ranjang-susun" && !SurfaceAt(1.614f))
+                        throw new InvalidOperationException($"Missing full sleep surface {plan.Home.Key}/{f}/{kind}");
+                }
                 // Features must have distinct human-scale silhouettes, not a
                 // flat tile or invisible metadata that happens to fit the bay.
                 if((kind=="mesin-jahit" && box.Size.Y<.98f) ||
@@ -41,7 +58,7 @@ public partial class PainterlyBenchmark
     }
 
     private static void FinishV2RoomChecks(Dictionary<string,int> counts){
-        foreach(string required in new[]{"mesin-jahit","lemari-sekat","dapur-rendah","tikar-keluarga"})
+        foreach(string required in new[]{"mesin-jahit","lemari-sekat","dapur-rendah","tikar-keluarga","kasur-lantai","dipan-laci","ranjang-susun"})
             if(counts.GetValueOrDefault(required)<1)throw new InvalidOperationException("Missing constructed example: "+required);
         GD.Print("KAV2_ROOM_MESH "+string.Join(" ",counts.OrderBy(kv=>kv.Key).Select(kv=>$"{kv.Key}={kv.Value}")));
     }

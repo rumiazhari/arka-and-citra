@@ -94,19 +94,17 @@ public partial class PainterlyBenchmark
                             road.FlatQuad(P(sa,-r,.008f),P(sa,-r+Width(sa),.008f),
                                 P(sb,-r+Width(sb),.008f),P(sb,-r,.008f),new("#9b8462"));
                         }
-                        if((k+serial+j)%5==1 && t-s>.62f){
-                            float d=r*.52f*Sin(k+serial);
-                            for(int m=0;m<11;m++){
-                                Vector3 Rim(int edge){
-                                    float angle=Tau*(edge%11)/11f;
-                                    return P((s+t)*.5f+Cos(angle)*.39f*(t-s),d+Sin(angle)*(.34f+.087f*Sin(edge*2.43f)),.014f);
-                                }
-                                road.FlatTri(P((s+t)*.5f,d,.014f),Rim(m),Rim(m+1),new("#353b3c"));
-                            }
-                            for(int m=0;m<5;m++){
-                                float v=s+(t-s)*m/5;
-                                sides.Beam(P(v,d+.3f+.09f*Sin(m*7),.016f),P(v+(t-s)/5,d+.3f+.09f*Sin((m+1)*7),.016f),.012f,"#39372c",4);
-                            }
+                        // One occasional longitudinal resurfacing scar near an
+                        // outer wheel track, not a circular "pothole" stamp every
+                        // fifth panel down the camera's centreline.
+                        int scar=KaPattern(serial*71+j,k);
+                        if(scar%33==4 && t-s>.82f){
+                            float d=(scar%2==0?-1:1)*(.27f+.08f*((scar/7)%4)/4)*w;
+                            float len=t-s;
+                            road.FlatQuad(P(s+.08f*len,d-.064f,.010f),P(s+.22f*len,d+.067f,.010f),
+                                P(s+.68f*len,d+.10f,.010f),P(s+.78f*len,d-.018f,.010f),new("#535756"));
+                            road.FlatTri(P(s+.69f*len,d+.095f,.010f),P(s+.93f*len,d+.053f,.010f),
+                                P(s+.77f*len,d-.019f,.010f),new("#535756"));
                         }
                     }
                     if(asphalt && w>2.2f){
