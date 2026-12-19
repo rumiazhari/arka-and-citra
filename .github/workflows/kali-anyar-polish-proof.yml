@@ -52,6 +52,7 @@ jobs:
           "$GODOT_EXE" --version > "$out/godot-version.txt"
           timeout 16m "$GODOT_EXE" --headless --path . --quit-after 2 -- --kelurahan --audit-interiors 2>&1 | tee "$out/audit.log"
           grep -F 'PLANS parcels=13510 errors=0' "$out/audit.log"
+          grep -E '\[RakDinding, [1-9][0-9]*\]' "$out/audit.log"
           timeout 10m "$GODOT_EXE" --headless --path . --quit-after 3 -- --kelurahan --cek-kelurahan --first-person --wet --quality=low 2>&1 | tee "$out/walk.log"
           grep -F 'KELURAHAN lokasi=12 gang_pasar=terbuka' "$out/walk.log"
           grep -F 'STREET_ROOM sampel=5 kembali=ok' "$out/walk.log"

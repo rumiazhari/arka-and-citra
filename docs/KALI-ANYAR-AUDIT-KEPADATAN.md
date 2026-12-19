@@ -25,3 +25,7 @@ Audit ini membandingkan [32 render c67dcb0](https://github.com/rumiazhari/arka-a
 ## Batas kualitas
 
 Kepadatan berarti perabot dan benda dengan fungsi di dalam jatah ruangnya, bukan memindahkan jalur, membuang ruang duduk, atau membuat tumpukan bagi semua lokasi. Audit denah untuk seluruh persil berbeda dengan uji berjalan pada sampel dan pemeriksaan render. Cabang pengembangan tidak mengubah `main` atau kampung lama.
+
+### Perabot yang mengubah denah, bukan dekorasi permukaan
+
+Setelah kebutuhan rumah yang awal ditempatkan, denah mencoba menyisipkan rak dinding, bangku panjang dan meja samping pada sisi yang masih punya ruang. Penempatan dibatalkan jika jalur dari pintu atau tangga tidak lagi tersambung ke semua titik pendekatan. Dengan demikian, rak yang terlihat juga ikut menempati lantai dan tidak bisa ditembus pemain; rumah sempit tidak dipaksa berisi set yang sama.

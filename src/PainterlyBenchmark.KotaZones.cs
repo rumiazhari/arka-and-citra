@@ -41,6 +41,13 @@ public partial class PainterlyBenchmark
                 }
                 return false;
             }
+            bool AgainstWall(string kind,float side,params (int w,int d)[] sizes){
+                foreach(var size in sizes){
+                    if(grid.Fixture(kind,size.w,size.d,side,wall:true) is not {} furniture)continue;
+                    list.Add(furniture);return true;
+                }
+                return false;
+            }
             // A room is a cut from a wing or a corner of the shell. The
             // fourth side is the wall across the cut, with its own door.
             bool Cut(string kind,float x0,float z0,float x1,float z1,Vector2 facing){
@@ -135,6 +142,14 @@ public partial class PainterlyBenchmark
                 if(f==0 && plan.Shared)Put("Cuci",1,(4,2),(2,2));
                 if(area>23)Put("Lemari",.45f,(6,4),(4,2));
                 if(area>32)Put("Meja",0,(8,6),(6,4));
+                // Core fixtures are already committed to this floor. Each
+                // additional object earns both a pad and a connected route.
+                if(h.People>0){
+                    AgainstWall("RakDinding",.60f,(6,2),(4,2),(2,2));
+                    if(area>19)AgainstWall("BangkuDinding",-.45f,(8,2),(6,2),(4,2));
+                    if(area>29)AgainstWall("MejaSamping",.28f,(6,4),(6,2),(4,2));
+                    if(area>46)AgainstWall("RakDinding",-.25f,(6,2),(4,2));
+                }
             }
             if(traceRoutes){
                 var goals=list.Select(b=>b.Pad);
@@ -234,7 +249,7 @@ public partial class PainterlyBenchmark
                 if(p.Flight!=null)Add("bertingkat");
                 if(h.Families>1)Add("kontrakan");
                 foreach(var rooms in p.Levels)foreach(var space in rooms)
-                    if(space.Enclosed)Add(space.Kind);
+                    if(space.Enclosed || space.Kind is "RakDinding" or "BangkuDinding" or "MejaSamping")Add(space.Kind);
                 if(h.Use>=14)GD.Print($"SITE {h.Use} {string.Join(',',p.Levels[0].Select(b=>b.Kind))}");
             }catch(Exception e){errors++;if(errors<30)GD.Print($"ERRORKEY {h.Key} {e.Message}");}
         }

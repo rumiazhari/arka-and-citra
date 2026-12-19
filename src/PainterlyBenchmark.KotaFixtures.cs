@@ -141,6 +141,8 @@ public partial class PainterlyBenchmark
                 foreach(int i in new[]{-1,1})k.Box(i*w*.258f,.108f,0,.067f,.182f,l*.48f,wood);
                 k.Rod(new(0,.26f,0),new(0,.39f,0),.067f,cream,tile);
             }else k.Box(0,.088f,0,w*.61f,.128f,l*.81f,dye,cloth);
+        }else if(b.Kind is "RakDinding" or "BangkuDinding" or "MejaSamping"){
+            KADenseWallFurniture(k,b,h.Key+f*17,dye,wood);
         }else FurnishBusiness(plan,b,k,w,l,dye);
         KACivicInside(plan,b,f,k);
         KADenseCivic(plan,b,f,k,baseNode,full);

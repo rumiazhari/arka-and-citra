@@ -130,7 +130,7 @@ public partial class PainterlyBenchmark
         if(cameraHelp!=null)cameraHelp.Visible=false;
         Arrive(0);
         GD.Print($"KELURAHAN bangunan={parcels.Count} ruas={paths.Count} warga_aktif={neighbours.Count}");
-        if(args.Contains("--gambar-interior")){roomProof=true;worldShot=0;guide.Visible=false;}
+        if(args.Contains("--gambar-interior")){traceRoutes=true;roomProof=true;worldShot=0;guide.Visible=false;}
         if(args.Contains("--gambar-material")){materialProof=true;worldShot=0;}
         if(args.Contains("--gambar-kelurahan")){captureTown=true;guide.Visible=false;worldShot=0;}
         if(args.Contains("--cek-kelurahan")){
