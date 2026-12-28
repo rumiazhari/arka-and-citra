@@ -134,6 +134,7 @@ public partial class PainterlyBenchmark
         hidupAtur-=dt;if(dt==0||hidupAtur<=0){hidupAtur=.45f;HidupBagi(dt==0);}
         hidupGiliran.Clear();
         foreach(var p in pemain){p.Kagetan=Max(0,p.Kagetan-dt);p.Toleh=Max(0,p.Toleh-dt);if(p.A!=null)hidupGiliran.Add(p.A);}
+        HidupRenggang(dt);
         foreach(var a in hidupGiliran)HidupMain(a,dt);
         foreach(var p in pemain)switch(p.Peran){case Peran.Kuli:HidupKuli(p,dt);break;case Peran.Sapu:HidupMenyapu(p,dt);break;}
         HidupBola(dt);
@@ -144,14 +145,28 @@ public partial class PainterlyBenchmark
             else if(p.A is {Jenis:Kegiatan.Santai}&&feet.DistanceTo(p.At)<3.2f&&(p.Id&1)==0)p.Tubuh.Lihat(walker.Position+Vector3.Up*1.45f,.7f);
         }
     }
+    // Bodies are solid to each other: whoever is on their feet gives way.
+    private const float BadanJarak=.46f;
+    private bool Bergeming(Pemain p)=>p.A!=null&&!p.A.Rusak;
+    private void HidupRenggang(float dt){
+        float maks=1.6f*dt;
+        foreach(var p in pemain){
+            if(!p.Tubuh.Visible||Bergeming(p))continue;var geser=Vector2.Zero;
+            foreach(var o in pemain)if(o!=p&&o.Tubuh.Visible&&o.Lantai==p.Lantai)Tolak(o.At,Bergeming(o)?1:.5f);
+            if(p.Lantai==lantai)Tolak(feet,1);
+            if(p.Lantai==0)foreach(var n in neighbours)if(n.Actor.Visible)Tolak(new(n.Actor.Position.X,n.Actor.Position.Z),1);
+            if(geser==Vector2.Zero)continue;var q=p.At+geser.LimitLength(maks);if(HidupBebas(q,p.Lantai))p.At=q;
+            void Tolak(Vector2 di,float bagian){var e=p.At-di;float l=e.Length();if(l<BadanJarak)geser+=(l<.01f?Vector2.FromAngle(p.Id*2.4f):(e/l).Rotated(.35f))*(BadanJarak-l)*bagian;}
+        }
+    }
     private void HidupMain(Adegan a,float dt){
         a.T+=dt;a.Ganggu=Max(0,a.Ganggu-dt);
         // Has anything this scene stands on been knocked about?
         bool jatuh=false;foreach(var s in a.Slot)if(s.Kursi is {} k && (k.Tergeser||k.Hilang||k==pegang))jatuh=true;
         foreach(var b in a.Alat)if(!b.Hilang && brgData[b.Jenis].Massa>1.2f && b.Tergeser && b.Pemakai==null)jatuh=true;
-        if(jatuh && !a.Rusak){a.Rusak=true;a.Ganggu=2.2f;foreach(var s in a.Slot)if(s.Isi is {} p){
+        if(jatuh && !a.Rusak){a.Rusak=true;a.Ganggu=2.2f;var tempat=new List<Vector2>();foreach(var s in a.Slot)if(s.Isi is {} p&&s.Kursi==null)tempat.Add(p.At);foreach(var s in a.Slot)if(s.Isi is {} p){
             p.Kaget(walker.Position);p.Tahap=0;if(p.Bawa!=null){BrgLepas(p.Bawa);p.Bawa=null;}
-            if(s.Kursi is {} k){BrgMuatan(k,0);if(k.Pemakai==p)k.Pemakai=null;var away=k.Di.DirectionTo(p.At+Vector2.FromAngle(p.Yaw+p.Id));foreach(float r in new[]{0f,1.6f,-1.6f,3.1f}){var q=s.P+away.Rotated(r)*.55f;if(HidupBebas(q,a.Lantai)){p.Tuju=q;break;}p.Tuju=s.P;}}else p.Tuju=p.At;}}
+            if(s.Kursi is {} k){BrgMuatan(k,0);if(k.Pemakai==p)k.Pemakai=null;var away=k.Di.DirectionTo(p.At+Vector2.FromAngle(p.Yaw+p.Id));p.Tuju=s.P;for(int c=0;c<24;c++){int r=c%8;var q=s.P+away.Rotated((r+1)/2*(r%2==0?1:-1)*PI/4)*(.5f+.22f*(c/8));if(tempat.All(o=>o.DistanceTo(q)>.6f)&&HidupBebas(q,a.Lantai)){p.Tuju=q;break;}}tempat.Add(p.Tuju);}else p.Tuju=p.At;}}
         if(a.Rusak){HidupBereskan(a,dt);return;}
         if(a.Slot.Any(s=>s.Isi==null))return;
         switch(a.Jenis){
@@ -239,7 +254,7 @@ public partial class PainterlyBenchmark
                 if(t>=1.35f){BrgLetak(b,goal);p.Bawa=null;p.Tahap=3;a.Seharusnya![idx]=ke;}}
             if(t>=1.8f||a.Hitung>0&&p.Tahap==3){a.Antre.Dequeue();p.Tahap=0;p.T=0;}
         }
-        for(int i=2;i<a.Slot.Count;i++){var p=a.Slot[i].Isi!;p.Tubuh.Berdiri(.03f,.20f,idleTime+i);HidupPosisi(p);p.Tubuh.Lihat(papan.T.Origin,.95f);p.Tubuh.Raih(1,p.Tubuh.Mulut()+p.Tubuh.GlobalBasis.Z*.03f-Vector3.Up*.09f,.7f);}
+        for(int i=2;i<a.Slot.Count;i++){var p=a.Slot[i].Isi!;p.Tubuh.Berdiri(.03f,.20f,idleTime+i);HidupPosisi(p);p.Tubuh.Lihat(papan.T.Origin,.95f);p.Tubuh.Raih(1,p.Tubuh.Mulut()+p.Tubuh.GlobalBasis.Z*.03f-Vector3.Up*.09f,.95f);p.Tubuh.Raih(0,p.Tubuh.GlobalTransform*new Vector3(.02f,1.02f*p.Tubuh.Tinggi/1.65f,.17f),.9f);} // arms folded, chin on a hand
     }
     private void Minum(Pemain p,Benda gelas,Transform3D rumah,float c){
         var f=p.Tubuh;if(gelas.Hilang||gelas==pegang)return;

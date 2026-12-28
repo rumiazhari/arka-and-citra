@@ -203,7 +203,10 @@ public partial class Figure
                     for(int k=0;k<count;k++)
                     {
                         float r=count==1?.036f:.022f-.0014f*k;
-                        Oval(head,hair,s*w*.88f+.005f*Sin(3*k),mid+.02f-.025f*k,-d-.007f-.01f*k,r,r*1.35f,r);
+                        // Down its length a plait follows the back more than the nod of the head.
+                        float hx=s*w*.88f+.005f*Sin(3*k),hy=mid+.02f-.025f*k,hz=-d-.007f-.01f*k,ikut=count==1?0:k*.17f;
+                        Ring R(float t,float scale)=>new(hy+r*1.35f*t,r*scale,r*scale,head,hx,hz,chest,ikut);
+                        Loft(hair,12,R(-1,.01f),R(-.7f,.71f),R(0,1),R(.7f,.71f),R(1,.01f));
                     }
                 }
             }

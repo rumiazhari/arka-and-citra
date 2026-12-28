@@ -209,12 +209,15 @@ public partial class PainterlyBenchmark
             float inset=Min(.16f,Min(person.Distance,at.DistanceTo(b))*.45f);
             // Shoulder past people and goods: look one stride ahead, lean to
             // whichever side is free, and turn back where neither is.
-            if(barang && dt>0 && !Indoors && at.DistanceSquaredTo(feet)<14*14){
-                bool Penuh(float s){var q=at+axis*.55f+axis.Orthogonal()*(inset+s);if(!DiAtas&&q.DistanceSquaredTo(feet)<.30f||BrgAda(q,.20f))return true;
-                    foreach(var o in pemain)if(o.Tubuh.Visible&&o.Lantai==0&&o.At.DistanceSquaredTo(q)<.18f)return true;return false;}
+            if(barang && dt>0 && !Indoors && at.DistanceSquaredTo(feet)<24*24){
+                // Shoulder to shoulder: the later of the two waits half a step.
+                for(int j=0;j<i;j++){var o=neighbours[j];if(o.Actor.Visible&&!o.Stationary&&new Vector2(o.Actor.Position.X-actor.Position.X,o.Actor.Position.Z-actor.Position.Z).LengthSquared()<.13f){person.Distance=Max(0,person.Distance-dt*(kid?2.3f:.86f+.084f*(i%7)));at=a+axis*person.Distance;break;}}
+                bool Penuh(float s,bool giliran=false){var q=at+axis*.55f+axis.Orthogonal()*(inset+s);if(!DiAtas&&q.DistanceSquaredTo(feet)<.30f||BrgAda(q,.20f))return true;
+                    foreach(var o in pemain)if(o.Tubuh.Visible&&o.Lantai==0&&o.At.DistanceSquaredTo(q)<.18f)return true;
+                    for(int j=0;j<(giliran?i:neighbours.Count);j++){var o=neighbours[j];if(o==person||!o.Actor.Visible||giliran&&o.Stationary||o==person.Kawan||o.Kawan==person)continue;var di=new Vector2(o.Actor.Position.X,o.Actor.Position.Z);if(di.DistanceSquaredTo(q)<.16f&&axis.Dot(di-at)>.12f)return true;}return false;}
                 if(idleTime>=person.NextWalkProbe){
                     float pilih=0;if(Penuh(0)){pilih=9;foreach(float s in new[]{.34f,-.50f,.58f,-.78f})if(!Penuh(s)&&CanWalk(at+axis.Orthogonal()*(inset+s))&&CanWalk(at+axis*.55f+axis.Orthogonal()*(inset+s))){pilih=s;break;}}
-                    if(pilih>8){if(BrgAda(at+axis*.5f,.2f)){(person.From,person.To)=(person.To,person.From);person.Distance=a.DistanceTo(b)-person.Distance;person.Ingin=0;}else{person.Distance-=dt*.9f;}}
+                    if(pilih>8){if(BrgAda(at+axis*.5f,.2f)||neighbours.Any(o=>o.Stationary&&o.Actor.Visible&&new Vector2(o.Actor.Position.X,o.Actor.Position.Z).DistanceSquaredTo(at+axis*.5f)<.12f)){(person.From,person.To)=(person.To,person.From);person.Distance=a.DistanceTo(b)-person.Distance;person.Ingin=0;}else if(Penuh(0,true))person.Distance=Max(0,person.Distance-dt*.9f);}
                     else person.Ingin=pilih;
                 }
                 person.Samping=Mathf.MoveToward(person.Samping,person.Ingin,dt*1.1f);

@@ -40,7 +40,7 @@ Isouard, Paris 1858; setiap langkah sah.
 fisika dan warga yang sebenarnya, lalu gagal bila: kaki badan padat tidak cocok
 dengan gambar, barang berat berdiri di garis jalan, tumpukan bergeser saat
 dibangunkan, barang terkubur, motor 96 kg terdorong pejalan, lemparan tidak
-sesuai usaha tangan, vas jatuh tidak pecah, tangan meleset lebih dari 5 cm,
+sesuai usaha tangan, vas jatuh tidak pecah, dua orang saling menembus, tangan meleset lebih dari 5 cm,
 warga tidak duduk di kursinya, kursi yang jatuh tidak dikembalikan, atau anak
 tidak menendang bola. `scripts/verify.ps1` memuat uji ini.
 

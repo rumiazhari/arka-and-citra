@@ -17,6 +17,17 @@ public partial class PainterlyBenchmark
     private bool brgPotret,cekSepi; // cekSepi empties the lanes so only the solver moves things
     private async Task Tik(int n){for(int i=0;i<n;i++)await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);}
     private static void Pasti(bool ok,string what){if(!ok)throw new InvalidOperationException("BARANG: "+what);}
+    // People are bodies too: nobody stands inside anybody else.
+    private readonly List<string> cekTembus=new();private int cekPasang;
+    private void CekTembus(){
+        var orang=pemain.Where(p=>p.Tubuh.Visible).Select(p=>($"{p.Peran}{p.Id}{(p.A==null?"":"-"+p.A.Jenis)}",p.At,p.Lantai)).Concat(neighbours.Where(n=>n.Actor.Visible).Select((n,i)=>($"lewat{i}{(n.Station==null?"":"-"+"diam")}",new Vector2(n.Actor.Position.X,n.Actor.Position.Z),0))).ToArray();
+        for(int i=0;i<orang.Length;i++)for(int j=0;j<i;j++)if(orang[i].Item3==orang[j].Item3){cekPasang++;if(orang[i].Item2.DistanceTo(orang[j].Item2)<.24f)cekTembus.Add($"{orang[i].Item1}+{orang[j].Item1}");}
+    }
+    private void CekTembusHasil(string di){
+        var lama=cekTembus.GroupBy(s=>s).OrderByDescending(g=>g.Count()).ToArray();
+        GD.Print($"BARANG_BADAN di={di} saling_tembus={lama.Length} contoh={string.Join(" ",lama.Take(6).Select(g=>g.Key+"x"+g.Count()))}");
+        Pasti(!cekTembus.Any(s=>s.Contains("Adegan")||s.Contains("Kuli")||s.Contains("Sapu")||s.Contains("Anak"))&&(lama.Length==0||lama[0].Count()<6),$"orang saling menembus di {di}");
+    }
     private int Terkubur()=>brgAktif.Count(b=>b.Lantai==0&&!BrgDiKali(b.Di)&&b.T.Origin.Y<BrgPijak(b.Di)-.05f);
     private void CekPindah(Vector2 p,float yaw){LeaveHouse();BrgBangun();feet=p;lastBlock=new(-500,-500);StreamKota();walker.Position=WalkingPoint();walker.Rotation=new(0,yaw,0);lookYaw=yaw+PI;BrgAlirkan(true);FsAlirkan(true);}
     private async void BrgPeriksa(bool lanjut){
@@ -91,7 +102,7 @@ public partial class PainterlyBenchmark
             Pasti(langkah>=4,"pemain catur tidak melangkah");Pasti(bidak<.022f,"bidak tidak di petaknya");Pasti(hidupSisaRaih<.05f,$"tangan tidak sampai ke benda ({hidupSisaRaih:F2} m)");Pasti(duduk<.03f,"warga tidak duduk di kursinya");
             // Knock a chair away; the pair must notice, fetch it and resume.
             var korban=catur.Slot[1].Kursi!;int rapi=hidupRapi;korban.Badan!.Sleeping=false;BrgMuatan(korban,0);korban.Badan.LinearVelocity=new Vector3(catur.Pusat.DirectionTo(korban.Di).X,.35f,catur.Pusat.DirectionTo(korban.Di).Y)*2.4f;await Tik(40);bool sadar=catur.Rusak;
-            int tunggu=0;while((catur.Rusak||korban.Tergeser)&&tunggu++<60)await Tik(30);
+            int tunggu=0;cekTembus.Clear();while((catur.Rusak||korban.Tergeser)&&tunggu++<60){await Tik(30);CekTembus();}CekTembusHasil("rapi");
             GD.Print($"BARANG_RAPI sadar={sadar} kembali={!korban.Tergeser} dalam={tunggu*.5f:F1}s dirapikan={hidupRapi-rapi} dipindah_kuli={hidupPindah} tendang={hidupTendang} sapuan={hidupSapuan} terjepit={brgBocor} terkubur={Terkubur()}");
             
             foreach(var b in brgAktif.Where(b=>b.Lantai==0&&!BrgDiKali(b.Di)&&b.T.Origin.Y<BrgPijak(b.Di)-.05f))GD.Print($"  geser TERKUBUR {b.Jenis} rumah={b.Rumah.Origin} di={b.T.Origin} up={b.T.Basis.Y} pijak={BrgPijak(b.Di):F2} beku={b.Badan!.Freeze} tidur={b.Badan.Sleeping}");
@@ -101,7 +112,7 @@ public partial class PainterlyBenchmark
             double P95(Func<(double Warga,double Barang),double> f){var l=ms.Select(f).Order().ToArray();return l[l.Length*95/100];}
             GD.Print($"BARANG_WAKTU warga_p95={P95(m=>m.Warga):F2}ms barang_p95={P95(m=>m.Barang):F2}ms barang_maks={ms.Max(m=>m.Barang):F1}ms badan_aktif={brgAktif.Count} bangun={brgAktif.Count(b=>!b.Badan!.Sleeping)}");
             // 6. Children: the ball is only ever moved by a foot that reaches it.
-            hidupTendang=0;int coba=0;for(;coba<destinations.Count&&hidupTendang<3;coba++){Arrive((coba+7)%destinations.Count);await Tik(30);if(bola==null)continue;await Tik(480);}
+            hidupTendang=0;int coba=0;for(;coba<destinations.Count&&hidupTendang<3;coba++){Arrive((coba+7)%destinations.Count);await Tik(30);cekTembus.Clear();for(int i=0;i<16;i++){await Tik(30);CekTembus();}CekTembusHasil($"jalan{coba}");}
             GD.Print($"BARANG_BOLA tendangan={hidupTendang} lokasi_dicoba={coba}");Pasti(hidupTendang>=3,"anak-anak tidak menendang bola");
             GD.Print("BARANG PASS");
         }catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);return;}
