@@ -20,7 +20,7 @@ try {
         throw 'Kelurahan materials or traversal failed'
     }
     # Loose goods need a running solver, so this pass quits by itself.
-    $goods = & $Godot --headless --path $root --fixed-fps 60 -- --kelurahan --still --cek-barang --quality=low 2>&1
+    $goods = & $Godot --headless --path $root --fixed-fps 60 -- --kelurahan --still --cek-barang 2>&1
     $code = $LASTEXITCODE
     $goods | Write-Host
     if ($code -ne 0 -or ($goods -join "`n") -notmatch 'BARANG PASS') { throw 'Loose goods, physics or resident activity failed' }

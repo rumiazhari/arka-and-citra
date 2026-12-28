@@ -122,11 +122,14 @@ public partial class PainterlyBenchmark
             float d=a.Pusat.DistanceTo(feet);if(d>27||free.Count<a.Slot.Count)continue;
             if(d<1.5f||!tiba && d<13 && HidupTerlihat(GroundAt(a.Pusat)))continue;
             if(a.Alat.Concat(a.Slot.Where(s=>s.Kursi!=null).Select(s=>s.Kursi!)).Any(b=>b.Hilang||b.Tergeser&&brgData[b.Jenis].Massa>.5f||b.Pemakai!=null||b==pegang))continue;
+            // The seat is theirs: passers-by placed here earlier are set down elsewhere.
+            if(a.Lantai==0)foreach(var n in neighbours)if(n.Actor.Visible&&a.Slot.Any(s=>s.P.DistanceSquaredTo(new(n.Actor.Position.X,n.Actor.Position.Z))<.30f)){n.Actor.Visible=false;n.Station=null;}
             a.T=3*Acak(a.Seed,5);a.Ganggu=0;a.Rusak=false;
             foreach(var s in a.Slot){var p=free.Dequeue();p.A=a;p.S=s;s.Isi=p;p.Lantai=a.Lantai;p.T=0;p.Tahap=0;p.At=s.P;p.Yaw=s.Yaw;if(s.Kursi is {} k){k.Pemakai=p;BrgMuatan(k,k.Muatan+58);}}
             foreach(var s in a.Slot)if(s.Isi!=null){if(s.Kursi is {} k)HidupDuduk(s.Isi,k,s.Geser,0);else HidupPosisi(s.Isi);}
         }
     }
+    private bool HidupDekat(Vector2 p)=>barang&&pemain.Any(o=>o.Tubuh.Visible&&o.Lantai==0&&o.At.DistanceSquaredTo(p)<.36f);
     private readonly HashSet<Adegan> hidupGiliran=new();
     private void HidupLangkah(float dt){
         if(!barang)return;
