@@ -66,6 +66,6 @@ def audit():
         kantong_terkurung=[len(before),len(after)],sisa_lahan_m2=[round(yard.difference(allhomes).difference(street).area),round(left)],
         sisipan=len(fill),luas_sisipan=round(float(g.area(fill).sum())),
         selasar_m2={k:round(U[k].area) for k in U},jaringan={k:len(comp[k].geometries) for k in U},
-        jembatan=len(shapely.get_parts(shapely.union_all([p.buffer(.03) for _,k,p in dek if k==1]))),teras=len(teras),tangga=len(q['tangga']),kamar_lompat=len(q['kamar']))
+        jembatan=len(g.get_parts(g.union_all([p.buffer(.03) for _,k,p in dek if k==1]))),teras=len(teras),tangga=len(q['tangga']),kamar_lompat=len(q['kamar']))
     print('KA_TINGKAT',json.dumps(out));return homes,roads,fill,U,dek
 if __name__=='__main__':audit()
