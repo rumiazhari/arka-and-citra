@@ -33,6 +33,13 @@ public partial class PainterlyBenchmark
         // Only an actual floor slab carries this metre UV measured at its own
         // door. Other ceramic meshes retain world/part mapping, no extra stream.
         public (Vector2 origin,Vector2 across)? FloorCourse;
+        // A cast deck roof: weathers as ponded concrete, not as paving.
+        public bool Dak;
+        // Metres from the crown of a carriageway and its half width. Stored
+        // with a negative V so that no wall chart can be mistaken for a road.
+        public (Vector2 Origin,Vector2 Across,float Half)? Lane;
+        // Out-of-plumb construction. Height is never changed, only plan.
+        public Func<Vector3,Vector3>? Lean;
         public bool Animated {get;private set;}
         private void Vertex(Vector3 point,Color color){
             Animated |= Flex!=null;
@@ -52,15 +59,17 @@ public partial class PainterlyBenchmark
                 st.SetUV2(new Vector2(Flex?.Invoke(point)??0,Runoff));
             }
             if(BridgeDeck.HasValue)color.A=227f/255f;
+            if(Dak)color.A=215f/255f;
             st.SetColor(color);
-            if(MasonryBaseY is float grade)st.SetUV(new Vector2(1f,point.Y-grade));
+            if(Lane is {} lane)st.SetUV(new((new Vector2(point.X,point.Z)-lane.Origin).Dot(lane.Across),-lane.Half));
+            else if(MasonryBaseY is float grade)st.SetUV(new Vector2(1f,point.Y-grade));
             else if(BridgeDeck is Vector2 axis){
                 st.SetUV(new Vector2(point.Z-axis.Y,point.X-axis.X));
             }else if(FloorCourse is {} frame){
                 var d=new Vector2(point.X,point.Z)-frame.origin;
                 st.SetUV(new(d.Dot(frame.across),-d.Dot(frame.across.Orthogonal())));
             }
-            st.AddVertex(point);
+            st.AddVertex(Lean==null?point:Lean(point));
         }
         public void Tri(Vector3 a,Vector3 b,Vector3 c,Color tint)
         {

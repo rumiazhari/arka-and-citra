@@ -11,15 +11,17 @@ public partial class Figure
     private void Dress()
     {
         bool rain = Outfit==Kit.Raincoat;
-        bool longSleeve = rain || Person.Top is Shirt.Work or Shirt.Jacket or Shirt.Blouse || Person.Hair==Hair.Hijab;
+        bool longSleeve = Wear is Busana.Ojol or Busana.Jaket or Busana.Koko || Wear is not (Busana.Singlet or Busana.Seragam or Busana.Kaos) && (rain || Person.Top is Shirt.Work or Shirt.Jacket or Shirt.Blouse || Person.Hair==Hair.Hijab);
         bool dress = Person.Top==Shirt.Daster;
         bool shorts = Person.Bottom==Lower.Shorts;
-        var cloth = rain ? new Color("b19d49") : Dye;
+        var cloth = rain ? new Color("b19d49") : KainAtas;
         var pants = Person.Bottom switch
         {
             Lower.Jeans => new Color("41596a"), Lower.Sarong => new Color("465c4d"),
             _ => new Color("5c554b")
         };
+        if (Wear==Busana.Seragam) pants = Person.Age<13 ? new Color("8e1f23") : new Color("26355f");
+        else if (Person.Bottom==Lower.Sarong) pants = new Color(new[]{"5a2b2f","2e4a6e","35583c","6a4a26"}[Person.Cm%4]);
         float b=breadth, waist = hip+.059f;
         Begin();
         for (int i=0;i<2;i++)
@@ -80,7 +82,7 @@ public partial class Figure
             if (longSleeve) Loft(cloth,16,new(shoulder-.325f,.031f,.033f,e,x),
                 new(shoulder-.302f,.032f,.032f,e,x),new(shoulder-.233f,.038f,.041f,e,x),
                 new(shoulder-.187f,.035f,.039f,e,x,0,a,.5f),new(shoulder-.086f,.043f,.048f,a,x-s*.011f));
-            Loft(cloth,16,new(shoulder-.129f,.038f,.042f,a,x-s*.006f),new(shoulder-.116f,.039f,.043f,a,x-s*.008f),
+            Loft(Wear==Busana.Singlet?SkinTone:cloth,16,new(shoulder-.129f,.038f,.042f,a,x-s*.006f),new(shoulder-.116f,.039f,.043f,a,x-s*.008f),
                 new(shoulder-.041f,.042f,.049f,a,s*armX),new(shoulder-.019f,.037f,.045f,a,s*armX),
                 new(shoulder-.002f,.026f,.035f,a,s*(armX-.016f)),new(shoulder+.004f,.001f,.001f,a,s*(armX-.034f)));
         }

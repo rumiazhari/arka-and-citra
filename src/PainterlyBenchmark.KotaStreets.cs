@@ -16,7 +16,7 @@ public partial class PainterlyBenchmark
             Vector3 B(float u,float y)=>new(b+u,y,z+5);
             foreach(var (l,r) in new[]{(-75f,-25f),(0f,9f),(9f,9f+5.6f/.023f),(9f+5.6f/.023f,765f)}){
                 float Y(float u)=>Mathf.Clamp((u-9)*.023f,0,5.6f)-5.6f;
-                land.FlatQuad(A(l,Y(l)),A(r,Y(r)),B(r,Y(r)),B(l,Y(l)),new("#c0af93"));
+                land.FlatQuad(A(l,Y(l)),A(r,Y(r)),B(r,Y(r)),B(l,Y(l)),new("#8d7352"));
             }
             void Wet(Vector3 p,float s){
                 water.SetUV(new(s,25-s));water.SetNormal(Vector3.Up);water.AddVertex(p);
@@ -28,7 +28,7 @@ public partial class PainterlyBenchmark
                 walls.FlatQuad(A(u,-6.91f),B(u,-6.85f),B(u,-7.42f),A(u,-7.42f),new("#534f39"));
             }
         }
-        Authored(land,Vector3.Zero,"#c0ad96",world,.71f,FinishKind.Concrete);
+        Authored(land,Vector3.Zero,"#8a7050",world,.71f,FinishKind.Soil);
         world.AddChild(new MeshInstance3D{Mesh=water.Commit(),MaterialOverride=Mat("#447572",.25f,FinishKind.Water)});
         BuildRiverLife();
         Authored(walls,Vector3.Zero,"#b0a392",world,.74f,FinishKind.Concrete);
@@ -85,13 +85,14 @@ public partial class PainterlyBenchmark
                 float L=a.DistanceTo(b);if(L<.02f)continue;
                 int count=(int)Ceiling(L/1.55f);
                 Vector3 P(float t,float x,float lift=0)=>GroundAt(a+u*t+n*x,height+lift);
+                road.Lane=(a,n,w*.5f+.018f);
                 for(int k=0;k<count;k++){
                     float s=L*k/count,t=L*(k+1)/count;
                     if(k%5==0)paths.Add((a+u*s,a+u*Min(L,L*(k+5)/count),w));
                     float r=w*.5f+.018f;
                     road.FlatQuad(P(s,-r),P(s,r),P(t,r),P(t,-r),new Color(pigment).Darkened(R(0,.045f)));
                     if(asphalt && w>6 && k%3==0 && (j+k)%7!=2)
-                        road.FlatQuad(P(s,-.045f,.009f),P(s,.045f,.009f),P(t,.045f,.009f),P(t,-.045f,.009f),new("#d4c7a4"));
+                        road.FlatQuad(P(s,-.045f,.009f),P(s,.045f,.009f),P(t,.045f,.009f),P(t,-.045f,.009f),new((k*7+j*3)%5<2?"#a79c84":"#5e5a53"));
                     if((serial+k+j)%4==0){
                         float d=r*R(-.56f,.56f),wide=.21f*r;
                         if(!paving)road.FlatQuad(P(s+.07f,d-wide,.007f),P(s+.23f,d+wide,.007f),P(t,d+wide*.72f,.007f),P(t-.06f,d-wide*.71f,.007f),
@@ -104,7 +105,7 @@ public partial class PainterlyBenchmark
                         for(int part=0;part<4;part++){
                             float sa=Mathf.Lerp(s,t,part*.25f),sb=Mathf.Lerp(s,t,(part+1)*.25f);
                             road.FlatQuad(P(sa,-r,.008f),P(sa,-r+Width(sa),.008f),
-                                P(sb,-r+Width(sb),.008f),P(sb,-r,.008f),new("#9b8462"));
+                                P(sb,-r+Width(sb),.008f),P(sb,-r,.008f),new("#6f573a"));
                         }
                         // One occasional longitudinal resurfacing scar near an
                         // outer wheel track, not a circular "pothole" stamp every
@@ -127,6 +128,8 @@ public partial class PainterlyBenchmark
                 // Match the twelve sides of the buffered road ends in the survey.
                 void EndCap(float at){
                     float r=w/2+.026f;
+                    // The joint between two stretches is mid-carriageway.
+                    road.Lane=(a+u*at,Vector2.Zero,w*.5f);
                     for(int m=0;m<12;m++)
                         road.FlatTri(P(at,0,.002f),P(at+r*Cos(m*Tau/12),r*Sin(m*Tau/12),.002f),
                             P(at+r*Cos((m+1)*Tau/12),r*Sin((m+1)*Tau/12),.002f),new(pigment));
@@ -145,9 +148,9 @@ public partial class PainterlyBenchmark
                 }
                 if(asphalt && w>3.4f){
                     float edge=-w*.46f;
-                    for(int wire=0;wire<3;wire++){
-                        Vector3 Tip(float v)=>P(L*v,edge+.09f*wire,5.74f-.19f*wire-Min(.41f,L*.028f)*Sin(v*PI));
-                        for(int m=0;m<5;m++)sides.Beam(Tip(m/5f),Tip((m+1)/5f),.017f,"#34322d",4);
+                    for(int wire=0;wire<7;wire++){
+                        Vector3 Tip(float v)=>P(L*v,edge+.06f*wire+.05f*Sin(v*9+wire*2.1f),5.78f-.15f*wire-Min(.75f,L*(.022f+.017f*((serial+wire*3)%4)))*Sin(v*PI));
+                        for(int m=0;m<5;m++)sides.Beam(Tip(m/5f),Tip((m+1)/5f),wire%3==0?.024f:.014f,"#1f1d1b",3);
                     }
                 }
                 if(asphalt && w>3.4f && j%3==1){
@@ -156,6 +159,7 @@ public partial class PainterlyBenchmark
                     sides.Beam(pole,pole+Vector3.Up*6.3f,.093f,"#796f62",7);
                     sides.Beam(pole+Vector3.Up*5.9f,P(0,r+1.08f,6.08f),.041f,"#574e47");
                     sides.Plank(pole.X,pole.Y+2.4f,pole.Z,.27f,.43f,.27f,"#696e63");
+                    KumuhTiang(sides,pole,serial+j);
                     if(pole.Y< -3.5f){
                         for(int tick=0;tick<=20;tick++){
                             sides.Plank(pole.X,pole.Y+.10f*tick,pole.Z,.203f,.043f,.203f,
@@ -183,7 +187,7 @@ public partial class PainterlyBenchmark
             for(int j=0;j<tris.Length;j+=3){
                 var a=v[tris[j]];var b=v[tris[j+1]];var d=v[tris[j+2]];
                 float area=Abs((b-a).Cross(d-a))*.5f;
-                soil.Shape.FlatTri(GroundAt(a,.057f),GroundAt(b,.057f),GroundAt(d,.057f),new("#705939"));
+                soil.Shape.FlatTri(GroundAt(a,.057f),GroundAt(b,.057f),GroundAt(d,.057f),new("#5d452a"));
                 if(area>largest){largest=area;c=(a+b+d)/3;}
             }
             if(KADensityYard(kaYard,v))continue;

@@ -57,7 +57,9 @@ public partial class PainterlyBenchmark
         }
         mat.SetShaderParameter("rainfall",indoor?0f:streetRain);
         mat.SetShaderParameter("bounce_energy",streetBounce);
-        mat.SetShaderParameter("tile_metres",maps.Width);
+        // The hand-hatched wood plate is drawn at plank scale. Outdoors one
+        // repeat spans a single 60 cm board, not a whole door leaf.
+        mat.SetShaderParameter("tile_metres",kind==FinishKind.Wood && !indoor?maps.Width*.43f:maps.Width);
         mat.SetShaderParameter("relief_metres",maps.Depth);
         mat.SetShaderParameter("metal",maps.Metal);
         mat.SetShaderParameter("paint_map",maps.Paint);

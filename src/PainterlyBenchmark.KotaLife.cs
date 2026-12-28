@@ -123,6 +123,7 @@ public partial class PainterlyBenchmark
                 else Bike(root,new(cx,0,cz),PI/2+.17f*Sin(h.Key));
             }
         }
+        if(h.Use is 1 or 8 or 12)KumuhAsap(root,new(x,1.15f,.45f),h.Key);
         if(h.Families>0){
             pieces.Plank(.958f,1.72f,.047f,.51f,.228f,.073f,"#345e59");
             Sign(root,$"RT {h.RT:00}",new(.958f,1.72f,.095f),.105f);

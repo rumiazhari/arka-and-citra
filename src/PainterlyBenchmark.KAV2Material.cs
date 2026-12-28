@@ -24,17 +24,18 @@ public partial class PainterlyBenchmark
         // Rendered street A/B: white cement and the market canopy looked
         // like midday sun even in humid/wet weather. Reduce direct incident
         // energy under cloud, not every pixel; keep real awning shadows.
-        Sun.LightEnergy*=Mathf.Lerp(1f,.60f,day*cover);
-        Sun.ShadowOpacity=Mathf.Lerp(.94f,.62f,day*cover);
+        Sun.LightEnergy*=Mathf.Lerp(1.55f,1.02f,day*cover);
+        Sun.ShadowOpacity=Mathf.Lerp(.97f,.80f,day*cover);
+        Sun.LightColor=Sun.LightColor.Lerp(new Color("#ffdba6"),.62f*day);
         if(tier>=Tier.High)Sun.LightAngularDistance+=.83f*day*cover;
         // Neutral chalk stays warm under a canopy; cooler reflected sky still
         // separates silhouettes in narrow streets. Do not flatten night into day.
         var daylight=new Color("#c0cfe1").Lerp(new Color("#cdd7d6"),cover);
         env.AmbientLightColor=new Color("#8091ad").Lerp(daylight,day);
-        env.AmbientLightEnergy=Mathf.Lerp(.19f,Mathf.Lerp(.59f,.71f,cover),day);
-        env.TonemapExposure=Mathf.Lerp(.84f,.82f,day*cover);
-        streetBounce=Mathf.Lerp(.11f,Mathf.Lerp(.73f,.93f,cover),day);
-        env.FogDepthBegin=38;env.FogDepthEnd=92;
+        env.AmbientLightEnergy=Mathf.Lerp(.19f,Mathf.Lerp(.44f,.56f,cover),day);
+        env.TonemapExposure=Mathf.Lerp(1.02f,1.06f,day*cover);
+        streetBounce=Mathf.Lerp(.11f,Mathf.Lerp(.50f,.62f,cover),day);
+        KumuhUdara(day,cover);
     }
 
     private static float KAV2FrontUnderside(KAFront f)=>f.Kind switch{

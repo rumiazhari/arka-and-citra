@@ -21,6 +21,8 @@ public partial class PainterlyBenchmark
     }
     private static KAV2RoofSpine KAV2RoofOf(Persil h){
         int kind=h.Use==16?0:h.Key%7;
+        // Anyone who has already built upwards keeps a slab for the next room.
+        if(kind==4 && h.Floors>1 && h.Use<14)kind=0;
         var normal=kind is 1 or 2?h.Out.Orthogonal():h.Out;
         float lo=float.PositiveInfinity,hi=float.NegativeInfinity;
         var wing=KAV2WingFor(h);

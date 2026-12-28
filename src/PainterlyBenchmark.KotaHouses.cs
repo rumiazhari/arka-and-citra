@@ -6,9 +6,9 @@ namespace ArkaAndCitra;
 
 public partial class PainterlyBenchmark
 {
-    private static readonly string[] Plaster=["#d0bd95","#a7b4a5","#8ba8a6","#c58e74","#e1c79e","#a6af83","#b5a796","#9fbab2","#b4a18b","#c7bbb1","#849d9c","#d2ac7c"];
-    private static readonly string[] Awnings=["#475e5c","#9b5a3d","#98885b","#44737b","#9e4637","#706044"];
-    private static readonly string[] RoofTiles=["#9f5e43","#854832","#9b5639","#796758","#8b9190","#bc7551","#a29985"];
+    private static readonly string[] Plaster=["#c9a95f","#5f9a7e","#3f8f98","#c4663f","#d8b878","#8fa04a","#9a8f7c","#6aa79b","#b98a5c","#c77f86","#4e7fa6","#d0903f","#b9ad94","#7d6f9a","#8c8a80","#a8b79a"];
+    private static readonly string[] Awnings=["#2f5f5c","#8c3f26","#8a7536","#2a5f7c","#9a3328","#5c4a2e"];
+    private static readonly string[] RoofTiles=["#98492c","#74351f","#8b4226","#5f4a3b","#7d8584","#ab5a35","#8b7d66"];
     // Split each roof face at the ridge. A long row house gets parallel
     // slopes even when one side of the parcel follows a dogleg in the lane.
     private static float KotaRoof(Persil h,KAV2RoofSpine spine,Joinery roof,Joinery wingSheet,Joinery wall,float top,string tile,string lime){
@@ -86,11 +86,13 @@ public partial class PainterlyBenchmark
         var v=h.V;int seed=h.Key;
         bool detail=h.Detail;
         var accent=Awnings[seed%Awnings.Length];var lime=Plaster[seed%Plaster.Length];
-        if(h.Use>=14)lime="#e4d6b1";
+        if(h.Use>=14)lime="#d8c795";
         var cap=RoofTiles[(seed/11)%RoofTiles.Length];
         float rise=2.79f+(seed%8)*.067f,baseY=Grade(h.Door)+.078f,top=baseY+rise*h.Floors;
         Vector3 V(Vector2 p,float y)=>new(p.X,y,p.Y);
         outer.Shape.MasonryBaseY=baseY;
+        var lean=KumuhMiring(h,baseY);
+        foreach(var j in new[]{outer,roof,wood,tin})j.Shape.Lean=lean;
         var shape=KAV2FrontFor(h);
         var sideProfiles=detail?KAV2SideProfileFor(h):null;
         var laneBays=KAV2SideBaysFor(h);
@@ -103,14 +105,19 @@ public partial class PainterlyBenchmark
             wood.Beam(F(x,y,depth),F(a,b,depth),radius,color,5);
         var spine=KAV2RoofOf(h);
         var crown=h.Centre;
-        bool flat=h.Use==16 || seed%7==0;
-        if(flat)cap="#b8ad99";
+        bool flat=spine.Kind==0;
+        if(flat)cap="#8b8474";
+        roof.Shape.Dak=flat;
         var frontageZinc=detail && (shape.Kind!=KAFrontKind.Plain || spine.Wing.Active)?new Joinery():null;
+        if(frontageZinc!=null)frontageZinc.Shape.Lean=lean;
         float roofHeight=KotaRoof(h,spine,roof,frontageZinc??roof,outer,top,cap,lime);
+        KumuhTeritis(h,spine,roof,top,cap);
+        roof.Shape.Dak=false;
         float opening=h.EntryWidth;
         var serving=KAV2ServingOpening(h);
         var floor=new Joinery();
         var glass=new Joinery();var clothBatch=new Joinery();
+        glass.Shape.Lean=clothBatch.Shape.Lean=lean;
         KAV2BuildFront(shape,F,detail,outer,detail?wood:outer,frontageZinc??outer,detail?tin:outer);
         KAV2HatchJoinery(serving,F,wood,floor);
         for(int i=0;i<v.Length;i++){
@@ -168,11 +175,21 @@ public partial class PainterlyBenchmark
                 floor.Shape.FlatQuad(GroundAt(l,.226f),GroundAt(r,.226f),GroundAt(b,.26f),GroundAt(a,.26f),new("#b79a78"));
             }
         }
+        if(!detail)KumuhMassa(h,spine,baseY,rise,top,new KuKit{Seng=outer,Papan=outer,Tembok=outer,Kain=outer,Besi=outer,Cat=outer});
         if(detail){
-            var door=new Joinery();
+            var junk=new KuKit{Detail=true,Seng=new(),Papan=new(),Tembok=new(),Kain=new(),Besi=new(),Cat=new()};
+            foreach(var j in new[]{junk.Seng,junk.Papan,junk.Tembok,junk.Kain,junk.Besi,junk.Cat})j.Shape.Lean=lean;
+            KumuhMassa(h,spine,baseY,rise,top,junk);
+            Place(junk.Seng,"#8d8b84",root,.62f,FinishKind.Zinc);
+            Place(junk.Papan,"#8b6a47",root,.55f,FinishKind.Wood);
+            Place(junk.Tembok,"#8a8478",root,.55f,FinishKind.Concrete);
+            Place(junk.Kain,"#c8bfae",root,.40f,FinishKind.Fabric);
+            Place(junk.Besi,"#4b443d",root,.50f,FinishKind.Iron);
+            Place(junk.Cat,"#8f8a80",root,.45f,FinishKind.Paint);
+            var door=new Joinery();door.Shape.Lean=lean;
             var leaf=h.Entry=Group("Pintu depan",Vector3.Zero,root);
             Panel(door,0,-.21f,opening,2.46f,.008f,"#453631");
-            for(int i=0;i<7;i++)Panel(door,(i-3)*opening/7,0,opening/7-.008f,2.23f,.028f,i%3==0?"#806147":accent);
+            for(int i=0;i<7;i++)Panel(door,(i-3)*opening/7,0,opening/7-.008f,2.23f,.028f,(((seed/3)%4) switch{0=>i%3==0?"#6b4a2e":"#7a5636",1=>accent,2=>i%2==0?"#2f6b78":"#387683",_=>i%3==1?"#8c7a55":"#7b6a49"}));
             door.Beam(F(opening*.32f,.89f,.067f),F(opening*.32f,1.08f,.067f),.026f,"#c2ae7c");
             Place(door,"#ab804d",leaf,.36f,FinishKind.Wood);
             leaf.Visible=!h.Open;
@@ -187,8 +204,13 @@ public partial class PainterlyBenchmark
                     float a=w*.30f*side,span=Min(1.41f,w*.306f);
                     if(w<3.15f&&f==0 || w<1.63f || (f==0 && serving.Active && side==serving.Side))continue;
                     Panel(wood,a,y+.89f,span,1.22f,.025f,"#514639");
-                    Panel(glass,a,y+.98f,span-.12f,1.04f,.046f,f%2==0?"#3b504f":"#687a75");
-                    for(int j=-2;j<=2;j++)Bar(a+span*j*.15f,y+.95f,a+span*j*.15f,y+2.07f,.018f,"#a59378",.069f);
+                    Panel(glass,a,y+.98f,span-.12f,1.04f,.046f,f%2==0?"#1b2524":"#2a3634");
+                    // Thin curtain, half drawn. Never the same cloth next door.
+                    float drawn=(span-.12f)*(.28f+.55f*Acak(seed,400+f*3+side));
+                    Panel(clothBatch,a-side*((span-.12f)-drawn)*.5f,y+1.00f,drawn,1.00f,.050f,Pilih(KuBaju,seed,410+f*3+side));
+                    string trellis=Pilih(["#2b2a28","#d7cfb8","#3c5a4a","#6b3a26"],seed,420);
+                    for(int j=-4;j<=4;j++)tin.Beam(F(a+span*j*.105f,y+.95f,.078f),F(a+span*j*.105f,y+2.07f,.078f),.0085f,trellis,4);
+                    foreach(float yy in new[]{1.20f,1.52f,1.84f})tin.Beam(F(a-span*.46f,y+yy,.082f),F(a+span*.46f,y+yy,.082f),.0085f,trellis,4);
                     Bar(a-span*.55f,y+.91f,a+span*.55f,y+.91f,.046f,"#c9b598");
                 }
                 KADenseWallUse(h,F,y,f,wood,tin,floor);
@@ -198,7 +220,7 @@ public partial class PainterlyBenchmark
             KAExteriorAmbang(h,root,wood,tin,clothBatch,floor,accent,baseY);
             if(seed%4==0&&h.Floors>1){
                 var pt=KAV2TankSeat(h,spine,top,tin);
-                Spin(tin,pt,"#b87136",(.52f,0),(.54f,.22f),(.54f,.96f),(.31f,1.19f),(0,1.19f));
+                Spin(tin,pt,"#c8651d",(.52f,0),(.54f,.22f),(.54f,.96f),(.31f,1.19f),(0,1.19f));
                 tin.Beam(pt,pt+new Vector3(.08f,2.91f,0),.019f,"#534335");
             }
             if(h.Use==16){
@@ -206,17 +228,17 @@ public partial class PainterlyBenchmark
                 Spin(tin,p,"#577962",(1.09f,0),(1.02f,.49f),(.77f,1.03f),(.23f,1.53f),(0,1.86f));
             }
             StreetTrade(h,root);
-            Place(wood,"#d6c5a4",root,.45f,FinishKind.Wood);
+            Place(wood,"#a88a62",root,.45f,FinishKind.Wood);
             Place(tin,"#c8bcab",root,.32f,FinishKind.Iron);
             if(frontageZinc!=null)Place(frontageZinc,"#c4c6b9",root,.22f,FinishKind.Zinc);
             Place(clothBatch,"#d9c9aa",root,.36f,FinishKind.Fabric);
             Place(glass,"#526d75",root,.26f,FinishKind.Glass);
             Place(floor,"#d9cbb2",root,.39f,FinishKind.Ceramic);
         }
-        var finish=h.Use<14 && seed%5==3?FinishKind.Brick:
+        var finish=h.Use<14 && (seed%5==3 || seed%11==4)?FinishKind.Brick:
             seed%4==0?FinishKind.Concrete:FinishKind.Limewash;
         // Age varies by repaired facade, not by building category or resident.
-        float wallWear=.08f+((seed/17)%9)*.067f;
+        float wallWear=h.Use>=14?.10f:.16f+((seed/17)%9)*.058f;
         Place(outer,lime,root,wallWear,finish);
         Place(roof,cap,root,.46f,flat?FinishKind.Concrete:seed%7>=5?FinishKind.Zinc:FinishKind.Clay);
     }

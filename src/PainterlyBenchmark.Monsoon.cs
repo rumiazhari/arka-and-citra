@@ -26,6 +26,7 @@ public partial class PainterlyBenchmark
         skyPaint=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/monsoon.gdshader")};
         skyPaint.SetShaderParameter("daylight",.065f+.935f*day);
         skyPaint.SetShaderParameter("cloud_cover",cloud);
+        if(kota)skyPaint.SetShaderParameter("smog",Mathf.Lerp(.55f,.90f,Mathf.Clamp(cloud/.77f,0,1))*day);
         var env=Atmosphere;
         env.Sky=new Sky{SkyMaterial=skyPaint,ProcessMode=Sky.ProcessModeEnum.Realtime};
         env.BackgroundMode=Godot.Environment.BGMode.Sky;

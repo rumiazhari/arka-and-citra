@@ -112,8 +112,9 @@ public partial class PainterlyBenchmark
         feet=destinations[0];
         walker=Figure.Create(Resident.All[0]);world.AddChild(walker);
         walker.Position=GroundAt(feet,.08f);
-        for(int i=0;i<54;i++){
-            var actor=Figure.Create(Resident.All[6+i% (Resident.All.Length-6)],i%5==0?Kit.Satchel:Kit.Everyday);
+        for(int i=0;i<KotaWarga;i++){
+            var (who,kit,busana)=KotaSosok(i);
+            var actor=Figure.Create(who,kit,Condition.Well,busana);
             actor.CollisionLayer=actor.CollisionMask=0;
             actor.Visible=false;world.AddChild(actor);neighbours.Add(new(actor));
         }
@@ -127,6 +128,8 @@ public partial class PainterlyBenchmark
         kotaLegend=new Label{Text="KALI ANYAR  /  M tutup peta\n\n1   Pasar Sore\n2   Kantor Kelurahan\n3   Musala\n4   SD Negeri\n5   Pos RW\n6   Puskesmas\n7   Balai Warga\n8   Apotek\n9   Rumah Baca\n10 Jembatan Utara\n11 Jembatan Selatan\n12 Gang Pasar\n\nMerah    Posisi Anda\nHitam     Jalan aspal\nKrem      Gang\nJingga    Usaha & fasilitas"};
         kotaLegend.AddThemeConstantOverride("outline_size",6);atlas.AddChild(kotaLegend);
         KALinksInstall();
+        KotaLaluLintas();
+        KumuhPartikel();
         camera.Far=125; viewSize=15;
         StreamKota();
         SetupView(args);
@@ -167,6 +170,7 @@ public partial class PainterlyBenchmark
         if(args.Contains("--gambar-relief-kav2") || args.Contains("--cek-relief-kav2")){
             budgetCheck=args.Contains("--cek-relief-kav2");budgetProof=true;materialProof=true;worldShot=0;
         }
+        if(args.Contains("--gambar-kumuh")){potret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--gambar-kelurahan")){captureTown=true;guide.Visible=false;worldShot=0;}
         if(args.Contains("--cek-finish-kav2")){
             try{KAV2CheckLiveFinish();}
@@ -195,6 +199,7 @@ public partial class PainterlyBenchmark
                     if(!CanWalk(a.Lerp(b,j/(float)steps)))throw new InvalidOperationException("Gang Pasar terhalang");
             }
             KALinksCheck();
+            KotaCekTrafik();
             CheckKotaInteriors();
             CheckKAV2Crowd(occupiedStations);
             GD.Print($"KELURAHAN lokasi={destinations.Count} gang_pasar=terbuka");GetTree().Quit();
@@ -207,6 +212,7 @@ public partial class PainterlyBenchmark
         if(v2Route!=null){V2ProofTick();return;}
         if(roomProof){CaptureRooms();return;}
         if(materialProof){CaptureMaterials();return;}
+        if(potret){KumuhPotret();return;}
         if(!captureTown)return;
         int[] samples=[0,11,2,4,9,10];
         (Vector2 eye,Vector2 target)[] pockets=[
@@ -249,6 +255,7 @@ public partial class PainterlyBenchmark
             lookYaw=Atan2(-look.X,-look.Y);
         }else lookYaw=PI*.5f;
         foreach(var p in neighbours)p.Actor.Visible=false;
+        KotaTrafikReset();
         StreetCrowd(0);
         lookPitch=index==0?-.025f:-.09f;KotaCamera();
     }
@@ -302,7 +309,7 @@ public partial class PainterlyBenchmark
     }
     private void KotaStep(float dt){
         if(v2DistrictWalk!=null)return;
-        if(v2Route!=null || materialProof || roomProof || (captureTown && worldShot>=12))return;
+        if(potret || v2Route!=null || materialProof || roomProof || (captureTown && worldShot>=12))return;
         if(atlas.Visible)return;
         float f=(Input.IsKeyPressed(Key.W)||Input.IsKeyPressed(Key.Up)?1:0)-(Input.IsKeyPressed(Key.S)||Input.IsKeyPressed(Key.Down)?1:0);
         float r=(Input.IsKeyPressed(Key.D)||Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.A)||Input.IsKeyPressed(Key.Left)?1:0);
@@ -318,9 +325,11 @@ public partial class PainterlyBenchmark
         idleTime+=dt;
         ((Figure)walker).Pose(step==Vector2.Zero?Activity.Stand:run?Activity.Run:Activity.Walk,step==Vector2.Zero?idleTime:walkPhase);
         StreetCrowd(dt);
+        KotaTrafik(dt);
         KotaCamera();
     }
     private void KotaCamera(){
+        KumuhKabut();
         if(firstPerson)FirstPersonFrame();
         else{
             camera.Size=Indoors?Min(9,viewSize):viewSize;camera.Position=walker.Position+new Vector3(18,35,21);

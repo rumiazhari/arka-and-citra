@@ -9,6 +9,7 @@ uniform float tile_metres;
 uniform float relief_metres;
 uniform float metal;
 #include "res://assets/kav2-weather.gdshaderinc"
+#include "res://assets/kumuh.gdshaderinc"
 uniform bool parallax;
 // Low/mobile: still retain close relief, but stop the height search earlier.
 uniform bool compact_relief=false;
@@ -17,6 +18,8 @@ uniform bool measured_relief=false;
 uniform bool soffit = false;
 uniform float wear;
 uniform bool indoor_finish = false;
+// Bodies that travel: pigment is fixed to the object, never to the street.
+uniform bool carried=false;
 uniform float rainfall;
 uniform float bounce_energy;
 uniform vec2 ka_bridges=vec2(224.,601.);
@@ -52,6 +55,7 @@ void vertex(){
     if(surface_id==10 && UV2.x>.0001)
         VERTEX+=ka_linen_wind(VERTEX.xz,UV2.x,breeze);
     plane=NORMAL;
+    if(carried)site=(inverse(MODEL_MATRIX)*vec4(VERTEX,1.)).xyz;
 }
 
 float wash(vec2 p){
@@ -383,6 +387,55 @@ void fragment(){
         relief.ba=vec2(.98,.91);
         edge=.02;
     }
+    // Settlement grime. Exterior opaque construction only; people, foliage,
+    // interiors, the river and soffits keep their own response.
+    float genangan=0.;
+    if(carried){
+        // Enamel or painted ply with road film thickening toward the sills.
+        float grain=dot(paint.rgb,vec3(.23,.64,.13));
+        base=tint*(.72+.24*grain);
+        float film=ku_fbm(site.zy*vec2(2.1,3.7)+site.x)*.8+.35*(1.-smoothstep(.15,.95,site.y));
+        base=mix(base,ku_lin(vec3(.135,.098,.062)),smoothstep(.52,.95,film)*.62);
+        bumped=normalize(mix(n,bumped,.10));relief.b=mix(1.,relief.b,.2);edge*=.2;oxide*=.15;
+        relief.a=mix(relief.a,surface_id==0?.30:relief.a,.7);
+    }else if(!indoor_finish && !soffit && surface_id!=16 && surface_id!=11){
+        float grain=dot(paint.rgb,vec3(.23,.64,.13));
+        float px=length(fwidth(site));
+        bool dak=abs(COLOR.a-215./255.)<.0025;
+        float luma=dot(base,vec3(.23,.64,.13));
+        base=max(mix(vec3(luma),base,surface_id==2?.84:1.06),vec3(0.));
+        base*=surface_id==10?.86:.80;
+        if(n.y>.68 && !dak && (surface_id==7 || surface_id==14 || surface_id==3 || surface_id==15 || surface_id==4)){
+            vec2 lane=UV.y<-.3?vec2(UV.x,-UV.y):vec2(0.);
+            vec2 tilt=vec2(0.);float shade=1.;
+            genangan=ku_ground(surface_id,site.xz,lane,grain,rainfall,px,base,tilt,relief.a,shade);
+            bumped=normalize(mix(bumped,n,genangan)-vec3(tilt.x,0.,tilt.y));
+            relief.b*=shade;
+        }else if(!up && abs(plane.y)>=.42 && (surface_id==3 || surface_id==14 || surface_id==4)){
+            base=mix(base*.46,ku_lin(vec3(.105,.080,.052)),smoothstep(.35,.7,ku_fbm(site.xz*2.3))*.6);
+        }else if(up && surface_id==8){
+            // Boards walked on in the rain go grey-brown, darkest at joints.
+            base*=.40+.34*ku_fbm(site.xz*vec2(.9,2.3));
+            base=mix(base,ku_lin(vec3(.075,.058,.042)),smoothstep(.45,.75,ku_fbm(site.xz*1.4+3.))*.6);
+        }else if(up && (dak || surface_id==5 || surface_id==6)){
+            vec2 fall=vec2(dot(site,u),dot(site,v));
+            if(dak){
+                base*=.45+.5*ku_fbm(site.xz*.6);
+                float slick=smoothstep(.42,.66,ku_fbm(site.xz*1.1+6.));
+                base=mix(base,ku_lin(vec3(.034,.037,.026)),slick*.72);
+                relief.a=mix(relief.a,.9,slick);
+            }else ku_roof(surface_id,fall,wear,grain,base,relief.a,oxide);
+        }else if(abs(plane.y)<.42 && surface_id!=9 && surface_id!=10 && surface_id!=13){
+            float height=UV.x>.99 && (masonry || surface_id==0)?UV.y:-1.;
+            float shade=1.;
+            ku_wall(surface_id,dot(site,u),site.y,height,clamp((wear-.08)*1.9,0.,1.),grain,px,
+                floor(n.xz*4.),base,relief.a,relief.b,shade);
+            relief.b*=shade;
+            if(surface_id==8)base=mix(base,tint*(.34+.30*grain),.45);
+            if(surface_id==4 || (surface_id==3 && height<0. && UV2.y>.05))base*=.66;
+            if(surface_id==6)ku_roof(6,vec2(dot(site,u),-site.y),wear,grain,base,relief.a,oxide);
+        }
+    }
     bool paving=surface_id==7 || surface_id==14;
     bool roof=surface_id==5 || surface_id==6;
     bool floor_kind=paving || surface_id==3 || surface_id==4 || surface_id==15;
@@ -421,11 +474,12 @@ void fragment(){
     // household goods, night lighting, side and upper walls independent.
     wet*=1.-.88*under_roof;
     base*=1.-.115*under_roof;
+    pool=max(pool,genangan);
     NORMAL=mat3(VIEW_MATRIX)*bumped;
     float porosity=paving?.62:masonry || surface_id==8 || surface_id==15?.53:surface_id==5?.32:.16;
     ALBEDO=base*(1.-porosity*wet)*(1.-.25*pool);
     AO=mix(clamp(relief.b*(1.-.21*stain*edge),.06,1.),1.,pool)*(1.-.30*under_roof);
-    AO_LIGHT_AFFECT=.32;
+    AO_LIGHT_AFFECT=.46;
     METALLIC=metal*(1.-oxide);
     float film=roof?.115:paving?.38:.28;
     ROUGHNESS=mix(clamp(mix(relief.a,film,wet),.12,.98),.105,pool);

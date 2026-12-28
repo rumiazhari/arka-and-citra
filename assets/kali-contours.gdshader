@@ -37,17 +37,19 @@ void fragment(){
         float contour=smoothstep(1.6,4.4,fold);
         float separation=max(abs(a),abs(b));
         float geometry=smoothstep(.05,.42,separation);
-        line=max(line,contour*mix(.23,.68,geometry)*(a+b>0.?1.:.40));
+        line=max(line,contour*mix(.40,.92,geometry)*(a+b>0.?1.:.40));
 #if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
         vec3 left=textureLod(normals,SCREEN_UV-step_uv,0.).rgb*2.-1.;
         vec3 right=textureLod(normals,SCREEN_UV+step_uv,0.).rgb*2.-1.;
         // Require a geometric change as well as a normal discontinuity.
         // Flat depth over a steep mortar normal is deliberately left alone.
         float crease=smoothstep(.38,.94,1.-dot(left,right))*smoothstep(.09,.5,fold);
-        line=max(line,crease*.23);
+        line=max(line,crease*.46);
 #endif
     }
+    // Ink sits in the same humid air as the wall it describes.
+    if(PROJECTION_MATRIX[3][3]<.5)line*=exp(-max(0.,z-9.)*.021);
     // Warm graphite, not a black marker. Compatibility writes sRGB here.
-    ALBEDO=OUTPUT_IS_SRGB?vec3(.17,.165,.16):vec3(.024,.023,.022);
+    ALBEDO=OUTPUT_IS_SRGB?vec3(.10,.09,.085):vec3(.010,.008,.007);
     ALPHA=line;
 }

@@ -2,6 +2,8 @@ shader_type sky;
 uniform float cloud_cover=.4;
 uniform float drift=0.;
 uniform float daylight=1.;
+// Particulate + humid haze over a coastal megacity; 0 keeps the old sky.
+uniform float smog=0.;
 float hash21(vec2 p){
     vec3 a=fract(p.xyx*vec3(.1031,.103,.0973));
     a+=dot(a,a.yzx+33.33);
@@ -37,6 +39,8 @@ void sky(){
     atmosphere=mix(atmosphere,layer,veil*.94*reach);
     atmosphere+=reach*.075*cloud(high*vec2(.8,3.))*cloud_cover;
     atmosphere=mix(dusk*.84,atmosphere,smoothstep(-.06,.19,ray.y));
+    vec3 murk=mix(vec3(.50,.435,.345),vec3(.52,.495,.45),smoothstep(0.,.45,ray.y))*mix(dusk,vec3(1.),.75);
+    atmosphere=mix(atmosphere,murk,smog*mix(.58,1.,exp(-h*2.4)));
     float radius=.004625;
     float disc=1.-smoothstep(radius-.0005,radius+.0005,length(ray-sun));
     atmosphere+=disc*dusk*14.*(1.-veil*.97)*smoothstep(-.01,.025,sun.y);

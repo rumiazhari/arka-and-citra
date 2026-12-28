@@ -11,6 +11,8 @@ Kampung utama kini memakai denah baru seluas 47,83 ha. Buka dengan **F3** dari k
 
 [Rombakan kelurahan: fitur, kontrol dan bukti Godot](docs/KALI-ANYAR-REBUILD.md)
 
+[Desain ulang kampung padat: bangunan, jalan, lalu lintas, warga dan udara](docs/KALI-ANYAR-KUMUH.md)
+
 The milestone notes below describe earlier builds. Use `-- --kampung --kampung-lama` for the previous settlement.
 
 ## P00

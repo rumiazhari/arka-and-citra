@@ -24,9 +24,10 @@ public partial class Figure : CharacterBody3D
     private bool study;
     private bool child, followHips;
 
-    public static Figure Create(Resident person, Kit kit = Kit.Everyday, Condition condition = Condition.Well)
+    public static Figure Create(Resident person, Kit kit = Kit.Everyday, Condition condition = Condition.Well,
+        Busana busana = Busana.Biasa)
     {
-        var actor = new Figure { Person = person, Name = person.Name, Outfit = kit, Health = condition };
+        var actor = new Figure { Person = person, Name = person.Name, Outfit = kit, Health = condition, Wear = busana };
         actor.Construct();
         return actor;
     }
@@ -95,6 +96,7 @@ public partial class Figure : CharacterBody3D
             SculptHead();
         }
         Equipment();
+        if(!study)Lengkapi();
         Expression(Mood.Neutral);
         Pose(Activity.Stand,0);
     }

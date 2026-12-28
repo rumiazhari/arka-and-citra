@@ -18,6 +18,8 @@ public partial class PainterlyBenchmark
         public KAV2ActivitySlot? Station;
         public float NextWalkProbe;
         public Activity StandingPose;
+        public Gerak? Kerja;
+        public Passer? Kawan;
     }
     private readonly List<Junction> junctions=new();
     private readonly List<Passer> neighbours=new();
@@ -50,6 +52,7 @@ public partial class PainterlyBenchmark
         person.Station=null;
         person.NextWalkProbe=0;
         person.StandingPose=Activity.Stand;
+        person.Kerja=null;person.Kawan=null;
         if (index%3==0 && TryKAV2Station(person)) return;
         bool inMarket=feet.DistanceTo(destinations[0])<35;
         // Keep a few residents at local shop counters or sweeping their stoops.
@@ -75,10 +78,33 @@ public partial class PainterlyBenchmark
                     if(!RoomForPerson(pt))continue;
                     actor.Position=GroundAt(pt,.076f);
                     actor.Rotation=new(0,Atan2(-h.Out.X,-h.Out.Y),0);
-                    person.StandingPose=index%8==0?Activity.Sweep:Activity.Stand;
+                    // Doorstep work and idling are what the lane is for.
+                    actor.Rotation=new(0,Atan2(h.Out.X,h.Out.Y)+.6f*Sin(index*1.7f),0);
+                    switch((index/4)%7){
+                        case 0:person.StandingPose=Activity.Sweep;break;
+                        case 1:person.Kerja=Gerak.Merokok;break;
+                        case 2:person.Kerja=Gerak.Pukul;break;
+                        case 3:person.StandingPose=Activity.Fold;break;
+                        case 4:person.StandingPose=Activity.Crouch;break;
+                        default:person.Kerja=Gerak.Ngobrol;break;
+                    }
                     actor.Visible=person.Stationary=true;
                     return;
                 }
+            }
+        }
+        // Standing talk: join a passer-by who already stopped nearby.
+        if(index%7==5 && index>0 && neighbours[index-1] is {} mate && mate.Actor.Visible && mate.Station==null && mate.Kawan==null){
+            var m=new Vector2(mate.Actor.Position.X,mate.Actor.Position.Z);
+            for(int k=0;k<8;k++){
+                var side=Vector2.FromAngle(k*Tau/8)*.94f;
+                if(!RoomForPerson(m+side))continue;
+                actor.Position=GroundAt(m+side,.076f);actor.Rotation=new(0,Atan2(-side.X,-side.Y),0);
+                if(!mate.Stationary)mate.Actor.Rotation=new(0,Atan2(side.X,side.Y),0);
+                person.Kawan=mate;mate.Kawan=person;
+                person.Kerja=Gerak.Ngobrol;if(!mate.Stationary)mate.Kerja=Gerak.Ngobrol;
+                actor.Visible=person.Stationary=mate.Stationary=true;
+                return;
             }
         }
         person.Stationary=false;
@@ -87,7 +113,7 @@ public partial class PainterlyBenchmark
             if(rng.Next(2)==0)(i,j)=(j,i);
             var a=junctions[i].Point;var b=junctions[j].Point;
             var p=a.Lerp(b,R(.05f,.95f));
-            float limit=attempt<45 && index<(inMarket?36:22)?17:39;
+            float limit=attempt<45 && index<(inMarket?48:34)?19:39;
             if(p.DistanceTo(feet)>limit || !RoomForPerson(p))continue;
             person.From=i;person.To=j;person.Distance=a.DistanceTo(p);
             actor.Position=GroundAt(p,.076f);
@@ -161,10 +187,12 @@ public partial class PainterlyBenchmark
                         actor.Visible=false;person.Station=null;continue;
                     }
                     KAV2PoseStation(slot,actor,idleTime+i);
-                } else actor.Pose(person.StandingPose,idleTime+i);
+                } else if(person.Kerja is {} work)actor.Beraksi(work,idleTime+i);
+                else actor.Pose(person.StandingPose,idleTime+i);
                 continue;
             }
-            person.Distance+=dt*(.86f+.084f*(i%7));
+            bool kid=actor.Person.Age is >0 and <13 && i%2==1;
+            person.Distance+=dt*(kid?2.3f:.86f+.084f*(i%7));
             var a=junctions[person.From].Point;var b=junctions[person.To].Point;
             while(person.Distance>=a.DistanceTo(b)){
                 person.Distance-=a.DistanceTo(b);
@@ -188,7 +216,8 @@ public partial class PainterlyBenchmark
             }
             actor.Position=GroundAt(at,.076f);
             actor.Rotation=new(0,Atan2(axis.X,axis.Y),0);
-            actor.Pose(i%5==1?Activity.Carry:Activity.Walk,idleTime+i);
+            if(kid)actor.Beraksi(Gerak.Main,idleTime+i);
+            else actor.Pose(i%5==1 && actor.Wear is not (Busana.Bakul or Busana.Seragam)?Activity.Carry:Activity.Walk,idleTime+i);
         }
     }
 }
