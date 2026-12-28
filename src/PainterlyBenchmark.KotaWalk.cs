@@ -20,6 +20,9 @@ public partial class PainterlyBenchmark
         public Activity StandingPose;
         public Gerak? Kerja;
         public Passer? Kawan;
+        // Traffic: who directs this person, and how a dodge is going.
+        public object? Kendali;public Kaki? Kaki;public Vector2 Laju;public Vector2? Geser;
+        public float Fase,Lengah,Ancam,Hindar,TungguHindar,Lompat,Sakit;public float Cepat=1.1f;
     }
     private readonly List<Junction> junctions=new();
     private readonly List<Passer> neighbours=new();
@@ -44,6 +47,7 @@ public partial class PainterlyBenchmark
                     nearbyStreets.Add((i,j));
             }
         }
+        LlHitungRuas();
     }
 
     private void PlaceNeighbour(Passer person,int index){
@@ -52,7 +56,8 @@ public partial class PainterlyBenchmark
         person.Station=null;
         person.NextWalkProbe=0;
         person.StandingPose=Activity.Stand;
-        person.Kerja=null;person.Kawan=null;
+        person.Kerja=null;person.Kawan=null;person.Kendali=null;person.Kaki=null;person.Geser=null;person.Laju=Vector2.Zero;
+        person.Lengah=person.Ancam=person.Hindar=person.Lompat=person.Samping=person.Ingin=person.Sakit=0;
         if (index%3==0 && TryKAV2Station(person)) return;
         bool inMarket=feet.DistanceTo(destinations[0])<35;
         // Keep a few residents at local shop counters or sweeping their stoops.
@@ -109,7 +114,7 @@ public partial class PainterlyBenchmark
         }
         person.Stationary=false;
         for(int attempt=0;attempt<80 && nearbyStreets.Count>0;attempt++){
-            var (i,j)=nearbyStreets[rng.Next(nearbyStreets.Count)];
+            var (i,j,_)=LlRuasAcak(0);
             if(rng.Next(2)==0)(i,j)=(j,i);
             var a=junctions[i].Point;var b=junctions[j].Point;
             var p=a.Lerp(b,R(.05f,.95f));
@@ -166,7 +171,7 @@ public partial class PainterlyBenchmark
 
     private bool RoomForPerson(Vector2 pt){
         if(pt.DistanceTo(feet)<(firstPerson?3.6f:1.7f) || !CanWalk(pt))return false;
-        if(HidupDekat(pt))return false;
+        if(HidupDekat(pt)||LlAdaKendaraan(pt,.34f)!=null)return false;
         var point=GroundAt(pt,.076f);
         return neighbours.All(p=>!p.Actor.Visible || p.Actor.Position.DistanceSquaredTo(point)>.68f);
     }
@@ -182,7 +187,11 @@ public partial class PainterlyBenchmark
             if(!actor.Visible || actor.Position.DistanceTo(walker.Position)>(barang?34:46))
                 PlaceNeighbour(person,i);
             if(!actor.Visible)continue;
+            if(person.Kendali!=null){person.Laju=Vector2.Zero;continue;}
             if(person.Stationary){
+                person.Laju=Vector2.Zero;
+                if(dt>0&&person.Station==null&&person.Geser==null){var di=LlDi(person);var keluar=LlRenggang(person,i,LlTerdesak(di,dt),dt);if(keluar!=di)actor.Position+=new Vector3(keluar.X-di.X,0,keluar.Y-di.Y);}
+                if(person.Geser is {} geser){if(LlPergi(person.Kaki!,geser,dt,1.25f))person.Geser=null;continue;}
                 if(person.Station is {} slot){
                     if(slot.Pose!=Activity.Sit && slot.RenderP.DistanceSquaredTo(feet)<.6f){
                         actor.Visible=false;person.Station=null;continue;
@@ -193,7 +202,8 @@ public partial class PainterlyBenchmark
                 continue;
             }
             bool kid=actor.Person.Age is >0 and <13 && i%2==1;
-            person.Distance+=dt*(kid?2.3f:.86f+.084f*(i%7));
+            float jarakLama=person.Distance,cepat=(kid?2.3f:.86f+.084f*(i%7))*(person.Sakit>0?.55f:1);person.Sakit=Max(0,person.Sakit-dt);var posLama=LlDi(person);
+            if(person.Hindar>0)cepat*=.12f;person.Distance+=dt*cepat;
             var a=junctions[person.From].Point;var b=junctions[person.To].Point;
             while(person.Distance>=a.DistanceTo(b)){
                 person.Distance-=a.DistanceTo(b);
@@ -210,20 +220,25 @@ public partial class PainterlyBenchmark
             float inset=Min(.16f,Min(person.Distance,at.DistanceTo(b))*.45f);
             // Shoulder past people and goods: look one stride ahead, lean to
             // whichever side is free, and turn back where neither is.
-            if(barang && dt>0 && !Indoors && at.DistanceSquaredTo(feet)<24*24){
+            bool hindar=dt>0&&!Indoors&&LlSadar(person,i,dt,a,axis,inset);
+            if(hindar)person.Samping=Mathf.MoveToward(person.Samping,person.Ingin,dt*person.Cepat);
+            else if(barang && dt>0 && !Indoors && at.DistanceSquaredTo(feet)<24*24){
                 // Shoulder to shoulder: the later of the two waits half a step.
                 for(int j=0;j<i;j++){var o=neighbours[j];if(o.Actor.Visible&&!o.Stationary&&new Vector2(o.Actor.Position.X-actor.Position.X,o.Actor.Position.Z-actor.Position.Z).LengthSquared()<.13f){person.Distance=Max(0,person.Distance-dt*(kid?2.3f:.86f+.084f*(i%7)));at=a+axis*person.Distance;break;}}
-                bool Penuh(float s,bool giliran=false){var q=at+axis*.55f+axis.Orthogonal()*(inset+s);if(!DiAtas&&q.DistanceSquaredTo(feet)<.30f||BrgAda(q,.20f))return true;
+                bool Penuh(float s,bool giliran=false){var q=at+axis*.55f+axis.Orthogonal()*(inset+s);if(!DiAtas&&q.DistanceSquaredTo(feet)<.30f||BrgAda(q,.20f)||LlAdaKendaraan(q)!=null)return true;
                     foreach(var o in pemain)if(o.Tubuh.Visible&&o.Lantai==0&&o.At.DistanceSquaredTo(q)<.18f)return true;
                     for(int j=0;j<(giliran?i:neighbours.Count);j++){var o=neighbours[j];if(o==person||!o.Actor.Visible||giliran&&o.Stationary||o==person.Kawan||o.Kawan==person)continue;var di=new Vector2(o.Actor.Position.X,o.Actor.Position.Z);if(di.DistanceSquaredTo(q)<.16f&&axis.Dot(di-at)>.12f)return true;}return false;}
                 if(idleTime>=person.NextWalkProbe){
                     float pilih=0;if(Penuh(0)){pilih=9;foreach(float s in new[]{.34f,-.50f,.58f,-.78f})if(!Penuh(s)&&CanWalk(at+axis.Orthogonal()*(inset+s))&&CanWalk(at+axis*.55f+axis.Orthogonal()*(inset+s))){pilih=s;break;}}
+                    if(LlAdaKendaraan(at+axis*.8f,.45f) is {Kini:Tahap.Urus} parkir){if(parkir.Sembarang&&(pilih>8||Acak(i*31+parkir.Trip,81)<.4f))LlAdukan(parkir,person,null);else if(pilih>8){(person.From,person.To)=(person.To,person.From);person.Distance=a.DistanceTo(b)-person.Distance;person.Ingin=0;}if(person.Kendali!=null)continue;}
                     if(pilih>8){if(BrgAda(at+axis*.5f,.2f)||neighbours.Any(o=>o.Stationary&&o.Actor.Visible&&new Vector2(o.Actor.Position.X,o.Actor.Position.Z).DistanceSquaredTo(at+axis*.5f)<.12f)){(person.From,person.To)=(person.To,person.From);person.Distance=a.DistanceTo(b)-person.Distance;person.Ingin=0;}else if(Penuh(0,true))person.Distance=Max(0,person.Distance-dt*.9f);}
                     else person.Ingin=pilih;
                 }
                 person.Samping=Mathf.MoveToward(person.Samping,person.Ingin,dt*1.1f);
             }else person.Samping=Mathf.MoveToward(person.Samping,0,dt);
             at+=axis.Orthogonal()*(inset+person.Samping);
+            // Nobody walks through metal: hold the step until there is room.
+            if(dt>0&&LlAdaKendaraan(at,.12f) is {} badan&&(badan.At.DistanceSquaredTo(at)<badan.At.DistanceSquaredTo(posLama)||badan.Speed>0)&&LlAdaKendaraan(posLama,.12f)!=badan){person.Distance=Mathf.Clamp(jarakLama,0,junctions[person.From].Point.DistanceTo(junctions[person.To].Point));at=posLama;}
             // Spread clearance probes across actors; test only near the streamed player.
             // Keep NPC visual motion out of house walls without multiplying path checks every frame.
             if(idleTime>=person.NextWalkProbe && !Indoors && at.DistanceSquaredTo(feet)<23*23){
@@ -231,9 +246,18 @@ public partial class PainterlyBenchmark
                 if(!CanWalk(at)){actor.Visible=false;continue;}
             }
             actor.Position=GroundAt(at,.076f);
-            actor.Rotation=new(0,Atan2(axis.X,axis.Y),0);
-            if(kid)actor.Beraksi(Gerak.Main,idleTime+i);
-            else actor.Pose(i%5==1 && actor.Wear is not (Busana.Bakul or Busana.Seragam)?Activity.Carry:Activity.Walk,idleTime+i);
+            if(dt>0){var keluar=LlTerdesak(at,dt);if(keluar!=at){var g=keluar-at;person.Samping+=g.Dot(axis.Orthogonal());person.Distance=Max(0,person.Distance+g.Dot(axis));at=keluar;actor.Position=GroundAt(at,.076f);}}
+            if(dt>0&&!Indoors){var lega=LlRenggang(person,i,at,dt);if(lega!=at){var g=lega-at;person.Samping=Mathf.Clamp(person.Samping+g.Dot(axis.Orthogonal()),-1.2f,1.2f);person.Distance=Max(0,person.Distance+g.Dot(axis));at=lega;actor.Position=GroundAt(at,.076f);}}
+            var gerak=at-posLama;float tempuh=gerak.Length();person.Laju=dt>0&&tempuh<.5f?person.Laju.Lerp(gerak/dt,.35f):Vector2.Zero;
+            // Turn with the step actually taken, and let the legs match it.
+            float hadap=Atan2(axis.X,axis.Y);if(hindar&&tempuh>.004f)hadap=Atan2(gerak.X,gerak.Y);
+            actor.Rotation=new(0,dt>0?Mathf.LerpAngle(actor.Rotation.Y,hadap,Min(1,dt*9)):hadap,0);person.Fase+=dt>0?Min(tempuh,.3f)/actor.LangkahMeter:i;
+            if(person.Lompat>0){float u=1-person.Lompat/.45f;actor.Melangkah(person.Fase,true);actor.Terkejut(Sin(PI*Min(1,u*1.2f))*.8f);actor.Position+=Vector3.Up*.13f*Sin(PI*u);}
+            else if(person.Lengah>0){actor.Melangkah(person.Fase);actor.Raih(0,actor.Mulut()+actor.GlobalBasis.Z*.17f-Vector3.Up*.14f,1);actor.Lihat(actor.Telapak(0),1);}
+            else if(person.Sakit>0)actor.Pincang(person.Fase);
+            else if(dt>0&&tempuh<(hindar?.12f:.05f)*dt)actor.Berdiri(0,-.02f,idleTime+i);
+            else if(kid)actor.Melangkah(person.Fase,true);
+            else actor.Pose(i%5==1 && actor.Wear is not (Busana.Bakul or Busana.Seragam)?Activity.Carry:Activity.Walk,actor.Wear is not (Busana.Bakul or Busana.Seragam)&&i%5==1?person.Fase*2.2f:person.Fase);
         }
     }
 }

@@ -53,6 +53,7 @@ public partial class PainterlyBenchmark
             if(z>-.05f && z<1.0f && x<h.EntryWidth*.5f+.10f)return false;
             if(BrgDagangan(h,p))return false;
         }
+        if(LlParkirDi(p))return false;
         if(!jalan)return true;
         foreach(var (a,b,w) in KAV2StreetEdges(p)){float need=BrgSisa(w);if(Geometry2D.GetClosestPointToSegment(p,a,b).DistanceSquaredTo(p)<need*need)return false;}
         if(brgJalan.TryGetValue(TkSel(p),out var walks))foreach(var (a,b) in walks)if(Geometry2D.GetClosestPointToSegment(p,a,b).DistanceSquaredTo(p)<.40f*.40f)return false;

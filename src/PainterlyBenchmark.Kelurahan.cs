@@ -136,7 +136,7 @@ public partial class PainterlyBenchmark
         TkPenghuni();
         KumuhPartikel();
         camera.Far=125; viewSize=15;
-        BrgMulai();HidupMulai();
+        BrgMulai();LlMulai();HidupMulai();
         StreamKota();
         SetupView(args);
         if(cameraHelp!=null)cameraHelp.Visible=false;
@@ -180,6 +180,8 @@ public partial class PainterlyBenchmark
         if(args.Contains("--gambar-tingkat")){tkPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--gambar-barang")){brgPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--cek-barang")){BrgPeriksa(false);return;}
+        if(args.Contains("--cek-lalin")){LlPeriksa();return;}
+        if(args.Contains("--gambar-lalin")){LlPotret();return;}
         if(args.Contains("--cek-tingkat")){
             SetProcess(false);SetPhysicsProcess(false);
             try{TkPeriksa();GetTree().Quit();}

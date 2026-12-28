@@ -219,6 +219,7 @@ public partial class PainterlyBenchmark
         void Orang(Figure f){float h=f.Person.Height;bool dekat=f.Visible && f.GlobalPosition.DistanceSquaredTo(walker.Position)<12*12;
             FsTubuh(f,dekat,f.GlobalPosition,0,()=>new CylinderShape3D{Radius=.19f*h/1.65f,Height=h+.2f},h/2-.1f,FsOrang);}
         foreach(var n in neighbours)Orang(n.Actor);foreach(var n in tkWarga)Orang(n.Actor);foreach(var n in pemain)Orang(n.Tubuh);
+        foreach(var v in trafik)foreach(var a in v.Awak)FsTubuh(a.F,v.Active&&a.Darat&&a.F.Visible&&a.K.At.DistanceSquaredTo(feet)<144,a.F.GlobalPosition,0,()=>new CylinderShape3D{Radius=.19f,Height=1.85f},.72f,FsOrang);
         FsTubuh(walker,true,walker.Position,0,()=>new CylinderShape3D{Radius=.21f,Height=1.82f},.71f,FsOrang);
         foreach(var v in trafik){bool besar=v.Need>3;float hi=besar?1.5f:1.0f;
             FsTubuh(v.Root,v.Active && v.Root.Visible && v.At.DistanceSquaredTo(feet)<18*18,v.Root.Position+Vector3.Up*.12f,v.Heading,()=>new BoxShape3D{Size=besar?new(1.5f,hi,3.7f):new(.46f,hi,1.75f)},hi/2,FsKendaraan);}

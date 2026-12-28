@@ -24,6 +24,13 @@ try {
     $code = $LASTEXITCODE
     $goods | Write-Host
     if ($code -ne 0 -or ($goods -join "`n") -notmatch 'BARANG PASS') { throw 'Loose goods, physics or resident activity failed' }
+    # Traffic: order and errands, then every kind of collision and parking dispute.
+    foreach ($part in 1, 2) {
+        $lanes = & $Godot --headless --path $root -- --kelurahan --still --cek-lalin "--bagian=$part" 2>&1
+        $code = $LASTEXITCODE
+        $lanes | Write-Host
+        if ($code -ne 0 -or ($lanes -join "`n") -notmatch 'LALIN PASS') { throw "Lane traffic failed (part $part)" }
+    }
     if ($KelurahanOnly) { return }
     $output = & $Godot --headless --path $root --quit-after 120 -- --p00-smoke-test 2>&1
     $code = $LASTEXITCODE

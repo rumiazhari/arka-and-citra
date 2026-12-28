@@ -97,8 +97,11 @@ public partial class PainterlyBenchmark
             var catur=meja.A!;Pasti(catur.Slot[0].Isi!=null&&catur.Slot[1].Isi!=null,"kursi catur kosong");
             int awalLangkah=hidupLangkahCatur;hidupSisaRaih=0;Engine.TimeScale=1;await Tik(60*26);
             float duduk=catur.Slot.Where(s=>s.Kursi!=null&&s.Isi!=null).Max(s=>Abs(s.Isi!.Tubuh.Position.Y-s.Kursi!.T.Origin.Y)+new Vector2(s.Isi.Tubuh.Position.X-s.Kursi.T.Origin.X,s.Isi.Tubuh.Position.Z-s.Kursi.T.Origin.Z).Length());
-            int langkah=hidupLangkahCatur-awalLangkah;float bidak=Enumerable.Range(0,32).Where(i=>catur.Antre.All(q=>q.Bidak!=i)).Max(i=>catur.Alat[4+i].T.Origin.DistanceTo(catur.Alat[1].T*catur.Seharusnya![i]));
-            GD.Print($"BARANG_CATUR langkah={langkah} sisa_raih={hidupSisaRaih*100:F1}cm bidak_meleset={bidak*1000:F1}mm duduk_meleset={duduk*100:F1}cm");
+            int langkah=hidupLangkahCatur-awalLangkah;float Bidak(int i)=>catur.Alat[4+i].T.Origin.DistanceTo(catur.Alat[1].T*catur.Seharusnya![i]);
+            // A piece knocked over in play must be stood up again by the players themselves.
+            int tegak=0;while(tegak<40&&Enumerable.Range(0,32).Any(i=>Bidak(i)>.022f)){tegak++;await Tik(30);}
+            float bidak=Enumerable.Range(0,32).Where(i=>catur.Antre.All(q=>q.Bidak!=i)).Max(i=>catur.Alat[4+i].T.Origin.DistanceTo(catur.Alat[1].T*catur.Seharusnya![i]));
+            GD.Print($"BARANG_CATUR langkah={langkah} sisa_raih={hidupSisaRaih*100:F1}cm bidak_meleset={bidak*1000:F1}mm menegakkan={tegak*.5f:F1}s duduk_meleset={duduk*100:F1}cm");
             Pasti(langkah>=4,"pemain catur tidak melangkah");Pasti(bidak<.022f,"bidak tidak di petaknya");Pasti(hidupSisaRaih<.05f,$"tangan tidak sampai ke benda ({hidupSisaRaih:F2} m)");Pasti(duduk<.03f,"warga tidak duduk di kursinya");
             // Knock a chair away; the pair must notice, fetch it and resume.
             var korban=catur.Slot[1].Kursi!;int rapi=hidupRapi;korban.Badan!.Sleeping=false;BrgMuatan(korban,0);korban.Badan.LinearVelocity=new Vector3(catur.Pusat.DirectionTo(korban.Di).X,.35f,catur.Pusat.DirectionTo(korban.Di).Y)*2.4f;await Tik(40);bool sadar=catur.Rusak;

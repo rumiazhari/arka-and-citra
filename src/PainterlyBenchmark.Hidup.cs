@@ -66,7 +66,7 @@ public partial class PainterlyBenchmark
     private bool HidupLurus(Vector2 a,Vector2 b,int level){int n=(int)(a.DistanceTo(b)/.3f)+1;for(int i=0;i<=n;i++)if(!HidupBebas(a.Lerp(b,i/(float)n),level))return false;return true;}
     private bool Jalan(Pemain p,Vector2 ke,float dt,float laju,float sampai=.05f){
         var d=ke-p.At;float l=d.Length();p.Berjalan=l>sampai;if(l<=sampai)return true;
-        float want=Atan2(d.X,d.Y);p.Yaw=Mathf.LerpAngle(p.Yaw,want,Min(1,dt*9));p.At+=d/l*Min(l,laju*dt);p.Fase+=dt*laju/.95f;return false;
+        float want=Atan2(d.X,d.Y);p.Yaw=Mathf.LerpAngle(p.Yaw,want,Min(1,dt*9));p.At+=d/l*Min(l,laju*dt);p.Fase+=Min(l,laju*dt)/p.Tubuh.LangkahMeter;return false;
     }
     private static Transform3D Campur(Transform3D a,Transform3D b,float u,float lengkung=0){
         u=Mathf.Clamp(u,0,1);u=u*u*(3-2*u);
@@ -157,7 +157,9 @@ public partial class PainterlyBenchmark
             if(!p.Tubuh.Visible||Bergeming(p))continue;var geser=Vector2.Zero;
             foreach(var o in pemain)if(o!=p&&o.Tubuh.Visible&&o.Lantai==p.Lantai)Tolak(o.At,Bergeming(o)?1:.5f);
             if(p.Lantai==lantai)Tolak(feet,1);
-            if(p.Lantai==0)foreach(var n in neighbours)if(n.Actor.Visible)Tolak(new(n.Actor.Position.X,n.Actor.Position.Z),1);
+            if(p.Lantai==0){foreach(var n in neighbours)if(n.Actor.Visible)Tolak(new(n.Actor.Position.X,n.Actor.Position.Z),1);
+                // Porters, sweepers and children clear the wheels as well.
+                foreach(var v in trafik)if(v.Active&&v.At.DistanceSquaredTo(p.At)<20){var c=Geometry2D.GetClosestPointToSegment(p.At,v.R,v.F+v.Arah*(v.Moncong+(v.Kini==Tahap.Jalan?Min(2.4f,v.Speed*1.1f):0)));var e=p.At-c;float l=e.Length(),ruang=v.Setengah+.30f;if(l<ruang)geser+=(l<.02f?v.Arah.Orthogonal():e/l)*(ruang-l);}}
             if(geser==Vector2.Zero)continue;var q=p.At+geser.LimitLength(maks);if(HidupBebas(q,p.Lantai))p.At=q;
             void Tolak(Vector2 di,float bagian){var e=p.At-di;float l=e.Length();if(l<BadanJarak)geser+=(l<.01f?Vector2.FromAngle(p.Id*2.4f):(e/l).Rotated(.35f))*(BadanJarak-l)*bagian;}
         }
