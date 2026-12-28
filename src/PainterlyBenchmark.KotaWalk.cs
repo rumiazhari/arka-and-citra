@@ -16,7 +16,7 @@ public partial class PainterlyBenchmark
         public float Distance;
         public bool Stationary;
         public KAV2ActivitySlot? Station;
-        public float NextWalkProbe;
+        public float NextWalkProbe,Samping,Ingin;
         public Activity StandingPose;
         public Gerak? Kerja;
         public Passer? Kawan;
@@ -113,7 +113,7 @@ public partial class PainterlyBenchmark
             if(rng.Next(2)==0)(i,j)=(j,i);
             var a=junctions[i].Point;var b=junctions[j].Point;
             var p=a.Lerp(b,R(.05f,.95f));
-            float limit=attempt<45 && index<(inMarket?48:34)?19:39;
+            float limit=barang?attempt<45 && index<neighbours.Count*3/5?15:29:attempt<45 && index<(inMarket?48:34)?19:39;
             if(p.DistanceTo(feet)>limit || !RoomForPerson(p))continue;
             person.From=i;person.To=j;person.Distance=a.DistanceTo(p);
             actor.Position=GroundAt(p,.076f);
@@ -178,7 +178,7 @@ public partial class PainterlyBenchmark
         }
         for(int i=0;i<neighbours.Count;i++){
             var person=neighbours[i];var actor=person.Actor;
-            if(!actor.Visible || actor.Position.DistanceTo(walker.Position)>46)
+            if(!actor.Visible || actor.Position.DistanceTo(walker.Position)>(barang?34:46))
                 PlaceNeighbour(person,i);
             if(!actor.Visible)continue;
             if(person.Stationary){
@@ -207,7 +207,19 @@ public partial class PainterlyBenchmark
             // Ease back to the centre on tight corners. Opposing walkers
             // keep left along straight stretches, including the two bridges.
             float inset=Min(.16f,Min(person.Distance,at.DistanceTo(b))*.45f);
-            at+=axis.Orthogonal()*inset;
+            // Shoulder past people and goods: look one stride ahead, lean to
+            // whichever side is free, and turn back where neither is.
+            if(barang && dt>0 && !Indoors && at.DistanceSquaredTo(feet)<14*14){
+                bool Penuh(float s){var q=at+axis*.55f+axis.Orthogonal()*(inset+s);if(!DiAtas&&q.DistanceSquaredTo(feet)<.30f||BrgAda(q,.20f))return true;
+                    foreach(var o in pemain)if(o.Tubuh.Visible&&o.Lantai==0&&o.At.DistanceSquaredTo(q)<.18f)return true;return false;}
+                if(idleTime>=person.NextWalkProbe){
+                    float pilih=0;if(Penuh(0)){pilih=9;foreach(float s in new[]{.34f,-.50f,.58f,-.78f})if(!Penuh(s)&&CanWalk(at+axis.Orthogonal()*(inset+s))&&CanWalk(at+axis*.55f+axis.Orthogonal()*(inset+s))){pilih=s;break;}}
+                    if(pilih>8){if(BrgAda(at+axis*.5f,.2f)){(person.From,person.To)=(person.To,person.From);person.Distance=a.DistanceTo(b)-person.Distance;person.Ingin=0;}else{person.Distance-=dt*.9f;}}
+                    else person.Ingin=pilih;
+                }
+                person.Samping=Mathf.MoveToward(person.Samping,person.Ingin,dt*1.1f);
+            }else person.Samping=Mathf.MoveToward(person.Samping,0,dt);
+            at+=axis.Orthogonal()*(inset+person.Samping);
             // Spread clearance probes across actors; test only near the streamed player.
             // Keep NPC visual motion out of house walls without multiplying path checks every frame.
             if(idleTime>=person.NextWalkProbe && !Indoors && at.DistanceSquaredTo(feet)<23*23){

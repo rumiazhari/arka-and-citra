@@ -132,8 +132,18 @@ public partial class PainterlyBenchmark
                 KaUpQuad(k.Papan.Shape,T(p0.Lerp(p1,s),.082f),T(p0.Lerp(p1,e),.082f),T(q0.Lerp(q1,e),.082f),T(q0.Lerp(q1,s),.082f),tint);
             }
         }
-        foreach(float t in new[]{.12f,.88f})
-            k.Papan.Beam(T(p0.Lerp(q0,t),-.13f),T(p1.Lerp(q1,t),-.13f),.05f,"#54402d",4);
+        // A footbridge hangs on whatever was affordable: timber, bamboo in
+        // pairs, or two iron pipes; boards on top in every case.
+        int gelagar=d.Kind==1?(int)(Acak(d.Id/3,88)*3):0;
+        foreach(float t in new[]{.12f,.88f}){
+            if(gelagar==1)foreach(float z in new[]{-.03f,.05f})k.Papan.Beam(T(p0.Lerp(q0,t+z),-.13f),T(p1.Lerp(q1,t+z),-.13f),.042f,"#94804a",5);
+            else (gelagar==2?k.Besi:k.Papan).Beam(T(p0.Lerp(q0,t),-.13f),T(p1.Lerp(q1,t),-.13f),.05f,gelagar==2?"#5a4538":"#54402d",gelagar==2?6:4);
+        }
+        if(d.Kind==1 && len>1.0f){
+            if(gelagar==2)for(int i=1;i<(int)(len/.7f);i++){float s=i/(len/.7f);k.Besi.Beam(T(p0.Lerp(p1,s),-.10f),T(q0.Lerp(q1,s),-.10f),.022f,"#5a4538",4);}
+            // a patch where a board gave way: old zinc held by two bricks
+            if(Acak(d.Id,91)<.45f){float s=.2f+.45f*Acak(d.Id,92),e=Min(.95f,s+.55f/len);KaUpQuad(k.Seng.Shape,T(p0.Lerp(p1,s).Lerp(q0.Lerp(q1,s),.12f),.088f),T(p0.Lerp(p1,e).Lerp(q0.Lerp(q1,e),.12f),.088f),T(p0.Lerp(p1,e).Lerp(q0.Lerp(q1,e),.88f),.088f),T(p0.Lerp(p1,s).Lerp(q0.Lerp(q1,s),.88f),.088f),new(Pilih(KuSeng,d.Id,93)));}
+        }
         if(d.Kind==0 && Acak(d.Id/2,75)<.42f && len>1.2f){
             // Rain sheet over the walkway, hung from the wall above it.
             var tint=Pilih(KuSeng,d.Id,76);float hi=2.30f+.12f*Acak(d.Id,77);
@@ -203,6 +213,10 @@ public partial class PainterlyBenchmark
         }
         return tkPerabot[d.Id]=list.ToArray();
     }
+    // 0 iron bars, 1 boards, 2 corrugated scraps on timber, 3 boards on iron,
+    // 4 iron with thin bars, 5 bamboo, 6 pallet slats. Shares, not whims:
+    // iron-only 20 %, iron frame with boards 20 %, no iron at all 60 %.
+    private static int TkBahan(Vector2 p){float a=Acak(Mathf.FloorToInt(p.X/6)*31+Mathf.FloorToInt(p.Y/6),8);return a<.10f?0:a<.20f?4:a<.40f?3:a<.58f?1:a<.72f?2:a<.85f?5:6;}
     private void TkPagar(int level,TkTepi e,KuKit k){
         float L=e.A.DistanceTo(e.B);if(L<.10f || e.Jenis==2)return;
         var u=e.A.DirectionTo(e.B);var o=u.Orthogonal();float H=tkTinggi[level]+.07f;
@@ -220,17 +234,29 @@ public partial class PainterlyBenchmark
             for(int i=0;i<3;i++)Spin(k.Cat,P(x+w+.18f+.1f*i,.0f,-.12f-.07f*(i%2)),Pilih(["#8a4c37","#3f6d86","#b0aa99"],seed,i+5),(.05f,0),(.075f,.10f),(.07f,.11f),(0,.10f));
             return;
         }
-        int type=(int)(Acak((int)(e.A.X/7)*31+(int)(e.A.Y/7),8)*4);
-        string tint=type==0?"#5d7a6c":type==1?"#8a6a44":type==2?"#6a4436":"#6c6f6c";var bar=type==1?k.Papan:k.Besi;
-        int sides=k.Detail?5:3;
-        bar.Beam(P(0,.96f),P(L,.96f),.032f,tint,sides);
+        // Steel is dear: only one railing in five is all iron. The rest are
+        // boards, bamboo, or an iron frame closed with planks or old zinc.
+        int type=TkBahan(e.A);
+        bool besi=type is 0 or 3 or 4;string tint=type switch{0=>"#4a6055",1=>"#6f5233",2=>"#5a3f2a",3=>"#5a4034",4=>"#4d5350",5=>"#8f7c45",_=>"#7a5c3a"};var bar=besi?k.Besi:k.Papan;
+        int sides=k.Detail?5:3;float tebal=besi?.026f:type==5?.034f:.042f;
+        bar.Beam(P(0,.96f),P(L,type==5||type==1?.96f+.03f*(Acak(seed,7)-.5f):.96f),tebal,tint,sides);
         int posts=Math.Max(1,(int)Ceiling(L/(k.Detail?1.05f:2.4f)));
-        for(int i=0;i<=posts;i++)bar.Beam(P(L*i/posts,-.12f),P(L*i/posts,.96f),.030f,tint,sides);
+        for(int i=0;i<=posts;i++)bar.Beam(P(L*i/posts,-.12f),P(L*i/posts,.96f+(besi?0:.07f*Acak(seed,i+9))),tebal,tint,sides);
         if(!k.Detail)return;
+        void Papan(float x0,float y0,float x1,float y1,float z,string c,float tinggi){ // one board, both faces and its top edge
+            var d=new Color(c);k.Papan.Shape.FlatQuad(P(x0,y0,z),P(x1,y1,z),P(x1,y1+tinggi,z),P(x0,y0+tinggi,z),d);k.Papan.Shape.FlatQuad(P(x1,y1,z-.022f),P(x0,y0,z-.022f),P(x0,y0+tinggi,z-.022f),P(x1,y1+tinggi,z-.022f),d.Darkened(.14f));
+            KaUpQuad(k.Papan.Shape,P(x0,y0+tinggi,z),P(x1,y1+tinggi,z),P(x1,y1+tinggi,z-.022f),P(x0,y0+tinggi,z-.022f),d.Lightened(.05f));}
         if(type==2 && L>.8f)KumuhDinding(k,e.A,e.B,P(0,.06f).Y,P(0,.80f).Y,seed);
+        else if(type is 1 or 3){ // planks nailed along, one missing here and there, no two alike
+            for(int r=0;r<3;r++){if(Acak(seed,60+r)<.16f)continue;float at=0;int n0=0;while(at<L-.05f){float to=Min(L,at+1.1f+1.1f*Acak(seed,64+r*5+n0));Papan(at,.12f+.27f*r+.03f*(Acak(seed,70+n0+r)-.5f),to+.02f,.12f+.27f*r+.03f*(Acak(seed,75+n0+r)-.5f),.032f,Pilih(KuPapan,seed,80+r*3+n0),.15f+.05f*Acak(seed,90+r));at=to;n0++;}}}
+        else if(type==6){ // upright slats cut from pallets
+            for(float t=.05f;t<L-.04f;t+=.125f){int i=(int)(t*8);if(Acak(seed,100+i)<.08f)continue;float hi=.80f+.16f*Acak(seed,140+i);var d=new Color(Pilih(KuPapan,seed,180+i));k.Papan.Shape.FlatQuad(P(t,.02f,.036f),P(t+.095f,.02f,.036f),P(t+.095f,hi,.036f),P(t,hi+.02f,.036f),d);k.Papan.Shape.FlatQuad(P(t+.095f,.02f,.016f),P(t,.02f,.016f),P(t,hi+.02f,.016f),P(t+.095f,hi,.016f),d.Darkened(.15f));}
+            bar.Beam(P(0,.30f),P(L,.30f),.026f,tint,4);}
+        else if(type==5){foreach(float y in new[]{.22f,.46f,.70f})bar.Beam(P(0,y),P(L,y+.04f*(Acak(seed,(int)(y*99))-.5f)),.026f,y<.4f?"#857340":"#988449",5);
+            for(int i=0;i<=posts;i++)foreach(float y in new[]{.46f,.95f})bar.Beam(P(L*i/posts-.035f,y),P(L*i/posts+.035f,y+.01f),.040f,"#2b2622",5);} // tied with inner-tube
         else{
             bar.Beam(P(0,.50f),P(L,.50f),.020f,tint,4);
-            if(type!=1)for(float t=.16f;t<L;t+=.16f)bar.Beam(P(t,.02f),P(t,.94f),.009f,tint,3);
+            for(float t=.16f;t<L;t+=.16f)bar.Beam(P(t,.02f),P(t,.94f),.009f,tint,3);
         }
         // brace back to the wall that carries the walkway
         for(float t=.6f;t<L-.2f;t+=2.1f){
@@ -251,7 +277,9 @@ public partial class PainterlyBenchmark
     }
     private void TkAnakTangga(TkTangga t,KuKit k,Joinery beton){
         float low=t.From==0?Grade(t.A)+.05f:Grade(t.A)+tkTinggi[t.From]+.07f,high=Grade(t.B)+tkTinggi[t.From+1]+.07f;
-        int steps=(int)Round((high-low)/.215f);bool cor=Acak(t.Id,3)<.45f && t.From==0;float w=t.W*.5f;
+        int steps=(int)Round((high-low)/.215f);bool cor=Acak(t.Id,3)<.30f && t.From==0;float w=t.W*.5f;
+        // Concrete, all timber, or an iron stringer pair carrying planks.
+        bool rangka=!cor && Acak(t.Id,4)<.42f;var rel=rangka||cor?k.Besi:k.Papan;string cat=rangka||cor?"#54483c":Pilih(["#6f5233","#8f7c45","#7a5c3a"],t.Id,5);float tebal=rangka||cor?.024f:.036f;
         Vector3 P(float x,float f,float y=0){var p=t.World(x,f*t.L);return new(p.X,Mathf.Lerp(low,high,f)+y,p.Y);}
         var batch=cor?beton:k.Papan;
         for(int i=0;i<steps;i++){
@@ -262,11 +290,15 @@ public partial class PainterlyBenchmark
             TkDua(batch.Shape,S(-w,a,cor?back:y-.045f),S(w,a,cor?back:y-.045f),S(w,a,y),S(-w,a,y),dye.Darkened(.22f));
         }
         foreach(int s in new[]{-1,1}){
-            TkDua(batch.Shape,P(s*w,0,-.10f),P(s*w,1,-.30f),P(s*w,1,.03f),P(s*w,0,.21f),new(cor?"#857f72":"#5e472f"));
-            k.Besi.Beam(P(s*w,.02f,1.02f),P(s*w,1,.98f),.028f,"#5d5a50",5);
-            for(int i=0;i<5;i++)k.Besi.Beam(P(s*w,.03f+.235f*i,.05f),P(s*w,.03f+.235f*i,1.0f),.018f,"#5d5a50",4);
+            if(rangka){foreach(float y in new[]{-.02f,.16f})k.Besi.Beam(P(s*w,0,y),P(s*w,1,y-.20f),.022f,cat,4);TkDua(k.Besi.Shape,P(s*w,0,-.02f),P(s*w,1,-.22f),P(s*w,1,-.04f),P(s*w,0,.16f),new("#4a3e34"));}
+            else TkDua(batch.Shape,P(s*w,0,-.10f),P(s*w,1,-.30f),P(s*w,1,.03f),P(s*w,0,.21f),new(cor?"#857f72":"#5e472f"));
+            rel.Beam(P(s*w,.02f,1.02f),P(s*w,1,.98f),tebal,cat,5);
+            for(int i=0;i<5;i++)rel.Beam(P(s*w,.03f+.235f*i,.05f),P(s*w,.03f+.235f*i,1.0f),tebal*.8f,cat,4);
+            if(!cor && Acak(t.Id,s+8)<.7f){ // plank or zinc closing the open side
+                if(Acak(t.Id,s+12)<.35f)TkDua(k.Seng.Shape,P(s*(w+.03f),.05f,.22f),P(s*(w+.03f),.96f,.18f),P(s*(w+.03f),.96f,.84f),P(s*(w+.03f),.05f,.86f),new(Pilih(KuSeng,t.Id,s+15)));
+                else for(int r=0;r<2;r++)TkDua(k.Papan.Shape,P(s*(w+.03f),.02f,.36f+.30f*r),P(s*(w+.03f),.99f,.33f+.30f*r),P(s*(w+.03f),.99f,.49f+.30f*r),P(s*(w+.03f),.02f,.53f+.30f*r),new(Pilih(KuPapan,t.Id,s+18+r)));}
         }
-        TkDua(batch.Shape,P(-w,0,-.10f),P(w,0,-.10f),P(w,1,-.30f),P(-w,1,-.30f),new(cor?"#6a655b":"#4d3a28"));
+        if(cor)TkDua(batch.Shape,P(-w,0,-.10f),P(w,0,-.10f),P(w,1,-.30f),P(-w,1,-.30f),new("#6a655b"));
         if(t.From>0)return;
         // The dead triangle under a stair is always somebody's store.
         for(int s=-1;s<=1;s+=2){

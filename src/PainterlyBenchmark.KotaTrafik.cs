@@ -15,11 +15,11 @@ public partial class PainterlyBenchmark
     private sealed class Kendaraan(Roda jenis,Node3D root,Node3D[] wheels,Figure[] crew,float need,float pace,float radius){
         public readonly Roda Jenis=jenis;public readonly Node3D Root=root;public readonly Node3D[] Wheels=wheels;
         public readonly Figure[] Crew=crew;public readonly float Need=need,Pace=pace,Radius=radius;
-        public int From,To;public float Distance,Speed,Heading;public Vector2 At;public bool Active;
+        public int From,To;public float Distance,Speed,Heading,Macet;public Vector2 At;public bool Active;
     }
     private readonly List<Kendaraan> trafik=new();
     private readonly Dictionary<(int,int),float> kotaLebar=new();
-    private int KotaWarga=>tier==Tier.Low?66:tier==Tier.Medium?80:96;
+    private int KotaWarga=>tier==Tier.Low?72:tier==Tier.Medium?92:116;
 
     // Face sheets stay with their identity; street clothes vary by role.
     private static (Resident who,Kit kit,Busana wear) KotaSosok(int i){
@@ -271,7 +271,7 @@ public partial class PainterlyBenchmark
             if(rng.Next(2)==0)(i,j)=(j,i);
             var a=junctions[i].Point;var b=junctions[j].Point;float t=R(.1f,.9f);var p=a.Lerp(b,t);
             float d=p.DistanceTo(feet);
-            if(d<(v.Need>3?6.5f:4f) || d>44)continue;
+            if(d<(v.Need>3?6.5f:4f) || d>38)continue;
             if(trafik.Any(o=>o!=v && o.Active && o.At.DistanceSquaredTo(p)<20))continue;
             v.From=i;v.To=j;v.Distance=a.DistanceTo(b)*t;v.At=p;v.Speed=v.Pace*.6f;v.Heading=Atan2(b.X-a.X,b.Y-a.Y);v.Active=true;v.Root.Visible=true;
             return true;
@@ -281,7 +281,7 @@ public partial class PainterlyBenchmark
     private void KotaTrafik(float dt){
         foreach(var v in trafik){
             if(Indoors){v.Root.Visible=false;continue;}
-            if(v.Active && v.At.DistanceTo(feet)>56){v.Active=false;v.Root.Visible=false;}
+            if(v.Active && v.At.DistanceTo(feet)>46){v.Active=false;v.Root.Visible=false;}
             if(!v.Active && !Lepaskan(v))continue;
             v.Root.Visible=true;
             var a=junctions[v.From].Point;var b=junctions[v.To].Point;
@@ -294,6 +294,10 @@ public partial class PainterlyBenchmark
             if(!DiAtas && (Blocks(feet) || near.Length()<bubble && near.Dot(axis)>-bubble*.6f))want=0;
             else if(trafik.Any(o=>o!=v && o.Active && Blocks(o.At) && o.At.DistanceSquaredTo(v.At)>.04f))want=.25f;
             else foreach(var n in neighbours)if(n.Actor.Visible && Blocks(new(n.Actor.Position.X,n.Actor.Position.Z))){want=Min(want,.55f);break;}
+            foreach(var o in brgRintang)if(Blocks(o.Di)){want=0;break;}
+            // Something heavy lies across the road: wait, then turn round.
+            v.Macet=brgRintang.Count>0&&want<=0&&v.Speed<.05f?v.Macet+dt:0;
+            if(v.Macet>3.5f){v.Macet=0;(v.From,v.To)=(v.To,v.From);v.Distance=a.DistanceTo(b)-v.Distance;(a,b)=(b,a);axis=-axis;}
             float remain=a.DistanceTo(b)-v.Distance;
             if(remain<3)want=Min(want,Max(.7f,v.Pace*.55f));
             v.Speed=Mathf.MoveToward(v.Speed,want,dt*(want<=0?14f:want<v.Speed?5.5f:1.5f));

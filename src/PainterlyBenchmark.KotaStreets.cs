@@ -88,7 +88,7 @@ public partial class PainterlyBenchmark
                 road.Lane=(a,n,w*.5f+.018f);
                 for(int k=0;k<count;k++){
                     float s=L*k/count,t=L*(k+1)/count;
-                    if(k%5==0)paths.Add((a+u*s,a+u*Min(L,L*(k+5)/count),w));
+                    if(k%5==0){var ruas=(a+u*s,a+u*Min(L,L*(k+5)/count),w);paths.Add(ruas);if(asphalt)aspalRuas.Add((ruas.Item1,ruas.Item2));}
                     float r=w*.5f+.018f;
                     road.FlatQuad(P(s,-r),P(s,r),P(t,r),P(t,-r),new Color(pigment).Darkened(R(0,.045f)));
                     if(asphalt && w>6 && k%3==0 && (j+k)%7!=2)

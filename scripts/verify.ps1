@@ -19,6 +19,11 @@ try {
         ($town -join "`n") -match 'SHADER ERROR:|ERROR:|Unhandled exception') {
         throw 'Kelurahan materials or traversal failed'
     }
+    # Loose goods need a running solver, so this pass quits by itself.
+    $goods = & $Godot --headless --path $root --fixed-fps 60 -- --kelurahan --still --cek-barang --quality=low 2>&1
+    $code = $LASTEXITCODE
+    $goods | Write-Host
+    if ($code -ne 0 -or ($goods -join "`n") -notmatch 'BARANG PASS') { throw 'Loose goods, physics or resident activity failed' }
     if ($KelurahanOnly) { return }
     $output = & $Godot --headless --path $root --quit-after 120 -- --p00-smoke-test 2>&1
     $code = $LASTEXITCODE

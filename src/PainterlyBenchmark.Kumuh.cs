@@ -399,7 +399,7 @@ public partial class PainterlyBenchmark
             k.Papan.Beam(T(0,1),T(6,1),.022f,"#9a7c49",5);
             foreach(int i in new[]{0,6})k.Papan.Beam(T(i,1),F(Mathf.Lerp(-half,half,i/6f),y+.42f,.03f),.012f,"#cbbf9d",4);
         }
-        KumuhSampah(k,F,seed,w,road);
+        if(!barang)KumuhSampah(k,F,seed,w,road);
     }
     // Refuse gathers where feet and wheels do not: at the wall foot.
     private static void KumuhSampah(KuKit k,Func<float,float,float,Vector3> F,int seed,float w,float road){

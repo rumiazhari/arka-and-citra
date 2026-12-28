@@ -98,6 +98,8 @@ public partial class PainterlyBenchmark
             // A narrow gang cannot host the same table as a broad street.
             // Keep trade on the wall: real-size, flat-profile tools or stock.
             if(KAV2InstallNiche(h,timber,hardware,pieces,canvas,out var nicheX))x=nicheX;
+        }else if(barang){
+            // Parked motorbikes and pots are loose goods now (BarangTempat).
         }else if(w>4.6f && h.Key%4==0 && h.RoadWidth>=2.6f){
             Bike(root,new(Mathf.Sign(x)*(w/2-1.06f),0,.45f),PI/2+.08f);
         }else if(h.RoadWidth>1.55f || h.Key%3==1){
@@ -117,7 +119,7 @@ public partial class PainterlyBenchmark
                 var delta=other.Door+other.Out*.21f-fixture;
                 if(Abs(delta.Dot(h.Out))<.8f && Abs(delta.Dot(h.Out.Orthogonal()))<1.26f){clear=false;break;}
             }
-            if(clear){
+            if(clear && (!barang || (h.Key%5==0 && h.Use!=16 && h.Use!=19) || h.Use==14)){
                 h.Fixture=fixture;
                 if((h.Key%5==0 && h.Use!=16 && h.Use!=19) || h.Use==14)Pushcart(root,cx,cz,h.Key);
                 else Bike(root,new(cx,0,cz),PI/2+.17f*Sin(h.Key));
