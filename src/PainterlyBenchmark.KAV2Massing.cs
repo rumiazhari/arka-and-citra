@@ -62,9 +62,9 @@ public partial class PainterlyBenchmark
         float w=h.Width,rise=2.79f+(seed%8)*.067f;
         KAFrontKind kind=KAFrontKind.Plain;
         float left=0,right=0,reach=0;
-        if(h.Use<14 && w>=2.68f && seed%11!=10){
+        if(h.Use<14 && h.Selasar==0 && w>=2.68f && seed%11!=10){
             int phase=(seed/7+h.RT+2*h.RW)%8;
-            kind=h.Floors==1
+            kind=h.Tingkat==1
                 ? (phase<5?KAFrontKind.LeanTo:KAFrontKind.VentEave)
                 : (phase<4?KAFrontKind.ZincBay:phase<6?KAFrontKind.TimberBay:KAFrontKind.ScreenLoggia);
             float fraction=kind switch {
@@ -246,7 +246,7 @@ public partial class PainterlyBenchmark
             if(f==0)continue;
             if(!float.IsFinite(q.Reach) || q.Left>=q.Right || q.Left<-.5f*h.Width || q.Right>.5f*h.Width ||
                q.Reach<.19f || q.Reach>1.1f || q.Rise<2.79f || q.Rise>3.27f ||
-               ((f>=3)!=(h.Floors>1)))
+               ((f>=3)!=(h.Tingkat>1)))
                 throw new InvalidOperationException($"KAV2: amplop persil {h.Key} tidak muat");
             if(done[f])continue;
             foreach(bool detail in new[]{false,true}){
@@ -259,7 +259,7 @@ public partial class PainterlyBenchmark
                 var a=mesh.GetAabb();
                 if(a.Position.Y<2.26f || a.End.Z>q.Reach+.10f || a.Position.X<q.Left-.07f ||
                     a.End.X>q.Right+.07f || a.Size.X<(q.Right-q.Left)*.96f || a.Size.Z<q.Reach*.88f ||
-                    a.End.Y>q.Rise*(h.Floors==1?1:2)+.38f)
+                    a.End.Y>q.Rise*(h.Tingkat==1?1:2)+.38f)
                     throw new InvalidOperationException($"KAV2: geometri {q.Kind} tidak sejalan dengan clearance {a}");
                 meshTests++;
             }

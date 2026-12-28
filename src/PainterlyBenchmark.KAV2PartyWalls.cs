@@ -20,9 +20,9 @@ public partial class PainterlyBenchmark
         }
     }
     private static KAV2RoofSpine KAV2RoofOf(Persil h){
-        int kind=h.Use==16?0:h.Key%7;
+        int kind=h.Use==16 || h.Teras?0:h.Key%7;
         // Anyone who has already built upwards keeps a slab for the next room.
-        if(kind==4 && h.Floors>1 && h.Use<14)kind=0;
+        if(kind==4 && h.Tingkat>1 && h.Use<14)kind=0;
         var normal=kind is 1 or 2?h.Out.Orthogonal():h.Out;
         float lo=float.PositiveInfinity,hi=float.NegativeInfinity;
         var wing=KAV2WingFor(h);
@@ -41,7 +41,7 @@ public partial class PainterlyBenchmark
     private float KAV2RoofWorld(Persil mate,Vector2 at,bool includeParapet){
         if(!kaMateRoofs.TryGetValue(mate.Key,out var spine))kaMateRoofs.Add(mate.Key,spine=KAV2RoofOf(mate));
         float baseY=Grade(mate.Door)+.078f,rise=2.79f+(mate.Key%8)*.067f;
-        return baseY+rise*mate.Floors+spine.Height(at)+(spine.Kind==0 && !spine.Wing.InShed(at) && includeParapet?.41f:0);
+        return baseY+rise*mate.Tingkat+spine.Height(at)+(spine.Kind==0 && !spine.Wing.InShed(at) && includeParapet?.41f:0);
     }
     private readonly record struct KAInsetLot(Persil H,Rect2 Bounds);
     private readonly Dictionary<Vector2I,List<KAInsetLot>> kaLotCells=new();
@@ -85,7 +85,7 @@ public partial class PainterlyBenchmark
             if(length>1.7f && KAV2WallMate(h,l+outv*.085f) is {} nbr && KAV2WallMate(h,r+outv*.085f)==nbr
                 && KAV2WallMate(h,mid+outv*.085f)==nbr){
                 yl=KAV2RoofWorld(nbr,l+outv*.085f,false);yr=KAV2RoofWorld(nbr,r+outv*.085f,false);
-                float owner=Grade(h.Door)+.078f+h.Floors*(2.79f+(h.Key%8)*.067f);
+                float owner=Grade(h.Door)+.078f+h.Tingkat*(2.79f+(h.Key%8)*.067f);
                 var s=kaMateRoofs[nbr.Key];
                 float offA=s.Offset(l+outv*.085f),offB=s.Offset(r+outv*.085f);
                 bool shedA=s.Wing.InShed(l+outv*.085f),shedB=s.Wing.InShed(r+outv*.085f);
@@ -127,7 +127,7 @@ public partial class PainterlyBenchmark
                 }
                 if(a.DistanceTo(b)<=2.3f)continue;
                 var outer=a.DirectionTo(b).Orthogonal();
-                for(int f=0;f<h.Floors;f++){
+                for(int f=0;f<h.Tingkat;f++){
                     float sill=y+rise*f+1.2f,head=sill+.66f,free=KAV2FreeSill(sill,profile.Cover);
                     if(head-free<.235f)solid++;
                     else if(free>sill+.001f)high++;

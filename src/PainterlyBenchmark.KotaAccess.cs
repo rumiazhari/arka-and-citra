@@ -21,10 +21,10 @@ public partial class PainterlyBenchmark
             if(h.Entry!=null)h.Entry.Visible=true;
             if(h.Inside!=null){h.Inside.Hide();h.Inside.QueueFree();h.Inside=null;}
         }
-        visitPlan=null;level=0;flight=-1;storeys.Clear();
+        visitPlan=null;level=0;flight=-1;lantai=0;naik=-1;storeys.Clear();
     }
     private (Persil? front,Space? room) NearestLeaf(){
-        if(flight>=0)return (null,null);
+        if(flight>=0 || DiAtas)return (null,null);
         bool inside=Indoors;
         var h=inside?visitPlan!.Home:around.MinBy(p=>p.Door.DistanceSquaredTo(feet));
         float d=level==0 && h!=null?h.Door.DistanceTo(feet):999;
@@ -105,13 +105,18 @@ public partial class PainterlyBenchmark
         int count=Math.Max(1,(int)Ceiling(delta.Length()/.075f));
         var origin=feet;
         for(int i=0;i<count;i++){
-            var to=origin+delta*((i+1f)/count);
+            var to=DiAtas?feet+delta/count:origin+delta*((i+1f)/count);
+            if(DiAtas || !Indoors && TkMasukTangga(to,delta)){
+                if(DiAtas && feet!=to && !TkLangkah(to,delta))return i>0;
+                origin=feet-delta*((i+1f)/count);continue;
+            }
             if(!CanWalk(to) || !InsideClear(to,out int f,out int s))return i>0;
             feet=to;level=f;flight=s;
         }
         return true;
     }
     private Vector3 WalkingPoint(){
+        if(DiAtas)return TkTitik();
         var p=GroundAt(feet,.075f);
         if(!Indoors)p.Y=KaShoulderFloor(feet,KaRaiseFeetToDeck(feet,p.Y));
         if(visitPlan is not {} a)return p;

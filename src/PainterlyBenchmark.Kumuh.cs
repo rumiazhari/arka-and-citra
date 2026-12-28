@@ -206,11 +206,12 @@ public partial class PainterlyBenchmark
     private void KumuhMassa(Persil h,KAV2RoofSpine s,float baseY,float rise,float top,KuKit k){
         int seed=h.Key;var c=h.Centre;var u=h.V[0].DirectionTo(h.V[1]);var n=h.Out;float w=h.Width;
         if(h.Use>=14)return;
+        if(h.Teras){if(k.Detail){KumuhSisi(h,k,baseY,rise,top);KumuhMuka(h,k,baseY,rise,top);}return;}
         float area=Luas(h.V);
         bool dak=s.Kind==0;
         float ridge=dak?.10f:0;
         // ---- half-finished upper room
-        bool loteng=area>9 && (dak?Acak(seed,10)<.80f:h.Floors<4 && Acak(seed,10)<.27f);
+        bool loteng=area>9 && (dak?Acak(seed,10)<.80f:h.Tingkat<4 && Acak(seed,10)<.27f);
         var inset=h.V.Select(p=>c+(p-c)*.965f).ToArray();
         var cut=Acak(seed,11)<.62f?n:Acak(seed,12)<.5f?u:-u;
         float lo=inset.Min(p=>p.Dot(cut)),hi=inset.Max(p=>p.Dot(cut));
@@ -304,7 +305,7 @@ public partial class PainterlyBenchmark
             }
             var cement=new Color("#837d70").Darkened(.15f*Acak(seed,i+50));
             if(Acak(seed,51)<.66f){
-                for(int f=1;f<=h.Floors;f++)Strip(0,L,baseY+rise*f-.24f,baseY+rise*f-.03f,.045f,cement);
+                for(int f=1;f<=h.Tingkat;f++)Strip(0,L,baseY+rise*f-.24f,baseY+rise*f-.03f,.045f,cement);
                 int cols=Math.Clamp((int)Round(L/3.1f),1,5);
                 for(int j=0;j<=cols;j++){float t=Mathf.Clamp(L*j/cols,.09f,L-.09f);Strip(t-.085f,t+.085f,baseY-.05f,top-.03f,.038f,cement);}
             }
@@ -312,14 +313,14 @@ public partial class PainterlyBenchmark
             float pipe=L*(.18f+.6f*Acak(seed,i+55));
             string pvc=Acak(seed,i+56)<.6f?"#8c8f8d":"#a8553a";
             k.Cat.Beam(P(pipe,baseY+.05f,.09f),P(pipe+.05f,top-.35f,.09f),.041f,pvc,7);
-            for(int f=0;f<h.Floors;f++)k.Cat.Beam(P(pipe,baseY+rise*f+.5f,.09f),P(Min(L,pipe+.7f),baseY+rise*f+.62f,.09f),.024f,pvc,5);
-            if(h.Floors>1 && Acak(seed,i+57)<.6f){
-                float t=L*(.25f+.5f*Acak(seed,i+58)),y=baseY+rise*(h.Floors-1)+.5f;
+            for(int f=0;f<h.Tingkat;f++)k.Cat.Beam(P(pipe,baseY+rise*f+.5f,.09f),P(Min(L,pipe+.7f),baseY+rise*f+.62f,.09f),.024f,pvc,5);
+            if(h.Tingkat>1 && Acak(seed,i+57)<.6f && TkDekat((a+b)*.5f+o*.3f,.4f)==0){
+                float t=L*(.25f+.5f*Acak(seed,i+58)),y=baseY+rise*(h.Tingkat-1)+.5f;
                 KumuhAC(k,(x,yy,z)=>P(t+x,y+yy,z));
             }
             if(Acak(seed,i+59)<.55f && L>2.2f){
                 // Stop-gap cladding on the weather side.
-                float t=L*Acak(seed,i+60)*.5f,e=Min(L-.1f,t+1.0f+1.3f*Acak(seed,i+61)),y=baseY+rise*(h.Floors-1)+.35f+Acak(seed,i+62);
+                float t=L*Acak(seed,i+60)*.5f,e=Min(L-.1f,t+1.0f+1.3f*Acak(seed,i+61)),y=baseY+rise*(h.Tingkat-1)+.35f+Acak(seed,i+62);
                 var p=a+ax*t+o*.055f;var q=a+ax*e+o*.055f;
                 KumuhDinding(k,p,q,y,Min(top-.1f,y+1.15f+.6f*Acak(seed,i+63)),seed*13+i);
             }
@@ -358,12 +359,12 @@ public partial class PainterlyBenchmark
             }
         }
         // Washing dries over the lane; there is no yard to hang it in.
-        if(h.Use==0 && road is >1.1f and <4.4f && Acak(seed,94)<.42f && h.Floors>1){
+        if(h.Use==0 && road is >1.1f and <4.4f && Acak(seed,94)<.42f && h.Tingkat>1 && h.Selasar==0){
             float x=w*(Acak(seed,95)-.5f)*.55f;
             KumuhJemuran(k,F(x,3.35f,.05f),F(x+.5f*(Acak(seed,96)-.5f),3.38f,road+.05f),seed*7,.9f);
         }
         // Bamboo poles angled from upper windows.
-        if(h.Floors>1 && Acak(seed,97)<.5f){
+        if(h.Tingkat>1 && h.Selasar==0 && Acak(seed,97)<.5f){
             float y=rise+1.75f;float reach=Min(1.25f,road*.36f);
             for(int i=0;i<2;i++){
                 float x=w*(-.32f+.5f*i);var a=F(x,y,.04f);var b=F(x+.15f,y+.16f,reach);
@@ -373,7 +374,7 @@ public partial class PainterlyBenchmark
         }
         // Printed plastic banner, sun-bleached and tied at four corners.
         if(w>2.4f && (h.Use>0?Acak(seed,98)<.62f:Acak(seed,98)<.13f)){
-            float bw=Min(w*.62f,2.5f),y=h.Floors>1?rise+.42f:2.42f,x=w*(Acak(seed,99)-.5f)*.25f,z=.13f;
+            float bw=Min(w*.62f,2.5f),y=h.Tingkat>1?rise+.42f:2.42f,x=w*(Acak(seed,99)-.5f)*.25f,z=.13f;
             var dye=new Color(Pilih(["#c4271f","#e2b21c","#1d6b3c","#1c4f97","#dcd6c4","#d3601c"],seed,100));
             for(int i=0;i<6;i++){
                 float l=-.5f+i/6f,r=l+1/6f;float D(float t)=>.07f*(1-4*t*t);
@@ -384,7 +385,7 @@ public partial class PainterlyBenchmark
             Sign(board,text,Vector3.Zero,Min(.21f,bw/(text.Length*.62f)));
         }
         // Upper-floor condenser, meters, and an untidy riser.
-        if(h.Floors>1 && w>2.6f && Acak(seed,103)<.45f){
+        if(h.Tingkat>1 && h.Selasar==0 && w>2.6f && Acak(seed,103)<.45f){
             float x=w*(Acak(seed,104)<.5f?-.36f:.36f);KumuhAC(k,(dx,dy,dz)=>F(x+dx,rise+.2f+dy,dz));
         }
         k.Cat.Beam(F(-w*.5f+.07f,.02f,.06f),F(-w*.5f+.09f,top-baseY-.3f,.06f),.036f,Acak(seed,105)<.7f?"#8a8d8a":"#a65a3b",6);

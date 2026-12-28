@@ -291,7 +291,7 @@ public partial class PainterlyBenchmark
             bool Blocks(Vector2 q){var e=q-v.At;float f=e.Dot(axis);return f>.15f && f<look && Abs(e.Dot(axis.Orthogonal()))<half;}
             var near=feet-v.At;float bubble=v.Need>3?2.5f:1.15f;
             // A body swinging through a corner has no useful "ahead" yet.
-            if(Blocks(feet) || near.Length()<bubble && near.Dot(axis)>-bubble*.6f)want=0;
+            if(!DiAtas && (Blocks(feet) || near.Length()<bubble && near.Dot(axis)>-bubble*.6f))want=0;
             else if(trafik.Any(o=>o!=v && o.Active && Blocks(o.At) && o.At.DistanceSquaredTo(v.At)>.04f))want=.25f;
             else foreach(var n in neighbours)if(n.Actor.Visible && Blocks(new(n.Actor.Position.X,n.Actor.Position.Z))){want=Min(want,.55f);break;}
             float remain=a.DistanceTo(b)-v.Distance;

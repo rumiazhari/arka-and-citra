@@ -122,7 +122,7 @@ public partial class PainterlyBenchmark
                 }
                 if(difference>.009f)throw new InvalidOperationException($"KAV2: atap di luar tapak {h.Key} +{difference}");
             }
-            if(h.Floors<=1 || h.Key%4!=0)continue;
+            if(h.Tingkat<=1 || h.Key%4!=0)continue;
             var bed=KAV2TankBed(h,s,0);tanks++;
             float maxRoof=float.NegativeInfinity;
             for(int i=0;i<4;i++){

@@ -13,6 +13,8 @@ Kampung utama kini memakai denah baru seluas 47,83 ha. Buka dengan **F3** dari k
 
 [Desain ulang kampung padat: bangunan, jalan, lalu lintas, warga dan udara](docs/KALI-ANYAR-KUMUH.md)
 
+[Kampung bertingkat: sisipan, selasar, jembatan dan tangga](docs/KALI-ANYAR-TINGKAT.md)
+
 The milestone notes below describe earlier builds. Use `-- --kampung --kampung-lama` for the previous settlement.
 
 ## P00

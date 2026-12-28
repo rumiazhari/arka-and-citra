@@ -204,6 +204,11 @@ public partial class PainterlyBenchmark
                 if(oldProp==2){R(.74f,4.4f);for(int k=0;k<11;k++){R(0,.28f);R(-.52f,.63f);}}
                 continue;
             }
+            if(TkIsiDi(c)!=null || TkDekat(c,.3f)>0){
+                // A room stands here now; keep the random sequence.
+                if(oldProp==2){R(.74f,4.4f);for(int k=0;k<11;k++){R(0,.28f);R(-.52f,.63f);}}
+                continue;
+            }
             if(oldProp!=2){
                 if(oldProp==0){
                     var pad=GroundAt(c,.06f);

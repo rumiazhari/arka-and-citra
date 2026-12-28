@@ -34,7 +34,7 @@ public partial class PainterlyBenchmark
             if(!blocks.TryGetValue(block+new Vector2I(dx,dz),out var neighbours))continue;
             foreach(var h in neighbours){
                 if(h==home)continue;
-                float above=Grade(h.Door)+.078f+(2.79f+(h.Key%8)*.067f)*h.Floors-elevation;
+                float above=Grade(h.Door)+.078f+(2.79f+(h.Key%8)*.067f)*h.Tingkat-elevation;
                 if(above<=.01f)continue;
                 for(int j=0;j<h.V.Length;j++){
                     var a=h.V[j];var b=h.V[(j+1)%h.V.Length];var e=b-a;

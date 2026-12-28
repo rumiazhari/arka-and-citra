@@ -88,7 +88,7 @@ public partial class PainterlyBenchmark
         var accent=Awnings[seed%Awnings.Length];var lime=Plaster[seed%Plaster.Length];
         if(h.Use>=14)lime="#d8c795";
         var cap=RoofTiles[(seed/11)%RoofTiles.Length];
-        float rise=2.79f+(seed%8)*.067f,baseY=Grade(h.Door)+.078f,top=baseY+rise*h.Floors;
+        float rise=2.79f+(seed%8)*.067f,baseY=Grade(h.Door)+.078f,top=baseY+rise*h.Tingkat;
         Vector3 V(Vector2 p,float y)=>new(p.X,y,p.Y);
         outer.Shape.MasonryBaseY=baseY;
         var lean=KumuhMiring(h,baseY);
@@ -110,8 +110,9 @@ public partial class PainterlyBenchmark
         roof.Shape.Dak=flat;
         var frontageZinc=detail && (shape.Kind!=KAFrontKind.Plain || spine.Wing.Active)?new Joinery():null;
         if(frontageZinc!=null)frontageZinc.Shape.Lean=lean;
-        float roofHeight=KotaRoof(h,spine,roof,frontageZinc??roof,outer,top,cap,lime);
-        KumuhTeritis(h,spine,roof,top,cap);
+        // A terrace house carries the public gallery on its slab.
+        float roofHeight=h.Teras?0:KotaRoof(h,spine,roof,frontageZinc??roof,outer,top,cap,lime);
+        if(!h.Teras)KumuhTeritis(h,spine,roof,top,cap);
         roof.Shape.Dak=false;
         float opening=h.EntryWidth;
         var serving=KAV2ServingOpening(h);
@@ -154,7 +155,7 @@ public partial class PainterlyBenchmark
                     var offset=a.DirectionTo(b).Orthogonal()*.02f;
                     var c=a.Lerp(b,.5f)+offset;
                     var axis=a.DirectionTo(b)*.47f;
-                    for(int j=0;j<h.Floors;j++){
+                    for(int j=0;j<h.Tingkat;j++){
                         if((j==0 && laneBays[i].Active) || (j==1 && KAV2RiceGallery(h,laneBays[i])))continue;
                         float sill=baseY+rise*j+1.2f,head=sill+.66f,y=KAV2FreeSill(sill,sideWall.Cover);
                         float clear=head-y;
@@ -196,7 +197,7 @@ public partial class PainterlyBenchmark
             foreach(int side in new[]{-1,1})
                 Bar(side*(opening/2+.023f),0,side*(opening/2+.023f),2.28f,.023f,"#76533d");
             Bar(-opening/2-.04f,2.27f,opening/2+.04f,2.27f,.032f,"#77533a");
-            for(int f=0;f<h.Floors;f++){
+            for(int f=0;f<h.Tingkat;f++){
                 float y=f*rise;
                 if(f>0)Bar(-w*.5f,y+.17f,w*.5f,y+.17f,.073f,"#78725f",-.012f);
                 if(f>0)Bar(-w*.5f,y,w*.5f,y,.09f,"#d9cba8");
@@ -214,11 +215,11 @@ public partial class PainterlyBenchmark
                     Bar(a-span*.55f,y+.91f,a+span*.55f,y+.91f,.046f,"#c9b598");
                 }
                 KADenseWallUse(h,F,y,f,wood,tin,floor);
-                if(f!=1 || shape.Kind is not (KAFrontKind.ZincBay or KAFrontKind.TimberBay or KAFrontKind.ScreenLoggia))
+                if(f>h.Selasar && (f!=1 || shape.Kind is not (KAFrontKind.ZincBay or KAFrontKind.TimberBay or KAFrontKind.ScreenLoggia)))
                     KADenseBalcony(h,F,y,f,wood,tin,clothBatch,floor);
             }
             KAExteriorAmbang(h,root,wood,tin,clothBatch,floor,accent,baseY);
-            if(seed%4==0&&h.Floors>1){
+            if(seed%4==0&&h.Tingkat>1){
                 var pt=KAV2TankSeat(h,spine,top,tin);
                 Spin(tin,pt,"#c8651d",(.52f,0),(.54f,.22f),(.54f,.96f),(.31f,1.19f),(0,1.19f));
                 tin.Beam(pt,pt+new Vector3(.08f,2.91f,0),.019f,"#534335");

@@ -32,6 +32,9 @@ public partial class PainterlyBenchmark
         public Vector2 Door=>(V[0]+V[1])*.5f;
         public readonly Vector2 Centre=v.Aggregate(Vector2.Zero,(s,p)=>s+p)/v.Length;
         public Vector2 Out=>(V[1]-V[0]).Normalized().Orthogonal();
+        // Storeys the outside shows; interiors and the register keep Floors.
+        public int Tingkat=floors,Selasar;
+        public bool Teras;
         public Node3D? Shell,Inside,Entry;
         public bool Open,Detail;
         public float RoadWidth;
@@ -77,6 +80,7 @@ public partial class PainterlyBenchmark
             if(!blocks.TryGetValue(key,out var bucket))blocks[key]=bucket=new();
             bucket.Add(h);
         }
+        TkBaca();
         if(args.Contains("--audit-interiors")){
             SetProcess(false);SetPhysicsProcess(false);
             try{AuditPlans();GetTree().Quit();}
@@ -125,10 +129,11 @@ public partial class PainterlyBenchmark
             ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,MouseFilter=Control.MouseFilterEnum.Ignore};
         hudLayer.AddChild(atlas);
         pin=new ColorRect{Size=new(10,10),Color=new Color("#ff351c")};atlas.AddChild(pin);
-        kotaLegend=new Label{Text="KALI ANYAR  /  M tutup peta\n\n1   Pasar Sore\n2   Kantor Kelurahan\n3   Musala\n4   SD Negeri\n5   Pos RW\n6   Puskesmas\n7   Balai Warga\n8   Apotek\n9   Rumah Baca\n10 Jembatan Utara\n11 Jembatan Selatan\n12 Gang Pasar\n\nMerah    Posisi Anda\nHitam     Jalan aspal\nKrem      Gang\nJingga    Usaha & fasilitas"};
+        kotaLegend=new Label{Text="KALI ANYAR  /  M tutup peta\n\n1   Pasar Sore\n2   Kantor Kelurahan\n3   Musala\n4   SD Negeri\n5   Pos RW\n6   Puskesmas\n7   Balai Warga\n8   Apotek\n9   Rumah Baca\n10 Jembatan Utara\n11 Jembatan Selatan\n12 Gang Pasar\n\nMerah    Posisi Anda\nHitam     Jalan aspal\nKrem      Gang\nJingga    Usaha & fasilitas\nOranye   Selasar & jembatan atas"};
         kotaLegend.AddThemeConstantOverride("outline_size",6);atlas.AddChild(kotaLegend);
         KALinksInstall();
         KotaLaluLintas();
+        TkPenghuni();
         KumuhPartikel();
         camera.Far=125; viewSize=15;
         StreamKota();
@@ -171,6 +176,13 @@ public partial class PainterlyBenchmark
             budgetCheck=args.Contains("--cek-relief-kav2");budgetProof=true;materialProof=true;worldShot=0;
         }
         if(args.Contains("--gambar-kumuh")){potret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
+        if(args.Contains("--gambar-tingkat")){tkPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
+        if(args.Contains("--cek-tingkat")){
+            SetProcess(false);SetPhysicsProcess(false);
+            try{TkPeriksa();GetTree().Quit();}
+            catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+            return;
+        }
         if(args.Contains("--gambar-kelurahan")){captureTown=true;guide.Visible=false;worldShot=0;}
         if(args.Contains("--cek-finish-kav2")){
             try{KAV2CheckLiveFinish();}
@@ -200,6 +212,7 @@ public partial class PainterlyBenchmark
             }
             KALinksCheck();
             KotaCekTrafik();
+            TkPeriksa();
             CheckKotaInteriors();
             CheckKAV2Crowd(occupiedStations);
             GD.Print($"KELURAHAN lokasi={destinations.Count} gang_pasar=terbuka");GetTree().Quit();
@@ -213,6 +226,7 @@ public partial class PainterlyBenchmark
         if(roomProof){CaptureRooms();return;}
         if(materialProof){CaptureMaterials();return;}
         if(potret){KumuhPotret();return;}
+        if(tkPotret){TkPotret();return;}
         if(!captureTown)return;
         int[] samples=[0,11,2,4,9,10];
         (Vector2 eye,Vector2 target)[] pockets=[
@@ -256,7 +270,7 @@ public partial class PainterlyBenchmark
         }else lookYaw=PI*.5f;
         foreach(var p in neighbours)p.Actor.Visible=false;
         KotaTrafikReset();
-        StreetCrowd(0);
+        StreetCrowd(0);TkKerumunan(0);
         lookPitch=index==0?-.025f:-.09f;KotaCamera();
     }
     private void StreamKota(){
@@ -281,6 +295,7 @@ public partial class PainterlyBenchmark
             if(h.Shell!=null && h.Detail==detail)continue;
             DropHouse(h);h.Detail=detail;RaiseHouse(h);
         }
+        TkAlirkan();
     }
     private static void DropHouse(Persil h){
         h.Shell?.QueueFree();h.Entry=h.Shell=null;
@@ -291,6 +306,7 @@ public partial class PainterlyBenchmark
         if(u<.22f&&u> -25.22f&&Abs(pos.Y-224)>1.34f&&Abs(pos.Y-601)>1.34f)return false;
         if(level==0 && !KADensityClear(pos))return false;
         if(level==0 && !KaAlleyEdgeAllows(pos))return false;
+        if(level==0 && !TkTanahBebas(pos))return false;
         foreach(var h in around){
             if(pos.DistanceSquaredTo(h.Centre)>625)continue;
             if(level>0 && visitPlan?.Home!=h)continue;
@@ -309,7 +325,7 @@ public partial class PainterlyBenchmark
     }
     private void KotaStep(float dt){
         if(v2DistrictWalk!=null)return;
-        if(potret || v2Route!=null || materialProof || roomProof || (captureTown && worldShot>=12))return;
+        if(potret || tkPotret || v2Route!=null || materialProof || roomProof || (captureTown && worldShot>=12))return;
         if(atlas.Visible)return;
         float f=(Input.IsKeyPressed(Key.W)||Input.IsKeyPressed(Key.Up)?1:0)-(Input.IsKeyPressed(Key.S)||Input.IsKeyPressed(Key.Down)?1:0);
         float r=(Input.IsKeyPressed(Key.D)||Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.A)||Input.IsKeyPressed(Key.Left)?1:0);
@@ -325,6 +341,7 @@ public partial class PainterlyBenchmark
         idleTime+=dt;
         ((Figure)walker).Pose(step==Vector2.Zero?Activity.Stand:run?Activity.Run:Activity.Walk,step==Vector2.Zero?idleTime:walkPhase);
         StreetCrowd(dt);
+        TkKerumunan(dt);
         KotaTrafik(dt);
         KotaCamera();
     }
@@ -341,9 +358,9 @@ public partial class PainterlyBenchmark
             bool show=firstPerson;
             if(!show){
                 var closest=Geometry2D.GetClosestPointToSegment(h.Centre,feet,target);
-                show=closest.DistanceTo(h.Centre)>10 || closest.DistanceTo(feet)>h.Floors*2.6f+7;
+                show=closest.DistanceTo(h.Centre)>10 || closest.DistanceTo(feet)>h.Tingkat*2.6f+7;
                 if(!show){
-                    var ray=feet.DirectionTo(target)*(h.Floors*2.6f+.65f);
+                    var ray=feet.DirectionTo(target)*(h.Tingkat*2.6f+.65f);
                     show=!Geometry2D.IsPointInPolygon(feet,h.V)&&!Enumerable.Range(0,h.V.Length).Any(i=>
                         Geometry2D.SegmentIntersectsSegment(feet,feet+ray,h.V[i],h.V[(i+1)%h.V.Length]).VariantType!=Variant.Type.Nil);
                 }
@@ -360,6 +377,7 @@ public partial class PainterlyBenchmark
             feet.X<Kali(feet.Y)+12?"BANTARAN":feet.X>eastLimit-40?"JALAN RAYA":"GANG KAMPUNG";
         if(Indoors)title=(near.Use>0?Toko[near.Use]:"RUMAH")+$"   /   LT {level+1}"+
             (visitPlan!.Shared?"   •   MCK bersama":"");
+        if(DiAtas)title=naik>=0?"TANGGA KAMPUNG":$"SELASAR ATAS   /   LT {lantai+1}";
         var (front,room)=NearestLeaf();
         string info=room!=null?$"   •   E  {(room.Open?"Tutup":"Buka")} {room.Kind}":
             front==null?"":front.Open?"   •   E  Tutup pintu depan":"   •   E  Buka pintu depan";
