@@ -14,7 +14,7 @@ denah dalam rumah tidak diubah. Lapisan ini diturunkan dari survei itu.
 | Rumah satu lantai | 9.071 | 3.297 |
 | Rerata tingkat | 1,40 | 2,13 |
 | Selasar dan teras yang bisa dilalui (m²) | 0 | 14.797 |
-| Jembatan antarbangunan | 0 | 459 |
+| Jembatan antarbangunan | 0 | 432 |
 | Tangga luar | 0 | 272 |
 | Kamar yang melompati gang | 0 | 541 |
 
