@@ -66,7 +66,8 @@ flowchart TD
 
 - The massacred sector was the one that learned the truth. If the secret leaks, Sektor 6221 is next.
 - Rival elite owners hold different sectors. Their rivalry is a weakness the resistance can use.
-- The game shows two or three other sectors at most, first through traces: a letter, an object, one person who came back.
+- Other sectors are hinted at before the player reaches them: a letter, an object, one person who came back.
+- The first version of the game includes only a few other sectors, so that each one can be made well.
 
 ## 3. Sektor 6221
 
@@ -213,7 +214,42 @@ flowchart LR
 - What happens if Citra accepts the prize.
 - How long Citra has before she is taken.
 
-## 8. What this replaces
+## 8. After Episode 1: travel, consequences and endings
+
+**Decided**
+
+- The player can travel to and play in **other sectors**.
+- Near the end the player can visit the **city where the regime lives**, the ultra-elite city.
+- Sektor 6221 can still be visited after leaving it, unless the player's actions have changed it.
+- There is no single fixed ending. **The ending follows the player's progress and choices** throughout the game.
+- The player is **not told how large a consequence will be**. They act without knowing where it leads.
+
+```mermaid
+flowchart LR
+    Act[A choice in dialogue or action] --> Hidden[Consequence builds out of sight]
+    Hidden --> Fate[A sector or a person changes]
+    Fate --> Return[The player returns and sees it]
+    Return --> Act
+    Hidden --> Ending[Ending]
+```
+
+Possible fates of 6221, given by the owner as examples and not a final list:
+
+- It is still standing and can be visited.
+- It lies in ruins because the player breached the wall.
+- Bored elites have turned it into a place for hunting and massacre.
+
+**Proposed**
+
+- Three possible directions for an ending: join the elites while 6221 goes on suffering; destroy the system and bring war back; or return to 6221 and teach people in secret.
+
+**Open**
+
+- How travel between sectors works.
+- Which other sectors can be played, and in what order.
+- Whether Citra travels with Arka.
+
+## 9. What this replaces
 
 **Decided** by the owner on 30 December 2026: this story replaces the story in the earlier GDD.
 
@@ -221,9 +257,9 @@ flowchart LR
 - Its names and objects remain in resident data and route tests, so **do not delete them from code**.
 - The GDD linked in [ACT1-RIVERBANK.md](ACT1-RIVERBANK.md) still contains the old story. Its art direction and technical foundation still stand. Its mechanics were designed around the old story, so ask the owner before building one of them.
 
-## 9. Questions for the owner
+## 10. Questions for the owner
 
-1. What can the player win, if the system cannot be toppled and its fall would bring war back?
+1. Which other sector should the player visit first after 6221?
 2. Where does the elite city stand in relation to the death zones, and what do residents see in the sky?
 3. Who do residents think lives or works in Menara, if the outside is poisoned?
 

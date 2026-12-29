@@ -23,6 +23,16 @@ This is the proposed core of the game. A feature that does not serve it can wait
 | What is funny, and why does it hurt? | The joke comes from the system, not from the poor |
 | Can it be undone? | No, and the player sees the result |
 
+### The form of the game
+
+An **adventure RPG in the manner of Telltale's games**: full dialogue, cinematic scenes, multiple choices and consequences. The owner decided this on 30 December 2026.
+
+- Choices appear in **actions and activities** as well as in dialogue.
+- Do not warn the player how large a consequence will be. No percentages, no "this will change everything".
+- A consequence must still make sense afterwards. When the player looks back, they can trace it to what they did.
+- Record every important choice as data, so that a later scene, sector or ending can react to it.
+- Avoid choices whose results are identical. If a choice changes nothing later, change it or cut it.
+
 ## 3. Tone and language
 
 - Dark comedy about ordinary people, resistance and permanent consequences.
