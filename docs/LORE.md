@@ -34,12 +34,13 @@ flowchart TD
 - A nuclear war long ago destroyed the old world.
 - The elites who came after it built a new civilisation, divided into hundreds or even thousands of sectors.
 - The stated purpose of the sectors is to prevent another war like it. In practice they exist for the pleasure of the elites, who describe them in euphemisms.
+- The real 21st century was hundreds or thousands of years ago. The true present is ultra-futuristic.
 - Technology outside is extremely advanced. Poverty inside a sector is a choice made by the people who run it.
 
 **Proposed**
 
 - The founders were sincere about peace. Their heirs inherited the system, kept the slogan and enjoy the rest.
-- The war was about 150 years ago. See [the decay note](#appendix-decay-note).
+- The war is old enough for almost all of its caesium-137 to be gone. See [the decay note](#appendix-decay-note).
 
 ## 2. The sectors
 
@@ -80,12 +81,13 @@ flowchart TD
 | River water | Menara filters it. They are grateful to Menara and afraid of its anger | None decided yet |
 | Rice, motorbikes and medicine | They come from the **Gudang Cadangan** (Reserve Warehouse), stock left from before the war | The stock never runs out, and some of it is brand new |
 
+- The sector has **its own calendar**, cut off from the reality outside. It represents almost nothing, and residents do not care about it.
+- When the game begins, the written year is **about 2014**. That year is false.
 
 **Proposed**
 
 - Residents say "Kali Anyar". Only the elites and their staff use "Sektor 6221", because a number tells people that other numbers exist.
 - Residents are not actors. The setting is staged, but their families, love and deaths are real.
-- The calendar loops around 2026. Only the elderly feel that a year has happened before.
 - A wide buffer lies between the wall and the city, and a fake sky and mist hide what is beyond.
 
 ## 4. Knowledge as a cage
@@ -183,10 +185,9 @@ flowchart LR
 
 ## 8. Questions for the owner
 
-1. Which year do residents think it is?
-2. Were the founders sincere?
-3. What lies between the wall and the city, and what do residents see in the sky?
-4. Who do residents think lives or works in Menara, if the outside is poisoned?
+1. Were the founders sincere?
+2. What lies between the wall and the city, and what do residents see in the sky?
+3. Who do residents think lives or works in Menara, if the outside is poisoned?
 
 ## Sources
 
@@ -202,8 +203,8 @@ These support how believable the mechanisms are. The world itself is fiction. On
 
 ## Appendix: decay note
 
-Caesium-137 has a half-life of about 30 years ([CDC](https://www.cdc.gov/radiation-emergencies/hcp/isotopes/cesium-137.html)). If the war was 150 years ago (proposed), the share that remains is
+Caesium-137 has a half-life of about 30 years ([CDC](https://www.cdc.gov/radiation-emergencies/hcp/isotopes/cesium-137.html)). The date of the war is not decided. Taking 300 years as an example, the share that remains is
 
-$$\frac{N}{N_0}=\left(\frac{1}{2}\right)^{t/T_{1/2}}=\left(\frac{1}{2}\right)^{150/30}\approx 0.03$$
+$$\frac{N}{N_0}=\left(\frac{1}{2}\right)^{t/T_{1/2}}=\left(\frac{1}{2}\right)^{300/30}\approx 0.001$$
 
 This makes "it was poisoned once, and mostly is not now" plausible for this isotope. It does not cover longer-lived isotopes or say that any given place would be safe.

@@ -57,6 +57,8 @@ Example, in the right register:
 > **Citra:** "Kalau yang bersyukur, rumahnya kok ikut kebanjiran?"
 > *("Then why do the grateful ones get flooded too?")*
 
+**Dates:** the written year at the start is about 2014, and it is false. Residents rarely mention the year and do not find it important. Dress the sector as a loose early 21st century, not as an exact record of 2014.
+
 Clues to the truth should be things the player can see and residents have learned to ignore. Let the player connect them.
 
 ## 5. Content limits
