@@ -1,0 +1,210 @@
+# Arka and Citra: world lore
+
+**Full spoilers.** This file states what is true in the game world. [STORY-GUIDELINE.md](STORY-GUIDELINE.md) says how to write and build with it.
+
+Each section carries a status:
+
+| Status | Meaning | May it be built? |
+| --- | --- | --- |
+| **Decided** | The owner stated or accepted it. | Yes, when a task asks for it |
+| **Proposed** | Suggested, not yet answered by the owner. | No. Ask first |
+| **Open** | Nobody has settled it. | No. Ask first |
+
+Last updated: 30 December 2026.
+
+## The world in one picture
+
+```mermaid
+flowchart TD
+    War[Ancient nuclear war] --> Elite[Elites build a new civilisation]
+    Elite --> Reason[Stated purpose: no more war]
+    Elite --> Pleasure[Real use: elite pleasure]
+    Reason --> Sectors[Hundreds or thousands of sealed sectors]
+    Pleasure --> Sectors
+    Sectors --> S[Sektor 6221: staged 21st-century Jakarta]
+    S -->|people taken as stock| Others[Other sectors]
+    S --> Ignorance[Residents know nothing of the outside]
+    Ignorance -->|nobody asks, nobody resists| S
+```
+
+## 1. History
+
+**Decided**
+
+- A nuclear war long ago destroyed the old world.
+- The elites who came after it built a new civilisation, divided into hundreds or even thousands of sectors.
+- The stated purpose of the sectors is to prevent another war like it. In practice they exist for the pleasure of the elites, who describe them in euphemisms.
+- The real 21st century was hundreds or thousands of years ago. The true present is ultra-futuristic.
+- Technology outside is extremely advanced. Poverty inside a sector is a choice made by the people who run it.
+
+**Proposed**
+
+- The founders were sincere about peace. Their heirs inherited the system, kept the slogan and enjoy the rest.
+- The war is old enough for almost all of its caesium-137 to be gone. See [the decay note](#appendix-decay-note).
+
+## 2. The sectors
+
+**Decided**
+
+- Each sector is a staged setting. Known themes are 21st-century Jakarta, the Victorian era, the Stone Age and a robot age. Some sectors are more advanced than others.
+- Elites use sectors to toy with the lives of the people inside.
+
+| Use of a sector | What the elites do there |
+| --- | --- |
+| Massacre | Kill the population |
+| Hunting | Shoot residents for sport |
+| Sexual slavery | Exploit adults without pay or consent. See [content limits](STORY-GUIDELINE.md#5-content-limits) |
+| Experiments | Test on people |
+| Extraction | Produce resources |
+| Stock | Supply people to the other sectors. **This is Sektor 6221** |
+
+**Proposed**
+
+- The massacred sector was the one that learned the truth. If the secret leaks, Sektor 6221 is next.
+- Rival elite owners hold different sectors. Their rivalry is a weakness the resistance can use.
+- The game shows two or three other sectors at most, first through traces: a letter, an object, one person who came back.
+
+## 3. Sektor 6221
+
+**Decided**
+
+- The sector is a uniform, staged version of 21st-century Jakarta. Its settlement is **Kali Anyar**, the kampung already in the game.
+- **6221** joins +62, Indonesia's country code, and 21, Jakarta's area code. It replaces the working name "Sektor 13".
+- Its hidden function is stock: its people supply other sectors.
+- A giant wall closes it in on every side. The river passes through; people cannot.
+- Residents, from children to the oldest, do not know that the rich city exists.
+- Residents believe **the outside is still poisoned by the war** and that nothing lives there. It was true once, which makes the lie hard to disprove.
+- Residents know of **Menara**, the tower, but not of the city around it. They have an answer for everything that reaches them from outside:
+
+| What arrives | What residents believe | Clue that it is a lie |
+| --- | --- | --- |
+| River water | Menara filters it. They are grateful to Menara and afraid of its anger | None decided yet |
+| Rice, motorbikes and medicine | They come from the **Gudang Cadangan** (Reserve Warehouse), stock left from before the war | The stock never runs out, and some of it is brand new |
+
+- The sector has **its own calendar**, cut off from the reality outside. It represents almost nothing, and residents do not care about it.
+- When the game begins, the written year is **about 2014**. That year is false.
+
+**Proposed**
+
+- Residents say "Kali Anyar". Only the elites and their staff use "Sektor 6221", because a number tells people that other numbers exist.
+- Residents are not actors. The setting is staged, but their families, love and deaths are real.
+- A wide buffer lies between the wall and the city, and a fake sky and mist hide what is beyond.
+
+## 4. Knowledge as a cage
+
+**Decided**
+
+- Education in the sector is worthless on purpose. Knowledge is restricted so that people stay poor.
+- Schools and clinics teach **false** knowledge rather than none. People who think they already know stop asking.
+- Anyone clever who tries to improve things is made to disappear.
+- The disappearance is presented as a prize, the **Beasiswa Teladan** (Exemplary Scholarship). Winners are celebrated by the whole kampung and never return.
+
+```mermaid
+flowchart LR
+    Child[A child asks why] --> Teacher[A proud teacher nominates them]
+    Teacher --> Prize[Beasiswa Teladan]
+    Prize --> Parade[The kampung celebrates]
+    Parade --> Gone[The child never returns]
+    Gone --> Fewer[Fewer people ask why]
+    Parade --> Hope[Other parents hope for the prize]
+    Hope --> Teacher
+```
+
+| Knowledge | Rule | Example |
+| --- | --- | --- |
+| Hand skills | Allowed, because the kampung cannot run without them | Patching tyres, sewing, cooking, reading notices |
+| "Why" questions | Forbidden | History, maps, science, medicine, how to work out a fair wage |
+| Explanations | Replaced with false ones | School teaches that floods come because residents are not grateful enough |
+| Medicine | Replaced with ritual | The puskesmas gives the same pill for every illness |
+
+**Proposed**
+
+- Scholarship winners go to the experiment sector, where a clever person is worth most.
+
+## 5. The city outside
+
+**Decided as a vision. Not approved for planning or building.**
+
+- A truly multi-level city in the manner of Chongqing, with modern Indonesian skyscrapers and rich materials.
+- A grand waterfall, shady trees, calm and very beautiful gardens.
+- AI, robot helpers and flying cars.
+- **Menara**, the tower, stands out here and will appear in the game.
+
+The earlier "Kota Taman" plan is not approved. Do not build from it.
+
+## 6. Arka, Citra and Episode 1
+
+**Decided**
+
+- The player controls **Kulsum**, the mother of Arka and Citra. She must choose between pride in the prize and her suspicion of it.
+- **Citra**, 7, is gifted and has begun to ask "why".
+- Her teacher is proud and nominates her for the Beasiswa Teladan. This is the trigger of Episode 1.
+- **Arka**, 16, senses that something is wrong. He tries to hide his sister's gift and find out where the winners go.
+- **Their father** was clever and loved building things, with an engineer's talent. The regime saw that as dangerous.
+- Two years ago he was "chosen" to work for the good of the sector. He never came back.
+- His letters still arrive every month, but Kulsum has begun to feel that this is not how her husband writes. So when Citra is chosen too, she has reason to be both proud and suspicious.
+- At the start Kulsum does not know the truth. She hides one thing her husband built: a small, forbidden **radio** she has never dared to switch on.
+- In Episode 1 the radio picks up a broadcast from outside the wall, where nothing should be alive.
+
+```mermaid
+flowchart LR
+    Why[Citra asks why] --> Nominated[She is nominated]
+    Nominated --> Kulsum{Kulsum: pride or suspicion?}
+    Father[Father was chosen and never returned] --> Kulsum
+    Arka[Arka senses something wrong] --> Kulsum
+    Kulsum --> Hide[The family hides her gift]
+    Hide --> Search[They look for past winners]
+    Radio[The hidden radio picks up a broadcast] --> Learn
+    Search --> Learn[They gain forbidden knowledge]
+    Learn --> Stronger[More options]
+    Learn --> Suspicion[More suspicion]
+    Suspicion --> Neighbours[Neighbours pay the price]
+    Neighbours --> Hide
+```
+
+**Proposed**
+
+- Knowledge works as contraband in play: the more the player learns, the stronger they become and the more the regime suspects them.
+
+**Open**
+
+- Who is broadcasting, and what the broadcast says.
+- How much Arka tells his mother, and whether he knows about the radio.
+- Where their father is now, whether he is alive, and who writes the letters.
+- Whether he keeps the name Hendra from the earlier story.
+- What happens if Kulsum lets Citra accept the prize.
+- How long Citra has before she is taken.
+
+## 7. What this replaces
+
+**Decided** by the owner on 30 December 2026: this story replaces the story in the earlier GDD.
+
+- The earlier outbreak story no longer applies: infected swarms, Hendra's sacrifice and the L300 journey.
+- Its names and objects remain in resident data and route tests, so **do not delete them from code**.
+- The GDD linked in [ACT1-RIVERBANK.md](ACT1-RIVERBANK.md) still contains the old story. Its art direction and technical foundation still stand. Its mechanics were designed around the old story, so ask the owner before building one of them.
+
+## 8. Questions for the owner
+
+1. Were the founders sincere?
+2. What lies between the wall and the city, and what do residents see in the sky?
+3. Who do residents think lives or works in Menara, if the outside is poisoned?
+
+## Sources
+
+These support how believable the mechanisms are. The world itself is fiction. Only abstracts or abstract summaries were read. Items 1, 3, 5, 6 and 7 were checked in PubMed.
+
+1. Xia, L. et al. (2022). *Nature Food* 3: 586–596. <https://doi.org/10.1038/s43016-022-00573-0>. Models soot from nuclear war causing mass food shortages in almost all countries. Used for: whoever controls food after the war controls the survivors, which is our inference.
+2. Cantoni, D. et al. (2017). *Journal of Political Economy* 125(2): 338–392. <https://doi.org/10.1086/690951>. A new curriculum in China shifted students' political attitudes. Effects on behaviour were mixed. Used for: school as a tool of control.
+3. Rozenblit, L. & Keil, F. (2002). *Cognitive Science* 26(5): 521–562. <https://doi.org/10.1207/s15516709cog2605_1>. People believe they understand how things work better than they do. Used for: false explanations quiet questions, which is our inference.
+4. de Walque, D. (2005). *Population and Development Review* 31(2): 351–368. <https://doi.org/10.1111/j.1728-4457.2005.00069.x>. Educated and urban people had higher mortality under the Khmer Rouge. Used for: regimes that target the educated.
+5. Mani, A. et al. (2013). *Science* 341: 976–980. <https://doi.org/10.1126/science.1238041>. Money worries reduced cognitive performance in the same people. Used for: residents are held down by conditions, not by lack of ability.
+6. Bandura, A. (1999). *Personality and Social Psychology Review* 3(3): 193–209. <https://doi.org/10.1207/s15327957pspr0303_3>. Sanitised language and diffused responsibility make cruelty easier. Used for: elite speech.
+7. Haslam, N. (2006). *Personality and Social Psychology Review* 10(3): 252–264. <https://doi.org/10.1207/s15327957pspr1003_4>. Dehumanisation as an everyday process that treats people as animals or objects. Used for: "stock".
+
+## Appendix: decay note
+
+Caesium-137 has a half-life of about 30 years ([CDC](https://www.cdc.gov/radiation-emergencies/hcp/isotopes/cesium-137.html)). The date of the war is not decided. Taking 300 years as an example, the share that remains is
+
+$$\frac{N}{N_0}=\left(\frac{1}{2}\right)^{t/T_{1/2}}=\left(\frac{1}{2}\right)^{300/30}\approx 0.001$$
+
+This makes "it was poisoned once, and mostly is not now" plausible for this isotope. It does not cover longer-lived isotopes or say that any given place would be safe.
