@@ -36,7 +36,7 @@ An **adventure RPG in the manner of Telltale's games**: full dialogue, cinematic
 ## 3. Tone and language
 
 - Dark comedy about ordinary people, resistance and permanent consequences.
-- In-game text is Indonesian. Documentation and code follow each file's existing language.
+- In-game text is Indonesian. In Sektor 4930, residents speak correct German; have a fluent speaker check it. Documentation and code follow each file's existing language.
 - Death is sad, not sadistic. Kulsum's death in the rice queue is the model: what hurts is how little it matters to everyone else. The dark comedy is in the clerk who carries on, never in the children's grief.
 - The regime is polite. It congratulates, thanks and reminds; it does not need to shout.
 - Elites are frightening because they find this normal. They are comfortable, bored and polite, and they can say truthfully that the system prevents war.
@@ -88,6 +88,7 @@ Clues to the truth should be things the player can see and residents have learne
 - Residents are poor because the sector is run that way. They are never stupid, lazy or dirty by nature. When they turn violent, show the fear and loss that drove them there.
 - Practical intelligence is everywhere: repairs, trade, care, jokes.
 - Define elites by power and by where their money comes from, never by ethnicity or religion. Other sectors hold other nationalities; treat each with the same care as the kampung.
+- In Sektor 4930, suspicion of foreigners comes from a sealed, uniform society that has never met one. It is not a trait of Germanic people. Residents there are captives too.
 - Faith is part of daily life here. The regime may misuse religious language; the faith itself is not the joke.
 
 ## 7. Stay original

@@ -241,13 +241,39 @@ Possible fates of 6221, given by the owner as examples and not a final list:
 
 **Proposed**
 
+- Travel runs through the portal in the government block: from 6221 to another sector, on to the regime's city, and back to 6221.
+- Small choices do not branch the story at once. They add up quietly into a few large states, such as the fate of 6221.
+- A large consequence is never announced, but a small sign always comes before it.
 - Three possible directions for an ending: join the elites while 6221 goes on suffering; destroy the system and bring war back; or return to 6221 and teach people in secret.
 
 **Open**
 
-- How travel between sectors works.
-- Which other sectors can be played, and in what order.
-- Whether Citra travels with Arka.
+- Which sectors can be played after the second one.
+
+### The second sector: Sektor 4930
+
+**Decided**
+
+- **4930** follows the pattern of 6221: 49 is Germany's country code and 30 is Berlin's area code. An attentive player can guess how the regime numbers the world.
+- The second sector Arka visits is staged as the **Victorian era**. Its people are a homogeneous **Germanic** nation.
+- Arka and **Citra** are there together. They **cannot understand the language**.
+- They must **hide who they are**. In a society where everyone is alike, two foreigners are suspected at once.
+- Its people are victims of lies too, not villains. They were taught that foreigners carry "poison" from outside.
+- To hide, Arka and Citra cover their faces, work in dark places such as chimneys and coal stores, and choose whom to trust.
+- **Language is the core of play here:**
+  - At first all dialogue is in German without translation. The player reads tone, gestures and the things people point at.
+  - Words heard often become understandable little by little.
+  - Citra learns faster than Arka. The gift that once put her in danger now saves them.
+  - A wrong answer is not exposed at once. Its consequence comes later.
+
+**Proposed**
+
+- It contrasts with the kampung: tidy and polite, with its cruelty kept out of sight.
+
+**Open**
+
+- What the elites use this sector for.
+- What brings Arka and Citra there.
 
 ## 9. What this replaces
 
@@ -259,13 +285,13 @@ Possible fates of 6221, given by the owner as examples and not a final list:
 
 ## 10. Questions for the owner
 
-1. Which other sector should the player visit first after 6221?
+1. What do the elites use Sektor 4930 for?
 2. Where does the elite city stand in relation to the death zones, and what do residents see in the sky?
 3. Who do residents think lives or works in Menara, if the outside is poisoned?
 
 ## Sources
 
-These support how believable the mechanisms are. The world itself is fiction. Only abstracts or abstract summaries were read. Items 1, 3, 5, 6 and 7 were checked in PubMed.
+These support how believable the mechanisms are. The world itself is fiction. Only abstracts or abstract summaries were read. Items 1, 3, 5, 6, 7 and 8 were checked in PubMed.
 
 1. Xia, L. et al. (2022). *Nature Food* 3: 586–596. <https://doi.org/10.1038/s43016-022-00573-0>. Models soot from nuclear war causing mass food shortages in almost all countries. Used for: whoever controls food after the war controls the survivors, which is our inference.
 2. Cantoni, D. et al. (2017). *Journal of Political Economy* 125(2): 338–392. <https://doi.org/10.1086/690951>. A new curriculum in China shifted students' political attitudes. Effects on behaviour were mixed. Used for: school as a tool of control.
@@ -274,6 +300,7 @@ These support how believable the mechanisms are. The world itself is fiction. On
 5. Mani, A. et al. (2013). *Science* 341: 976–980. <https://doi.org/10.1126/science.1238041>. Money worries reduced cognitive performance in the same people. Used for: residents are held down by conditions, not by lack of ability.
 6. Bandura, A. (1999). *Personality and Social Psychology Review* 3(3): 193–209. <https://doi.org/10.1207/s15327957pspr0303_3>. Sanitised language and diffused responsibility make cruelty easier. Used for: elite speech.
 7. Haslam, N. (2006). *Personality and Social Psychology Review* 10(3): 252–264. <https://doi.org/10.1207/s15327957pspr1003_4>. Dehumanisation as an everyday process that treats people as animals or objects. Used for: "stock".
+8. Smith, L. & Yu, C. (2008). *Cognition* 106(3): 1558–1568. <https://doi.org/10.1016/j.cognition.2007.06.010>. Infants learned word meanings by matching words and objects across many ambiguous situations. Used for: learning the language of Sektor 4930.
 
 ## Appendix: decay note
 
