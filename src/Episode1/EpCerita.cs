@@ -21,11 +21,14 @@ public sealed class Pilihan
     public string? Catat { get; set; }
     public string? Tanda { get; set; }
     public string? Hitung { get; set; }
+    public int Di { get; set; }             // for an interruption: during which line it is offered
 }
 public sealed class Adegan
 {
     public string[] Baris { get; set; } = [];
     public Pilihan[] Pilihan { get; set; } = [];
+    public Pilihan? Sela { get; set; }       // cutting in while somebody is still talking
+    public string? Tanda { get; set; }
     public string? Ke { get; set; }
     public string? Gambar { get; set; }
     public string? Mini { get; set; }
@@ -49,6 +52,7 @@ public sealed class Naskah
     public Dictionary<string, int> Orang { get; set; } = [];
     public Dictionary<string, Tugas> Tugas { get; set; } = [];
     public string[] Celetuk { get; set; } = [];
+    public Dictionary<string, string[]> Sapa { get; set; } = []; // what neighbours say at their doors
     public Dictionary<string, string> Catatan { get; set; } = [];
     public Dictionary<string, string> Ingatan { get; set; } = []; // what the end card says people will remember
     public Dictionary<string, Adegan> Adegan { get; set; } = [];
@@ -111,7 +115,9 @@ public sealed class EpCerita
         Kini = id;
         Tambah(a.Tambah);
         if (a.Catat != null) Catatan.Add(a.Catat);
-        if (id == "pagi-pindah" && Curiga >= 3)
+        if (a.Tanda != null) Tanda.Add(a.Tanda);
+        // A neighbour who was helped keeps quiet for you once.
+        if (id == "pagi-pindah" && Curiga >= (Tanda.Contains("bantu-sari") ? 4 : 3))
             Korban = new[] { "kusnadi", "bagus", "marta" }.FirstOrDefault(n => Tanda.Contains("keras-" + n), "");
     }
     public Pilihan Pilih(Pilihan p, bool didengar)
@@ -135,20 +141,26 @@ public sealed class EpCerita
         switch (a.Aksi)
         {
             case "tamat": Akhir = a.Baris[0].Split('|')[0]; Tugas = ""; break;
+            case "lanjut": break;       // a favour: the errand does not change
             case "kembali": Tugas = Petunjuk >= 2 ? "simpul" : "cari"; break;
             default: Tugas = a.Aksi!; break;
         }
     }
     // Places worth walking to now, and the scene each one opens.
     public IEnumerable<(string Tempat, string Adegan)> Tujuan() => Tugas == "" || Kini != "" ? [] :
-        Naskah.Tugas[Tugas].Ke.Where(p => !Selesai.Contains(p.Key) || p.Key is "rumah" or "sd").Select(p => (p.Key, p.Value));
+        Naskah.Tugas[Tugas].Ke.Where(p => !Selesai.Contains(p.Key) || Tetap(p.Key)).Select(p => (p.Key, p.Value));
     // Bayu's map is found, not assigned: it never counts as a lead.
     public int Petunjuk => Selesai.Count(s => s != "peta");
+    public Pilihan? SelaKini(int baris) => Adegan.Sela is { } s && s.Di == baris ? s : null;
     public string Simpanan(float detik) => JsonSerializer.Serialize(new { episode = 1, akhir = Akhir, korban = Korban, curiga = Curiga, detik = (int)detik, tanda = Tanda, catatan = Catatan, pilihan = Riwayat.Select(r => new { adegan = r.Adegan, pilihan = r.Pilihan }) }, new JsonSerializerOptions { WriteIndented = true });
-    public void Datangi(string tempat)
+    private static bool Tetap(string tempat) => tempat is "rumah" or "sd" or "sari" or "udin";
+    public static bool Tolong(string tempat) => tempat is "sari" or "udin";
+    public bool Janji(string tempat) => Tanda.Contains("janji-" + tempat) && !Tanda.Contains("bantu-" + tempat);
+    // bawa: arriving with the thing that was asked for.
+    public void Datangi(string tempat, bool bawa = false)
     {
         var t = Tujuan().First(t => t.Tempat == tempat);
-        if (tempat is not ("rumah" or "sd")) Selesai.Add(tempat);
-        Masuk(t.Adegan);
+        if (!Tetap(tempat)) Selesai.Add(tempat);
+        Masuk(!Tolong(tempat) ? t.Adegan : Tanda.Contains("bantu-" + tempat) ? tempat + "-lagi" : Janji(tempat) ? tempat + (bawa ? "-beres" : "-tunggu") : t.Adegan);
     }
 }

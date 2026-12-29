@@ -28,7 +28,7 @@ public partial class PainterlyBenchmark
     // Shortest sensible play to a scene, or to the walk of an errand (@name).
     private void EpSampai(string tuju)
     {
-        ep = new(ep!.Naskah); epPtRute.Clear(); epSesudah = null; epMenawar = false; EpPindah("sd"); ep.Mulai(); EpBuka(); int n = 0;
+        ep = new(ep!.Naskah); epBawa = ""; epPtRute.Clear(); epSesudah = null; epMenawar = false; EpPindah("sd"); ep.Mulai(); EpBuka(); int n = 0;
         while (n++ < 3000 && ep.Akhir == "" && (tuju[0] == '@' ? ep.Tugas != tuju[1..] || ep.Kini != "" : ep.Kini != tuju))
         {
             if (ep.Kini == "") { var t = ep.Tujuan().FirstOrDefault(t => tuju == "papan" && t.Tempat == "kusnadi" || tuju == "peta" && t.Tempat == "peta", ep.Tujuan().First()); EpPindah(t.Tempat); epDekat = t.Tempat; EpInput(new InputEventKey { Keycode = Key.E, Pressed = true }); continue; }

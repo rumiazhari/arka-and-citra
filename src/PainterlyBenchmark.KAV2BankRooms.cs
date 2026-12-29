@@ -39,7 +39,10 @@ public partial class PainterlyBenchmark
             if(RimDistance(h.V,bank)>7.5f || (a.Partner!=0 && (!homes.TryGetValue(a.Partner,out var source) || RimDistance(source.V,bank)>6.4f)))
                 throw new InvalidOperationException($"Unconnected waterfront owner {a.Key}/{a.Partner}");
             var k=(a.Side,(int)(z/52));if(!packs.TryGetValue(k,out var kit))packs[k]=kit=new();
-            KaDrawBankRoom(a,h,kit);kaBankRooms.Add(a);last=a;
+            last=a;
+            // A yard over the water gives way to the footbridge built through it.
+            if(KAJembatan.Any(b=>a.Z0<b+2.96f&&a.Z1>b-2.96f))continue;
+            KaDrawBankRoom(a,h,kit);kaBankRooms.Add(a);
         }
         var root=Group("TepianDariPersil",Vector3.Zero);
         foreach(var (k,v) in packs){
@@ -54,7 +57,7 @@ public partial class PainterlyBenchmark
                     foreach(var vtx in arr[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array()){
                         kaBankVertices++;float depth=k.Item1*(vtx.X-Kali(vtx.Z)-(k.Item1==1?-25:0));
                         if(depth<-.42f||depth>3.55f || vtx.Z<-1 || vtx.Z>851 ||
-                           Abs(vtx.Z-224)<1.9f || Abs(vtx.Z-601)<1.9f){
+                           KAJarakJembatan(vtx.Z)<1.9f){
                             if(kaBankSpills<12)GD.PrintErr($"KAV2TEPI_VERTEX side={k.Item1} pack={k.Item2} d={depth:F3} y={vtx.Y:F3} z={vtx.Z:F3} finish={finish}");
                             kaBankSpills++;
                         }

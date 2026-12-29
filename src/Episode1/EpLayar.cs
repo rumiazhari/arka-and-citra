@@ -13,6 +13,7 @@ public sealed partial class EpLayar : CanvasLayer
     public event Action<int>? Dipilih;
     public event Action? Diteruskan;
     public event Action? RadioKetemu;
+    public event Action? Disela;
 
     private static readonly Color Tinta = new("#122124f2"), Garis = new("#c58d61"), Terang = new("#fff3db"), Redup = new("#a8c9c1"), Merah = new("#e2553d"), Kertas = new("#e9dfc4");
     private readonly SystemFont serif = new() { FontNames = ["Georgia", "Liberation Serif", "DejaVu Serif"] };
@@ -25,7 +26,9 @@ public sealed partial class EpLayar : CanvasLayer
     private readonly Label inisial = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly ShaderMaterial lukis = new();
     private readonly Label nama = new(), ucapan = new(), lanjut = new(), tujuan = new(), petugas = new(), ajakan = new(), kabar = new(), celetuk = new();
-    private readonly VBoxContainer pilihan = new();
+    private readonly GridContainer pilihan = new() { Columns = 2 };
+    private readonly Button sela = new() { Visible = false, FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+    private readonly ColorRect pitaAtas = new() { Color = Colors.Black, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }, pitaBawah = new() { Color = Colors.Black, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
     private readonly ProgressBar jam = new() { ShowPercentage = false, CustomMinimumSize = new(0, 8), MaxValue = 1 };
     private readonly HBoxContainer buku = new();
     private readonly PanelContainer kepala = new();
@@ -54,6 +57,8 @@ public sealed partial class EpLayar : CanvasLayer
     {
         Layer = 20; orang = n.Orang;
         AddChild(akar); akar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        akar.AddChild(pitaAtas); pitaAtas.SetAnchorsPreset(Control.LayoutPreset.TopWide); pitaAtas.OffsetBottom = 58;
+        akar.AddChild(pitaBawah); pitaBawah.SetAnchorsPreset(Control.LayoutPreset.BottomWide); pitaBawah.OffsetTop = -58;
         akar.AddChild(gelap); gelap.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         akar.AddChild(tengah); tengah.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect); tengah.OffsetBottom = -250; tengah.OffsetTop = 10;
 
@@ -80,7 +85,9 @@ public sealed partial class EpLayar : CanvasLayer
         var isi = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; lajur.AddChild(isi); isi.AddThemeConstantOverride("separation", 7);
         Tulis(isi, nama, "", 16, new("#e8b57b")); Tulis(isi, ucapan, "", 22, Terang, true, true);
         jam.AddThemeStyleboxOverride("fill", Papan(Merah, 0, 0)); jam.AddThemeStyleboxOverride("background", Papan(new("#31403f"), 0, 0)); isi.AddChild(jam);
-        isi.AddChild(pilihan); pilihan.AddThemeConstantOverride("separation", 5);
+        isi.AddChild(pilihan); pilihan.AddThemeConstantOverride("h_separation", 10); pilihan.AddThemeConstantOverride("v_separation", 8);
+        isi.AddChild(sela); sela.Pressed += () => Disela?.Invoke(); sela.AddThemeFontSizeOverride("font_size", 17); sela.AddThemeColorOverride("font_color", new("#ffd98a")); sela.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        sela.AddThemeStyleboxOverride("normal", Papan(new("#4a2a22"), 14, 6, Merah, 2)); sela.AddThemeStyleboxOverride("hover", Papan(new("#6b3428"), 14, 6, Merah, 2));
         Tulis(isi, lanjut, "Spasi / klik   lanjut", 13, Redup); lanjut.HorizontalAlignment = HorizontalAlignment.Right;
         kotak.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Diteruskan?.Invoke(); };
         gelap.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Diteruskan?.Invoke(); };
@@ -111,7 +118,8 @@ public sealed partial class EpLayar : CanvasLayer
     {
         kotak.Visible = b.Rasa != "akhir"; ajakan.Text = celetuk.Text = "";
         foreach (var c in pilihan.GetChildren()) { pilihan.RemoveChild(c); c.QueueFree(); }
-        lanjut.Visible = !radio; jam.Visible = false;
+        lanjut.Visible = !radio; jam.Visible = false; sela.Visible = false; pitaAtas.Visible = pitaBawah.Visible = b.Rasa != "akhir";
+        if (pitaAtas.Visible) { kepala.Visible = false; }
         nama.Text = b.Siapa.ToUpperInvariant(); nama.Visible = b.Siapa != "";
         ucapan.Text = b.Teks; ucapan.VisibleRatio = 0; ketik = 0;
         ucapan.AddThemeColorOverride("font_color", b.Siapa == "" ? new("#cfd8cc") : Terang);
@@ -131,14 +139,18 @@ public sealed partial class EpLayar : CanvasLayer
         for (int i = 0; i < daftar.Length; i++)
         {
             int k = i; // the cost of a choice is never shown
-            var b = new Button { Text = $"{i + 1}    {daftar[i].Teks}", Alignment = HorizontalAlignment.Left, FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+            bool diam = daftar[i].Teks.StartsWith('(');
+            var b = new Button { Text = $"{i + 1}    {daftar[i].Teks}", Alignment = HorizontalAlignment.Left, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(0, 44), FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
             b.AddThemeStyleboxOverride("normal", Papan(new("#213331"), 12, 6)); b.AddThemeStyleboxOverride("hover", Papan(new("#4a5f57"), 12, 6)); b.AddThemeStyleboxOverride("pressed", Papan(new("#774832"), 12, 6));
-            b.AddThemeFontSizeOverride("font_size", 18); b.AddThemeColorOverride("font_color", new Color("#ede1c9"));
+            b.AddThemeFontSizeOverride("font_size", 18); b.AddThemeColorOverride("font_color", new Color(diam ? "#a8c9c1" : "#ede1c9"));
+            // Cards slide in one after another.
+            b.Modulate = Colors.Transparent; var t = b.CreateTween(); t.TweenInterval(.07 * i); t.TweenProperty(b, "modulate", Colors.White, .18);
             b.Pressed += () => Dipilih?.Invoke(k); pilihan.AddChild(b);
         }
     }
     public void SisaWaktu(float bagian) => jam.Value = bagian;
-    public void Tutup() { kotak.Visible = false; Gambar(null, null); }
+    public void Tutup() { kotak.Visible = false; pitaAtas.Visible = pitaBawah.Visible = false; Gambar(null, null); }
+    public void Sela(string teks) { sela.Text = $"Q    Potong:  “{teks}”"; sela.Visible = true; }
 
     // ---- things worth reading closely ---------------------------------------
     public void Gambar(string? apa, EpCerita? c, string rekap = "")
@@ -163,7 +175,7 @@ public sealed partial class EpLayar : CanvasLayer
                 T("Istriku tercinta,\n\nSaya sehat dan makan teratur. Pekerjaan di sini mulia dan\nteman-teman ramah. Kalau jam dindingnya mati lagi, panggil\ntukang saja. Jangan khawatir dan jangan banyak bertanya.\n\nSalam untuk anak-anak.\nSuamimu", 21, arang, false); break;
             case "karung":
                 p.AddThemeStyleboxOverride("panel", Papan(new("#d9cfae"), 60, 26, new("#b8a878"), 5));
-                T("GUDANG CADANGAN", 18, new("#6b5f3e")); T("BERAS SANTUNAN TELADAN", 26, new("#2f5a46")); T("25 KG   •   1 dari 1", 18, new("#6b5f3e"));
+                T("BERAS SANTUNAN TELADAN", 26, new("#2f5a46")); T("25 KG", 18, new("#6b5f3e"));
                 var cap = T("LUNAS", 64, new("#b3261e")); cap.AddThemeConstantOverride("outline_size", 2); cap.AddThemeColorOverride("font_outline_color", new("#b3261e")); break;
             case "tas":
                 p.AddThemeStyleboxOverride("panel", Papan(new("#2c5f94"), 70, 34, new("#1b3f66"), 8));

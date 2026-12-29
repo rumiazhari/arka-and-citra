@@ -37,12 +37,12 @@ public partial class PainterlyBenchmark
         EpDenah();
         guide.Visible = false; if (cameraHelp != null) cameraHelp.Visible = false;
         epLayar = new EpLayar { Name = "Episode1" }; AddChild(epLayar); epLayar.Siapkan(ep.Naskah);
-        epLayar.Dipilih += EpPilih; epLayar.Diteruskan += EpTerus; epLayar.RadioKetemu += () => { ep.Lanjut(); EpBuka(); };
+        epLayar.Dipilih += EpPilih; epLayar.Diteruskan += EpTerus; epLayar.Disela += EpPotong; epLayar.RadioKetemu += () => { ep.Lanjut(); EpBuka(); };
         epTitik = new MultiMeshInstance3D { Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new CylinderMesh { TopRadius = .15f, BottomRadius = .15f, Height = .02f, RadialSegments = 10 }, InstanceCount = 22 },
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new("#ffd23f") } };
         world.AddChild(epTitik);
         epPanah = EpLabel("▼", 130, "#ffd23f"); world.AddChild(epPanah);
-        EpPemeran(); EpPeta();
+        EpPemeran(); EpPeta(); EpBarangBuat();
         viewSize = 11; EpPindah("sd"); ep.Mulai();
         if (args.Contains("--cek-episode1")) { EpPeriksa(); return true; }
         if (args.Contains("--gambar-episode1")) { EpPotret(); return true; }
@@ -65,6 +65,15 @@ public partial class PainterlyBenchmark
         var lewat = EpCari(epTempat["rumah"].Datang, epTempat["bagus"].Datang); float sisa = EpPanjang(lewat) * .4f; int k = 1;
         while (k < lewat.Count - 1 && sisa > lewat[k - 1].DistanceTo(lewat[k])) sisa -= lewat[k - 1].DistanceTo(lewat[k++]);
         var titik = lewat[k - 1].MoveToward(lewat[k], sisa); Pasang("peta", parcels.Where(h => h.Use == 0).MinBy(h => h.Door.DistanceSquaredTo(titik))!);
+        // Two neighbours who need a hand, and what each of them left down the lane.
+        Vector2 Susuri(List<Vector2> r, float jauh) { int i = 1; while (i < r.Count - 1 && jauh > r[i - 1].DistanceTo(r[i])) jauh -= r[i - 1].DistanceTo(r[i++]); return r[i - 1].MoveToward(r[i], jauh); }
+        var dipakai = new HashSet<int> { EpKunciRumah, EpKunciBagus, EpKunciMarta };
+        Persil Dekat(Vector2 p) { var h = parcels.Where(h => h.Use == 0 && !dipakai.Contains(h.Key) && epTempat.Values.All(t => t.Berdiri.DistanceTo(h.Door) > 7)).MinBy(h => h.Door.DistanceSquaredTo(p))!; dipakai.Add(h.Key); return h; }
+        foreach (var (siapa, barang, ke) in new[] { ("sari", "galon", "marta"), ("udin", "kursi", "kusnadi") })
+        {
+            var r = EpCari(epTempat["rumah"].Datang, epTempat[ke].Datang); Pasang(siapa, Dekat(Susuri(r, EpPanjang(r) * .55f)));
+            var balik = EpCari(epTempat[siapa].Datang, epTempat["rumah"].Datang); Pasang(barang, Dekat(Susuri(balik, Math.Min(20, EpPanjang(balik) * .7f))));
+        }
     }
     private static Label3D EpLabel(string isi, int ukuran, string warna) => new() { Text = isi, FontSize = ukuran, PixelSize = .004f, OutlineSize = 22, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Modulate = new(warna), VisibilityRangeEnd = 70 };
     private Vector3 EpLantai(Vector2 p) { var q = GroundAt(p, .075f); q.Y = KaShoulderFloor(p, KaRaiseFeetToDeck(p, q.Y)); return q; }
@@ -77,6 +86,7 @@ public partial class PainterlyBenchmark
         }
         foreach (var n in new[] { "Kulsum", "Citra", "Bagus", "Yuni", "Bayu", "Marta", "Kusnadi" }) Buat(n, Resident.All[ep!.Naskah.Orang[n]]);
         var aku = EpLabel("Arka", 46, "#ffd23f"); aku.Position = Vector3.Up * 2; walker.AddChild(aku); epNama.Add((walker, aku));
+        Buat("Sari", Warga.Buat(71031, 58, true)); Buat("Udin", Warga.Buat(71044, 44, false));
         Buat("Bu Endang", Warga.Buat(71002, 46, true)); Buat("Cepu", Warga.Buat(71020, 38, false), Busana.Jaket, "#ff6a50");
         // Nobody from outside is ever seen: the examiner is a school computer that talks.
         epMesin = new Node3D { Name = "Penguji", Visible = false }; world.AddChild(epMesin);
@@ -109,7 +119,8 @@ public partial class PainterlyBenchmark
         epOrang["Citra"].Visible = epIkut || ep.Tugas == ""; if (ep.Tugas == "") EpTaruh("Citra", "sd", -.75f, .55f);
         epOrang["Cepu"].Visible = ep.Tugas is "cari" or "simpul";
         if (ep.Tugas == "cari" && epPtRute.Count == 0) { epPt = epTempat["marta"].Datang; epPtTuju = "marta"; epPtDiam = 10; }
-        epPeta.Visible = !ep.Tanda.Contains("peta-simpan"); epJejak.Clear();
+        if (ep.Tugas is "cari" or "simpul") { EpTaruh("Sari", "sari"); EpTaruh("Udin", "udin"); }
+        EpBarangAtur(); epPeta.Visible = !ep.Tanda.Contains("peta-simpan"); epJejak.Clear();
     }
     private void EpPindah(string tempat)
     {
@@ -131,9 +142,10 @@ public partial class PainterlyBenchmark
         // Conversations are held at eye level: from above, the lanes' roofs hide the faces.
         if (!firstPerson) { SetFirstPerson(true); epDariAtas = true; EpTatap(); }
         if (DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Visible;
-        epLayar.Gambar(a.Gambar, ep, EpRekap()); epMenawar = false;
+        epLayar.Gambar(a.Gambar, ep, EpRekap()); epMenawar = false; epBaris = -1;
         if (a.Catat != null) EpCatat(a.Catat);
         if (a.Aksi == "tamat") { ep.Lanjut(); EpSimpan(); epLayar.Ucap(new("", "akhir", "")); return; }
+        epBaris = 0;
         EpUcap(ep.BarisKini(), a.Mini == "radio" ? epLayar.MulaiRadio : EpTawar);
     }
     // Every choice is kept for the episodes that follow.
@@ -151,31 +163,44 @@ public partial class PainterlyBenchmark
     {
         if (epAntre.TryDequeue(out var b))
         {
-            epLayar.Ucap(b);
+            epLayar.Ucap(b); EpSorotKe(b.Siapa);
+            epPotongKini = epBaris >= 0 ? ep!.SelaKini(epBaris) : null; if (epBaris >= 0) epBaris++;
+            if (epPotongKini != null) epLayar.Sela(epPotongKini.Teks);
             if (epOrang.TryGetValue(b.Siapa, out var f)) f.Rasa(EpLayar.Rasa(b.Rasa), 5);
             // Choices, and the radio, appear under the last line rather than after it.
             if (epAntre.Count == 0 && epSesudah == (Action)EpTawar && ep!.PilihanKini().Length > 0 || epAntre.Count == 0 && ep!.Kini != "" && ep.Adegan.Mini == "radio" && epSesudah == (Action)epLayar.MulaiRadio) { var s = epSesudah; epSesudah = null; s!(); }
             return;
         }
+        epPotongKini = null;
         var lalu = epSesudah; epSesudah = null; lalu?.Invoke();
     }
     private void EpTawar()
     {
+        epBaris = -1;
         var p = ep!.PilihanKini();
         if (p.Length == 0) { bool jalan = ep.Adegan.Aksi != null && ep.Adegan.Ke == null && ep.Adegan.Cabang.Length == 0; ep.Lanjut(); if (jalan) EpJalan(); else EpBuka(); return; }
         epMenawar = true; epWaktu = epJam = ep.Adegan.Waktu; epLayar.Tawarkan(p, epJam > 0);
+    }
+    private void EpPotong()
+    {
+        if (epPotongKini is not { } s || ep!.Kini == "") return;
+        epPotongKini = null; epSesudah = null; epAntre.Clear(); epBaris = -1; EpJawab(s);
     }
     private bool EpDidengar => epOrang["Cepu"].Visible && ep!.Tugas is "cari" or "simpul" && epPt.DistanceTo(feet) < EpDengar;
     private void EpPilih(int i)
     {
         var p = ep!.PilihanKini(); if (!epMenawar || i < 0 || i >= p.Length) return;
-        epMenawar = false; int lama = ep.Curiga; string di = ep.Kini; var ada = ep.Catatan.ToHashSet(); var q = ep.Pilih(p[i], EpDidengar);
+        epMenawar = false; EpJawab(p[i]);
+    }
+    private void EpJawab(Pilihan dipilih)
+    {
+        int lama = ep!.Curiga; string di = ep.Kini; var ada = ep.Catatan.ToHashSet(); epPotongKini = null; epBaris = -1; var q = ep.Pilih(dipilih, EpDidengar);
         // Something was noticed; what it leads to is for the player to find out.
-        if (ep.Curiga > lama) epLayar.Kabarkan(p[i].Bahaya && ep.Curiga - lama > p[i].Curiga ? "Cepu mendengar itu." : di.StartsWith("uji") ? "Penguji mencatat itu." : di.StartsWith("sd") ? "Bu Endang akan mengingat itu." : di.StartsWith("papan") ? "Pak Kusnadi akan mengingat itu." : di.StartsWith("bagus") ? "Bagus akan mengingat itu." : di.StartsWith("marta") ? "Marta akan mengingat itu." : "Itu akan diingat.");
+        if (ep.Curiga > lama) epLayar.Kabarkan(dipilih.Bahaya && ep.Curiga - lama > dipilih.Curiga ? "Cepu mendengar itu." : di.StartsWith("uji") ? "Penguji mencatat itu." : di.StartsWith("sd") ? "Bu Endang akan mengingat itu." : di.StartsWith("papan") ? "Pak Kusnadi akan mengingat itu." : di.StartsWith("bagus") ? "Bagus akan mengingat itu." : di.StartsWith("marta") ? "Marta akan mengingat itu." : "Itu akan diingat.");
         foreach (var c in ep.Catatan) if (!ada.Contains(c)) EpCatat(c);
         if (q.Balas.Length == 0) EpBuka(); else EpUcap(q.Balas.Select(EpCerita.Urai), EpBuka);
     }
-    private void EpCatat(string c) => epLayar.Kabarkan("Petunjuk:  " + ep!.Naskah.Catatan[c]);
+    private void EpCatat(string c) => epLayar.Kabarkan("Diingat:  " + ep!.Naskah.Catatan[c]);
     private void EpTerus()
     {
         if (ep!.Akhir != "" || ep.Kini == "") return;
@@ -184,7 +209,7 @@ public partial class PainterlyBenchmark
     }
     private void EpJalan()
     {
-        epLayar.Tutup(); epCariRute = 0;
+        epLayar.Tutup(); epCariRute = 0; EpSorotSelesai();
         if (epDariAtas) { epDariAtas = false; SetFirstPerson(false); }
         if (ep!.Tugas == "berangkat") EpPindah("rumah"); else EpAtur();
         if (firstPerson && DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -203,11 +228,16 @@ public partial class PainterlyBenchmark
         if (ep.Kini != "")
         {
             if (tekan && k!.Keycode == Key.F3) return false;
+            if (tekan && k!.Keycode == Key.Q) { EpPotong(); return true; }
             if (tekan && k!.Keycode is >= Key.Key1 and <= Key.Key9) { epLayar.Tuntaskan(); EpPilih((int)(k.Keycode - Key.Key1)); }
             else if (tekan && k!.Keycode is Key.Space or Key.Enter or Key.E || e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) EpTerus();
             return true;
         }
-        if (tekan && k!.Keycode == Key.E && epDekat != "") { var s = epDekat; epDekat = ""; ep.Datangi(s); EpHadap(s); EpBuka(); return true; }
+        if (tekan && k!.Keycode == Key.E)
+        {
+            if (epDekat != "") { var s = epDekat; epDekat = ""; bool bawa = epBawa == s; ep.Datangi(s, bawa); if (bawa && ep.Kini == s + "-beres") EpSerahkan(s); EpHadap(s); EpBuka(); return true; }
+            if (EpAngkat() || EpSapa()) return true;
+        }
         // Teleports would skip the errands.
         return tekan && k!.Keycode is Key.Tab or Key.T;
     }
@@ -279,7 +309,7 @@ public partial class PainterlyBenchmark
         if (EpTahan)
         {
             epTitik.Visible = epPanah.Visible = false; EpPatroli(dt, true);
-            if (epMenawar && epJam > 0 && !epLayar.Mengetik) { epWaktu -= dt; epLayar.SisaWaktu(epWaktu / epJam); if (epWaktu <= 0) { epLayar.Kabarkan("Citra tidak menunggu."); EpPilih(ep.Adegan.Habis); } }
+            if (epMenawar && epJam > 0 && !epLayar.Mengetik) { epWaktu -= dt; epLayar.SisaWaktu(epWaktu / epJam); if (epWaktu <= 0) { epLayar.Kabarkan("Citra tidak menunggu."); EpPilih(Math.Min(ep.Adegan.Habis, ep.PilihanKini().Length - 1)); } }
             EpStatus(-1); return;
         }
         EpPatroli(dt, false); EpIkuti(dt);
@@ -287,11 +317,14 @@ public partial class PainterlyBenchmark
         var tujuan = ep.Tujuan().ToArray(); epDekat = tujuan.Where(t => epTempat[t.Tempat].Berdiri.DistanceTo(feet) < 2.7f && !Indoors).Select(t => t.Tempat).FirstOrDefault("");
         if ((epCariRute -= dt) <= 0 && tujuan.Length > 0)
         {
-            epCariRute = .5f; if (ep.Tugas == "simpul") tujuan = tujuan.Where(t => t.Tempat == "rumah").ToArray(); tujuan = tujuan.Where(t => t.Tempat != "peta").ToArray();
+            epCariRute = .5f; if (ep.Tugas == "simpul") tujuan = tujuan.Where(t => t.Tempat == "rumah").ToArray(); tujuan = tujuan.Where(t => t.Tempat != "peta" && !EpCerita.Tolong(t.Tempat)).ToArray();
+            if (epBawa != "") tujuan = [(epBawa, epBawa)];
             epRute = tujuan.Select(t => EpCari(feet, epTempat[t.Tempat].Datang)).MinBy(EpPanjang)!; EpGambarRute();
         }
         epTitik.Visible = true; epPanah.Visible = epDekat == ""; if (epRute.Count > 0) epPanah.Position = EpLantai(epRute[^1]) + Vector3.Up * (2.5f + .15f * Sin(idleTime * 4));
-        epLayar.Ajak(epDekat == "" ? "" : "E   " + (epDekat == "rumah" ? "Bicara dengan Ma" : epDekat == "sd" ? "Mulai ujian" : epDekat == "peta" ? "Lihat gambar di kardus" : "Bicara dengan " + char.ToUpper(epDekat[0]) + epDekat[1..]));
+        epLayar.Ajak(epDekat != "" ? "E   " + (epDekat == "rumah" ? "Ngomong sama Ma" : epDekat == "sd" ? "Masuk tes" : epDekat == "peta" ? "Liat gambar di kardus" : epBawa == epDekat ? "Serahin" : "Ngomong sama " + (epDekat == "sari" ? "Bu Sari" : epDekat == "udin" ? "Mang Udin" : char.ToUpper(epDekat[0]) + epDekat[1..]))
+            : EpBisaAngkat() is { } angkat ? "E   Angkat " + (angkat == "sari" ? "galon" : "kursi") : EpTetangga() >= 0 ? "E   Sapa" : "");
+        EpSiul(dt);
         if (ep.Tugas == "antar" && epKeCeletuk < ep.Naskah.Celetuk.Length && (epCeletuk -= dt) <= 0) { var b = EpCerita.Urai(ep.Naskah.Celetuk[epKeCeletuk++]); epLayar.Celetuk(b.Siapa, b.Teks); epCeletuk = 5; }
         EpStatus(EpPanjang(epRute));
     }

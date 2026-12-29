@@ -22,7 +22,7 @@ public partial class PainterlyBenchmark
         float warmth=Mathf.SmoothStep(.01f,.46f,height);
         Sun.LightColor=new Color("#ff995d").Lerp(SunTint,warmth);
         Sun.LightEnergy=1.36f*Mathf.SmoothStep(-.01f,.32f,height)*Exp(-1.75f*(cloud-.42f));
-        if(tier>=Tier.High)Sun.LightAngularDistance=.53f+Max(0,cloud-.42f)*.55f;
+        if(tier>=Tier.High&&!(kota&&tier<Tier.Ultra))Sun.LightAngularDistance=.53f+Max(0,cloud-.42f)*.55f;
         skyPaint=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/monsoon.gdshader")};
         skyPaint.SetShaderParameter("daylight",.065f+.935f*day);
         skyPaint.SetShaderParameter("cloud_cover",cloud);

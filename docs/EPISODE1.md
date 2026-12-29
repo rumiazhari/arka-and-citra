@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TD
     SD[SD: Citra terpilih] --> Surat[Rumah: surat Bapak yang janggal]
-    Surat --> Tiga{Cari petunjuk, minimal 2 dari 3}
+    Surat --> Tiga{Disuruh Ma keliling, minimal 2 dari 3}
     Tiga --> Marta[Marta: karung LUNAS]
     Tiga --> Bagus[Bagus: tas Rizal]
     Tiga --> Kusnadi[Kusnadi: Papan Teladan]
@@ -24,11 +24,26 @@ Tekan **F4** dari klinik, atau jalankan dengan `-- --episode1`.
 | Tombol | Guna |
 | --- | --- |
 | WASD, Shift | jalan, lari |
-| E | bicara |
+| E | bicara, sapa tetangga di pintu, angkat barang |
+| Q | memotong omongan (kalau tombolnya muncul) |
+| F8 | angka FPS |
 | 1 sampai 4, atau klik | memilih jawaban |
 | Spasi | lanjut |
 | A / D | memutar radio |
 | V, M | kamera, peta |
+
+## Dialog
+
+- Kamera pindah ke wajah siapa pun yang sedang bicara.
+- Sebagian kalimat bisa dipotong dengan Q.
+- Pilihan berbatas waktu; diam juga sebuah jawaban.
+- Teks di layar tidak memuat lore atau kesimpulan. Arka hanya tahu yang ia alami.
+
+## Warga dan barang
+
+- Tetangga di pintu bisa disapa, dan sapaannya berubah mengikuti keadaan.
+- Membantu Bu Sari (galon) dan Mang Udin (kursi) bersifat pilihan, dan diingat. Bantuan untuk Sari menaikkan batas kecurigaan menjadi 4.
+- Mang Udin bersiul bila Cepu mendekat.
 
 ## Aturan main
 
@@ -52,5 +67,6 @@ Nama Rizal, Bu Endang, dan Cepu; penguji berupa komputer sekolah; isi siaran rad
 | `EpCerita.cs` | aturan cerita, tanpa kode mesin gim |
 | `EpLayar.cs` | dialog, surat, papan, radio |
 | `PainterlyBenchmark.Episode1.cs` | sambungan ke dunia Kali Anyar |
+| `PainterlyBenchmark.Sorot.cs` | kamera dialog, sapaan, bantuan warga |
 
 `--cek-episode1` memeriksa semua cabang cerita, menempuh semua rute dengan tabrakan asli, dan memainkan ketiga akhir. `--gambar-episode1` menyimpan gambar tiap adegan. Belum ada simpan/muat.

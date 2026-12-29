@@ -62,9 +62,9 @@ public partial class PainterlyBenchmark
         var plan=t.Plan;var h=plan.Home;int f=t.L.F;
         if(f==0){
             plan.Warga.AddRange(DnKeluarga(h));
-            var a=new Dadu(Benih(h.Key,43));int maks=(int)(plan.Warga.Count*.42f);
+            var a=new Dadu(Benih(h.Key,43));int maks=(int)(plan.Warga.Count*.2f);
             foreach(var p in plan.Warga){
-                float peluang=h.Use>0?0:p.Umur>59?.06f:p.Umur<18?.22f:.42f;
+                float peluang=h.Use>0?0:p.Umur>59?.03f:p.Umur<18?.10f:.16f; // hot afternoon: home
                 p.Laku="siap";if(maks>0&&a.P(peluang)){p.Laku="keluar";maks--;}
             }
         }

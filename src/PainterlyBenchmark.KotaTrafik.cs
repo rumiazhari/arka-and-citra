@@ -19,7 +19,7 @@ public partial class PainterlyBenchmark
     }
     private readonly List<Kendaraan> trafik=new();
     private readonly Dictionary<(int,int),float> kotaLebar=new();
-    private int KotaWarga=>tier==Tier.Low?72:tier==Tier.Medium?92:116;
+    private int KotaWarga=>tier==Tier.Low?40:tier==Tier.Medium?48:56;
 
     // Every neighbour is grown from a number: face, build, faith and wardrobe.
     // Trades then change only what that trade wears.
@@ -253,7 +253,7 @@ public partial class PainterlyBenchmark
     }
 
     private void KotaLaluLintas(){
-        for(int i=0;i<(tier==Tier.Low?11:17);i++)trafik.Add(Motor(i%3==0?Roda.Ojol:i%3==1?Roda.Bebek:Roda.Matic,i));
+        for(int i=0;i<(tier==Tier.Low?8:11);i++)trafik.Add(Motor(i%3==0?Roda.Ojol:i%3==1?Roda.Bebek:Roda.Matic,i));
         for(int i=0;i<5;i++)trafik.Add(Sepeda(i));
         for(int i=0;i<4;i++)trafik.Add(Dorongan(Roda.Gerobak,i));
         trafik.Add(Dorongan(Roda.Becak,1));trafik.Add(Dorongan(Roda.Becak,2));
@@ -307,7 +307,7 @@ public partial class PainterlyBenchmark
             var p=junctions[a].Point;var q=junctions[b].Point;
             // Narrowest of three probes: a car must not enter a tapering lane.
             width=Min(KAV2RoadWidthAt(p.Lerp(q,.5f)),Min(KAV2RoadWidthAt(p.Lerp(q,.2f)),KAV2RoadWidthAt(p.Lerp(q,.8f))));
-            if(Min(Abs(p.Y-KAFirstBridge),Abs(p.Y-KASecondBridge))<6 && p.X<Kali(p.Y)+4)width=Min(width,2.4f);
+            if(KAJarakJembatan(p.Y)<6 && p.X<Kali(p.Y)+4)width=Min(width,2.4f);
             kotaLebar[key]=width;
         }
         return width;

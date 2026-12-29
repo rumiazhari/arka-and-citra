@@ -27,7 +27,7 @@ public partial class PainterlyBenchmark
         Sun.LightEnergy*=Mathf.Lerp(1.55f,1.02f,day*cover);
         Sun.ShadowOpacity=Mathf.Lerp(.97f,.80f,day*cover);
         Sun.LightColor=Sun.LightColor.Lerp(new Color("#ffdba6"),.62f*day);
-        if(tier>=Tier.High)Sun.LightAngularDistance+=.83f*day*cover;
+        if(tier>=Tier.High&&!(kota&&tier<Tier.Ultra))Sun.LightAngularDistance+=.83f*day*cover;
         // Neutral chalk stays warm under a canopy; cooler reflected sky still
         // separates silhouettes in narrow streets. Do not flatten night into day.
         var daylight=new Color("#c0cfe1").Lerp(new Color("#cdd7d6"),cover);

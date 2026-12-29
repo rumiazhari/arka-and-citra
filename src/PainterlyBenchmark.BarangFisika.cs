@@ -16,7 +16,7 @@ public partial class PainterlyBenchmark
         public Transform3D T=t,Rumah=t;
         public BrgPetak? Petak;public MeshInstance3D? Rupa;public RigidBody3D? Badan;
         public Vector3? Paku;public PinJoint3D? Engsel; // hangs from a nail, free to swing
-        public bool Hilang,Sementara;public float Muatan,Umur;public Vector3 Laju;
+        public bool Hilang,Sementara;public int Lolos;public float Muatan,Umur;public Vector3 Laju;
         public object? Pemakai; // who holds, sits on or works with it
         public Vector2 Di=>new(T.Origin.X,T.Origin.Z);
         public bool Tergeser=>T.Origin.DistanceSquaredTo(Rumah.Origin)>.09f || T.Basis.Y.Dot(Rumah.Basis.Y)<.93f;
@@ -54,7 +54,7 @@ public partial class PainterlyBenchmark
         return x+y<=1?h[i,j]+(h[i+1,j]-h[i,j])*x+(h[i,j+1]-h[i,j])*y:h[i+1,j+1]+(h[i,j+1]-h[i+1,j+1])*(1-x)+(h[i+1,j]-h[i+1,j+1])*(1-y);
     }
     private float BrgAlas(Vector2 p,int level)=>level==0?BrgPijak(p):Grade(p)+tkTinggi[level]+.080f;
-    private bool BrgDiKali(Vector2 p){float u=p.X-Kali(p.Y);return u<-.25f && u>-24.75f && Abs(p.Y-KAFirstBridge)>1.7f && Abs(p.Y-KASecondBridge)>1.7f;}
+    private bool BrgDiKali(Vector2 p){float u=p.X-Kali(p.Y);return u<-.25f && u>-24.75f && KAJarakJembatan(p.Y)>1.7f;}
 
     private static void FsTambah(CollisionObject3D body,Shape3D shape,Transform3D t){uint o=body.CreateShapeOwner(body);body.ShapeOwnerSetTransform(o,t);body.ShapeOwnerAddShape(o,shape);}
     private static void FsKotak(StaticBody3D body,Vector2 c,Vector2 u,float w,float d,float y0,float y1){
@@ -392,6 +392,9 @@ public partial class PainterlyBenchmark
                     void Tolak(Vector2 q,float r){var e=p-q;float l=e.Length();if(l<r)keluar+=(l<.01f?Vector2.FromAngle(b.Ragam):e/l)*(r-l);}}
                 keluar=keluar.LimitLength(.22f);var q2=p+keluar;if(!HidupBebas(q2,0))q2=p;
                 body.GlobalTransform=new(b.T.Basis,new(q2.X,Max(at.Y,BrgPijak(q2)+.012f),q2.Y));body.LinearVelocity=new(keluar.X*3,0,keluar.Y*3);b.Laju=body.LinearVelocity;
+                // Some things slip through again and again (a dip in the road, a porter
+                // standing on them). Rather than rescue forever, pin it where it is.
+                if(padat&&++b.Lolos>=4){body.LinearVelocity=body.AngularVelocity=Vector3.Zero;b.Laju=Vector3.Zero;body.Freeze=true;b.T=body.GlobalTransform;}
             }
         }
         // Gusts pick at wrappers and dry leaves.

@@ -28,12 +28,13 @@ public partial class PainterlyBenchmark
                 if (c.Kini == "")
                 {
                     var t = c.Tujuan().ToArray(); Harus(t.Length > 0, "buntu di tugas " + c.Tugas);
-                    foreach (var (tempat, _) in t) { Harus(epTempat.ContainsKey(tempat), "tempat " + tempat); var d = c.Salin(); d.Datangi(tempat); Masuk(d); }
+                    foreach (var (tempat, _) in t) { Harus(epTempat.ContainsKey(tempat), "tempat " + tempat); foreach (bool bawa in c.Janji(tempat) ? new[] { false, true } : [false]) { var d = c.Salin(); d.Datangi(tempat, bawa); Masuk(d); } }
                     continue;
                 }
                 adegan.Add(c.Kini); Harus(c.BarisKini().Length > 0, "adegan bisu " + c.Kini);
+                if (c.Adegan.Sela is { } potong) { pilihan.Add(c.Kini + "/" + potong.Teks); var d = c.Salin(); d.Pilih(potong, false); Masuk(d); }
                 var p = c.PilihanKini(); Harus(p.Length > 0 || c.Adegan.Pilihan.Length == 0, "pilihan habis di " + c.Kini);
-                if (c.Adegan.Waktu > 0) Harus(c.Adegan.Habis < p.Length, "waktu habis tanpa jawaban");
+                if (c.Adegan.Waktu > 0) Harus(c.Adegan.Habis < c.Adegan.Pilihan.Length, "waktu habis tanpa jawaban");
                 if (p.Length == 0) { var d = c.Salin(); d.Lanjut(); Masuk(d); continue; }
                 foreach (var q in p) { pilihan.Add(c.Kini + "/" + q.Teks); foreach (bool dengar in q.Bahaya ? new[] { false, true } : [false]) { var d = c.Salin(); d.Pilih(q, dengar); Masuk(d); } }
             }
@@ -43,7 +44,7 @@ public partial class PainterlyBenchmark
 
             // 2. Each errand on foot, along the yellow dots, with the real collision.
             float total = 0;
-            foreach (var (a, b) in new[] { ("sd", "rumah"), ("rumah", "bagus"), ("bagus", "marta"), ("marta", "kusnadi"), ("kusnadi", "rumah"), ("rumah", "marta"), ("rumah", "kusnadi"), ("bagus", "kusnadi"), ("bagus", "rumah"), ("marta", "rumah"), ("rumah", "sd"), ("rumah", "peta"), ("peta", "bagus") })
+            foreach (var (a, b) in new[] { ("sd", "rumah"), ("rumah", "bagus"), ("bagus", "marta"), ("marta", "kusnadi"), ("kusnadi", "rumah"), ("rumah", "marta"), ("rumah", "kusnadi"), ("bagus", "kusnadi"), ("bagus", "rumah"), ("marta", "rumah"), ("rumah", "sd"), ("rumah", "peta"), ("peta", "bagus"), ("rumah", "sari"), ("sari", "galon"), ("galon", "sari"), ("rumah", "udin"), ("udin", "kursi"), ("kursi", "udin") })
             {
                 EpPindah(a); Harus(CanWalk(feet), "tidak bisa berdiri di " + a); var rute = EpCari(feet, epTempat[b].Datang); float d = EpPanjang(rute);
                 foreach (var p in rute.Skip(1))
@@ -58,7 +59,17 @@ public partial class PainterlyBenchmark
                 Harus(feet.DistanceTo(epTempat[b].Berdiri) < 2.7f, $"{b} di luar jangkauan bicara ({feet.DistanceTo(epTempat[b].Berdiri):F1} m)"); total += d; GD.Print($"EPISODE1_JALAN {a}-{b} {d:F0} m");
             }
 
-            // 3. The whole episode through the real screens, once per ending.
+            // 3. Both favours through the real screens: promise, carry, hand over.
+            ep = new EpCerita(ep!.Naskah); EpPindah("sd"); ep.Mulai(); EpBuka(); EpSampai("@cari");
+            foreach (var t in new[] { "sari", "udin" })
+            {
+                void Datang(string di) { feet = epTempat[di].Datang; StreamKota(); walker.Position = WalkingPoint(); EpLangkah(1 / 60f); EpInput(new InputEventKey { Keycode = Key.E, Pressed = true }); }
+                void Habiskan() { int n = 0; while (ep.Kini != "" && n++ < 200) { if (!epMenawar) { epLayar.Tuntaskan(); EpTerus(); } else EpPilih(0); } }
+                EpAtur(); Datang(t); Habiskan(); Harus(ep.Janji(t), "janji " + t); Datang(EpBarang(t)); Harus(epBawa == t, "angkat " + t); Datang(t); Habiskan(); Harus(ep.Tanda.Contains("bantu-" + t) && epBawa == "", "antar " + t);
+            }
+            GD.Print("EPISODE1_BANTU PASS");
+
+            // 4. The whole episode through the real screens, once per ending.
             foreach (var (nama, jawab) in new[] { ("ANAK BIASA", 0), ("TERLALU PINTAR", 1), ("KELUARGA TELADAN", 2) }) Harus(EpMainkan(jawab) == nama, "akhir layar bukan " + nama);
             GD.Print($"EPISODE1 PASS jalan={total:F0}m"); GetTree().Quit();
         }
@@ -76,8 +87,6 @@ public partial class PainterlyBenchmark
             if (ep.Adegan.Mini == "radio" && !epMenawar && epSesudah == null) { epLayar.JarumRadio = 96.4f; for (int i = 0; i < 120 && ep.Adegan.Mini == "radio"; i++) epLayar.Dengar(1 / 60f); }
             if (!epMenawar) { Tekan(Key.Space); continue; }
             var p = ep.PilihanKini(); int pilih = gaya == 1 ? Array.IndexOf(p, p.MaxBy(q => q.Curiga)) : Array.IndexOf(p, p.Where(q => !q.Sekali).MinBy(q => q.Curiga));
-            if (ep.Kini == "surat") pilih = Array.FindIndex(p, q => q.Catat != null);
-            if (ep.Kini == "papan") pilih = Array.FindIndex(p, q => q.Catat != null);
             if (ep.Kini == "putuskan") pilih = gaya == 2 ? 1 : 0; if (ep.Kini == "tahan") pilih = 0;
             Tekan(Key.Key1 + pilih);
         }

@@ -407,7 +407,11 @@ public partial class PainterlyBenchmark
             tbGaris=new Line2D{Closed=true,Width=9,DefaultColor=new("#2b2d2e"),JointMode=Line2D.LineJointMode.Round,Points=tbRuas.Select(r=>r.Di(0,TbTebal*.5f)+new Vector2(480,25)).ToArray()};atlas.AddChild(tbGaris);
             foreach(var (p,w) in new[]{(new Vector2(eastLimit+TbSela+2,TbPintuZ),"#e5b52e"),(new(TbBarangX,-TbSela-2),"#e07b2c"),(new(Kali(0)-12.5f,-TbSela-2),"#3aa0c8"),(new(Kali(850)-12.5f,850+TbSela+2),"#3aa0c8")})
                 tbGaris.AddChild(new Polygon2D{Polygon=Enumerable.Range(0,12).Select(i=>p+new Vector2(480,25)+10*new Vector2(Cos(i*Tau/12),Sin(i*Tau/12))).ToArray(),Color=new(w)});
-            kotaLegend.Text+="\nHitam tebal   Tembok (T)\n● kuning   Gerbang Kerja\n● jingga   Pintu Barang\n● biru   Pintu Air";
+            foreach(float z in KAJembatan){
+                var a=new Vector2(Kali(z)+1.5f,z)+new Vector2(480,25);
+                tbGaris.AddChild(new Line2D{Width=9,DefaultColor=new("#2b2d2e"),Points=[a,a+Vector2.Left*28]});tbGaris.AddChild(new Line2D{Width=5.5f,DefaultColor=new("#f0b04a"),Points=[a,a+Vector2.Left*28]});
+            }
+            kotaLegend.Text+="\nGaris jingga   Jembatan ke seberang\nHitam tebal   Tembok (T)\n● kuning   Gerbang Kerja\n● jingga   Pintu Barang\n● biru   Pintu Air";
         }
         tbGaris.Scale=Vector2.One*skala;
     }

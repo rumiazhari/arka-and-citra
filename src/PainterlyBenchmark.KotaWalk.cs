@@ -33,6 +33,25 @@ public partial class PainterlyBenchmark
             var point=new Vector2(row[0].GetSingle(),row[1].GetSingle());
             junctions.Add(new(point,row.EnumerateArray().Skip(2).Select(n=>n.GetInt32()).ToArray()));
         }
+        // Join the later footbridges to the footpath on either bank.
+        foreach(float z in KAJembatan.Skip(2)){
+            float x=Kali(z);int timur=Enumerable.Range(0,junctions.Count).MinBy(i=>junctions[i].Point.DistanceSquaredTo(new(x,z)));
+            var tepi=new Vector2(x-26.6f,z);int a=-1,b=-1;float dekat=9;
+            for(int i=0;i<junctions.Count;i++)foreach(int j in junctions[i].Next)if(j>i){
+                float d=Geometry2D.GetClosestPointToSegment(tepi,junctions[i].Point,junctions[j].Point).DistanceTo(tepi);
+                if(d<dekat){dekat=d;a=i;b=j;}
+            }
+            if(dekat>.6f)throw new InvalidOperationException($"Jembatan {z} tidak bertemu jalan barat");
+            // The west road may already have a junction right at the bridge head.
+            int ada=junctions[a].Point.DistanceTo(tepi)<.3f?a:junctions[b].Point.DistanceTo(tepi)<.3f?b:-1;
+            if(ada>=0){
+                junctions[ada]=junctions[ada] with{Next=junctions[ada].Next.Append(timur).ToArray()};
+                junctions[timur]=junctions[timur] with{Next=junctions[timur].Next.Append(ada).ToArray()};continue;
+            }
+            int baru=junctions.Count;junctions.Add(new(tepi,[a,b,timur]));
+            void Sambung(int di,int lama){var n=junctions[di].Next.Where(k=>k!=lama).Append(baru).ToArray();junctions[di]=junctions[di] with{Next=n};}
+            Sambung(a,b);Sambung(b,a);Sambung(timur,-1);
+        }
     }
     private void LocalStreets(Vector2I block){
         nearbyStreets.Clear();
