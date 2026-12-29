@@ -451,7 +451,9 @@ void fragment(){
         }else if(abs(plane.y)<.42 && surface_id!=9 && surface_id!=10 && surface_id!=13){
             float height=UV.x>.99 && (masonry || surface_id==0)?UV.y:-1.;
             float shade=1.;
-            ku_wall(surface_id,dot(site,u),site.y,height,clamp((wear-.08)*1.9,0.,1.),grain,px,
+            // Cast concrete has no brick behind it, so it weathers without loss.
+            bool cor=surface_id==3 && abs(COLOR.a-207./255.)<.0025;
+            ku_wall(cor?2:surface_id,dot(site,u),site.y,height,clamp((wear-.08)*1.9,0.,1.),grain,px,
                 floor(n.xz*4.),base,relief.a,relief.b,shade);
             relief.b*=shade;
             if(surface_id==8)base=mix(base,tint*(.34+.30*grain),.45);

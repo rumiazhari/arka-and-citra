@@ -11,6 +11,8 @@ public partial class PainterlyBenchmark
         var mass=new Joinery();var trim=new Joinery();var cap=new Joinery();
         int id=0;
         void Row(Vector2 start,Vector2 end,Vector2 back){
+            // The wall and its cleared belt push the next kampung back.
+            start+=back*TbLuar;end+=back*TbLuar;
             int plots=Math.Max(1,(int)(start.DistanceTo(end)/6.4f));
             for(int i=0;i<plots;i++,id++){
                 var a=start.Lerp(end,i/(float)plots);var b=start.Lerp(end,(i+1f)/plots);

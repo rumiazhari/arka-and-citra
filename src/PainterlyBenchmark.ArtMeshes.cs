@@ -36,6 +36,8 @@ public partial class PainterlyBenchmark
         public (Vector2 origin,Vector2 across)? FloorCourse;
         // A cast deck roof: weathers as ponded concrete, not as paving.
         public bool Dak;
+        // Structural cast concrete: soot and damp, but no plaster to fall off brick.
+        public bool Cor;
         // Metres from the crown of a carriageway and its half width. Stored
         // with a negative V so that no wall chart can be mistaken for a road.
         public (Vector2 Origin,Vector2 Across,float Half)? Lane;
@@ -61,6 +63,7 @@ public partial class PainterlyBenchmark
             }
             if(BridgeDeck.HasValue)color.A=227f/255f;
             if(Dak)color.A=215f/255f;
+            if(Cor)color.A=207f/255f;
             st.SetColor(Gamma==1?color:new(MathF.Pow(color.R,Gamma),MathF.Pow(color.G,Gamma),MathF.Pow(color.B,Gamma),color.A));
             if(Lane is {} lane)st.SetUV(new((new Vector2(point.X,point.Z)-lane.Origin).Dot(lane.Across),-lane.Half));
             else if(MasonryBaseY is float grade)st.SetUV(new Vector2(1f,point.Y-grade));

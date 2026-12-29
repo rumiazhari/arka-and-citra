@@ -57,7 +57,7 @@ public partial class PainterlyBenchmark
         return Enumerable.Range(0,values.Length/2).Select(i=>new Vector2(values[2*i],values[2*i+1])).ToArray();
     }
     private void StartKelurahan(string[] args){
-        kampung=kota=true;
+        kampung=kota=true;tembok=!args.Contains("--tanpa-tembok");
         GetTree().SetMeta("visit",false);
         PrepareKotaMaterials(args);CetakMulai();
         Daylight();Quality(args);Monsoon(args);
@@ -67,6 +67,7 @@ public partial class PainterlyBenchmark
         var map=data.RootElement;
         bend=map.GetProperty("bank").EnumerateArray().Select(v=>v.GetSingle()).ToArray();
         eastLimit=map.GetProperty("east").GetSingle();
+        if(tembok)TbDenah(); // CanWalk needs the line before anything is checked
         var register=map.GetProperty("register").EnumerateArray();
         foreach(var r in map.GetProperty("homes").EnumerateArray()){
             var h=new Persil(r[0].GetInt32(),r[1].GetInt32(),r[2].GetInt32(),ReadPairs(r[3]));
@@ -89,6 +90,7 @@ public partial class PainterlyBenchmark
         }
         ReadWalkways(map);
         BuildStreets(map);
+        BangunTembok(map);
         if(args.Contains("--cek-kav2-talang")){
             SetProcess(false);SetPhysicsProcess(false);
             try{KAV2CheckRoofDrains();GetTree().Quit();}
@@ -166,6 +168,8 @@ public partial class PainterlyBenchmark
         if(args.Contains("--gambar-kumuh")){potret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--gambar-tingkat")){tkPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--gambar-barang")){brgPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
+        if(args.Contains("--cek-tembok")){TbPeriksa();return;}
+        if(args.Contains("--gambar-tembok")){tbPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--cek-luar")){LuPeriksa();return;}
         if(args.Contains("--gambar-luar")){luPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--cek-barang")){BrgPeriksa(false);return;}
@@ -222,6 +226,7 @@ public partial class PainterlyBenchmark
         if(potret){KumuhPotret();return;}
         if(tkPotret){TkPotret();return;}
         if(brgPotret){BrgPotretLangkah();return;}
+        if(tbPotret){TbPotretLangkah();return;}
         if(luPotret){LuPotretLangkah();return;}
         if(!captureTown)return;
         int[] samples=[0,11,2,4,9,10];
@@ -299,7 +304,7 @@ public partial class PainterlyBenchmark
     }
     private bool CanWalk(Vector2 pos){
         float u=pos.X-Kali(pos.Y);
-        if(pos.Y<.4f||pos.Y>849.6f||u< -74.7f||pos.X>eastLimit-.3f)return false;
+        if(tembok?!TbBoleh(pos):pos.Y<.4f||pos.Y>849.6f||u< -74.7f||pos.X>eastLimit-.3f)return false;
         if(u<.22f&&u> -25.22f&&Abs(pos.Y-224)>1.34f&&Abs(pos.Y-601)>1.34f)return false;
         if(level==0 && !KADensityClear(pos))return false;
         if(level==0 && !KaAlleyEdgeAllows(pos))return false;
@@ -348,7 +353,7 @@ public partial class PainterlyBenchmark
         KotaCamera();
     }
     private void KotaCamera(){
-        KumuhKabut();
+        KumuhKabut();TbKamera();
         if(firstPerson)FirstPersonFrame();
         else{
             camera.Size=Indoors?Min(9,viewSize):viewSize;camera.Position=walker.Position+new Vector3(18,35,21);
@@ -379,12 +384,13 @@ public partial class PainterlyBenchmark
             feet.X<Kali(feet.Y)+12?"BANTARAN":feet.X>eastLimit-40?"JALAN RAYA":"GANG KAMPUNG";
         if(Indoors)title=(near.Use>0?Toko[near.Use]:"RUMAH")+$"   /   LT {level+1}"+
             PgKabar();
+        if(!Indoors&&TbNama() is {} kaki)title=kaki;
         if(DiAtas)title=naik>=0?"TANGGA KAMPUNG":$"SELASAR ATAS   /   LT {lantai+1}";
         var (front,room)=NearestLeaf();
         string info=room!=null?$"   •   E  {(room.Open?"Tutup":"Buka")} {(room.Tutup=="tirai"?"tirai":"pintu")} {room.Nama.ToLowerInvariant()}":
             front==null?"":front.Open?"   •   E  Tutup pintu depan":"   •   E  Buka pintu depan";
         string luar=LuPetunjuk();info+=luar!=""?luar:BrgPetunjuk();
-        guide.Text=$"KALI ANYAR    /    {zone}    /    {title}{info}\nWASD  Jalan    Shift  Lari    V  Kamera    E  Pintu    M  Peta    Tab  Lokasi berikut    F  Ambil/taruh    Klik/G  Lempar/dorong    R  Duduk    F3  Klinik";
+        guide.Text=$"KALI ANYAR    /    {zone}    /    {title}{info}\nWASD  Jalan    Shift  Lari    V  Kamera    E  Pintu    M  Peta    Tab  Lokasi berikut    T  Tembok    F  Ambil/taruh    Klik/G  Lempar/dorong    R  Duduk    F3  Klinik";
     }
     private void KotaInput(InputEvent e){
         if(!atlas.Visible && ViewInput(e)){if(cameraHelp!=null)cameraHelp.Visible=false;return;}
@@ -399,12 +405,14 @@ public partial class PainterlyBenchmark
             var size=GetViewport().GetVisibleRect().Size;
             float scale=Min((size.X-264)/860f,(size.Y-64)/900f);
             atlas.Size=new Vector2(860,900)*scale;atlas.Position=(size-atlas.Size-new Vector2(212,0))*.5f;
+            TbPeta(scale);
             pin.Position=(feet+new Vector2(480,25))*scale-new Vector2(5,5);
             kotaLegend.Position=new(atlas.Size.X+16,10);
             guide.Visible=!atlas.Visible;
         }
         if(atlas.Visible)return;
         if(k.Keycode==Key.Tab)Arrive((stopIndex+1)%destinations.Count);
+        if(k.Keycode==Key.T&&tembok)TbKunjung(tbTuju=(tbTuju+1)%TbTempat().Length);
         if(k.Keycode==Key.F3){GetTree().SetMeta("visit",false);GetTree().ReloadCurrentScene();}
         if(k.Keycode==Key.E)UseLeaf();
     }

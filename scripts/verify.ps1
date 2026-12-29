@@ -29,6 +29,11 @@ try {
     $code = $LASTEXITCODE
     $front | Where-Object { "$_" -match 'ERROR|LUAR' } | Write-Host
     if ($code -ne 0 -or ($front -join "`n") -notmatch 'LUAR PASS') { throw 'Street-front physics or interaction failed' }
+    # The ring wall: closed all the way round, higher and further than any roof.
+    $ring = & $Godot --headless --path $root -- --kelurahan --still --cek-tembok 2>&1
+    $code = $LASTEXITCODE
+    $ring | Where-Object { "$_" -match 'ERROR|TEMBOK' } | Write-Host
+    if ($code -ne 0 -or ($ring -join "`n") -notmatch 'TEMBOK PASS') { throw 'Ring wall is not closed' }
     # Traffic: order and errands, then every kind of collision and parking dispute.
     foreach ($part in 1, 2) {
         $lanes = & $Godot --headless --path $root -- --kelurahan --still --cek-lalin "--bagian=$part" 2>&1
