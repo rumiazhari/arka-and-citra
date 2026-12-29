@@ -58,6 +58,8 @@ Example, in the right register:
 > **Citra:** "Kalau yang bersyukur, rumahnya kok ikut kebanjiran?"
 > *("Then why do the grateful ones get flooded too?")*
 
+**Order and crime:** no police, soldiers or armed guards appear inside the sector. Crime goes unanswered, and residents look after each other or do not. The regime acts through prizes, notices and polite clerks. Residents never learn that the clerks are AI unless the story has earned it.
+
 **Dates:** the written year at the start is about 2014, and it is false. Residents rarely mention the year and do not find it important. Dress the sector as a loose early 21st century, not as an exact record of 2014.
 
 Clues to the truth should be things the player can see and residents have learned to ignore. Let the player connect them.
@@ -86,11 +88,12 @@ The newest world is on branch `claude/project-thread-2x8q0x`, not on `main`. The
 
 | In the build | Conflict | Suggested direction (proposed) |
 | --- | --- | --- |
-| Gerbang Kerja, with daily hours, a work card and a guarantor | Daily commuters would see the outside | Remove the commute. Those who leave never return |
+| Gerbang Kerja, with daily hours, a work card and a guarantor | Daily commuters would see the outside | Remove the commute. Keep the gate, run by AI that passes for ordinary Jakarta clerks |
 | "Tanggul pengaman banjir" slogans on the wall | The official reason is now that the outside is poisoned by the war | Replace with slogans about protection from poison |
 | "SEKTOR 01" and similar numbers on wall panels | Hints at other sectors and clashes with 6221 | Renumber as wall segments |
 | "PUSAT KOTA 4 KM" road sign | Names a city residents do not know | Remove, or keep one worn-out copy as a clue |
 | Old road that runs into the wall | Shows that something was once beyond | Keep as a clue |
+| Watch posts on the wall corners | There are no police or military guards | Leave them unmanned and automated |
 | Goods gate, with night trucks | Residents believe goods come from the Gudang Cadangan | Rename and dress the gate as the warehouse's delivery point |
 
 ### Residents who already fit

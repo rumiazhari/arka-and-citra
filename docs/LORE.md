@@ -88,11 +88,13 @@ flowchart TD
 - The sector has **its own calendar**, cut off from the reality outside. It represents almost nothing, and residents do not care about it.
 - When the game begins, the written year is **about 2014**. That year is false.
 
+- There are **no police and no military guards** inside. The sector is designed as a slum full of poverty and crime, and it is left unprotected on purpose, as entertainment for the elites.
+
 **Proposed**
 
 - Residents say "Kali Anyar". Only the elites and their staff use "Sektor 6221", because a number tells people that other numbers exist.
 - Residents are not actors. The setting is staged, but their families, love and deaths are real.
-- A wide buffer lies between the wall and the city, and a fake sky and mist hide what is beyond.
+- A fake sky and mist hide what is beyond the wall.
 
 ## 4. Knowledge as a cage
 
@@ -125,7 +127,31 @@ flowchart LR
 
 - Scholarship winners go to the experiment sector, where a clever person is worth most.
 
-## 5. The city outside
+## 5. Outside the wall
+
+**Decided**
+
+```mermaid
+flowchart LR
+    A[Sektor 6221] --- W1[Wall and gate]
+    W1 --- D[Death zone, several kilometres]
+    D --- G[Government block: management and portal]
+    D --- W2[Wall and gate]
+    W2 --- B[Next sector]
+```
+
+- A **death zone** surrounds the sector. It looks empty and ruined.
+- The regime knows the wall could be brought down one day. The death zone is for that day: rebels who get out see only emptiness and destruction, lose hope, and conclude that the world really has ended. It has not.
+- Inside the death zone stand **government facilities**, an ultra-advanced block that manages the sector and holds the portal into it.
+- The government side is controlled by computation and automation so tightly that nobody in it can defect.
+- Anyone who leaves through the gate is in fact directed **only by AI**, which appears normal for the Jakarta of that time.
+- Several kilometres on, across the death zone, lies another sector with the same arrangement. The pattern repeats over the whole Earth.
+
+**Proposed**
+
+- Beyond the barren ground the land turns to green forest, where the lie starts to break down, and past it stands the elite city.
+
+## 6. The elite city
 
 **Decided as a vision. Not approved for planning or building.**
 
@@ -136,7 +162,7 @@ flowchart LR
 
 The earlier "Kota Taman" plan is not approved. Do not build from it.
 
-## 6. Arka, Citra and Episode 1
+## 7. Arka, Citra and Episode 1
 
 **Decided**
 
@@ -179,7 +205,7 @@ flowchart LR
 - What happens if Kulsum lets Citra accept the prize.
 - How long Citra has before she is taken.
 
-## 7. What this replaces
+## 8. What this replaces
 
 **Decided** by the owner on 30 December 2026: this story replaces the story in the earlier GDD.
 
@@ -187,10 +213,10 @@ flowchart LR
 - Its names and objects remain in resident data and route tests, so **do not delete them from code**.
 - The GDD linked in [ACT1-RIVERBANK.md](ACT1-RIVERBANK.md) still contains the old story. Its art direction and technical foundation still stand. Its mechanics were designed around the old story, so ask the owner before building one of them.
 
-## 8. Questions for the owner
+## 9. Questions for the owner
 
 1. What can the player win, if the system cannot be toppled and its fall would bring war back?
-2. What lies between the wall and the city, and what do residents see in the sky?
+2. Where does the elite city stand in relation to the death zones, and what do residents see in the sky?
 3. Who do residents think lives or works in Menara, if the outside is poisoned?
 
 ## Sources
