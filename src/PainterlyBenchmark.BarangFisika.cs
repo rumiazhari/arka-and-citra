@@ -102,13 +102,8 @@ public partial class PainterlyBenchmark
         }
         for(int f=0;f<h.Floors;f++){float y=plan.Base+plan.Rise*f;FsPrisma(b,h.V,_=>y-.22f,_=>y+.004f);
             foreach(var bay in plan.Levels[f]){
-                if(bay.Kind is "Sajadah" or "Tangga")continue;var u=bay.U;
-                if(!bay.Enclosed){FsKotak(b,bay.C,u,bay.W,bay.L,y,y+.80f);continue;}
-                foreach(int s in new[]{-1,1})FsKotak(b,bay.At(s*(bay.W/2-.04f),0),bay.D,bay.L,.08f,y,y+2.3f);
-                FsKotak(b,bay.At(0,bay.L/2-.04f),u,bay.W,.08f,y,y+2.3f);
-                if(!bay.Open)FsKotak(b,bay.At(0,-bay.L/2+.04f),u,bay.W,.08f,y,y+2.3f);
-                else{float side=(bay.W-bay.Gap)/2;foreach(int s in new[]{-1,1})FsKotak(b,bay.At(s*(bay.W-side)/2,-bay.L/2+.04f),u,side,.08f,y,y+2.3f);}
-                float depth=ServiceDepth(bay);FsKotak(b,bay.At(0,bay.L/2-depth/2),u,bay.W-.1f,depth,y,y+.55f);
+                if(bay.Lunak||bay.Pintu&&bay.Open)continue;
+                FsKotak(b,bay.C,bay.U,bay.W,bay.L,y,y+Min(bay.Tinggi,2.6f));
             }}
     }
     private StaticBody3D FsBadan()=>new(){CollisionLayer=FsDunia,CollisionMask=0,PhysicsMaterialOverride=new PhysicsMaterial{Friction=.8f,Bounce=.05f}};

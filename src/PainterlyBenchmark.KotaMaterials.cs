@@ -17,7 +17,7 @@ public partial class PainterlyBenchmark
         measuredRelief=args.Contains("--relief-terukur");
         mobileBudget=RenderingServer.GetCurrentRenderingMethod()=="mobile" || args.Contains("--mobile-budget");
         if(args.Contains("--cek-kelurahan"))KAV2CheckFinishChannels();
-        shader=GD.Load<Shader>("res://assets/kali-ink.gdshader");
+        shader=kaliInk=GD.Load<Shader>("res://assets/kali-ink.gdshader");
         streetRain=args.Contains("--wet")?1f:args.Contains("--damp")?.45f:0;
         using var source=typeof(PainterlyBenchmark).Assembly.GetManifestResourceStream("KaliInk")!;
         var specs=JsonSerializer.Deserialize<Dictionary<string,float[]>>(source)!;
@@ -67,6 +67,19 @@ public partial class PainterlyBenchmark
         mat.SetShaderParameter("compact_relief",mobileBudget || tier==Tier.Low);
         mat.SetShaderParameter("parallax",HasParallax(kind));
         mat.SetShaderParameter("measured_relief",measuredRelief);
+        if(!indoor)bahanLuar.Add(mat);
         return mat;
+    }
+    private readonly List<ShaderMaterial> bahanLuar=new();private Shader? kaliInk,kaliDikunjungi;
+    // Tells the street materials which building is being visited.
+    private void LuruskanTetangga(HousePlan? plan){
+        kaliDikunjungi??=new Shader{Code=kaliInk!.Code.Replace("shader_type spatial;","shader_type spatial;\n#define RUMAH_BUKA")};
+        foreach(var m in bahanLuar){
+            m.Shader=plan==null?kaliInk:kaliDikunjungi;
+            m.SetShaderParameter("rumah_n",plan==null?0:Math.Min(12,plan.Home.V.Length));
+            if(plan==null)continue;
+            m.SetShaderParameter("rumah_y",new Vector4(plan.Base,plan.Base+plan.Rise*plan.Home.Floors,0,0));
+            m.SetShaderParameter("rumah_v",Enumerable.Range(0,12).Select(i=>plan.Home.V[Math.Min(i,plan.Home.V.Length-1)]).ToArray());
+        }
     }
 }

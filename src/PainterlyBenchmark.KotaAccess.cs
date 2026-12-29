@@ -21,6 +21,7 @@ public partial class PainterlyBenchmark
             if(h.Entry!=null)h.Entry.Visible=true;
             if(h.Inside!=null){h.Inside.Hide();h.Inside.QueueFree();h.Inside=null;}
         }
+        if(visitPlan!=null)LuruskanTetangga(null);
         visitPlan=null;level=0;flight=-1;lantai=0;naik=-1;storeys.Clear();
     }
     private (Persil? front,Space? room) NearestLeaf(){
@@ -30,10 +31,8 @@ public partial class PainterlyBenchmark
         float d=level==0 && h!=null?h.Door.DistanceTo(feet):999;
         Space? nearest=null;
         if(inside)foreach(var bay in visitPlan!.Levels[level]){
-            if(!bay.Enclosed)continue;
-            var p=bay.Local(feet);
-            if(Abs(p.X)>bay.Gap*.5f+.15f)continue;
-            float distance=bay.Front.DistanceTo(feet);
+            if(!bay.Pintu || Abs(bay.Local(feet).X)>bay.W*.5f+.15f)continue;
+            var q=bay.Local(feet).Abs();float distance=new Vector2(Max(0,q.X-bay.W*.5f),q.Y).Length()+.1f*q.X;
             if(distance>=d)continue;
             nearest=bay;d=distance;
         }
@@ -43,9 +42,9 @@ public partial class PainterlyBenchmark
     private void UseLeaf(){
         var (h,room)=NearestLeaf();
         if(room!=null){
-            if(room.Open && Abs((feet-room.Front).Dot(room.D))<Body+.12f)return;
+            if(room.Open && Abs((feet-room.C).Dot(room.D))<Body+.06f)return;
             room.Open=!room.Open;
-            if(room.Leaf!=null)room.Leaf.Visible=!room.Open;
+            PasangDaun(room);
             if(visitPlan!=null)KAV2DoorBounce(visitPlan);
             return;
         }
@@ -54,7 +53,7 @@ public partial class PainterlyBenchmark
         if(visitPlan?.Home!=h){
             LeaveHouse();
             visitPlan=FitPersil(h);
-            FurnishHouse(visitPlan);
+            BangunRumah(visitPlan);LuruskanTetangga(visitPlan);
         }
         h.Open=!h.Open;h.Entry.Visible=!h.Open;
         if(!h.Open && !Indoors)LeaveHouse();
@@ -63,17 +62,9 @@ public partial class PainterlyBenchmark
     }
 
     private static bool HitsSpace(Space bay,Vector2 pos){
-        var t=bay.Local(pos);
-        float x=Abs(t.X),z=t.Y+bay.L/2,w=bay.W/2;
-        bool Hit(float left,float right,float start,float end){
-            float dx=Max(0,Max(left-x,x-right)),dz=Max(0,Max(start-z,z-end));
-            return dx*dx+dz*dz<Body*Body;
-        }
-        if(!bay.Enclosed)return bay.Kind!="Sajadah" && Hit(0,w,.0f,bay.L);
-        float wall=bay.Kind is "WC" or "Wudu"?.10f:.08f;
-        if(Hit(w-wall,w,0,bay.L) || Hit(0,w,bay.L-wall,bay.L) ||
-            Hit(bay.Open?bay.Gap/2:0,w,0,wall))return true;
-        return Hit(0,w-wall,bay.L-ServiceDepth(bay),bay.L-wall);
+        if(bay.Lunak || bay.Pintu && bay.Open)return false;
+        var t=bay.Local(pos).Abs()-new Vector2(bay.W*.5f,bay.L*.5f);
+        return new Vector2(Max(0,t.X),Max(0,t.Y)).LengthSquared()<Body*Body;
     }
     private static float ServiceDepth(Space b)=>b.Kind switch{
         "WC" or "Wudu"=>.65f,_=>Min(1.27f,b.L-.91f)
@@ -89,7 +80,7 @@ public partial class PainterlyBenchmark
                 if(b.Y<=-half){next=flight;stair=-1;}
                 if(b.Y>=half){next=flight+1;stair=-1;}
                 if(stair>=0)return true;
-            }else if(Abs(b.X)<s.W/2+Body && Abs(b.Y)<half+Body){
+            }else if(new Vector2(Max(0,Abs(b.X)-s.W/2),Max(0,Abs(b.Y)-half)).Length()<Body){
                 bool low=a.Y<=-half && level<active.Home.Floors-1;
                 bool high=a.Y>=half && level>0;
                 if(!low && !high)return false;

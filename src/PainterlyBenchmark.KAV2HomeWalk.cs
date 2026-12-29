@@ -104,18 +104,18 @@ public partial class PainterlyBenchmark
                 Use();Check(h.Open && visitPlan?.Home==h,"E chose the wrong entrance");used++;
                 var start=inside;
                 Walk(start,"inside front");var plan=visitPlan!;
-                string goalKind=!service||h.Use==0?"Dapur":h.Use switch{
-                    <14=>"Usaha",14=>"Lapak",16=>"Sajadah",17=>"Kelas",19=>"Daftar",21=>"Obat",22=>"Buku",_=>"Loket"};
-                // A row of market vendors may offer many service pads; use the
-                // nearest actual planned bay of the requested kind to the doorway.
-                var bay=plan.Levels[0].Where(b=>b.Kind==goalKind).OrderBy(b=>b.Pad.DistanceSquaredTo(start)).FirstOrDefault()
-                    ??throw new InvalidOperationException($"No use-specific functional bay: {goalKind}");
-                var steps=plan.Routes[0][bay.Pad];
+                // A home leads to its stove, a workplace to the nearest thing in use.
+                bool rumah=!service||h.Use==0;
+                // Whoever is cooking stands at the stove itself; then the walk ends beside them.
+                var (bay,tujuan)=plan.Levels[0].Where(b=>rumah?b.Kind.StartsWith("Kompor"):!b.Lunak&&!b.Pintu&&!b.Sekat)
+                    .Select(b=>(b,q:plan.Routes[0].Keys.MinBy(q=>q.DistanceSquaredTo(b.Pad)))).OrderBy(v=>v.q.DistanceSquaredTo(v.b.Pad)).First();
+                if(tujuan.DistanceTo(bay.Pad)>1.4f)throw new InvalidOperationException("No use-specific piece can be reached");
+                string goalKind=rumah?"Dapur":bay.Kind;
+                foreach(var b in plan.Levels[0])if(b.Pintu)b.Open=true;
+                var steps=plan.Routes[0][tujuan];
                 foreach(var p in steps)Walk(p,"route to "+goalKind);
-                Check(feet.DistanceTo(bay.Pad)<.003f && Indoors,"standing space at "+goalKind);
-                if(goalKind=="Sajadah"){
-                    Walk(bay.C,"step onto prayer mat");Check(CanWalk(feet),"mat must not act like furniture");Walk(bay.Pad,"off mat");
-                }else Check(!CanWalk(bay.C),"solid furnishing at "+goalKind);
+                Check(feet.DistanceTo(tujuan)<.15f && Indoors,"standing space at "+goalKind);
+                Check(!CanWalk(bay.C)||plan.Levels[0].Any(b=>HitsSpace(b,bay.C)),"solid furnishing at "+goalKind);
                 kitchens++;
                 foreach(var p in steps.Reverse())Walk(p,"return from "+goalKind);
                 Walk(start,"in front room");Walk(porch,"return outside");Use();

@@ -31,6 +31,11 @@ try {
         $lanes | Write-Host
         if ($code -ne 0 -or ($lanes -join "`n") -notmatch 'LALIN PASS') { throw "Lane traffic failed (part $part)" }
     }
+    # Every building in the register: rooms, doors, furniture, beds and people.
+    $plans = & $Godot --headless --path $root -- --kelurahan --still --audit-interiors 2>&1
+    $code = $LASTEXITCODE
+    $plans | Where-Object { "$_" -match 'ERROR|PLANS|RUANG ' } | Write-Host
+    if ($code -ne 0 -or ($plans -join "`n") -notmatch 'PLANS parcels=13510 bagian=0/1 errors=0 ') { throw 'Interior plans failed' }
     if ($KelurahanOnly) { return }
     $output = & $Godot --headless --path $root --quit-after 120 -- --p00-smoke-test 2>&1
     $code = $LASTEXITCODE

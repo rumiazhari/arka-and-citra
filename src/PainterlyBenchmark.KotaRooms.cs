@@ -55,9 +55,7 @@ public partial class PainterlyBenchmark
             s.Flight.Scale=new(1,cut && f==level && flight<0?.095f:1,1);
             s.Front.Visible=f==0 && !p.Home.Open;
             s.Front.Scale=new(1,cut?.16f:1,1);
-            foreach(var b in p.Levels[f])if(b.Leaf!=null){
-                b.Leaf.Visible=!b.Open;b.Leaf.Scale=new(1,cut?.16f:1,1);
-            }
+            foreach(var b in p.Levels[f])if(b.Leaf!=null)b.Leaf.Scale=b.Leaf.Scale with{Y=cut?.21f:1};
         }
     }
     private void FurnishHouse(HousePlan plan){

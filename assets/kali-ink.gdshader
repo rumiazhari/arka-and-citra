@@ -35,6 +35,26 @@ uniform vec4 ka_sash_pos[3];
 uniform vec4 ka_sash_frame[3];
 uniform vec4 ka_sash_limit[3];
 uniform int surface_id;
+// Only in the copy used while a building is being visited: old houses lean
+// on each other, and what leans across its walls is not drawn indoors.
+#ifdef RUMAH_BUKA
+uniform int rumah_n=0;
+uniform vec4 rumah_y=vec4(0.);
+uniform vec2 rumah_v[12];
+bool masuk_rumah(vec3 p,vec3 n){
+    if(p.y<rumah_y.x+.02||p.y>rumah_y.y)return false;
+    bool dalam=false;float dekat=99.;vec2 ke=vec2(0.);
+    for(int i=0,j=rumah_n-1;i<rumah_n;j=i++){
+        vec2 a=rumah_v[i],b=rumah_v[j];
+        if((a.y>p.z)!=(b.y>p.z)&&p.x<(b.x-a.x)*(p.z-a.y)/(b.y-a.y)+a.x)dalam=!dalam;
+        vec2 e=b-a,q=a+e*clamp(dot(p.xz-a,e)/max(1e-6,dot(e,e)),0.,1.);float d=distance(p.xz,q);
+        if(d<dekat){dekat=d;ke=q;}
+    }
+    if(!dalam||dekat<.0005)return false;
+    float arah=dot(n.xz,(p.xz-ke)/dekat);
+    return arah>.3||dekat<.30&&arah>-.3;
+}
+#endif
 varying vec3 site;
 varying vec3 plane;
 
@@ -99,6 +119,9 @@ vec2 occlusion_uv(vec2 origin,vec3 eye,vec2 dx,vec2 dy,float fade,float patch_mi
 }
 
 void fragment(){
+#ifdef RUMAH_BUKA
+    if(rumah_n>2&&masuk_rumah(site,normalize(cross(dFdy(site),dFdx(site)))))discard;
+#endif
     vec3 n=normalize(plane);
     // Orthogonal metre axes on roof planes and vertical façades. Use a
     // fixed projection for curved tubes to avoid swimming around their seams.

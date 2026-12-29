@@ -75,7 +75,7 @@ public partial class PainterlyBenchmark
                     float conductance=outside*(c.Street?.80f:.49f); // frosted glass vs louvres
                     float rank=size*conductance;
                     foreach(var bay in plan.Levels[f]){
-                        if(bay.Kind is not ("Dapur" or "Meja" or "Usaha" or "Baca" or "Kelas"))continue;
+                        if(bay.Lunak||bay.Sekat||bay.Pintu)continue;
                         float distance=pc.DistanceTo(bay.C);
                         if(distance<1.4f){rank*=1+.17f*(1-distance/1.4f);break;}
                     }
@@ -91,18 +91,12 @@ public partial class PainterlyBenchmark
         void Stop(Vector2 a,Vector2 b){float t=V2HitSpan(start,d,a,b);if(t<reach)reach=Max(0,t-.025f);}
         for(int i=0;i<h.V.Length;i++)if(i!=s.Edge)Stop(h.V[i],h.V[(i+1)%h.V.Length]);
         foreach(var b in plan.Levels[f]){
-            bool cupboard=b.Kind=="Lemari";
-            if(!b.Enclosed && !cupboard)continue;
+            // partitions, closed doors and tall cupboards stop the light
+            if(b.Lunak||!b.Sekat&&!(b.Pintu&&!b.Open)&&(b.Pintu||b.Tinggi<1.3f))continue;
             float hw=b.W*.5f,hl=b.L*.5f;
             var fl=b.At(-hw,-hl);var fr=b.At(hw,-hl);var bl=b.At(-hw,hl);var br=b.At(hw,hl);
-            // A wardrobe directly pressed against the glass blocks its own
-            // opening; a low table and bed are receivers, not tall obstacles.
-            if(cupboard){var p=b.Local(start);if(Abs(p.X)<hw&&Abs(p.Y)<hl)return 0;}
-            if(!b.Exterior(h,bl,br))Stop(bl,br);
-            if(!b.Exterior(h,bl,fl))Stop(bl,fl);
-            if(!b.Exterior(h,br,fr))Stop(br,fr);
-            if(!b.Enclosed||!b.Open)Stop(fl,fr);
-            else{Stop(fl,b.At(-b.Gap*.5f,-hl));Stop(b.At(b.Gap*.5f,-hl),fr);}
+            var p=b.Local(start);if(Abs(p.X)<hw&&Abs(p.Y)<hl)return 0;
+            Stop(bl,br);Stop(bl,fl);Stop(br,fr);Stop(fl,fr);
         }
         return reach;
     }
@@ -123,7 +117,7 @@ public partial class PainterlyBenchmark
                 v2SkyStop[f]=new(V2SashReach(plan,f,a,-.72f),V2SashReach(plan,f,a,0),V2SashReach(plan,f,a,.72f),0);
             }
         }
-        foreach(var mat in dryFinishes.Values){
+        foreach(var mat in BahanDalam){
             mat.SetShaderParameter("ka_story",v2SkyFloor);mat.SetShaderParameter("ka_sash_pos",v2SkyPos);
             mat.SetShaderParameter("ka_sash_frame",v2SkyFrame);mat.SetShaderParameter("ka_sash_limit",v2SkyStop);
         }
@@ -136,7 +130,7 @@ public partial class PainterlyBenchmark
         bool newHouse=opened&&v2CheckedSkyHomes.Add(h.Key);if(!opened)v2SkyClosed++;
         float day=v2SkyFloor.W,solar=Sun.GlobalBasis.Z.Y;
         if((solar<-.1f && day>.001f)||(solar>.30f&&day<.99f))throw new InvalidOperationException("Sash ignores true sun altitude");
-        foreach(var mat in dryFinishes.Values){
+        foreach(var mat in BahanDalam){
             var a=mat.GetShaderParameter("ka_sash_pos").AsVector4Array();
             var b=mat.GetShaderParameter("ka_sash_frame").AsVector4Array();
             var c=mat.GetShaderParameter("ka_sash_limit").AsVector4Array();

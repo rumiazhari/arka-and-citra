@@ -23,10 +23,12 @@ public partial class PainterlyBenchmark
             void Use(){using var e=new InputEventKey{Keycode=Key.E,Pressed=true};KotaInput(e);}
             Need(!h.Open && !CanWalk(h.Door) && CanWalk(feet),"closed arrival");
             Use();Need(h.Open && visitPlan?.Home==h,"wrong entrance");
-            Go(h.Door-h.Out*.42f);Go(h.Door-h.Out*depth);Need(Indoors && CanWalk(feet),"eye point not usable");
+            Go(h.Door-h.Out*.42f);float maju=depth; // furniture decides how far straight ahead is free
+            while(maju>.5f&&visitPlan!.Levels[0].Any(b=>HitsSpace(b,h.Door-h.Out*maju)))maju-=.05f;
+            StrideKota(h.Door-h.Out*maju-feet);Need(Indoors && CanWalk(feet),"eye point not usable");
             var plan=visitPlan!;Vector2 target;string detail;
             if(key==915266){
-                var kitchen=plan.Levels[0].Single(b=>b.Kind=="Dapur");
+                var kitchen=plan.Levels[0].First(b=>b.Kind.StartsWith("Kompor"));
                 target=kitchen.C;detail=kitchen.Kind;
                 if(target.DistanceTo(feet)<.67f)target-=h.Out*.72f;
             }else{

@@ -29,11 +29,7 @@ public partial class PainterlyBenchmark
                     bool hit=false;
                     foreach(var bay in plan.Levels[0]){
                         var q=bay.Local(p);
-                        if(Mathf.Abs(q.X)>=bay.W*.5f || Mathf.Abs(q.Y)>=bay.L*.5f || bay.Kind=="Sajadah")continue;
-                        // A closed room is all shade. Behind an open door we
-                        // only carry sky along its real, narrow clear strip.
-                        if(bay.Enclosed && bay.Open && Mathf.Abs(q.X)<bay.Gap*.45f &&
-                            q.Y<bay.L*.5f-ServiceDepth(bay))continue;
+                        if(Mathf.Abs(q.X)>=bay.W*.5f || Mathf.Abs(q.Y)>=bay.L*.5f || bay.Lunak || bay.Pintu&&bay.Open)continue;
                         hit=true;break;
                     }
                     if(hit)break;
@@ -57,7 +53,7 @@ public partial class PainterlyBenchmark
             m.SetShaderParameter("ka_entry_frame",frame);
             m.SetShaderParameter("ka_entry_reach",reaches);
         }
-        foreach(var m in dryFinishes.Values)Set(m);
+        foreach(var m in BahanDalam)Set(m);
         // Bare underside/ceiling is intentionally excluded; direct lamps still
         // light it normally. An upstairs room never gains a false doorway glow.
     }
@@ -66,7 +62,7 @@ public partial class PainterlyBenchmark
     {
         V2CheckSkySashes(h,expectedOpen);
         if(dryFinishes.Count==0)throw new InvalidOperationException("KAV2 no rendered room finish to inspect");
-        foreach(var m in dryFinishes.Values){
+        foreach(var m in BahanDalam){
             var mouth=m.GetShaderParameter("ka_entry").AsVector4();
             var frame=m.GetShaderParameter("ka_entry_frame").AsVector4();
             var reach=m.GetShaderParameter("ka_entry_reach").AsVector3();

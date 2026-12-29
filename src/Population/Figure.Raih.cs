@@ -96,6 +96,44 @@ public partial class Figure
         Turn(thighs[0],-swing);Turn(shins[0],swing<0?.95f:.22f);Turn(feet[0],-.15f);
         Turn(arms[1],-.6f*swing,0,.35f);Turn(arms[0],.5f*swing,0,-.25f);Turn(chest,.12f-.10f*swing);
     }
+    // Lying on the back: the owner tips the whole body, limbs just settle.
+    public void Rebah(float t)
+    {
+        SembunyikanAlat();Turn(root,0,0);Turn(chest,.012f*Sin(t*1.1f));Turn(head,-.05f,.35f*((Person.Id%3)-1));
+        for(int i=0;i<2;i++){int s=i*2-1;Turn(thighs[i],0,0,s*.03f);Turn(shins[i],.04f);Turn(feet[i],.42f);Turn(arms[i],i==0?-.18f:.0f,0,s*.10f);Turn(elbows[i],i==0?-1.15f:-.15f,0,i==0?.5f:0);Turn(hands[i],0);}
+        Rig.SetBonePosePosition(root,joints[root]);
+    }
+    // Floor seat. Trousers fold cross-legged; a long skirt keeps the legs
+    // together in front, because the cloth cannot open any further.
+    public void Lesehan(float alas,float t)
+    {
+        SembunyikanAlat();bool rok=Person.Rupa is {} r&&r.RokPanjang;float hipY=alas/h+.066f;
+        Turn(root,0,0);Turn(chest,(rok?-.02f:.10f)+.014f*Sin(t*1.4f));Turn(head,rok?.02f:-.02f,.16f*Sin(t*.37f+Person.Id));
+        for(int i=0;i<2;i++)
+        {
+            int s=i*2-1;
+            if(rok){Turn(thighs[i],-1.36f,0,s*.02f);Turn(shins[i],.18f);Turn(feet[i],-.10f);Turn(arms[i],-.30f,0,s*.05f);Turn(elbows[i],-.70f);}
+            else{
+                Rig.SetBonePoseRotation(thighs[i],Quaternion.FromEuler(new Vector3(0,s*.92f,0))*Quaternion.FromEuler(new Vector3(-1.42f,0,0)));
+                Rig.SetBonePoseRotation(shins[i],Quaternion.FromEuler(new Vector3(0,0,-s*1.05f))*Quaternion.FromEuler(new Vector3(1.75f+.10f*i,0,0)));
+                Turn(feet[i],.55f);Turn(arms[i],-.46f,0,s*.12f);Turn(elbows[i],-.62f);
+            }
+            Turn(hands[i],.1f);
+        }
+        Panggul(hipY);
+    }
+    public void Memasak(float t)
+    {
+        Berdiri(0,.10f,t);Turn(head,.30f,.10f*Sin(t*.4f));
+        Turn(arms[0],-.62f+.05f*Sin(t*3.1f),0,.02f);Turn(elbows[0],-.95f+.07f*Cos(t*3.1f));
+        Turn(arms[1],-.42f,0,.05f);Turn(elbows[1],-.85f);
+    }
+    // Both hands over the table edge; "cepat" is how busy they are.
+    public void TanganKerja(float t,float cepat)
+    {
+        for(int i=0;i<2;i++){int s=i*2-1;Turn(arms[i],-.78f+.03f*cepat*Sin(t*5+i*2),0,-s*.10f);Turn(elbows[i],-.80f-.06f*cepat*Sin(t*6+i*3));Turn(hands[i],.1f);}
+        Turn(head,.34f,.08f*Sin(t*.5f+Person.Id));
+    }
     // Startled: a short recoil that settles again.
     public void Terkejut(float k)
     {

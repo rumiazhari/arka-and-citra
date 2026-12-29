@@ -1,5 +1,7 @@
 # Kali Anyar: ruang yang dipakai, bukan tumpukan benda
 
+> **Riwayat.** Denah dan perabot di halaman ini sudah diganti. Lihat [Ruang dalam](KALI-ANYAR-RUANG-DALAM.md).
+
 Semua perabot di sini geometri 3D asli Godot. Foto dipakai untuk **hubungan ruang dan kegiatan**, bukan diproyeksikan sebagai tekstur, dipakai sebagai latar, atau disalin beserta wajah dan alamat penghuni. Data persil, KK dan penduduk pada peta tidak menyebut pekerjaan orang tertentu. Susunan tiap rumah di game adalah rekaan.
 
 | Rujukan dalam galeri 50 foto | Apa yang diterjemahkan ke geometri dan denah |
