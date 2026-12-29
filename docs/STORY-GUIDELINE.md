@@ -28,7 +28,8 @@ This is the proposed core of the game. A feature that does not serve it can wait
 - Dark comedy about ordinary people, resistance and permanent consequences.
 - In-game text is Indonesian. Documentation and code follow each file's existing language.
 - The regime is polite. It congratulates, thanks and reminds; it does not need to shout.
-- Elites are frightening because they find this normal. Give them reasons and manners.
+- Elites are frightening because they find this normal. They are comfortable, bored and polite, and they can say truthfully that the system prevents war.
+- Do not promise the player an easy revolution. Destroying the system would bring war back, so every large victory carries that question.
 
 | What happens | What the regime calls it (examples) |
 | --- | --- |
@@ -72,7 +73,7 @@ Clues to the truth should be things the player can see and residents have learne
 
 - Residents are poor because the sector is run that way. They are never stupid, lazy or dirty by nature.
 - Practical intelligence is everywhere: repairs, trade, care, jokes.
-- Define elites by power and by where their money comes from, never by ethnicity or religion.
+- Define elites by power and by where their money comes from, never by ethnicity or religion. Other sectors hold other nationalities; treat each with the same care as the kampung.
 - Faith is part of daily life here. The regime may misuse religious language; the faith itself is not the joke.
 
 ## 7. Stay original

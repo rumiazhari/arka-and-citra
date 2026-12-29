@@ -16,10 +16,11 @@ Last updated: 30 December 2026.
 
 ```mermaid
 flowchart TD
-    War[Ancient nuclear war] --> Elite[Elites build a new civilisation]
-    Elite --> Reason[Stated purpose: no more war]
-    Elite --> Pleasure[Real use: elite pleasure]
-    Reason --> Sectors[Hundreds or thousands of sealed sectors]
+    War[Ancient nuclear war] --> Founders[Founders sincerely fear another war]
+    Founders --> Regime[One regime rules the whole Earth through technology]
+    Regime --> Heirs[Heirs lack nothing and grow bored]
+    Heirs --> Pleasure[Cruelty for pleasure becomes a system]
+    Regime --> Sectors[Hundreds or thousands of sealed sectors]
     Pleasure --> Sectors
     Sectors --> S[Sektor 6221: staged 21st-century Jakarta]
     S -->|people taken as stock| Others[Other sectors]
@@ -33,13 +34,15 @@ flowchart TD
 
 - A nuclear war long ago destroyed the old world.
 - The elites who came after it built a new civilisation, divided into hundreds or even thousands of sectors.
-- The stated purpose of the sectors is to prevent another war like it. In practice they exist for the pleasure of the elites, who describe them in euphemisms.
+- The founders were sincere. They had survived the war and feared another one, and the sectors were meant to prevent it.
+- Their heirs lack nothing, so they are bored, and they take it out on the people below them. Hedonism grew until it became systematic. "For peace" is now only the excuse, wrapped in euphemisms.
+- One regime rules the whole Earth. Its mastery of technology makes its control extremely efficient.
+- The system is all but impossible to topple. **If it were destroyed, war would certainly return.**
 - The real 21st century was hundreds or thousands of years ago. The true present is ultra-futuristic.
 - Technology outside is extremely advanced. Poverty inside a sector is a choice made by the people who run it.
 
 **Proposed**
 
-- The founders were sincere about peace. Their heirs inherited the system, kept the slogan and enjoy the rest.
 - The war is old enough for almost all of its caesium-137 to be gone. See [the decay note](#appendix-decay-note).
 
 ## 2. The sectors
@@ -47,6 +50,7 @@ flowchart TD
 **Decided**
 
 - Each sector is a staged setting. Known themes are 21st-century Jakarta, the Victorian era, the Stone Age and a robot age. Some sectors are more advanced than others.
+- Each sector holds one homogeneous nation. Sektor 6221 is Indonesian, in the style of Jakarta; other sectors hold other nationalities.
 - Elites use sectors to toy with the lives of the people inside.
 
 | Use of a sector | What the elites do there |
@@ -185,7 +189,7 @@ flowchart LR
 
 ## 8. Questions for the owner
 
-1. Were the founders sincere?
+1. What can the player win, if the system cannot be toppled and its fall would bring war back?
 2. What lies between the wall and the city, and what do residents see in the sky?
 3. Who do residents think lives or works in Menara, if the outside is poisoned?
 
