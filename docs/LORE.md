@@ -73,6 +73,13 @@ flowchart TD
 - A giant wall closes it in on every side. The river passes through; people cannot.
 - Residents, from children to the oldest, do not know that the rich city exists.
 - Residents believe **the outside is still poisoned by the war** and that nothing lives there. It was true once, which makes the lie hard to disprove.
+- Residents know of **Menara**, the tower, but not of the city around it. They have an answer for everything that reaches them from outside:
+
+| What arrives | What residents believe | Clue that it is a lie |
+| --- | --- | --- |
+| River water | Menara filters it. They are grateful to Menara and afraid of its anger | None decided yet |
+| Rice, motorbikes and medicine | They come from the **Gudang Cadangan** (Reserve Warehouse), stock left from before the war | The stock never runs out, and some of it is brand new |
+
 
 **Proposed**
 
@@ -119,7 +126,7 @@ flowchart LR
 - A truly multi-level city in the manner of Chongqing, with modern Indonesian skyscrapers and rich materials.
 - A grand waterfall, shady trees, calm and very beautiful gardens.
 - AI, robot helpers and flying cars.
-- **Menara**, the tower, belongs to this side of the wall and will appear in the game.
+- **Menara**, the tower, stands out here and will appear in the game.
 
 The earlier "Kota Taman" plan is not approved. Do not build from it.
 
@@ -179,7 +186,7 @@ flowchart LR
 1. Which year do residents think it is?
 2. Were the founders sincere?
 3. What lies between the wall and the city, and what do residents see in the sky?
-4. Residents see goods and river water arrive from outside, which they believe is poisoned. What are they told about both?
+4. Who do residents think lives or works in Menara, if the outside is poisoned?
 
 ## Sources
 
