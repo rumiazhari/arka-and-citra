@@ -10,7 +10,7 @@ public partial class PainterlyBenchmark
     private void KAExteriorAmbang(Persil h,Node3D root,Joinery wood,Joinery tin,Joinery cloth,Joinery tile,string accent,float baseY)
     {
         float w=h.Width;
-        if(w<=1.86f)return;
+        if(w<=1.86f&&h.Use==0)return;
         var u=h.V[0].DirectionTo(h.V[1]);var n=h.Out;
         Vector3 P(float x,float y,float z){var v=h.Door+u*x+n*z;return new(v.X,baseY+y,v.Y);}
         void Face(Joinery j,float x0,float x1,float y0,float y1,float z,string c)=>j.Shape.FlatQuad(P(x0,y0,z),P(x1,y0,z),P(x1,y1,z),P(x0,y1,z),new(c));
@@ -52,11 +52,8 @@ public partial class PainterlyBenchmark
             }
         }
         if(home)return;
-        float boardWidth=Min(half*1.83f,3.38f),z=reach+.034f;
-        float y0=low-.012f,y1=low+.273f;
-        Face(wood,shift-boardWidth/2,shift+boardWidth/2,y0,y1,z,civic?"#355d58":"#584a3d");
-        var anchor=Group("Papan",P(shift,(y0+y1)*.5f,z+.016f),root);
-        anchor.Rotation=new(0,Atan2(n.X,n.Y),0);
-        Sign(anchor,Toko[h.Use],new(0,0,.01f),Min(.20f,boardWidth*1.05f/Toko[h.Use].Length));
+        var cetak=new Cetakan{Lean=wood.Shape.Lean};
+        LuPapan(h,tin,cetak,(x,y,z)=>P(x,y,z),shift,low-.02f,reach+.05f,Min(w*.94f,half*2));
+        CetakPasang(cetak,root,"Papan");
     }
 }

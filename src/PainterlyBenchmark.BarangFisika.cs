@@ -415,10 +415,10 @@ public partial class PainterlyBenchmark
     }
     private bool BrgInput(InputEvent e){
         if(!barang)return false;
-        if(e is InputEventMouseButton{Pressed:true,ButtonIndex:MouseButton.Left}){BrgLempar();return true;}
+        if(e is InputEventMouseButton{Pressed:true,ButtonIndex:MouseButton.Left}){if(!LuPakai(false))BrgLempar();return true;}
         if(e is not InputEventKey{Pressed:true,Echo:false} k)return false;
-        if(k.Keycode==Key.F){BrgAmbil();return true;}
-        if(k.Keycode==Key.G){BrgLempar();return true;}
+        if(k.Keycode==Key.F){if(!LuPakai(true))BrgAmbil();return true;}
+        if(k.Keycode==Key.G){if(!LuPakai(false))BrgLempar();return true;}
         if(k.Keycode==Key.R){BrgDuduk();return true;}
         return false;
     }

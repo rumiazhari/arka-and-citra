@@ -176,11 +176,17 @@ public partial class PainterlyBenchmark
                 floor.Shape.FlatQuad(GroundAt(l,.226f),GroundAt(r,.226f),GroundAt(b,.26f),GroundAt(a,.26f),new("#b79a78"));
             }
         }
+        if(!detail && LuPunyaReklame(h)){var rangka=new Joinery();var iklan=new Cetakan{Lean=lean};rangka.Shape.Lean=lean;LuReklame(h,(x,y,z)=>F(-x,y,z),rangka,iklan,top-baseY);Place(rangka,"#6a635b",root,.45f,FinishKind.Iron);CetakPasang(iklan,root,"Reklame");}
         if(!detail)KumuhMassa(h,spine,baseY,rise,top,new KuKit{Seng=outer,Papan=outer,Tembok=outer,Kain=outer,Besi=outer,Cat=outer});
         if(detail){
-            var junk=new KuKit{Detail=true,Seng=new(),Papan=new(),Tembok=new(),Kain=new(),Besi=new(),Cat=new()};
+            var junk=new KuKit{Detail=true,Seng=new(),Papan=new(),Tembok=new(),Kain=new(),Besi=new(),Cat=new(),Jemur=new(),Cetak=new(){Lean=lean}};
+            var luar=new LuRumah(root);
             foreach(var j in new[]{junk.Seng,junk.Papan,junk.Tembok,junk.Kain,junk.Besi,junk.Cat})j.Shape.Lean=lean;
             KumuhMassa(h,spine,baseY,rise,top,junk);
+            CetakPasang(junk.Cetak,root,"Spanduk");
+            LuRumahkan(h,root,luar,lean,baseY,rise,top);
+            var jepit=new Joinery();foreach(var (a,b,s,isi) in junk.Jemur)LuTali(luar,a,b,s,isi,jepit);Place(jepit,"#c8b48a",root,.3f,FinishKind.Wood);
+            LuKertas(luar);luSemua.Add(luar);luCahayaKotor=true;
             Place(junk.Seng,"#8d8b84",root,.62f,FinishKind.Zinc);
             Place(junk.Papan,"#8b6a47",root,.55f,FinishKind.Wood);
             Place(junk.Tembok,"#8a8478",root,.55f,FinishKind.Concrete);
@@ -194,6 +200,7 @@ public partial class PainterlyBenchmark
             door.Beam(F(opening*.32f,.89f,.067f),F(opening*.32f,1.08f,.067f),.026f,"#c2ae7c");
             Place(door,"#ab804d",leaf,.36f,FinishKind.Wood);
             leaf.Visible=!h.Open;
+            var daun=new LuRumah(leaf);var stiker=new Cetakan{Lean=lean};LuTempelkan(daun,stiker,lean,(x,y,z)=>F(-x,y,z+.026f),new Rect2(-opening/2+.05f,.85f,opening-.1f,1.2f),[],seed*3+2,(int)(4.6f*Acak(seed,1251)*Acak(seed,1254)));LuKertas(daun);CetakPasang(stiker,leaf,"Cat",false);luSemua.Add(daun);
             foreach(int side in new[]{-1,1})
                 Bar(side*(opening/2+.023f),0,side*(opening/2+.023f),2.28f,.023f,"#76533d");
             Bar(-opening/2-.04f,2.27f,opening/2+.04f,2.27f,.032f,"#77533a");

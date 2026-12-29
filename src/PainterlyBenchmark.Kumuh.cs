@@ -53,6 +53,8 @@ public partial class PainterlyBenchmark
     private sealed class KuKit{
         public required Joinery Seng,Papan,Tembok,Kain,Besi,Cat;
         public bool Detail;
+        public List<(Vector3 A,Vector3 B,int Seed,float Isi)>? Jemur; // lines that carry real cloth
+        public Cetakan? Cetak;
     }
 
     // Any found sheet: seng, triplek, batako, old banner. Panel widths are
@@ -132,6 +134,7 @@ public partial class PainterlyBenchmark
         float length=a.DistanceTo(b);if(length<.5f)return;
         Vector3 At(float t)=>a.Lerp(b,t)+Vector3.Down*(.05f*length*4*t*(1-t)*.5f);
         for(int i=0;i<5;i++)k.Besi.Beam(At(i/5f),At((i+1)/5f),.007f,"#c9c4b4",3);
+        if(k.Jemur!=null){var m=k.Seng.Shape.Lean;k.Jemur.Add(m==null?(a,b,seed,fill):(m(a),m(b),seed,fill));return;}
         float x=.10f;int n=0;
         while(x<length-.35f && n<16){
             float w=.26f+.34f*Acak(seed,n+300),drop=.34f+.5f*Acak(seed,n+320);
@@ -339,7 +342,6 @@ public partial class PainterlyBenchmark
         k.Cat.Beam(P(.30f,.02f,.2f),P(.33f,-1.3f,.05f),.012f,"#cfc9b8",4);
     }
 
-    private static readonly string[] KuSpanduk=["DIKONTRAKKAN","TERIMA KOST","JAHIT & PERMAK","SEDIA GAS & GALON","NASI UDUK","ES TEH JUMBO","KONVEKSI KAOS","PULSA • TOKEN","GORENGAN","SERVIS HP","CUCI KILOAN","AWAS ANJING"];
     private void KumuhMuka(Persil h,KuKit k,float baseY,float rise,float top){
         int seed=h.Key;var u=h.V[0].DirectionTo(h.V[1]);var n=h.Out;float w=h.Width;
         Vector3 F(float x,float y,float z){var p=h.Door+u*x+n*z;return new(p.X,baseY+y,p.Y);}
@@ -373,16 +375,12 @@ public partial class PainterlyBenchmark
             }
         }
         // Printed plastic banner, sun-bleached and tied at four corners.
-        if(w>2.4f && (h.Use>0?Acak(seed,98)<.62f:Acak(seed,98)<.13f)){
-            float bw=Min(w*.62f,2.5f),y=h.Tingkat>1?rise+.42f:2.42f,x=w*(Acak(seed,99)-.5f)*.25f,z=.13f;
-            var dye=new Color(Pilih(["#c4271f","#e2b21c","#1d6b3c","#1c4f97","#dcd6c4","#d3601c"],seed,100));
-            for(int i=0;i<6;i++){
-                float l=-.5f+i/6f,r=l+1/6f;float D(float t)=>.07f*(1-4*t*t);
-                k.Kain.Shape.FlatQuad(F(x+l*bw,y-D(l),z),F(x+r*bw,y-D(r),z),F(x+r*bw,y+.52f-D(r),z),F(x+l*bw,y+.52f-D(l),z),dye);
-            }
-            var board=Group("Spanduk",F(x,y+.21f,z+.012f),h.Shell);board.Rotation=new(0,Atan2(n.X,n.Y),0);
-            string text=h.Use>0&&h.Use<Toko.Length&&Acak(seed,101)<.5f?Toko[h.Use]:KuSpanduk[(int)(Acak(seed,102)*(KuSpanduk.Length-1))];
-            Sign(board,text,Vector3.Zero,Min(.21f,bw/(text.Length*.62f)));
+        if(w>2.4f && (h.Use==0||h.Tingkat>1) && (h.Use>0?Acak(seed,98)<.62f:Acak(seed,98)<.13f)){
+            float bw=Min(w*.72f,2.7f),y=h.Use>0?Max(3.42f,rise+.42f):h.Tingkat>1?rise+.34f:2.42f,x=w*(Acak(seed,99)-.5f)*.18f,z=.13f;
+            string cetak=CetakPilih("spanduk",seed,102);float t=bw*184/1024f;
+            k.Cetak!.Lembar(cetak,F(x+bw/2,y,z),F(x-bw/2,y,z),F(x-bw/2,y+t,z),F(x+bw/2,y+t,z),Bh2.Vinil,.2f+.6f*Acak(seed,100),Acak(seed,101),10,3,
+                (a,b)=>.035f*Sin(PI*a)*Sin(b*3+seed),(a,b)=>.45f*Sin(PI*a)*(1-Abs(b*2-1)*.6f));
+            foreach(int sx in new[]{-1,1})foreach(int sy in new[]{0,1})k.Besi.Beam(F(x+sx*bw/2,y+t*sy,z),F(x+sx*(bw/2+.12f),y+t*sy+(sy*2-1)*.07f,.01f),.004f,"#d8d2c2",3);
         }
         // Upper-floor condenser, meters, and an untidy riser.
         if(h.Tingkat>1 && h.Selasar==0 && w>2.6f && Acak(seed,103)<.45f){
@@ -390,7 +388,7 @@ public partial class PainterlyBenchmark
         }
         k.Cat.Beam(F(-w*.5f+.07f,.02f,.06f),F(-w*.5f+.09f,top-baseY-.3f,.06f),.036f,Acak(seed,105)<.7f?"#8a8d8a":"#a65a3b",6);
         // Tarpaulin on bamboo over the frontage, never the same height twice.
-        if(road>2.1f && w>2.3f && Acak(seed,106)<(h.Use>0?.60f:.20f)){
+        if(road>2.1f && w>2.3f && h.Use==0 && Acak(seed,106)<.24f){
             float half=w*(.30f+.17f*Acak(seed,107)),reach=Min(road*.30f,1.7f),y=2.62f+.22f*Acak(seed,108);
             var dye=new Color(Pilih(KuTerpal,seed,109));
             Vector3 T(int i,float t){float x=Mathf.Lerp(-half,half,i/6f);return F(x,y-.38f*t-.13f*Sin(PI*t)*(1+.6f*Sin(i*2.1f+seed)),.03f+reach*t);}

@@ -77,7 +77,7 @@ public partial class PainterlyBenchmark
                 if(CanWalkBebas(at)){
                     float y=BrgPijak(at);tiang.Beam(new(at.X,y,at.Y),new(at.X,y+1.92f,at.Y),.020f,"#77756e",6);var muka=Group("Papan",new(at.X,y+1.78f,at.Y),root);muka.Rotation=new(0,Atan2(-ujung.U.X,-ujung.U.Y),0);
                     var papan=new Joinery();papan.Plank(0,0,.03f,.40f,.40f,.014f,"#1d5aa0");BodyOf(muka,(papan,"#1d5aa0",FinishKind.Paint,.3f));
-                    muka.AddChild(new Label3D{Text="P",Position=new(0,.05f,.042f),PixelSize=.0036f,FontSize=72,OutlineSize=0,Modulate=new Color("#f4f1e6")});
+                    var rambu=new Cetakan();foreach(int s in new[]{-1,1})rambu.Lembar("rambu2",new(-.17f*s,-.12f,.045f*s),new(.17f*s,-.12f,.045f*s),new(.17f*s,.22f,.045f*s),new(-.17f*s,.22f,.045f*s),Bh2.Enamel,.3f,.4f);CetakPasang(rambu,muka,"Rambu",false);
                     muka.AddChild(new Label3D{Text=ujung.Mobil?"MOBIL":"MOTOR",Position=new(0,-.13f,.042f),PixelSize=.0016f,FontSize=48,OutlineSize=0,Modulate=new Color("#f4f1e6")});
                 }
                 BodyOf(root,(cat,"#d9d4c2",FinishKind.Paint,.8f),(tiang,"#77756e",FinishKind.Iron,.5f));

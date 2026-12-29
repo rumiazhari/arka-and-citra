@@ -29,7 +29,7 @@ public partial class PainterlyBenchmark
     private void TkBangun(Vector2I key,TkPetak q){
         var root=q.Shell=Group($"Tingkat{key.X}_{key.Y}",Vector3.Zero);
         KuKit k;Joinery beton,atap;
-        if(q.Detail){k=new KuKit{Detail=true,Seng=new(),Papan=new(),Tembok=new(),Kain=new(),Besi=new(),Cat=new()};beton=new();atap=new();beton.Shape.Dak=true;}
+        if(q.Detail){k=new KuKit{Detail=true,Seng=new(),Papan=new(),Tembok=new(),Kain=new(),Besi=new(),Cat=new(),Jemur=new()};beton=new();atap=new();beton.Shape.Dak=true;}
         else{var one=new Joinery();atap=new();k=new KuKit{Seng=one,Papan=one,Tembok=one,Kain=one,Besi=one,Cat=one};beton=one;}
         foreach(var s in q.Isi)TkIsian(s,k,atap);
         foreach(var d in q.Dek)TkLantai(d,k,beton);
@@ -38,6 +38,7 @@ public partial class PainterlyBenchmark
         foreach(var r in q.Kamar)TkKamarLompat(r,k);
         Place(atap,"#8d8b84",root,.66f,FinishKind.Zinc);
         if(!q.Detail){Place(k.Tembok,"#a09484",root,.5f,FinishKind.Concrete);return;}
+        var luar=new LuRumah(root);foreach(var (a,b,s,isi) in k.Jemur!)LuTali(luar,a,b,s,isi,k.Cat);luSemua.Add(luar);
         Place(k.Seng,"#8d8b84",root,.62f,FinishKind.Zinc);
         Place(k.Papan,"#8b6a47",root,.55f,FinishKind.Wood);
         Place(k.Tembok,"#8a8478",root,.55f,FinishKind.Concrete);

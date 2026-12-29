@@ -127,8 +127,7 @@ public partial class PainterlyBenchmark
         }
         if(h.Use is 1 or 8 or 12)KumuhAsap(root,new(x,1.15f,.45f),h.Key);
         if(h.Families>0){
-            pieces.Plank(.958f,1.72f,.047f,.51f,.228f,.073f,"#345e59");
-            Sign(root,$"RT {h.RT:00}",new(.958f,1.72f,.095f),.105f);
+            // RT/RW plate: see LuRumahkan.
         }
         pieces.Plank(-.86f,1.8f,.08f,.27f,.36f,.14f,"#747468");
         pieces.Plank(-.86f,1.83f,.16f,.18f,.11f,.032f,"#363b36");

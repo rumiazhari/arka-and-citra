@@ -24,6 +24,11 @@ try {
     $code = $LASTEXITCODE
     $goods | Write-Host
     if ($code -ne 0 -or ($goods -join "`n") -notmatch 'BARANG PASS') { throw 'Loose goods, physics or resident activity failed' }
+    # Street fronts: signs, washing, posters, lamps and loose sheets, all moving.
+    $front = & $Godot --headless --path $root --fixed-fps 60 -- --kelurahan --still --cek-luar 2>&1
+    $code = $LASTEXITCODE
+    $front | Where-Object { "$_" -match 'ERROR|LUAR' } | Write-Host
+    if ($code -ne 0 -or ($front -join "`n") -notmatch 'LUAR PASS') { throw 'Street-front physics or interaction failed' }
     # Traffic: order and errands, then every kind of collision and parking dispute.
     foreach ($part in 1, 2) {
         $lanes = & $Godot --headless --path $root -- --kelurahan --still --cek-lalin "--bagian=$part" 2>&1

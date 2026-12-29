@@ -275,19 +275,19 @@ public partial class PainterlyBenchmark
     }
     // Above the floor stock, walls carry the rest: nails every hand's breadth.
     private void BrgPaku(BrgPetak petak,Vector2I k,Dinding w){
-        if(w.Teras)return;var u=w.A.DirectionTo(w.B);var n=u.Orthogonal();float L=w.A.DistanceTo(w.B);
+        if(w.Teras||w.Level==0&&LuMilik(w.A,w.B))return;var u=w.A.DirectionTo(w.B);var n=u.Orthogonal();float L=w.A.DistanceTo(w.B);
         for(float t=.22f;t<L-.2f;){
             int seed=w.Seed*77+(int)(t*20);float maju=.26f+.30f*Acak(seed,1);var foot=w.A+u*t+n*(w.Jarak+.03f);t+=maju;
             if(BrgSel(foot)!=k||Acak(seed,2)>.62f||!BrgBebas(foot,w.Level,false)||!BrgBebas(foot+n*.14f,w.Level,false))continue;
             float lebar=w.Level==0?KAV2RoadWidthAt(foot+n*.5f):1.5f;bool lega=lebar>1.75f&&BrgBebas(foot+n*.30f,w.Level,false);
-            Brg[] datar=[Brg.Wajan,Brg.Handuk,Brg.Gayung,Brg.GulunganKabel,Brg.Handuk,Brg.Velg,Brg.Panci,Brg.SapuLidi,Brg.Baskom,Brg.Payung,Brg.PotKaleng,Brg.Sandal];
+            Brg[] datar=[Brg.Wajan,Brg.Gayung,Brg.GulunganKabel,Brg.Payung,Brg.Velg,Brg.Panci,Brg.SapuLidi,Brg.Baskom,Brg.Payung,Brg.PotKaleng,Brg.Sandal];
             Brg[] tebal=[Brg.Ember,Brg.PotKaleng,Brg.Helm,Brg.PotKaleng,Brg.Keranjang,Brg.BanBekas,Brg.PotCabai];
             var b=lega&&Acak(seed,3)<.5f?tebal[(int)(Acak(seed,4)*tebal.Length)]:datar[(int)(Acak(seed,4)*datar.Length)];
-            var d=brgData[b];bool tegak=b is Brg.SapuLidi or Brg.Payung or Brg.Handuk;if(!lega&&b==Brg.PotKaleng){b=Brg.Handuk;tegak=true;}d=brgData[b];
-            float h=tegak?1.72f+.2f*Acak(seed,5):1.38f+.62f*Acak(seed,5),r=b==Brg.Handuk?.17f:tegak?.08f:Min(.30f,d.R);
+            var d=brgData[b];bool tegak=b is Brg.SapuLidi or Brg.Payung;if(!lega&&b==Brg.PotKaleng){b=Brg.SapuLidi;tegak=true;}d=brgData[b];
+            float h=tegak?1.72f+.2f*Acak(seed,5):1.38f+.62f*Acak(seed,5),r=tegak?.08f:Min(.30f,d.R);
             if(!BrgLapang(new(foot,n.Orthogonal(),r,.05f,w.Level+20)))continue;t+=Max(0,r*2-maju+.03f);
             var o=new Tukang(this,petak,foot,n,w.Level,seed);var rata=new Basis(Vector3.Right,PI/2);
-            if(tegak)o.Gantung(b,0,h,Basis.Identity,new(0,d.Tinggi-.02f,0),b==Brg.SapuLidi?.075f:b==Brg.Handuk?.02f:.05f);
+            if(tegak)o.Gantung(b,0,h,Basis.Identity,new(0,d.Tinggi-.02f,0),b==Brg.SapuLidi?.075f:.05f);
             else if(b is Brg.Gayung)o.Gantung(b,0,h,new Basis(Vector3.Right,-PI/2),new(0,.092f,.20f),.02f);
             else if(b is Brg.Velg)o.Gantung(b,0,h,Basis.Identity,new(0,.60f,0),.05f);
             else if(b is Brg.Ember or Brg.Helm or Brg.PotKaleng or Brg.PotCabai)o.Gantung(b,0,h,Basis.Identity,new(0,BrgTumpuk(b)<d.Tinggi&&b is not (Brg.Ember or Brg.Helm)?.20f:d.Tinggi-.01f,-.02f),d.R+.03f);

@@ -160,6 +160,7 @@ public partial class PainterlyBenchmark
                     sides.Beam(pole+Vector3.Up*5.9f,P(0,r+1.08f,6.08f),.041f,"#574e47");
                     sides.Plank(pole.X,pole.Y+2.4f,pole.Z,.27f,.43f,.27f,"#696e63");
                     KumuhTiang(sides,pole,serial+j);
+                    LuTiang(pole,new(-u.X,0,-u.Y),serial*31+j,world);
                     if(pole.Y< -3.5f){
                         for(int tick=0;tick<=20;tick++){
                             sides.Plank(pole.X,pole.Y+.10f*tick,pole.Z,.203f,.043f,.203f,
