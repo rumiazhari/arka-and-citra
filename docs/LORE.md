@@ -16,10 +16,11 @@ Last updated: 30 December 2026.
 
 ```mermaid
 flowchart TD
-    War[Ancient nuclear war] --> Elite[Elites build a new civilisation]
-    Elite --> Reason[Stated purpose: no more war]
-    Elite --> Pleasure[Real use: elite pleasure]
-    Reason --> Sectors[Hundreds or thousands of sealed sectors]
+    War[Ancient nuclear war] --> Founders[Founders sincerely fear another war]
+    Founders --> Regime[One regime rules the whole Earth through technology]
+    Regime --> Heirs[Heirs lack nothing and grow bored]
+    Heirs --> Pleasure[Cruelty for pleasure becomes a system]
+    Regime --> Sectors[Hundreds or thousands of sealed sectors]
     Pleasure --> Sectors
     Sectors --> S[Sektor 6221: staged 21st-century Jakarta]
     S -->|people taken as stock| Others[Other sectors]
@@ -33,13 +34,15 @@ flowchart TD
 
 - A nuclear war long ago destroyed the old world.
 - The elites who came after it built a new civilisation, divided into hundreds or even thousands of sectors.
-- The stated purpose of the sectors is to prevent another war like it. In practice they exist for the pleasure of the elites, who describe them in euphemisms.
+- The founders were sincere. They had survived the war and feared another one, and the sectors were meant to prevent it.
+- Their heirs lack nothing, so they are bored, and they take it out on the people below them. Hedonism grew until it became systematic. "For peace" is now only the excuse, wrapped in euphemisms.
+- One regime rules the whole Earth. Its mastery of technology makes its control extremely efficient.
+- The system is all but impossible to topple. **If it were destroyed, war would certainly return.**
 - The real 21st century was hundreds or thousands of years ago. The true present is ultra-futuristic.
 - Technology outside is extremely advanced. Poverty inside a sector is a choice made by the people who run it.
 
 **Proposed**
 
-- The founders were sincere about peace. Their heirs inherited the system, kept the slogan and enjoy the rest.
 - The war is old enough for almost all of its caesium-137 to be gone. See [the decay note](#appendix-decay-note).
 
 ## 2. The sectors
@@ -47,6 +50,7 @@ flowchart TD
 **Decided**
 
 - Each sector is a staged setting. Known themes are 21st-century Jakarta, the Victorian era, the Stone Age and a robot age. Some sectors are more advanced than others.
+- Each sector holds one homogeneous nation. Sektor 6221 is Indonesian, in the style of Jakarta; other sectors hold other nationalities.
 - Elites use sectors to toy with the lives of the people inside.
 
 | Use of a sector | What the elites do there |
@@ -84,11 +88,13 @@ flowchart TD
 - The sector has **its own calendar**, cut off from the reality outside. It represents almost nothing, and residents do not care about it.
 - When the game begins, the written year is **about 2014**. That year is false.
 
+- There are **no police and no military guards** inside. The sector is designed as a slum full of poverty and crime, and it is left unprotected on purpose, as entertainment for the elites.
+
 **Proposed**
 
 - Residents say "Kali Anyar". Only the elites and their staff use "Sektor 6221", because a number tells people that other numbers exist.
 - Residents are not actors. The setting is staged, but their families, love and deaths are real.
-- A wide buffer lies between the wall and the city, and a fake sky and mist hide what is beyond.
+- A fake sky and mist hide what is beyond the wall.
 
 ## 4. Knowledge as a cage
 
@@ -121,7 +127,31 @@ flowchart LR
 
 - Scholarship winners go to the experiment sector, where a clever person is worth most.
 
-## 5. The city outside
+## 5. Outside the wall
+
+**Decided**
+
+```mermaid
+flowchart LR
+    A[Sektor 6221] --- W1[Wall and gate]
+    W1 --- D[Death zone, several kilometres]
+    D --- G[Government block: management and portal]
+    D --- W2[Wall and gate]
+    W2 --- B[Next sector]
+```
+
+- A **death zone** surrounds the sector. It looks empty and ruined.
+- The regime knows the wall could be brought down one day. The death zone is for that day: rebels who get out see only emptiness and destruction, lose hope, and conclude that the world really has ended. It has not.
+- Inside the death zone stand **government facilities**, an ultra-advanced block that manages the sector and holds the portal into it.
+- The government side is controlled by computation and automation so tightly that nobody in it can defect.
+- Anyone who leaves through the gate is in fact directed **only by AI**, which appears normal for the Jakarta of that time.
+- Several kilometres on, across the death zone, lies another sector with the same arrangement. The pattern repeats over the whole Earth.
+
+**Proposed**
+
+- Beyond the barren ground the land turns to green forest, where the lie starts to break down, and past it stands the elite city. A second proposal places the city far away, reached through the portal in the government block.
+
+## 6. The elite city
 
 **Decided as a vision. Not approved for planning or building.**
 
@@ -132,16 +162,21 @@ flowchart LR
 
 The earlier "Kota Taman" plan is not approved. Do not build from it.
 
-## 6. Arka, Citra and Episode 1
+## 7. Arka, Citra and Episode 1
 
 **Decided**
 
-- The player controls **Kulsum**, the mother of Arka and Citra. She must choose between pride in the prize and her suspicion of it.
 - **Citra**, 7, is gifted and has begun to ask "why".
 - Her teacher is proud and nominates her for the Beasiswa Teladan. This is the trigger of Episode 1.
-- **Arka**, 16, senses that something is wrong. He tries to hide his sister's gift and find out where the winners go.
+- The player controls **Arka**, 16. He senses that something is wrong. He tries to hide his sister's gift and find out where the winners go.
 - **Their father** was clever and loved building things, with an engineer's talent. The regime saw that as dangerous.
-- Two years ago he was "chosen" to work for the good of the sector. He never came back.
+- **Kulsum** is their mother. She **dies in Episode 1**. Her death is pitiful, not sadistic, and there is no blood:
+  1. Because of the trouble Arka and Citra cause, the rice ration is cut. Residents panic and scramble for it.
+  2. Kulsum queues for her children's sake and is pushed to the ground. Nobody means to kill her, and nobody stops to help.
+  3. Arka finds her after the crowd has gone. She looks asleep, and her hand still holds a small bag of rice for Citra.
+  4. The next day the queue reopens on the same spot. The clerk only says: *"Maju, maju, jangan melamun."* ("Move along, move along, no daydreaming.")
+  5. That night Arka has to cook the rice for Citra.
+- Two years ago their father was "chosen" to work for the good of the sector. He never came back.
 - His letters still arrive every month, but Kulsum has begun to feel that this is not how her husband writes. So when Citra is chosen too, she has reason to be both proud and suspicious.
 - At the start Kulsum does not know the truth. She hides one thing her husband built: a small, forbidden **radio** she has never dared to switch on.
 - In Episode 1 the radio picks up a broadcast from outside the wall, where nothing should be alive.
@@ -149,33 +184,36 @@ The earlier "Kota Taman" plan is not approved. Do not build from it.
 ```mermaid
 flowchart LR
     Why[Citra asks why] --> Nominated[She is nominated]
-    Nominated --> Kulsum{Kulsum: pride or suspicion?}
-    Father[Father was chosen and never returned] --> Kulsum
-    Arka[Arka senses something wrong] --> Kulsum
-    Kulsum --> Hide[The family hides her gift]
-    Hide --> Search[They look for past winners]
+    Nominated --> Arka{Arka senses something wrong}
+    Father[Father was chosen and never returned] --> Arka
+    Arka --> Hide[He hides her gift]
+    Hide --> Search[He looks for past winners]
     Radio[The hidden radio picks up a broadcast] --> Learn
-    Search --> Learn[They gain forbidden knowledge]
+    Search --> Learn[He gains forbidden knowledge]
     Learn --> Stronger[More options]
     Learn --> Suspicion[More suspicion]
     Suspicion --> Neighbours[Neighbours pay the price]
-    Neighbours --> Hide
+    Neighbours --> Ration[The rice ration is cut]
+    Ration --> Queue[Kulsum dies in the rice queue]
 ```
 
 **Proposed**
 
 - Knowledge works as contraband in play: the more the player learns, the stronger they become and the more the regime suspects them.
+- Daily danger comes from thugs and neighbours, since there are no police. The regime only watches, through AI.
+- The father's homemade radio is the one thing the AI does not recognise.
 
 **Open**
 
 - Who is broadcasting, and what the broadcast says.
-- How much Arka tells his mother, and whether he knows about the radio.
+- What exactly Arka and Citra do that gets the ration cut, and when in the episode Kulsum dies.
+- How the radio reaches Arka.
 - Where their father is now, whether he is alive, and who writes the letters.
 - Whether he keeps the name Hendra from the earlier story.
-- What happens if Kulsum lets Citra accept the prize.
+- What happens if Citra accepts the prize.
 - How long Citra has before she is taken.
 
-## 7. What this replaces
+## 8. What this replaces
 
 **Decided** by the owner on 30 December 2026: this story replaces the story in the earlier GDD.
 
@@ -183,10 +221,10 @@ flowchart LR
 - Its names and objects remain in resident data and route tests, so **do not delete them from code**.
 - The GDD linked in [ACT1-RIVERBANK.md](ACT1-RIVERBANK.md) still contains the old story. Its art direction and technical foundation still stand. Its mechanics were designed around the old story, so ask the owner before building one of them.
 
-## 8. Questions for the owner
+## 9. Questions for the owner
 
-1. Were the founders sincere?
-2. What lies between the wall and the city, and what do residents see in the sky?
+1. What can the player win, if the system cannot be toppled and its fall would bring war back?
+2. Where does the elite city stand in relation to the death zones, and what do residents see in the sky?
 3. Who do residents think lives or works in Menara, if the outside is poisoned?
 
 ## Sources

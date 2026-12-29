@@ -27,8 +27,10 @@ This is the proposed core of the game. A feature that does not serve it can wait
 
 - Dark comedy about ordinary people, resistance and permanent consequences.
 - In-game text is Indonesian. Documentation and code follow each file's existing language.
+- Death is sad, not sadistic. Kulsum's death in the rice queue is the model: what hurts is how little it matters to everyone else. The dark comedy is in the clerk who carries on, never in the children's grief.
 - The regime is polite. It congratulates, thanks and reminds; it does not need to shout.
-- Elites are frightening because they find this normal. Give them reasons and manners.
+- Elites are frightening because they find this normal. They are comfortable, bored and polite, and they can say truthfully that the system prevents war.
+- Do not promise the player an easy revolution. Destroying the system would bring war back, so every large victory carries that question.
 
 | What happens | What the regime calls it (examples) |
 | --- | --- |
@@ -57,6 +59,8 @@ Example, in the right register:
 > **Citra:** "Kalau yang bersyukur, rumahnya kok ikut kebanjiran?"
 > *("Then why do the grateful ones get flooded too?")*
 
+**Order and crime:** no police, soldiers or armed guards appear inside the sector. Crime goes unanswered, and residents look after each other or do not. The regime acts through prizes, notices and polite clerks. Residents never learn that the clerks are AI unless the story has earned it.
+
 **Dates:** the written year at the start is about 2014, and it is false. Residents rarely mention the year and do not find it important. Dress the sector as a loose early 21st century, not as an exact record of 2014.
 
 Clues to the truth should be things the player can see and residents have learned to ignore. Let the player connect them.
@@ -66,13 +70,14 @@ Clues to the truth should be things the player can see and residents have learne
 - **Nothing sexual involving anyone under 18**, shown, implied or described. Arka is 16 and Citra is 7.
 - Sexual slavery is never shown. It may only be implied, through the testimony of adult survivors.
 - Massacre and hunting are shown through their traces and consequences. Do not make them a spectacle or a reward for the player.
+- Kulsum's death is not gory or sadistic. Do not linger on injury or on her body.
 - Whether a child can die in the story is **Open**. Ask the owner.
 
 ## 6. Dignity
 
-- Residents are poor because the sector is run that way. They are never stupid, lazy or dirty by nature.
+- Residents are poor because the sector is run that way. They are never stupid, lazy or dirty by nature. When they turn violent, show the fear and loss that drove them there.
 - Practical intelligence is everywhere: repairs, trade, care, jokes.
-- Define elites by power and by where their money comes from, never by ethnicity or religion.
+- Define elites by power and by where their money comes from, never by ethnicity or religion. Other sectors hold other nationalities; treat each with the same care as the kampung.
 - Faith is part of daily life here. The regime may misuse religious language; the faith itself is not the joke.
 
 ## 7. Stay original
@@ -85,11 +90,12 @@ The newest world is on branch `claude/project-thread-2x8q0x`, not on `main`. The
 
 | In the build | Conflict | Suggested direction (proposed) |
 | --- | --- | --- |
-| Gerbang Kerja, with daily hours, a work card and a guarantor | Daily commuters would see the outside | Remove the commute. Those who leave never return |
+| Gerbang Kerja, with daily hours, a work card and a guarantor | Daily commuters would see the outside | Remove the commute. Keep the gate, run by AI that passes for ordinary Jakarta clerks |
 | "Tanggul pengaman banjir" slogans on the wall | The official reason is now that the outside is poisoned by the war | Replace with slogans about protection from poison |
 | "SEKTOR 01" and similar numbers on wall panels | Hints at other sectors and clashes with 6221 | Renumber as wall segments |
 | "PUSAT KOTA 4 KM" road sign | Names a city residents do not know | Remove, or keep one worn-out copy as a clue |
 | Old road that runs into the wall | Shows that something was once beyond | Keep as a clue |
+| Watch posts on the wall corners | There are no police or military guards | Leave them unmanned and automated |
 | Goods gate, with night trucks | Residents believe goods come from the Gudang Cadangan | Rename and dress the gate as the warehouse's delivery point |
 
 ### Residents who already fit
