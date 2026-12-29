@@ -27,7 +27,7 @@ This is the proposed core of the game. A feature that does not serve it can wait
 
 - Dark comedy about ordinary people, resistance and permanent consequences.
 - In-game text is Indonesian. Documentation and code follow each file's existing language.
-- Death can be absurd and still hurt. Kulsum's death in Episode 1 is the model: the way it happens is ridiculous, and the grief of her children is real. Never joke about the grief.
+- Violence has a cause the player can trace. Kulsum's death in Episode 1 is the model: her neighbours kill her, and the player's own choices helped make them angry. Never joke about her children's grief.
 - The regime is polite. It congratulates, thanks and reminds; it does not need to shout.
 - Elites are frightening because they find this normal. They are comfortable, bored and polite, and they can say truthfully that the system prevents war.
 - Do not promise the player an easy revolution. Destroying the system would bring war back, so every large victory carries that question.
@@ -74,7 +74,7 @@ Clues to the truth should be things the player can see and residents have learne
 
 ## 6. Dignity
 
-- Residents are poor because the sector is run that way. They are never stupid, lazy or dirty by nature.
+- Residents are poor because the sector is run that way. They are never stupid, lazy or dirty by nature. When they turn violent, show the fear and loss that drove them there.
 - Practical intelligence is everywhere: repairs, trade, care, jokes.
 - Define elites by power and by where their money comes from, never by ethnicity or religion. Other sectors hold other nationalities; treat each with the same care as the kampung.
 - Faith is part of daily life here. The regime may misuse religious language; the faith itself is not the joke.

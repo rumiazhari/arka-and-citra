@@ -170,7 +170,7 @@ The earlier "Kota Taman" plan is not approved. Do not build from it.
 - Her teacher is proud and nominates her for the Beasiswa Teladan. This is the trigger of Episode 1.
 - The player controls **Arka**, 16. He senses that something is wrong. He tries to hide his sister's gift and find out where the winners go.
 - **Their father** was clever and loved building things, with an engineer's talent. The regime saw that as dangerous.
-- **Kulsum** is their mother. She **dies in Episode 1**, in an absurd, almost laughable way that devastates Arka and Citra.
+- **Kulsum** is their mother. She **dies in Episode 1**. The direction is a brutal, traumatic killing by a mob of local residents, enraged by what Arka's and Citra's rebellion has brought on them. It comes from the reality of life in 6221, not from an act of the regime. The details of the scene are open.
 - Two years ago their father was "chosen" to work for the good of the sector. He never came back.
 - His letters still arrive every month, but Kulsum has begun to feel that this is not how her husband writes. So when Citra is chosen too, she has reason to be both proud and suspicious.
 - At the start Kulsum does not know the truth. She hides one thing her husband built: a small, forbidden **radio** she has never dared to switch on.
@@ -188,7 +188,8 @@ flowchart LR
     Learn --> Stronger[More options]
     Learn --> Suspicion[More suspicion]
     Suspicion --> Neighbours[Neighbours pay the price]
-    Neighbours --> Hide
+    Neighbours --> Mob[Their anger turns on the family]
+    Mob --> Death[Kulsum is killed]
 ```
 
 **Proposed**
@@ -200,7 +201,9 @@ flowchart LR
 **Open**
 
 - Who is broadcasting, and what the broadcast says.
-- How and when Kulsum dies, and how the radio reaches Arka.
+- What exactly happens in Kulsum's death, how much of it the player sees, and when it comes in the episode.
+- What Arka and Citra did that set the mob off.
+- How the radio reaches Arka.
 - Where their father is now, whether he is alive, and who writes the letters.
 - Whether he keeps the name Hendra from the earlier story.
 - What happens if Citra accepts the prize.
