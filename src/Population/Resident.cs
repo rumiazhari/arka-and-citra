@@ -13,6 +13,9 @@ public sealed record Resident(int Id, string Name, int Age, string Home, string 
     int Cm, float Build, float Jaw, int Tone, Hair Hair, Shirt Top, Lower Bottom, string Dye,
     bool Sandals = true, bool Moustache = false, bool Beard = false)
 {
+    // Set for generated neighbours. The authored cast leaves it empty.
+    public Rupa? Rupa { get; init; }
+    public bool Wanita { get; init; } = Id is 0 or 2 or 6 or 7 or 9 or 11 or 13 or 15 or 18 or 19 or 20 or 24 or 26 or 29 or 31;
     public float Height => Cm * .01f;
     public string Sheet => $"res://assets/population/group{Id / 4}.webp";
     public static readonly Resident[] All =

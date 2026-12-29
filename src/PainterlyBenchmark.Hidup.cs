@@ -49,7 +49,7 @@ public partial class PainterlyBenchmark
     private void HidupMulai(){
         int kuli=tier==Tier.Low?3:5,sapu=2,anak=3,total=HidupJumlah;int dewasa=0,bocah=0;
         for(int i=0;pemain.Count<total && i<400;i++){
-            var (who,kit,busana)=KotaSosok(i*5+33);bool kecil=who.Age is >0 and <13;
+            var (who,kit,busana)=KotaSosok(1000+i);bool kecil=who.Age is >0 and <13;
             Peran r=bocah<anak && kecil?Peran.Anak:!kecil && who.Age is 0 or >=16?dewasa<kuli?Peran.Kuli:dewasa<kuli+sapu?Peran.Sapu:Peran.Adegan:(Peran)(-1);
             if((int)r<0)continue;if(r==Peran.Anak)bocah++;else dewasa++;
             if(busana is Busana.Bakul or Busana.Caping)busana=Busana.Biasa;
@@ -143,7 +143,7 @@ public partial class PainterlyBenchmark
         HidupBola(dt);
         foreach(var p in pemain){
             if(!p.Tubuh.Visible)continue;
-            if(p.Kagetan>0)p.Tubuh.Terkejut(Min(1,p.Kagetan*2));
+            if(p.Kagetan>0){p.Tubuh.Terkejut(Min(1,p.Kagetan*2));p.Tubuh.Rasa(Mood.Frightened);}
             if(p.Toleh>0)p.Tubuh.Lihat(p.Titik,Min(1,p.Toleh));
             else if(p.A is {Jenis:Kegiatan.Santai}&&feet.DistanceTo(p.At)<3.2f&&(p.Id&1)==0)p.Tubuh.Lihat(walker.Position+Vector3.Up*1.45f,.7f);
         }

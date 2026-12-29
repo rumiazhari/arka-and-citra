@@ -115,6 +115,13 @@ public partial class CharacterAtlas
                     p.Name+" clearance");
                 foreach(var part in rig.GetChildren().OfType<MeshInstance3D>())
                 {
+                    if(part.Name=="Drape")
+                    {
+                        // Cloth hangs from the leg joints in the vertex stage, not from weights.
+                        var pose=((ShaderMaterial)part.MaterialOverride).GetShaderParameter("kaki").AsVector4Array();
+                        Check(pose.Length==8 && pose.All(v=>v.IsFinite()) && model.Lapisan.Count is 1 or 2,p.Name+" drape joints");
+                        continue;
+                    }
                     Check(part.Skin.GetBindCount()==15 && part.GetNode(part.Skeleton)==rig,part.Name);
                     var arrays=part.Mesh.SurfaceGetArrays(0);
                     var weights=arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();

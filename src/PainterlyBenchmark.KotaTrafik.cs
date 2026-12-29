@@ -21,18 +21,18 @@ public partial class PainterlyBenchmark
     private readonly Dictionary<(int,int),float> kotaLebar=new();
     private int KotaWarga=>tier==Tier.Low?72:tier==Tier.Medium?92:116;
 
-    // Face sheets stay with their identity; street clothes vary by role.
+    // Every neighbour is grown from a number: face, build, faith and wardrobe.
+    // Trades then change only what that trade wears.
     private static (Resident who,Kit kit,Busana wear) KotaSosok(int i){
-        var p=Resident.All[6+i%(Resident.All.Length-6)];
-        if(i>=26)p=p with{Dye=(i*7%12) switch{0=>"b5322b",1=>"1f4f8a",2=>"d6a12c",3=>"2c2b2e",4=>"3f7d54",5=>"8a3a6d",6=>"c9c1ae",7=>"d46a33",8=>"4d8fa8",9=>"6a2f27",10=>"566b35",_=>"cf7d95"},
-            Bottom=p.Age>=20 && p.Hair is not Hair.Hijab && i%6==2?Lower.Sarong:p.Bottom,
-            Top=p.Hair==Hair.Hijab?(i%3==0?Shirt.Daster:p.Top):p.Top is Shirt.Daster or Shirt.Blouse?p.Top:i%2==0?Shirt.Tee:p.Top};
-        var wear=Busana.Biasa;
-        if(p.Age is >0 and <17)wear=i%2==0?Busana.Seragam:Busana.Kaos;
-        else if(p.Top is Shirt.Tee or Shirt.Work or Shirt.Polo)wear=(i%9) switch{0=>Busana.Singlet,1=>Busana.Kuli,3=>Busana.Koko,5=>Busana.Jaket,7=>Busana.Caping,_=>Busana.Biasa};
-        else if(p.Top is Shirt.Daster or Shirt.Blouse && i%8==4)wear=Busana.Bakul;
-        return(p,i%11==5 && wear==Busana.Biasa?Kit.Satchel:Kit.Everyday,wear);
+        var p=Warga.Buat(40000+i);var wear=Busana.Biasa;float u=Rupa.U(p.Id,80);
+        if(p.Age<17)wear=u<.45f?Busana.Seragam:Busana.Biasa;
+        else if(p.Wanita)wear=p.Age>28&&u<.09f?Busana.Bakul:Busana.Biasa;
+        else wear=u<.08f?Busana.Singlet:u<.18f?Busana.Kuli:u<.24f?Busana.Jaket:u<.28f?Busana.Caping:Busana.Biasa;
+        return(p,wear==Busana.Biasa&&Rupa.U(p.Id,81)<.14f?Kit.Satchel:Kit.Everyday,wear);
     }
+    // Crews keep the ages and trades of their vehicle; astride riders swap a
+    // long skirt for loose culottes.
+    private static Resident Awakan(int id,int umur,bool wanita,bool astride=true){var p=Warga.Buat(60000+id,umur,wanita);return astride?Warga.Naik(p):p;}
 
     private MeshInstance3D[] BodyOf(Node3D root,params (Joinery batch,string dye,FinishKind kind,float wear)[] parts){
         foreach(var (batch,dye,kind,wear) in parts)Place(batch,dye,root,wear,kind);
@@ -98,11 +98,11 @@ public partial class PainterlyBenchmark
         BodyOf(stang,(setir,dye,FinishKind.Paint,.3f),(garpu,"#1a1a1b",FinishKind.Rubber,.3f));
         var wheels=new[]{Wheel(stang,new(0,.29f,.18f),.29f,.09f,!matic),Wheel(root,new(0,.29f,-.58f),.29f,.10f,!matic)};
         var crew=new List<Figure>();
-        var rider=Resident.All[new[]{8,14,17,23,25,30,10,16}[id%8]] with{Dye=Pilih(["2b2c31","6b2a26","24406e","39512f","8a6a2c"],id,502)};
+        var rider=Awakan(id*4,18+id*11%36,jenis!=Roda.Ojol&&Acak(id,505)<.34f);
         crew.Add(Pengendara(root,rider,jenis==Roda.Ojol?Busana.Ojol:id%4==1?Busana.Jaket:Busana.Helm,-.14f,.86f));
         Node3D? paket=null;
         if(jenis==Roda.Ojol||id%3!=2 && id%5!=2 && id%4!=3){
-            var pass=Resident.All[new[]{6,18,29,26,20,13}[id%6]] with{Bottom=Lower.Jeans};
+            var pass=Awakan(id*4+1,17+id*7%30,Acak(id,506)<.7f);
             crew.Add(Pengendara(root,pass,jenis==Roda.Ojol?Busana.Helm:Busana.Biasa,-.55f,.89f));
         }else paket=Paket(root,new(0,.845f,-.62f),id);
         return new Kendaraan(jenis,root,wheels,crew.ToArray(),1.5f,3.0f+1.5f*Acak(id,503),.29f){Stang=stang,Paket=paket,Setengah=.28f,Moncong=.36f,Zf=.68f,Zr=-.58f,
@@ -127,7 +127,7 @@ public partial class PainterlyBenchmark
     private Kendaraan Sepeda(int id){
         var root=Group("Sepeda"+id,Vector3.Zero);var frame=new Joinery();var dark=new Joinery();var load=new Joinery();
         string dye=Pilih(["#1c5a3a","#8b2320","#25436f","#2a2a2a"],id,511);
-        var who=Resident.All[new[]{12,21,10,31}[id%4]];float duduk=Min(.88f,.13f+.440f*who.Height),mundur=Mathf.Lerp(-.10f,-.22f,Mathf.Clamp((who.Height-1.2f)/.4f,0,1)); // saddle set to the rider
+        var who=Awakan(id*4,id%3==0?11+id%5:20+id*13%45,Acak(id,512)<.4f);float duduk=Min(.88f,.13f+.440f*who.Height),mundur=Mathf.Lerp(-.10f,-.22f,Mathf.Clamp((who.Height-1.2f)/.4f,0,1)); // saddle set to the rider
         Vector3 back=new(0,.33f,-.52f),front=new(0,.33f,.54f),crank=new(0,.30f,-.06f),seat=new(0,duduk-.06f,mundur),neck=new(0,.84f,.36f);
         foreach(var (a,b) in new[]{(back,crank),(back,seat+Vector3.Down*.1f),(crank,seat),(crank,neck),(seat+Vector3.Down*.15f,neck)})frame.Beam(a,b,.017f,dye,5);
         var stang=Group("Stang",new(0,0,.37f),root);var setir=new Joinery();
@@ -168,8 +168,8 @@ public partial class PainterlyBenchmark
             iron.Plank(0,.89f,-.62f,.17f,.07f,.24f,"#231a15");iron.Beam(new(-.42f,1.02f,-.03f),new(.42f,1.02f,-.03f),.016f,"#a8a69e",5);iron.Beam(new(0,.36f,-.42f),new(0,.42f,.05f),.022f,"#5a5854",5);engkol=Engkol(root,new(0,.40f,-.42f));
             cloth.Plank(0,.60f,.36f,.84f,.10f,.44f,"#7c2f28");
             wheels=[Wheel(root,new(-.58f,.33f,.52f),.33f,.05f,true),Wheel(root,new(.58f,.33f,.52f),.33f,.05f,true),Wheel(root,new(0,.33f,-.92f),.33f,.05f,true)];
-            man=Pengendara(root,Resident.All[30] with{Bottom=Lower.Shorts,Dye="7d2b24"},Busana.Caping,-.60f,.92f);
-            tamu=Pengendara(root,Resident.All[new[]{18,29,26}[id%3]],Busana.Biasa,.36f,.65f);
+            man=Pengendara(root,Awakan(id*4,40+id*5%24,false),Busana.Caping,-.60f,.92f);
+            tamu=Pengendara(root,Awakan(id*4+1,24+id*9%40,true,false),Busana.Biasa,.36f,.65f);
         }else{
             string dye=Pilih(["#1e6a8c","#b63324","#2d7a49","#d59a24"],id,522);
             wood.Plank(0,.66f,.15f,.74f,.52f,1.25f,dye);wood.Plank(0,.95f,.15f,.82f,.05f,1.36f,"#8a6238");
@@ -185,7 +185,7 @@ public partial class PainterlyBenchmark
             string kind=Pilih(["BAKSO","MIE AYAM","GORENGAN","ES CENDOL","SIOMAY"],id,523);
             foreach(int s in new[]{-1,1}){var plate=Group("Merek",new(s*.378f,.67f,.15f),root);plate.Rotation=new(0,s*PI/2,0);Sign(plate,kind,Vector3.Zero,.20f);}
             wheels=[Wheel(root,new(-.42f,.34f,.10f),.34f,.06f,true),Wheel(root,new(.42f,.34f,.10f),.34f,.06f,true)];
-            man=Figure.Create(Resident.All[new[]{30,17,14}[id%3]],Kit.Everyday,Condition.Well,id%2==0?Busana.Kuli:Busana.Caping);
+            man=Figure.Create(Awakan(id*4,26+id*7%34,false),Kit.Everyday,Condition.Well,id%2==0?Busana.Kuli:Busana.Caping);
             man.CollisionLayer=man.CollisionMask=0;root.AddChild(man);man.Position=new(0,0,-1.32f);
             KumuhAsap(root,new(0,1.32f,-.08f),id);
         }
@@ -246,7 +246,7 @@ public partial class PainterlyBenchmark
         var pintu=Group("Pintu",new(-hw-.014f,0,engsel),root);var daun=new Joinery();float lebarPintu=Min(.80f,engsel-(kursi-.26f));
         daun.Plank(0,.72f,-lebarPintu*.5f,.026f,.62f,lebarPintu,dye);daun.Plank(-.02f,.86f,-lebarPintu+.10f,.02f,.03f,.12f,"#22211f");BodyOf(pintu,(daun,dye,FinishKind.Paint,.35f));
         var poros=new[]{Group("Poros",new(-hw+.06f,0,wz),root),Group("Poros",new(hw-.06f,0,wz),root)};
-        var sopir=Pengendara(root,Resident.All[new[]{17,30,14,23}[id%4]],id%2==0?Busana.Biasa:Busana.Koko,kursi,.62f);
+        var sopir=Pengendara(root,Awakan(id*4,27+id*7%32,false),id%2==0?Busana.Biasa:Busana.Koko,kursi,.62f);
         var wheels=new[]{Wheel(poros[0],new(0,.30f,0),.30f,.19f,false),Wheel(poros[1],new(0,.30f,0),.30f,.19f,false),Wheel(root,new(-hw+.06f,.30f,-1.22f),.30f,.19f,false),Wheel(root,new(hw-.06f,.30f,-1.22f),.30f,.19f,false)};
         return new Kendaraan(jenis,root,wheels,[sopir],3.7f,3.4f+1.4f*Acak(id,533),.30f){Setengah=.80f,Moncong=.76f,Zf=wz,Zr=-1.22f,Kemudi=kemudi,Pintu=pintu,Poros=poros,Paket=jenis==Roda.Pikap?Paket(root,new(.20f,1.22f,-1.62f),0):null,
             Pegang=[new(-.15f,.06f,0),new(.15f,.06f,0)],Pijakan=[new(-.44f,.44f,kursi+.62f),new(-.26f,.44f,kursi+.62f)],Sadel=[new(-.36f,.66f,kursi)]};

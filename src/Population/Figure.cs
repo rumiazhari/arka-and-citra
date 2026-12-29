@@ -15,7 +15,6 @@ public partial class Figure : CharacterBody3D
     public Kit Outfit { get; private set; }
     public Condition Health { get; private set; }
     private readonly List<Vector3> joints = [];
-    private readonly List<ShaderMaterial> paints = [];
     private MeshInstance3D parcel = null!, broom = null!, towel = null!;
     private int root, chest, head;
     private readonly int[] thighs = new int[2], shins = new int[2], feet = new int[2],
@@ -56,10 +55,16 @@ public partial class Figure : CharacterBody3D
         child = Person.Age is > 0 and < 13;
         hip = child ? .475f : .509f;
         shoulder = child ? .757f : .803f;
-        breadth = Person.Build * (child ? 1.05f : 1);
         stride = (hip - .045f) / 2;
-        armX = .122f * breadth;
-        legX = .059f * breadth;
+        if(study) { breadth=Person.Build; armX=.1105f*breadth; legX=.059f*breadth; }
+        else
+        {
+            // Indonesian shoulder breadth is about .25 of stature in men and
+            // .24 in women, deltoids included (Chuan et al. 2010).
+            Rupa=Rupa.Dari(Person,Outfit,Wear);var r=Rupa;breadth=r.Tulang*Exp(.42f*r.Isi);
+            armX=(child?.0890f:r.Wanita?.0885f:.0970f)*r.Tulang*(1+.045f*r.ZBahu)*Exp(.14f*r.Isi);
+            legX=(child?.0450f:r.Wanita?.0495f:.0470f)*r.Tulang*(1+.035f*r.ZPinggul)*Exp(.30f*r.Isi);
+        }
         float radius = (armX + .045f) * h;
         AddChild(new CollisionShape3D { Position = Vector3.Up*h/2,
             Shape = new CapsuleShape3D { Height = h, Radius = radius } });
@@ -92,22 +97,20 @@ public partial class Figure : CharacterBody3D
         }
         else
         {
-            Dress();
-            SculptHead();
+            Kenakan();
         }
         Equipment();
-        if(!study)Lengkapi();
         Expression(Mood.Neutral);
         Pose(Activity.Stand,0);
     }
 
-    public void Expression(Mood mood)
-    {
-        foreach (var paint in paints) paint.SetShaderParameter("row", (float)mood);
-    }
-
+    // Sleeves and hems need room beside the body, so an arm that is not
+    // reaching inward swings a little farther out.
     private void Turn(int joint, float x, float y = 0, float z = 0)
-        => Rig.SetBonePoseRotation(joint, Quaternion.FromEuler(new Vector3(x,y,z)));
+    {
+        if(lapang>0) for(int i=0;i<2;i++) if(joint==arms[i] && z*(i*2-1)>=-.03f) z+=(i*2-1)*lapang*Max(.25f,Cos(x));
+        Rig.SetBonePoseRotation(joint, Quaternion.FromEuler(new Vector3(x,y,z)));
+    }
 
     // In-place clips. The settlement controller owns path following and root motion.
     public void Pose(Activity clip, float seconds)
@@ -119,7 +122,7 @@ public partial class Figure : CharacterBody3D
         broom.Visible = sweep;
         towel.Visible = fold;
         float t = seconds * (run ? 10 : clip == Activity.Walk ? 6 : 2.7f);
-        float amplitude = run ? .84f : clip == Activity.Walk ? .46f : 0;
+        float amplitude = run ? Ayunan(true) : clip == Activity.Walk ? Ayunan(false) : 0;
         float bend = low ? 1.03f : sit ? Pi/2 : 0;
         float lean = low ? .46f : run ? .24f : sweep ? .21f : Health == Condition.Worn ? .14f : .025f;
         float rest = clip==Activity.Stand ? .04f*((Person.Id%3)-1) : 0;
@@ -149,6 +152,23 @@ public partial class Figure : CharacterBody3D
         }
         if (amplitude > 0) drop = 2*stride-reach;
         Rig.SetBonePosePosition(root, joints[root]-Vector3.Up*(drop*h));
+    }
+
+    // A garment cannot stretch: the hull of the legs at the hem, 2 pi rho + 2 L,
+    // has to fit inside its girth, so a long skirt shortens the step.
+    private float ayunJalan,ayunLari;
+    private float Ayunan(bool lari)
+    {
+        if(ayunJalan==0)
+        {
+            ayunJalan=.46f;ayunLari=.84f;
+            if(!study&&lapisan.Count>0&&Rupa.RokPanjang)
+            {
+                var l=lapisan[0];float buka=(Lerp(l.KelilingAtas,l.KelilingBawah,l.Ujung)*.90f-Tau*l.Rh)*.5f,maju=Sqrt(Max(.01f,buka*buka-4*legX*legX)),a=Asin(Clamp(maju/(4*stride*l.Ujung),.1f,1));
+                ayunJalan=Min(l.Wiru>0?.34f:.37f,a);ayunLari=Min(.56f,a);
+            }
+        }
+        return lari?ayunLari:ayunJalan;
     }
 
     // Rings are stitched in bind space. Adjacent rings share deformation across elbows and knees.
@@ -236,12 +256,6 @@ public partial class Figure : CharacterBody3D
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://assets/population/cloth.gdshader") };
         paint.SetShaderParameter("pattern",pattern);
         ApplyCondition(paint,Health);
-        if (pattern==3)
-        {
-            paint.SetShaderParameter("sheet",GD.Load<Texture2D>(Person.Sheet));
-            paint.SetShaderParameter("column", (float)(Person.Id%4));
-            paints.Add(paint);
-        }
         Vertices += mesh.SurfaceGetArrayLen(0);
         var part = new MeshInstance3D { Name = label, Mesh = mesh, MaterialOverride = paint,
             Skeleton = "..", Skin = Rig.CreateSkinFromRestTransforms(), ExtraCullMargin = h };

@@ -3,6 +3,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Nullable>enable</Nullable>
+    <!-- People are meshed at load; unoptimised IL makes that several times slower. -->
+    <Optimize>true</Optimize>
     <RootNamespace>ArkaAndCitra</RootNamespace>
   </PropertyGroup>
   <ItemGroup>

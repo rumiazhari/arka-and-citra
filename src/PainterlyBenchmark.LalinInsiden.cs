@@ -57,7 +57,7 @@ public partial class PainterlyBenchmark
     private void LlPenonton(Insiden x,float dt,int dari,bool tunduk){
         for(int i=dari;i<x.Warga.Count;i++){
             var (p,di)=x.Warga[i];if(p.Kendali!=x||!p.Actor.Visible)continue;var k=p.Kaki!;if(k.At.DistanceSquaredTo(di)>.02f&&!LlPergi(k,di,dt,1.7f))continue;
-            LlHadap(k,x.Pusat,dt);if(tunduk){p.Actor.Menunduk(idleTime+i);for(int h=0;h<2;h++)p.Actor.Raih(h,LlMuka(p.Actor,.17f,(h*2-1)*.03f,.50f),1);continue;}
+            LlHadap(k,x.Pusat,dt);p.Actor.Rasa(tunduk?Mood.Grieving:x.Akibat==Akibat.Ribut?Mood.Anxious:Mood.Frightened);if(tunduk){p.Actor.Menunduk(idleTime+i);for(int h=0;h<2;h++)p.Actor.Raih(h,LlMuka(p.Actor,.17f,(h*2-1)*.03f,.50f),1);continue;}
             var lihat=GroundAt(x.Pusat,x.Akibat==Akibat.Ribut?1.4f:.3f);if((i+(int)(x.Total*.35f))%3==0){LlBicara(k,idleTime*1.2f+i,lihat);}else{p.Actor.Berdiri(0,.06f+.05f*Sin(idleTime*.7f+i),idleTime+i);p.Actor.Lihat(lihat,.8f);if(i%2==0&&x.Akibat>=Akibat.Gotong)p.Actor.Raih(0,p.Actor.Mulut()+p.Actor.GlobalBasis.Z*.05f,1);}
         }
     }
@@ -69,12 +69,12 @@ public partial class PainterlyBenchmark
             // 0: carried along by the blow, friction stops the slide: s = v0^2 / 2 mu g.
             if(x.Tahap==0){
                 x.Geser=Max(0,x.Geser-.55f*9.81f*dt);var q=k.At+d*x.Geser*dt;if(CanWalk(q))k.At=q;x.Rebah=Halus(0,.55f,x.T);
-                f.Terkapar(idleTime,x.Rebah);if(x.Rebah<.7f)f.Terkejut(1-x.Rebah);LlBaring(k,d,x.Rebah,x.Telungkup,.18f*Sin(PI*x.Rebah));
+                f.Terkapar(idleTime,x.Rebah);f.Rasa(Mood.Frightened);if(x.Rebah<.7f)f.Terkejut(1-x.Rebah);LlBaring(k,d,x.Rebah,x.Telungkup,.18f*Sin(PI*x.Rebah));
                 if(x.T>.9f&&v.Speed<=0){x.Pusat=k.At+d*f.Tinggi*.45f;Lanjut();LlUcap(sopir.F,x.Akibat==Akibat.Ribut?"Waduh!":"Astaghfirullah!",1.8f);LlKumpul(x,x.Akibat switch{Akibat.Ribut=>4,Akibat.Tolong=>3,_=>6});}
                 continue;
             }
             bool digotong=x.Akibat>=Akibat.Gotong;
-            if(x.Tahap<3||digotong&&x.Tahap<6){f.Terkapar(idleTime,x.Akibat==Akibat.Wafat?0:1);LlBaring(k,d,1,x.Telungkup);}
+            if(x.Tahap<3||digotong&&x.Tahap<6){f.Terkapar(idleTime,x.Akibat==Akibat.Wafat?0:1);f.Rasa(Mood.Exhausted);LlBaring(k,d,1,x.Telungkup);}
             if(!(digotong&&x.Tahap>=4))LlPenonton(x,dt,digotong||x.Akibat==Akibat.Ribut&&x.Tahap>=3?x.Akibat==Akibat.Ribut?1:2:0,false);
             var samping=k.At+d*f.Tinggi*(digotong?.55f:.30f)+d.Orthogonal()*(((s.At-k.At).Dot(d.Orthogonal())>=0?1:-1)*.62f);
             if(v.Awak.Length>1&&v.Awak[1] is {Ada:true} tamu){if(LlTurunkan(v,tamu,dt)){LlHadap(tamu.K,x.Pusat,dt);tamu.F.Berdiri(0,.05f,idleTime);tamu.F.Lihat(GroundAt(x.Pusat,.6f),.7f);}else if(tamu.U<1)goto awakSelesai;}
@@ -119,13 +119,13 @@ public partial class PainterlyBenchmark
                     if(x.Tahap==5&&!tahan)x.Jauh+=dt*(x.Akibat==Akibat.Wafat?.72f:1.15f)*Halus(0,1.2f,x.T);
                     var lama=x.Tandu!.Rotation.Y;float yaw=x.Tahap==5?Mathf.LerpAngle(lama,Atan2(arah.X,arah.Y),Min(1,dt*2.2f)):Atan2(d.X,d.Y);var u=new Vector2(Sin(yaw),Cos(yaw));
                     x.Tandu.Transform=new(new Basis(Vector3.Up,yaw),new(x.Pusat.X,BrgAlas(x.Pusat,0)+.05f+.60f*angkat,x.Pusat.Y));
-                    f.Terkapar(idleTime,x.Akibat==Akibat.Wafat?0:1);k.At=x.Pusat-u*f.Tinggi*.45f;LlBaring(k,u,1,false,0);f.Position=f.Position with{Y=x.Tandu.Position.Y+.09f};if(x.Akibat==Akibat.Wafat){for(int i=0;i<2;i++)f.Raih(i,LlMuka(f,.10f,(i*2-1)*.04f,.58f),1);}
+                    f.Terkapar(idleTime,x.Akibat==Akibat.Wafat?0:1);f.Rasa(Mood.Exhausted);k.At=x.Pusat-u*f.Tinggi*.45f;LlBaring(k,u,1,false,0);f.Position=f.Position with{Y=x.Tandu.Position.Y+.09f};if(x.Akibat==Akibat.Wafat){for(int i=0;i<2;i++)f.Raih(i,LlMuka(f,.10f,(i*2-1)*.04f,.58f),1);}
                     for(int i=0;i<2;i++){var (w,_)=x.Warga[i];if(w.Kendali!=x)continue;var kw=w.Kaki!;float sisi=i==0?-1:1;var g=x.Pusat+u*sisi*1.27f;float geser=kw.At.DistanceTo(g);kw.At=x.Tahap==4?kw.At.Lerp(g,Min(1,dt*5)):g;
                         // The front bearer faces the way ahead, the rear one follows.
                         kw.Yaw=x.Tahap==4&&angkat<.95f?Atan2(-u.X*sisi,-u.Y*sisi):Mathf.LerpAngle(kw.Yaw,yaw,Min(1,dt*4));LlTaruhOrang(kw);if(x.Tahap==4)w.Actor.Berdiri(.85f*(1-angkat),.32f*(1-angkat)+.05f,idleTime);else{kw.Fase+=geser/w.Actor.LangkahMeter;w.Actor.Melangkah(kw.Fase);}
                         for(int h=0;h<2;h++){var a=x.Tandu.Transform*new Vector3(-.25f,0,sisi*1.02f);var b=x.Tandu.Transform*new Vector3(.25f,0,sisi*1.02f);bool tukar=w.Actor.ToLocal(a).X>w.Actor.ToLocal(b).X;w.Actor.Raih(h,h==0!=tukar?a:b,1);}}
                     // The rest stand aside with bowed heads, or follow a few steps.
-                    LlPenonton(x,dt,2,x.Akibat==Akibat.Wafat);if(sopir.Darat){LlHadap(s,x.Pusat,dt);s.F.Menunduk(idleTime);}
+                    LlPenonton(x,dt,2,x.Akibat==Akibat.Wafat);if(sopir.Darat){LlHadap(s,x.Pusat,dt);s.F.Menunduk(idleTime);s.F.Rasa(Mood.Grieving);}
                     if(x.Tahap==5&&x.T>14&&x.Warga.Count>2){for(int i=x.Warga.Count-1;i>=2;i--){LlLepas(x.Warga[i].P);x.Warga.RemoveAt(i);}}
                     if(x.Tahap==5&&(x.T>9&&x.Pusat.DistanceTo(feet)>15&&!HidupTerlihat(GroundAt(x.Pusat))||x.Pusat.DistanceTo(feet)>30||x.Jauh>=LlPanjang(x.Jalur)-.05f)){kp.Actor.Visible=false;for(int i=0;i<2;i++)x.Warga[i].P.Actor.Visible=false;x.Tahap=9;x.T=0;x.Tandu.Visible=false;}
                     break;}

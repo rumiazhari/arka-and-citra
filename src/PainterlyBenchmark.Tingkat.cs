@@ -202,7 +202,7 @@ public partial class PainterlyBenchmark
     private readonly List<TkWarga> tkWarga=new();
     private void TkPenghuni(){
         for(int i=0;i<16;i++){
-            var (who,kit,busana)=KotaSosok(i*5+2);var actor=Figure.Create(who,kit,Condition.Well,busana);
+            var (who,kit,busana)=KotaSosok(2000+i);var actor=Figure.Create(who,kit,Condition.Well,busana);
             actor.CollisionLayer=actor.CollisionMask=0;actor.Visible=false;world.AddChild(actor);tkWarga.Add(new(actor));
         }
     }

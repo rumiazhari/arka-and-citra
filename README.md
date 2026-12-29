@@ -19,6 +19,8 @@ Kampung utama kini memakai denah baru seluas 47,83 ha. Buka dengan **F3** dari k
 
 [Lalu lintas gang: urusan, parkir, menghindar dan insiden](docs/KALI-ANYAR-LALIN.md)
 
+[Warga: tubuh, wajah, hijab dan kain prosedural](docs/KALI-ANYAR-WARGA.md)
+
 The milestone notes below describe earlier builds. Use `-- --kampung --kampung-lama` for the previous settlement.
 
 ## P00

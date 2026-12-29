@@ -109,7 +109,7 @@ public partial class PainterlyBenchmark
     private void LlBicara(Kaki k,float t,Vector3 lihat){var f=k.F;f.Berdiri(0,.03f,t);f.Lihat(lihat,.8f);float g=Max(0,Sin(t*1.1f+f.Person.Id));for(int i=0;i<2;i++){float s=i*2-1;f.Raih(i,LlMuka(f,.30f+.05f*Sin(t*3+i),s*.14f,.66f+.05f*Sin(t*2.2f+i)),g*(i==0?.9f:.55f));}}
     // Quarrel: weight forward, one arm stabs at the other, the other hand opens.
     private void LlMarah(Kaki k,float t,Vector3 lihat,bool bicara){
-        var f=k.F;float s=Pow(Max(0,Sin(t*4.6f)),2);f.Berdiri(0,bicara?.13f+.05f*s:-.03f,t*1.6f);f.Lihat(lihat,.95f);
+        var f=k.F;f.Rasa(Mood.Angry);float s=Pow(Max(0,Sin(t*4.6f)),2);f.Berdiri(0,bicara?.13f+.05f*s:-.03f,t*1.6f);f.Lihat(lihat,.95f);
         if(bicara){f.Raih(0,LlMuka(f,.36f+.13f*s,-.07f,.74f+.05f*s),1);f.Raih(1,LlMuka(f,.20f,.30f+.05f*s,.62f+.05f*Sin(t*3)),.9f);}
         else{f.Raih(0,LlMuka(f,.10f,-.17f,.53f),1);f.Raih(1,LlMuka(f,.10f,.17f,.53f),1);} // hands on hips, waiting to answer
     }
@@ -137,7 +137,13 @@ public partial class PainterlyBenchmark
         else{P1=new(sisi*.24f,Max(hip,seat.Y+.03f),seat.Z);P2=new(sisi*(v.Jenis==Roda.Becak?.62f:.56f),hip,seat.Z);}
         var pelvis=u<.5f?P0.Lerp(P1,Halus(0,.5f,u)):P1.Lerp(P2,Halus(.5f,1,u));
         f.Position=pelvis-Vector3.Up*hip;f.Rotation=Vector3.Zero;
-        float gerak=Sin(PI*u);f.Menunggang((v.Mobil?-.06f:a.I>0?.10f:v.Jenis==Roda.Becak?.46f:(v.Engkol!=null?.34f:.20f)+.34f*Abs(v.Setir))*(1-u)+(v.Mobil?.62f:.26f)*gerak,t,.20f*Sin(t*.37f)*Sin(t*.21f)*(1-u));
+        float gerak=Sin(PI*u);float condong=v.Mobil?-.06f:a.I>0?.10f:v.Jenis==Roda.Becak?.46f:(v.Engkol!=null?.34f:.20f)+.34f*Abs(v.Setir);
+        // Short arms: the trunk leans just far enough for the farther hand to close.
+        for(int n=0;n<4;n++){
+            f.Menunggang(condong*(1-u)+(v.Mobil?.62f:.26f)*gerak,t,.20f*Sin(t*.37f)*Sin(t*.21f)*(1-u));
+            if(a.I>0||u>0)break;float kurang=0;for(int i=0;i<2;i++)kurang=Max(kurang,f.Bahu(i).DistanceTo(X*LlGagang(v,i))-f.Jangkauan);
+            if(kurang<=.004f)break;condong=Min(.95f,condong+(kurang+.004f)/(.26f*f.Tinggi));
+        }
         for(int i=0;i<2;i++){
             float s=i*2-1;Vector3 awal=becakTamu?new(s*.10f,.43f,.80f):a.I==1?v.Pijakan[i]+new Vector3(0,.02f,-.30f):LlPedal(v,i);float jinjit=0;
             if(b>0&&i==1){awal=awal.Lerp(new(.27f,.0f,seat.Z+.10f),b);jinjit=.55f*b;}

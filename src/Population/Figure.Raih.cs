@@ -65,6 +65,8 @@ public partial class Figure
         return GlobalTransform*(t.Origin+t.Basis*new Vector3(0,.052f*h,.072f*h));
     }
     public Vector3 Bahu(int i) => GlobalTransform*Rig.GetBoneGlobalPose(arms[i]).Origin;
+    // Shoulder to palm with the elbow straight.
+    public float Jangkauan=>((joints[elbows[0]]-joints[arms[0]]).Length()+(joints[hands[0]]-joints[elbows[0]]).Length()+.040f*h)*.998f;
     // Bring palm i to a world point. Returns the distance left over.
     public float Raih(int i,Vector3 world,float w=1)
     {

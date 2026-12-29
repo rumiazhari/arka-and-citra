@@ -24,7 +24,7 @@ public partial class PainterlyBenchmark
         figure.Pose(Activity.Sit,0);
         float low=float.MaxValue;
         foreach(var part in figure.Rig.GetChildren().OfType<MeshInstance3D>()
-            .Where(m=>m.Name.ToString() is "LegsAndShoes" or "Drape")){
+            .Where(m=>m.Name.ToString()=="LegsAndShoes")){
             using var arrays=part.Mesh.SurfaceGetArrays(0);
             var p=arrays[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
             var bones=arrays[(int)Godot.Mesh.ArrayType.Bones].AsInt32Array();
@@ -39,6 +39,12 @@ public partial class PainterlyBenchmark
                 if(Mathf.Abs(v.X)<.238f && v.Z>-.158f && v.Z<.118f && v.Y>figure.Person.Height*.112f)
                     low=Mathf.Min(low,v.Y);
             }
+        }
+        // Hanging cloth has no skin weights: sample the drape itself.
+        var k=figure.KerangkaKini();
+        foreach(var l in figure.Lapisan)for(int s=0;s<=40;s++)for(int a=0;a<64;a++){
+            var v=Kain.Titik(k,l,a*Mathf.Tau/64,l.Ujung*s/40f);
+            if(Mathf.Abs(v.X)<.238f && v.Z>-.158f && v.Z<.118f && v.Y>figure.Person.Height*.112f)low=Mathf.Min(low,v.Y);
         }
         return low;
     }

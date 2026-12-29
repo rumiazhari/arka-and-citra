@@ -7,8 +7,8 @@ namespace ArkaAndCitra.Population;
 public partial class Figure
 {
     // Road covered by one unit of walk phase, from the stance sweep of Pose():
-    // half a cycle carries the sole 4 A l forward, with A=.46 rad.
-    public float LangkahMeter => 4*.46f*stride*h*6/Pi;
+    // half a cycle carries the sole 4 A l forward, with A=Ayunan.
+    public float LangkahMeter => 4*Ayunan(false)*stride*h*6/Pi;
     public float Pinggul => hip*h;
     public float DudukTebal => .042f*h;
 

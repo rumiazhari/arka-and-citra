@@ -24,13 +24,15 @@ public partial class CharacterAtlas : Node3D
         var args = OS.GetCmdlineUserArgs();
         capture = args.Contains("--population-review");
         motion = args.Contains("--motion-review");
-        if ((capture || motion) && DisplayServer.GetName()=="headless")
+        if ((capture || motion || args.Contains("--warga-potret")) && DisplayServer.GetName()=="headless")
         {
             GD.PushError("Rendered review requires a display.");
             GetTree().Quit(1);
             return;
         }
         Lighting();
+        if (args.Contains("--warga-potret")) { SetProcess(false); WargaPotret(args); return; }
+        if (args.Contains("--cek-warga")) { SetProcess(false); CekWarga(); return; }
         AddChild(turntable);
         AddChild(camera);
         BuildPanel();
