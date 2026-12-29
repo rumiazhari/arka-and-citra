@@ -44,7 +44,7 @@ This is the proposed core of the game. A feature that does not serve it can wait
 | A resident may | A resident may not |
 | --- | --- |
 | Complain about prices, floods, queues and neighbours | Compare life here with life in the city |
-| Repeat a false explanation with confidence | Give the real cause, unless the story has earned it |
+| Say that the outside is poisoned by the war, and repeat other false explanations with confidence | Give the real cause, unless the story has earned it |
 | Be excellent with their hands | Explain the science behind the skill |
 | Notice something odd and drop it | Reach the truth in one step |
 | Be proud of a scholarship winner | Mention hearing from one afterwards |
@@ -84,11 +84,11 @@ The newest world is on branch `claude/project-thread-2x8q0x`, not on `main`. The
 | In the build | Conflict | Suggested direction (proposed) |
 | --- | --- | --- |
 | Gerbang Kerja, with daily hours, a work card and a guarantor | Daily commuters would see the outside | Remove the commute. Those who leave never return |
-| "Tanggul pengaman banjir" slogans on the wall | A flood levee does not explain why nobody may leave | Replace once the official lie is decided |
+| "Tanggul pengaman banjir" slogans on the wall | The official reason is now that the outside is poisoned by the war | Replace with slogans about protection from poison |
 | "SEKTOR 01" and similar numbers on wall panels | Hints at other sectors and clashes with 6221 | Renumber as wall segments |
 | "PUSAT KOTA 4 KM" road sign | Names a city residents do not know | Remove, or keep one worn-out copy as a clue |
 | Old road that runs into the wall | Shows that something was once beyond | Keep as a clue |
-| Goods gate, with night trucks | Residents can ask where goods come from | Needs an official answer. See LORE.md, question 5 |
+| Goods gate, with night trucks | Residents can ask where goods come from | Needs an official answer. See LORE.md, question 4 |
 
 ### Residents who already fit
 

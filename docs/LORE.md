@@ -72,12 +72,12 @@ flowchart TD
 - Its hidden function is stock: its people supply other sectors.
 - A giant wall closes it in on every side. The river passes through; people cannot.
 - Residents, from children to the oldest, do not know that the rich city exists.
+- Residents believe **the outside is still poisoned by the war**. It was true once, which makes the lie hard to disprove.
 
 **Proposed**
 
 - Residents say "Kali Anyar". Only the elites and their staff use "Sektor 6221", because a number tells people that other numbers exist.
 - Residents are not actors. The setting is staged, but their families, love and deaths are real.
-- The official lie is **"outside is still poisoned"**. It was true once.
 - The calendar loops around 2026. Only the elderly feel that a year has happened before.
 - A wide buffer lies between the wall and the city, and a fake sky and mist hide what is beyond.
 
@@ -167,11 +167,10 @@ flowchart LR
 
 ## 8. Questions for the owner
 
-1. What do residents believe is outside the wall?
-2. Which year do residents think it is?
-3. Were the founders sincere?
-4. What lies between the wall and the city, and what do residents see in the sky?
-5. Residents see goods and river water arrive from outside. What are they told about both? "Outside is poisoned" makes this harder to explain.
+1. Which year do residents think it is?
+2. Were the founders sincere?
+3. What lies between the wall and the city, and what do residents see in the sky?
+4. Residents see goods and river water arrive from outside, which they believe is poisoned. What are they told about both?
 
 ## Sources
 
