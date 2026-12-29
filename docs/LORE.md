@@ -149,7 +149,7 @@ flowchart LR
 
 **Proposed**
 
-- Beyond the barren ground the land turns to green forest, where the lie starts to break down, and past it stands the elite city.
+- Beyond the barren ground the land turns to green forest, where the lie starts to break down, and past it stands the elite city. A second proposal places the city far away, reached through the portal in the government block.
 
 ## 6. The elite city
 
@@ -166,12 +166,12 @@ The earlier "Kota Taman" plan is not approved. Do not build from it.
 
 **Decided**
 
-- The player controls **Kulsum**, the mother of Arka and Citra. She must choose between pride in the prize and her suspicion of it.
 - **Citra**, 7, is gifted and has begun to ask "why".
 - Her teacher is proud and nominates her for the Beasiswa Teladan. This is the trigger of Episode 1.
-- **Arka**, 16, senses that something is wrong. He tries to hide his sister's gift and find out where the winners go.
+- The player controls **Arka**, 16. He senses that something is wrong. He tries to hide his sister's gift and find out where the winners go.
 - **Their father** was clever and loved building things, with an engineer's talent. The regime saw that as dangerous.
-- Two years ago he was "chosen" to work for the good of the sector. He never came back.
+- **Kulsum** is their mother. She **dies in Episode 1**, in an absurd, almost laughable way that devastates Arka and Citra.
+- Two years ago their father was "chosen" to work for the good of the sector. He never came back.
 - His letters still arrive every month, but Kulsum has begun to feel that this is not how her husband writes. So when Citra is chosen too, she has reason to be both proud and suspicious.
 - At the start Kulsum does not know the truth. She hides one thing her husband built: a small, forbidden **radio** she has never dared to switch on.
 - In Episode 1 the radio picks up a broadcast from outside the wall, where nothing should be alive.
@@ -179,13 +179,12 @@ The earlier "Kota Taman" plan is not approved. Do not build from it.
 ```mermaid
 flowchart LR
     Why[Citra asks why] --> Nominated[She is nominated]
-    Nominated --> Kulsum{Kulsum: pride or suspicion?}
-    Father[Father was chosen and never returned] --> Kulsum
-    Arka[Arka senses something wrong] --> Kulsum
-    Kulsum --> Hide[The family hides her gift]
-    Hide --> Search[They look for past winners]
+    Nominated --> Arka{Arka senses something wrong}
+    Father[Father was chosen and never returned] --> Arka
+    Arka --> Hide[He hides her gift]
+    Hide --> Search[He looks for past winners]
     Radio[The hidden radio picks up a broadcast] --> Learn
-    Search --> Learn[They gain forbidden knowledge]
+    Search --> Learn[He gains forbidden knowledge]
     Learn --> Stronger[More options]
     Learn --> Suspicion[More suspicion]
     Suspicion --> Neighbours[Neighbours pay the price]
@@ -195,14 +194,16 @@ flowchart LR
 **Proposed**
 
 - Knowledge works as contraband in play: the more the player learns, the stronger they become and the more the regime suspects them.
+- Daily danger comes from thugs and neighbours, since there are no police. The regime only watches, through AI.
+- The father's homemade radio is the one thing the AI does not recognise.
 
 **Open**
 
 - Who is broadcasting, and what the broadcast says.
-- How much Arka tells his mother, and whether he knows about the radio.
+- How and when Kulsum dies, and how the radio reaches Arka.
 - Where their father is now, whether he is alive, and who writes the letters.
 - Whether he keeps the name Hendra from the earlier story.
-- What happens if Kulsum lets Citra accept the prize.
+- What happens if Citra accepts the prize.
 - How long Citra has before she is taken.
 
 ## 8. What this replaces
