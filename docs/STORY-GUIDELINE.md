@@ -70,6 +70,7 @@ Clues to the truth should be things the player can see and residents have learne
 - **Nothing sexual involving anyone under 18**, shown, implied or described. Arka is 16 and Citra is 7.
 - Sexual slavery is never shown. It may only be implied, through the testimony of adult survivors.
 - Massacre and hunting are shown through their traces and consequences. Do not make them a spectacle or a reward for the player.
+- Kulsum's death is partly hidden while it happens, and her body is shown afterwards, by the owner's decision. Frame it as loss: hold on Arka, keep it brief, and give no gameplay reward or replay.
 - Whether a child can die in the story is **Open**. Ask the owner.
 
 ## 6. Dignity

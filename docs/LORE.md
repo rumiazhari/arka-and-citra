@@ -170,7 +170,9 @@ The earlier "Kota Taman" plan is not approved. Do not build from it.
 - Her teacher is proud and nominates her for the Beasiswa Teladan. This is the trigger of Episode 1.
 - The player controls **Arka**, 16. He senses that something is wrong. He tries to hide his sister's gift and find out where the winners go.
 - **Their father** was clever and loved building things, with an engineer's talent. The regime saw that as dangerous.
-- **Kulsum** is their mother. She **dies in Episode 1**. The direction is a brutal, traumatic killing by a mob of local residents, enraged by what Arka's and Citra's rebellion has brought on them. It comes from the reality of life in 6221, not from an act of the regime. The details of the scene are open.
+- **Kulsum** is their mother. She **dies in Episode 1**, killed brutally by a mob of local residents enraged by the trouble Arka and Citra have caused. It comes from the reality of life in 6221.
+  - The player sees it **through Arka's eyes, partly hidden** by the crowd holding him back: raised bamboo, firelight and sound.
+  - **Her body is shown afterwards.**
 - Two years ago their father was "chosen" to work for the good of the sector. He never came back.
 - His letters still arrive every month, but Kulsum has begun to feel that this is not how her husband writes. So when Citra is chosen too, she has reason to be both proud and suspicious.
 - At the start Kulsum does not know the truth. She hides one thing her husband built: a small, forbidden **radio** she has never dared to switch on.
@@ -196,13 +198,16 @@ flowchart LR
 
 - Knowledge works as contraband in play: the more the player learns, the stronger they become and the more the regime suspects them.
 - Daily danger comes from thugs and neighbours, since there are no police. The regime only watches, through AI.
+- The rebellion gets water and rice cut "because someone is not grateful". Hungry neighbours look for someone to blame, and Kulsum confesses to protect her children.
+- Among the killers are people the player likes. The next morning they sweep the street and greet Arka as usual.
+- Citra does not see it. Arka covers her eyes, and she keeps asking where their mother is.
+- The elites watched. Arka later finds the recording, a favourite programme.
 - The father's homemade radio is the one thing the AI does not recognise.
 
 **Open**
 
 - Who is broadcasting, and what the broadcast says.
-- What exactly happens in Kulsum's death, how much of it the player sees, and when it comes in the episode.
-- What Arka and Citra did that set the mob off.
+- When in the episode Kulsum dies, and what exactly Arka and Citra did.
 - How the radio reaches Arka.
 - Where their father is now, whether he is alive, and who writes the letters.
 - Whether he keeps the name Hendra from the earlier story.
@@ -234,6 +239,7 @@ These support how believable the mechanisms are. The world itself is fiction. On
 5. Mani, A. et al. (2013). *Science* 341: 976–980. <https://doi.org/10.1126/science.1238041>. Money worries reduced cognitive performance in the same people. Used for: residents are held down by conditions, not by lack of ability.
 6. Bandura, A. (1999). *Personality and Social Psychology Review* 3(3): 193–209. <https://doi.org/10.1207/s15327957pspr0303_3>. Sanitised language and diffused responsibility make cruelty easier. Used for: elite speech.
 7. Haslam, N. (2006). *Personality and Social Psychology Review* 10(3): 252–264. <https://doi.org/10.1207/s15327957pspr1003_4>. Dehumanisation as an everyday process that treats people as animals or objects. Used for: "stock".
+8. Welsh, B. (2008). *Journal of East Asian Studies* 8(3): 473–504. <https://doi.org/10.1017/S1598240800006512>. Studies *keroyokan*, mob beating and killing of alleged criminals in four Indonesian provinces, 1995–2004, and links it to a power vacuum and to local acceptance. Used for: mob killing in a place without police.
 
 ## Appendix: decay note
 
