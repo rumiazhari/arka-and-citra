@@ -27,7 +27,7 @@ This is the proposed core of the game. A feature that does not serve it can wait
 
 - Dark comedy about ordinary people, resistance and permanent consequences.
 - In-game text is Indonesian. Documentation and code follow each file's existing language.
-- Violence has a cause the player can trace. Kulsum's death in Episode 1 is the model: her neighbours kill her, and the player's own choices helped make them angry. Never joke about her children's grief.
+- Death is sad, not sadistic. Kulsum's death in Episode 1 should feel pitiful and real. Never joke about her children's grief.
 - The regime is polite. It congratulates, thanks and reminds; it does not need to shout.
 - Elites are frightening because they find this normal. They are comfortable, bored and polite, and they can say truthfully that the system prevents war.
 - Do not promise the player an easy revolution. Destroying the system would bring war back, so every large victory carries that question.
@@ -70,7 +70,7 @@ Clues to the truth should be things the player can see and residents have learne
 - **Nothing sexual involving anyone under 18**, shown, implied or described. Arka is 16 and Citra is 7.
 - Sexual slavery is never shown. It may only be implied, through the testimony of adult survivors.
 - Massacre and hunting are shown through their traces and consequences. Do not make them a spectacle or a reward for the player.
-- Kulsum's death is partly hidden while it happens, and her body is shown afterwards, by the owner's decision. Frame it as loss: hold on Arka, keep it brief, and give no gameplay reward or replay.
+- Kulsum's death is not gory or sadistic. Do not linger on injury or on her body.
 - Whether a child can die in the story is **Open**. Ask the owner.
 
 ## 6. Dignity
