@@ -47,7 +47,7 @@ This is the proposed core of the game. A feature that does not serve it can wait
 | Say that the outside is poisoned by the war, and repeat other false explanations with confidence | Give the real cause, unless the story has earned it |
 | Be excellent with their hands | Explain the science behind the skill |
 | Notice something odd and drop it | Reach the truth in one step |
-| Be proud of a scholarship winner | Mention hearing from one afterwards |
+| Be proud of someone who was chosen, and of the letters that arrive | Have met anyone who came back |
 
 Example, in the right register:
 

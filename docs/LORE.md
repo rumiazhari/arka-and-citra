@@ -131,11 +131,15 @@ The earlier "Kota Taman" plan is not approved. Do not build from it.
 - **Citra**, 7, is gifted and has begun to ask "why".
 - Her teacher is proud and nominates her for the Beasiswa Teladan. This is the trigger of Episode 1.
 - **Arka**, 16, senses that something is wrong. He tries to hide his sister's gift and find out where the winners go.
+- **Their father** was clever and loved building things, with an engineer's talent. The regime saw that as dangerous.
+- Two years ago he was "chosen" to work for the good of the sector. He never came back.
+- His letters still arrive every month, but Kulsum has begun to feel that this is not how her husband writes. So when Citra is chosen too, she has reason to be both proud and suspicious.
 
 ```mermaid
 flowchart LR
     Why[Citra asks why] --> Nominated[She is nominated]
     Nominated --> Kulsum{Kulsum: pride or suspicion?}
+    Father[Father was chosen and never returned] --> Kulsum
     Arka[Arka senses something wrong] --> Kulsum
     Kulsum --> Hide[The family hides her gift]
     Hide --> Search[They look for past winners]
@@ -153,7 +157,8 @@ flowchart LR
 **Open**
 
 - What Kulsum knows at the start, and how much Arka tells her.
-- What happened to their father, and whether Hendra exists in this version.
+- Where their father is now, whether he is alive, and who writes the letters.
+- Whether he keeps the name Hendra from the earlier story.
 - What happens if Kulsum lets Citra accept the prize.
 - How long Citra has before she is taken.
 
