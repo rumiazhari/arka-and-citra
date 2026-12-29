@@ -32,11 +32,11 @@ public partial class CharacterAtlas : Node3D
         }
         Lighting();
         if (args.Contains("--warga-potret")) { SetProcess(false); WargaPotret(args); return; }
-        if (args.Contains("--cek-warga")) { SetProcess(false); CekWarga(); return; }
         AddChild(turntable);
         AddChild(camera);
         BuildPanel();
         if (args.Contains("--population-test")) { TestPopulation(); return; }
+        if (args.Contains("--cek-warga")) { SetProcess(false); CekWarga(); return; }
         benchmark=args.Contains("--kulsum-review");
         if(benchmark && args.Contains("--poses-only")) shot=System.Array.FindIndex(Views,v=>v.Clip==Activity.Walk);
         if (benchmark && DisplayServer.GetName()=="headless") { GetTree().Quit(1); return; }

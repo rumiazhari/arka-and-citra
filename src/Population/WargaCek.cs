@@ -106,6 +106,7 @@ public partial class CharacterAtlas
         Wajib(bahuNaik<.003f&&bahuTurun<.014f&&bahuPatah<55&&pasangan>n*20,$"garis bahu naik {bahuNaik*1000:F1} mm, undakan {bahuTurun*1000:F1} mm, patah {bahuPatah:F0} derajat");GD.Print($"WARGA_BAHU naik_maks={bahuNaik*1000:F2}mm undakan_maks={bahuTurun*1000:F2}mm patahan_maks={bahuPatah:F1}derajat pasangan={pasangan}");
         GD.Print($"WARGA_TEMBUS orang={n} pose={pose} titik_kaki={titikKaki} kaki_keluar_maks={kakiMaks*1000:F2}mm ({diKaki}) jarak_lapis_min={lapisMin*1000:F2}mm lengan_kerudung_maks={lenganMaks*1000:F2}mm ({diLengan})");
         GD.Print($"WARGA_BANGUN ms_per_orang={jam.Elapsed.TotalMilliseconds/n:F1} simpul={simpul/n} {Figure.Waktu}");
+        GC.Collect();GC.WaitForPendingFinalizers(); // resource wrappers go before the renderer does
         GD.Print(gagal==0?"WARGA PASS":$"WARGA FAIL {gagal}");GetTree().Quit(gagal==0?0:1);
     }
     // One cloth section: signed distance of a point from its convex outline
