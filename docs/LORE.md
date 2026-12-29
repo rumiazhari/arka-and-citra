@@ -159,7 +159,11 @@ flowchart LR
 
 ## 7. What this replaces
 
-The earlier outbreak story is no longer the direction: infected swarms, Hendra's sacrifice and the L300 journey. Its names and objects remain in resident data and route tests, so **do not delete them from code**. The linked GDD in [ACT1-RIVERBANK.md](ACT1-RIVERBANK.md) still describes that story and needs a rewrite the owner approves.
+**Decided** by the owner on 30 December 2026: this story replaces the story in the earlier GDD.
+
+- The earlier outbreak story no longer applies: infected swarms, Hendra's sacrifice and the L300 journey.
+- Its names and objects remain in resident data and route tests, so **do not delete them from code**.
+- The GDD linked in [ACT1-RIVERBANK.md](ACT1-RIVERBANK.md) still contains the old story. Its art direction and technical foundation still stand. Its mechanics were designed around the old story, so ask the owner before building one of them.
 
 ## 8. Questions for the owner
 

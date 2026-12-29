@@ -1,6 +1,6 @@
 # Arka and Citra — development contract
-- Read README.md and docs/FOUNDATION.md before editing; the approved GDD governs story and mechanics.
-- For story or world work, also read docs/LORE.md and docs/STORY-GUIDELINE.md. Items marked Decided there are newer than the GDD and win where the two conflict; ask the owner about Proposed and Open items.
+- Read README.md and docs/FOUNDATION.md before editing; docs/LORE.md governs story and has replaced the story in the approved GDD, which still governs mechanics.
+- For story or world work, also read docs/LORE.md and docs/STORY-GUIDELINE.md. Items marked Decided there win where they conflict with the GDD; ask the owner about Proposed and Open items.
 - Use Godot 4.8 stable .NET, C#/.NET 10, Forward+, modular 3D geometry and painterly 2.5D presentation.
 - Inspect git status and original files; preserve user changes. Never delete files, rewrite history, force-push, disclose private machine paths or credentials, or change repository visibility without explicit permission.
 - Run dotnet build and scripts/verify.ps1 against pinned Godot .NET; extend actual automated tests for new mechanics. Report real results and blockers.
