@@ -1,0 +1,117 @@
+# Arka and Citra: story and world guideline
+
+For anyone who writes, models or codes for the game, human or AI. [LORE.md](LORE.md) holds the facts and their status. **Full spoilers.**
+
+The rules below are a first draft for the owner's review. The knowledge rule (section 4) follows from Decided lore; the rest can change on the owner's word.
+
+## 1. Before you start
+
+1. Read LORE.md. Build only what is marked **Decided**, and only when a task asks for it.
+2. If your work needs something **Proposed** or **Open**, ask the owner. Do not settle it in code, a sign or a line of dialogue.
+3. When the owner decides something, change its status in LORE.md in the same commit.
+
+## 2. The core
+
+> **Every victory of yours is paid for by your neighbours.**
+
+This is the proposed core of the game. A feature that does not serve it can wait.
+
+| Question to ask of a scene or feature | Good sign |
+| --- | --- |
+| Who pays for this? | A neighbour the player can name |
+| What does the player learn? | Something the regime would rather hide |
+| What is funny, and why does it hurt? | The joke comes from the system, not from the poor |
+| Can it be undone? | No, and the player sees the result |
+
+## 3. Tone and language
+
+- Dark comedy about ordinary people, resistance and permanent consequences.
+- In-game text is Indonesian. Documentation and code follow each file's existing language.
+- The regime is polite. It congratulates, thanks and reminds; it does not need to shout.
+- Elites are frightening because they find this normal. Give them reasons and manners.
+
+| What happens | What the regime calls it (examples) |
+| --- | --- |
+| A child is taken | *Beasiswa Teladan* |
+| People are moved to another sector | *Alokasi* |
+| A hunt | *Musim* |
+| An experiment | *Program* |
+
+## 4. The knowledge rule
+
+**No resident knows that the city, the elites or other sectors exist.** Check every line, sign, poster, object and view against this table.
+
+| A resident may | A resident may not |
+| --- | --- |
+| Complain about prices, floods, queues and neighbours | Compare life here with life in the city |
+| Repeat a false explanation with confidence | Give the real cause, unless the story has earned it |
+| Be excellent with their hands | Explain the science behind the skill |
+| Notice something odd and drop it | Reach the truth in one step |
+| Be proud of a scholarship winner | Mention hearing from one afterwards |
+
+Example, in the right register:
+
+> **Bu guru:** "Banjir itu karena kita kurang bersyukur. Catat, ya."
+> *("Floods come because we are not grateful enough. Write that down.")*
+>
+> **Citra:** "Kalau yang bersyukur, rumahnya kok ikut kebanjiran?"
+> *("Then why do the grateful ones get flooded too?")*
+
+Clues to the truth should be things the player can see and residents have learned to ignore. Let the player connect them.
+
+## 5. Content limits
+
+- **Nothing sexual involving anyone under 18**, shown, implied or described. Arka is 16 and Citra is 7.
+- Sexual slavery is never shown. It may only be implied, through the testimony of adult survivors.
+- Massacre and hunting are shown through their traces and consequences. Do not make them a spectacle or a reward for the player.
+- Whether a child can die in the story is **Open**. Ask the owner.
+
+## 6. Dignity
+
+- Residents are poor because the sector is run that way. They are never stupid, lazy or dirty by nature.
+- Practical intelligence is everywhere: repairs, trade, care, jokes.
+- Define elites by power and by where their money comes from, never by ethnicity or religion.
+- Faith is part of daily life here. The regime may misuse religious language; the faith itself is not the joke.
+
+## 7. Stay original
+
+The premise touches *The Hunger Games*, *Westworld*, *The Truman Show* and *Silo*. What is ours is the Indonesian kampung, its dark comedy, and neighbours who pay for each victory. When a scene could belong to one of those works, rebuild it from the kampung.
+
+## 8. What the current build contradicts
+
+The newest world is on branch `claude/project-thread-2x8q0x`, not on `main`. These items were built before the lore changed. Nothing has been altered yet; each needs a task of its own.
+
+| In the build | Conflict | Suggested direction (proposed) |
+| --- | --- | --- |
+| Gerbang Kerja, with daily hours, a work card and a guarantor | Daily commuters would see the outside | Remove the commute. Those who leave never return |
+| "Tanggul pengaman banjir" slogans on the wall | A flood levee does not explain why nobody may leave | Replace once the official lie is decided |
+| "SEKTOR 01" and similar numbers on wall panels | Hints at other sectors and clashes with 6221 | Renumber as wall segments |
+| "PUSAT KOTA 4 KM" road sign | Names a city residents do not know | Remove, or keep one worn-out copy as a clue |
+| Old road that runs into the wall | Shows that something was once beyond | Keep as a clue |
+| Goods gate, with night trucks | Residents can ask where goods come from | Needs an official answer. See LORE.md, question 6 |
+
+### Residents who already fit
+
+These people are already in the game's roster. Their traits suit the new story, but using them this way is **proposed**.
+
+| Resident | Existing trait | Possible use |
+| --- | --- | --- |
+| Bayu, 8 | Draws maps on cartons | Maps are forbidden, so he is at risk too |
+| Salma, 15 | Invents arithmetic games for neighbours | Could teach people to check their wages |
+| Kusnadi, 76 | Retired teacher who wants children to tell him when he is wrong | May remember an earlier curriculum |
+| Ratih, 42 | Reads every receipt twice | Notices numbers that do not add up |
+| Marwan, 68 | Former bus driver who remembers every diversion | A route memory that no longer matches the map |
+
+## 9. For developers
+
+- Do not delete Hendra, the L300 or other earlier story data. Resident data and route tests use them.
+- Keep story facts in data where possible, so that a changed decision does not need a code change.
+- Do not put unreleased secrets in signs, logs, commit titles or screenshots that players may see early.
+
+## 10. Check before you commit
+
+- [ ] Everything built on is marked **Decided**.
+- [ ] No resident line, sign or view reveals the outside by accident.
+- [ ] The joke is on the system.
+- [ ] The content limits in section 5 hold.
+- [ ] LORE.md is updated if a decision changed.
