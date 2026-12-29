@@ -3,6 +3,10 @@
 
 Narrative-driven family survival RPG, with painterly 2.5D presentation in a fully 3D world.
 
+## Episode 1 · prototipe
+
+Tekan **F4** dari klinik atau jalankan `-- --episode1`. [Cara main, isi, dan yang masih usulan](docs/EPISODE1.md) (berisi bocoran cerita).
+
 ## Act I · Kelurahan Kali Anyar
 
 Kampung utama kini memakai denah baru seluas 47,83 ha. Buka dengan **F3** dari klinik atau jalankan `-- --kelurahan`. Tekan **M** untuk peta, **E** untuk pintu, **V** untuk kamera dan **Tab** untuk berpindah lokasi.

@@ -116,7 +116,7 @@ public partial class PainterlyBenchmark
         marketCourt=ReadPairs(map.GetProperty("roads")[map.GetProperty("marketCourt").GetInt32()][2]);
         destinations.Add(marketCourt[0]+marketCourt[0].DirectionTo(marketCourt[1])*.91f);
         feet=destinations[0];
-        walker=Figure.Create(Resident.All[0]);world.AddChild(walker);
+        walker=Figure.Create(Resident.All[EpDiminta(args)?1:0]);world.AddChild(walker);
         walker.Position=GroundAt(feet,.08f);
         for(int i=0;i<KotaWarga;i++){
             var (who,kit,busana)=KotaSosok(i);
@@ -145,6 +145,7 @@ public partial class PainterlyBenchmark
         if(cameraHelp!=null)cameraHelp.Visible=false;
         Arrive(0);
         GD.Print($"KELURAHAN bangunan={parcels.Count} ruas={paths.Count} warga_aktif={neighbours.Count}");
+        if(EpMulai(args))return;
         if(args.Contains("--cek-kav2-warga") || args.Contains("--gambar-kav2-warga")){V2LiveStart(args.Contains("--gambar-kav2-warga"));return;}
         if(args.Contains("--cek-kav2-rw07") || args.Contains("--gambar-kav2-rw07")){V2RW07Start(args.Contains("--gambar-kav2-rw07"));return;}
         if(args.Contains("--cek-kav2-aisles") || args.Contains("--gambar-kav2-aisles")){V2AisleStart(args.Contains("--gambar-kav2-aisles"));return;}
@@ -333,6 +334,7 @@ public partial class PainterlyBenchmark
         float r=(Input.IsKeyPressed(Key.D)||Input.IsKeyPressed(Key.Right)?1:0)-(Input.IsKeyPressed(Key.A)||Input.IsKeyPressed(Key.Left)?1:0);
         Vector3 dir=firstPerson?FirstPersonDirection(f,r):new Vector3(camera.Basis.X.X,0,camera.Basis.X.Z)*r-new Vector3(camera.Basis.Z.X,0,camera.Basis.Z.Z).Normalized()*f;
         bool run=Input.IsKeyPressed(Key.Shift);
+        if(EpTahan)dir=Vector3.Zero;
         if(cekArah is {} uji)dir=new(uji.X,0,uji.Y);
         var step=new Vector2(dir.X,dir.Z).Normalized()*Min(dt,.033f)*(run?5.4f:2.5f);
         bool melangkah=step!=Vector2.Zero;step=BrgHalang(step,dt);
@@ -349,7 +351,7 @@ public partial class PainterlyBenchmark
         if(!cekSepi){StreetCrowd(dt);TkKerumunan(dt);KotaTrafik(dt);HidupLangkah(dt);}
         long jam1=System.Diagnostics.Stopwatch.GetTimestamp();BrgLangkah(dt);LuLangkah(dt);
         if(cekMs!=null)cekMs.Add((System.Diagnostics.Stopwatch.GetElapsedTime(jam0,jam1).TotalMilliseconds,System.Diagnostics.Stopwatch.GetElapsedTime(jam1).TotalMilliseconds));
-        RbSelesaikan(false);PgLangkah(dt);
+        RbSelesaikan(false);PgLangkah(dt);EpLangkah(dt);
         KotaCamera();
     }
     private void KotaCamera(){
@@ -393,6 +395,7 @@ public partial class PainterlyBenchmark
         guide.Text=$"KALI ANYAR    /    {zone}    /    {title}{info}\nWASD  Jalan    Shift  Lari    V  Kamera    E  Pintu    M  Peta    Tab  Lokasi berikut    T  Tembok    F  Ambil/taruh    Klik/G  Lempar/dorong    R  Duduk    F3  Klinik";
     }
     private void KotaInput(InputEvent e){
+        if(EpInput(e))return;
         if(!atlas.Visible && ViewInput(e)){if(cameraHelp!=null)cameraHelp.Visible=false;return;}
         if(!atlas.Visible && BrgInput(e))return;
         if(e is InputEventMouseButton {Pressed:true} m){

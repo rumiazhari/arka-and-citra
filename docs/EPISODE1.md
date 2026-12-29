@@ -1,0 +1,56 @@
+# Episode 1: prototipe 10 menit pertama
+
+**Berisi bocoran cerita.** Tujuannya satu: menguji apakah gimnya seru. Tampilannya masih kasar.
+
+```mermaid
+flowchart TD
+    SD[SD: Citra terpilih] --> Surat[Rumah: surat Bapak yang janggal]
+    Surat --> Tiga{Cari petunjuk, minimal 2 dari 3}
+    Tiga --> Marta[Marta: karung LUNAS]
+    Tiga --> Bagus[Bagus: tas Rizal]
+    Tiga --> Kusnadi[Kusnadi: Papan Teladan]
+    Marta & Bagus & Kusnadi --> Radio[Malam: radio rakitan Bapak]
+    Radio --> Pilih{Keputusan Arka}
+    Pilih -->|sembunyikan| Uji[Ujian: isyarat ke Citra]
+    Pilih -->|biarkan pergi| Lepas[Akhir: Keluarga Teladan]
+    Uji -->|kecurigaan di bawah 6| Biasa[Akhir: Anak Biasa, anak lain yang pergi]
+    Uji -->|kecurigaan 6| Pintar[Akhir: Terlalu Pintar]
+```
+
+## Menjalankan
+
+Tekan **F4** dari klinik, atau jalankan dengan `-- --episode1`.
+
+| Tombol | Guna |
+| --- | --- |
+| WASD, Shift | jalan, lari |
+| E | bicara |
+| 1 sampai 4, atau klik | memilih jawaban |
+| Spasi | lanjut |
+| A / D | memutar radio |
+| V, M | kamera, peta |
+
+## Aturan main
+
+Pemain tidak diberi tahu harga sebuah pilihan. Layar hanya berkata, misalnya, "Marta akan mengingat itu". Di balik layar:
+
+- Pertanyaan terang-terangan menaikkan kecurigaan 1, atau 2 bila Cepu (tukang lapor) berada dalam 16 m. Pertanyaan halus memberi petunjuk yang sama tanpa risiko.
+- Bila kecurigaan mencapai 3 sebelum ujian, orang terakhir yang ditanya terang-terangan "diundang ke kelurahan".
+- Peta Bayu di jalan adalah pilihan lewat tindakan. Menyembunyikannya mengubah siapa yang pergi menggantikan Citra.
+- Saat ujian, jawaban terlalu pintar dan terlalu bodoh sama-sama mencurigakan.
+- Semua pilihan disimpan ke `user://episode1-pilihan.json` supaya bisa dipakai episode berikutnya.
+
+## Yang masih usulan
+
+Nama Rizal, Bu Endang, dan Cepu; penguji berupa komputer sekolah; isi siaran radio; Bayu atau Tari sebagai pengganti Citra; dan ketiga akhir. Kematian Kulsum di antrean beras belum dibuat. Prototipe ini hanya memperkenalkan antrean dan pemotongan jatahnya.
+
+## Untuk pengembang
+
+| Berkas di `src/Episode1/` | Isi |
+| --- | --- |
+| `episode1.json` | seluruh teks, pilihan, dan akibatnya |
+| `EpCerita.cs` | aturan cerita, tanpa kode mesin gim |
+| `EpLayar.cs` | dialog, surat, papan, radio |
+| `PainterlyBenchmark.Episode1.cs` | sambungan ke dunia Kali Anyar |
+
+`--cek-episode1` memeriksa semua cabang cerita, menempuh semua rute dengan tabrakan asli, dan memainkan ketiga akhir. `--gambar-episode1` menyimpan gambar tiap adegan. Belum ada simpan/muat.

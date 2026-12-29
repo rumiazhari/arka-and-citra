@@ -306,8 +306,8 @@ public partial class PainterlyBenchmark
     private void TbTulisan(){
         // Stencilled sector numbers and slogans every so often; the replies in
         // paint are what people could reach from the ground.
-        string[] resmi=["TANGGUL PENGAMAN BANJIR KALI ANYAR","ZONA STERIL  •  DILARANG BERHENTI","TANGGUL KUAT, WARGA SELAMAT","DEMI KESELAMATAN ANDA"];
-        string[] balas=["KALINYA DI DALAM, PAK","BANJIR KOK KAWATNYA KE SINI?","SELAMAT DARI SIAPA","KAPAN DIBUKA"];
+        string[] resmi=["DI LUAR MASIH BERACUN AKIBAT PERANG","ZONA STERIL  •  DILARANG BERHENTI","TEMBOK KUAT, UDARA SEHAT","DEMI KESELAMATAN ANDA"];
+        string[] balas=["ANGINNYA DARI MANA, PAK","KOK KAWATNYA KE SINI?","SELAMAT DARI SIAPA","KAPAN DIBUKA"];
         float jarak=26;int n=0;
         foreach(var r in tbRuas){
             for(;jarak<r.L;jarak+=52,n++){
@@ -384,7 +384,7 @@ public partial class PainterlyBenchmark
         if(feet.DistanceTo(new(eastLimit+2,TbPintuZ))<8)return "GERBANG KERJA   •   Perlu kartu kerja dan penjamin";
         if(feet.Y<6&&Abs(feet.X-TbBarangX)<12)return "PINTU BARANG";
         if(feet.Y<8&&Abs(feet.X-Kali(0)+12.5f)<26)return "PINTU AIR HILIR";if(feet.Y>842&&Abs(feet.X-Kali(850)+12.5f)<26)return "PINTU AIR HULU";
-        if(feet.X>eastLimit||feet.Y<0||feet.Y>850||feet.X<Kali(feet.Y)-75)return "KAKI TANGGUL";
+        if(feet.X>eastLimit||feet.Y<0||feet.Y>850||feet.X<Kali(feet.Y)-75)return "KAKI TEMBOK";
         return null;
     }
     private int tbTuju=-1;

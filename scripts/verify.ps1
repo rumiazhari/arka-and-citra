@@ -34,6 +34,11 @@ try {
     $code = $LASTEXITCODE
     $ring | Where-Object { "$_" -match 'ERROR|TEMBOK' } | Write-Host
     if ($code -ne 0 -or ($ring -join "`n") -notmatch 'TEMBOK PASS') { throw 'Ring wall is not closed' }
+    # Episode 1: every branch of the script, every errand on foot, all three endings.
+    $story = & $Godot --headless --path $root -- --episode1 --still --cek-episode1 2>&1
+    $code = $LASTEXITCODE
+    $story | Where-Object { "$_" -match 'ERROR|EPISODE1' } | Write-Host
+    if ($code -ne 0 -or ($story -join "`n") -notmatch 'EPISODE1 PASS') { throw 'Episode 1 prototype failed' }
     # Traffic: order and errands, then every kind of collision and parking dispute.
     foreach ($part in 1, 2) {
         $lanes = & $Godot --headless --path $root -- --kelurahan --still --cek-lalin "--bagian=$part" 2>&1

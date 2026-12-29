@@ -89,7 +89,7 @@ public partial class PainterlyBenchmark
         party.OffsetLeft = 30;
         party.OffsetTop = -84;
         party.OffsetBottom = -24;
-        hints = Type(hud, "F3   Kali Anyar      R   Roof      D   Dialogue      Wheel   Zoom", 14, "#efe5d2");
+        hints = Type(hud, "F4   Episode 1      F3   Kali Anyar      R   Roof      D   Dialogue      Wheel   Zoom", 14, "#efe5d2");
         hints.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         hints.Position -= new Vector2(30, 31);
 
@@ -201,6 +201,7 @@ public partial class PainterlyBenchmark
         if(kota){KotaInput(ev);return;}
         if (kampung) { KampungInput(ev); return; }
         if (ev is InputEventKey { Pressed:true, Keycode:Key.F3 }) { OpenKampung(); return; }
+        if (ev is InputEventKey { Pressed:true, Keycode:Key.F4 }) { GetTree().SetMeta("episode", true); OpenKampung(); return; }
         if (ev is InputEventKey { Pressed: true, Echo: false } key)
         {
             if (key.Keycode == Key.R) occluders.Visible = !occluders.Visible;

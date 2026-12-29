@@ -33,6 +33,8 @@ flowchart LR
 | Barang | Pintu Barang di ujung utara jalan raya |
 | Jalan lama | Aspal tetap menabrak tembok: kota ini dulu menyambung |
 
+**Alasan resmi kini berbeda.** Sejak 30 Desember 2026 ceritanya: di luar tembok masih beracun akibat perang. Slogan di tembok sudah diganti. Paragraf berikut mencatat alasan lama.
+
 **Alasan resmi (usulan cerita).** Saat siaga, pintu hulu ditutup, debit kali dialihkan ke luar, dan hujan di dalam dipompa. **Petunjuk bohongnya** terlihat pemain: kawat condong ke dalam, dan kalinya sendiri ada di dalam tanggul.
 
 ## Hitungan
