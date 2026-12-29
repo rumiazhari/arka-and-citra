@@ -72,7 +72,7 @@ flowchart TD
 - Its hidden function is stock: its people supply other sectors.
 - A giant wall closes it in on every side. The river passes through; people cannot.
 - Residents, from children to the oldest, do not know that the rich city exists.
-- Residents believe **the outside is still poisoned by the war**. It was true once, which makes the lie hard to disprove.
+- Residents believe **the outside is still poisoned by the war** and that nothing lives there. It was true once, which makes the lie hard to disprove.
 
 **Proposed**
 
@@ -134,6 +134,8 @@ The earlier "Kota Taman" plan is not approved. Do not build from it.
 - **Their father** was clever and loved building things, with an engineer's talent. The regime saw that as dangerous.
 - Two years ago he was "chosen" to work for the good of the sector. He never came back.
 - His letters still arrive every month, but Kulsum has begun to feel that this is not how her husband writes. So when Citra is chosen too, she has reason to be both proud and suspicious.
+- At the start Kulsum does not know the truth. She hides one thing her husband built: a small, forbidden **radio** she has never dared to switch on.
+- In Episode 1 the radio picks up a broadcast from outside the wall, where nothing should be alive.
 
 ```mermaid
 flowchart LR
@@ -143,6 +145,7 @@ flowchart LR
     Arka[Arka senses something wrong] --> Kulsum
     Kulsum --> Hide[The family hides her gift]
     Hide --> Search[They look for past winners]
+    Radio[The hidden radio picks up a broadcast] --> Learn
     Search --> Learn[They gain forbidden knowledge]
     Learn --> Stronger[More options]
     Learn --> Suspicion[More suspicion]
@@ -156,7 +159,8 @@ flowchart LR
 
 **Open**
 
-- What Kulsum knows at the start, and how much Arka tells her.
+- Who is broadcasting, and what the broadcast says.
+- How much Arka tells his mother, and whether he knows about the radio.
 - Where their father is now, whether he is alive, and who writes the letters.
 - Whether he keeps the name Hendra from the earlier story.
 - What happens if Kulsum lets Citra accept the prize.
