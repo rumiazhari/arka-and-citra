@@ -88,6 +88,7 @@ Clues to the truth should be things the player can see and residents have learne
 - Residents are poor because the sector is run that way. They are never stupid, lazy or dirty by nature. When they turn violent, show the fear and loss that drove them there.
 - Practical intelligence is everywhere: repairs, trade, care, jokes.
 - Define elites by power and by where their money comes from, never by ethnicity or religion. Other sectors hold other nationalities; treat each with the same care as the kampung.
+- In the second sector, suspicion of foreigners comes from a sealed, uniform society that has never met one. It is not a trait of Germanic people. Residents there are captives too.
 - Faith is part of daily life here. The regime may misuse religious language; the faith itself is not the joke.
 
 ## 7. Stay original

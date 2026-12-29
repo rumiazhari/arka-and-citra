@@ -241,13 +241,33 @@ Possible fates of 6221, given by the owner as examples and not a final list:
 
 **Proposed**
 
+- Travel runs through the portal in the government block: from 6221 to another sector, on to the regime's city, and back to 6221.
+- Small choices do not branch the story at once. They add up quietly into a few large states, such as the fate of 6221.
+- A large consequence is never announced, but a small sign always comes before it.
 - Three possible directions for an ending: join the elites while 6221 goes on suffering; destroy the system and bring war back; or return to 6221 and teach people in secret.
 
 **Open**
 
-- How travel between sectors works.
-- Which other sectors can be played, and in what order.
-- Whether Citra travels with Arka.
+- Which sectors can be played after the second one.
+
+### The second sector
+
+**Decided**
+
+- The second sector Arka visits is staged as the **Victorian era**. Its people are a homogeneous **Germanic** nation.
+- Arka and **Citra** are there together. They **cannot understand the language**.
+- They must **hide who they are**. In a society where everyone is alike, two foreigners are suspected at once.
+
+**Proposed**
+
+- Its name is **Sektor 4930**, following the pattern of 6221: 49 is Germany's country code and 30 is Berlin's area code.
+- It contrasts with the kampung: tidy and polite, with its cruelty kept out of sight.
+- The player learns the language bit by bit, and each learned word opens new choices.
+
+**Open**
+
+- What the elites use this sector for.
+- What brings Arka and Citra there.
 
 ## 9. What this replaces
 
@@ -259,7 +279,7 @@ Possible fates of 6221, given by the owner as examples and not a final list:
 
 ## 10. Questions for the owner
 
-1. Which other sector should the player visit first after 6221?
+1. What do the elites use the second, Victorian sector for?
 2. Where does the elite city stand in relation to the death zones, and what do residents see in the sky?
 3. Who do residents think lives or works in Menara, if the outside is poisoned?
 
