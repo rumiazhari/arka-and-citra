@@ -75,6 +75,42 @@ Example, in the right register:
 
 Clues to the truth should be things the player can see and residents have learned to ignore. Let the player connect them.
 
+### No spoilers in the game
+
+LORE.md, this file and our design discussions are **for the makers only**. Nothing in them may reach the player as an explanation. The owner asked for this on 30 December 2026 after playing the first prototype.
+
+This covers all text the player can see: dialogue, choices, narration, objectives, item names, notes, signs, menus and loading screens.
+
+**Arka knows only what he has lived through.**
+
+```mermaid
+flowchart LR
+    See[Arka sees or hears something] --> Feel[He reacts to it]
+    Feel --> Guess[He may guess, and guess wrong]
+    Guess --> Later[Later events prove or correct him]
+```
+
+- Before Arka says, thinks or chooses something, name the earlier scene where he learned it. If there is none, cut it.
+- Objectives say what Arka wants now. They never reveal what matters or what the answer is.
+- Item notes describe the object. They do not give the conclusion.
+- Narration stays with what can be seen and heard. It does not point out that something is strange.
+- What everyone in Kali Anyar believes is ordinary to them. They do not explain it to each other.
+- Do not copy sentences from LORE.md or from the examples here into the game.
+
+| Leaks (from the first prototype) | Why | Better |
+| --- | --- | --- |
+| Narration: "Kalender … menunjukkan tahun 2014. Tidak ada yang memperhatikannya." | A lore note read aloud | Show a calendar on the wall and say nothing |
+| Item: "Surat Bapak. Bukan cara Bapak menulis." | Gives the conclusion | "Surat Bapak. Bulan ini." |
+| Objective: "Cari tahu: ke mana anak-anak teladan pergi?" | Tells the player what the mystery is | "Tanya Mbak Marta soal Rizal" |
+| Kulsum: "Itu dari luar. Di luar kan tidak ada yang hidup." | Explains the premise to someone who shares it | "Matikan, Ka. Matikan." |
+
+### Natural dialogue
+
+- People speak to get something, avoid something or pass the time, not to inform the player.
+- Let them interrupt, dodge, change the subject and leave sentences unfinished. Use everyday spoken Indonesian: *nggak, udah, kok, sih, deh*.
+- Not every line is clever. If every character speaks in punchlines, none of them sounds real.
+- Read each scene aloud. Rewrite any line nobody would say.
+
 ## 5. Content limits
 
 - **Nothing sexual involving anyone under 18**, shown, implied or described. Arka is 16 and Citra is 7.
@@ -130,6 +166,8 @@ These people are already in the game's roster. Their traits suit the new story, 
 ## 10. Check before you commit
 
 - [ ] Everything built on is marked **Decided**.
+- [ ] No player-facing text explains the lore, and Arka says nothing he has not learned in an earlier scene.
+- [ ] The dialogue sounds natural when read aloud.
 - [ ] No resident line, sign or view reveals the outside by accident.
 - [ ] The joke is on the system.
 - [ ] The content limits in section 5 hold.
