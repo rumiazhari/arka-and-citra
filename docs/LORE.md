@@ -127,16 +127,19 @@ The earlier "Kota Taman" plan is not approved. Do not build from it.
 
 **Decided**
 
+- The player controls **Kulsum**, the mother of Arka and Citra. She must choose between pride in the prize and her suspicion of it.
 - **Citra**, 7, is gifted and has begun to ask "why".
 - Her teacher is proud and nominates her for the Beasiswa Teladan. This is the trigger of Episode 1.
-- **Arka**, 16, senses that something is wrong. He must hide his sister's gift while finding out where the winners go.
+- **Arka**, 16, senses that something is wrong. He tries to hide his sister's gift and find out where the winners go.
 
 ```mermaid
 flowchart LR
     Why[Citra asks why] --> Nominated[She is nominated]
-    Nominated --> Hide[Arka hides her gift]
-    Hide --> Search[He looks for past winners]
-    Search --> Learn[He gains forbidden knowledge]
+    Nominated --> Kulsum{Kulsum: pride or suspicion?}
+    Arka[Arka senses something wrong] --> Kulsum
+    Kulsum --> Hide[The family hides her gift]
+    Hide --> Search[They look for past winners]
+    Search --> Learn[They gain forbidden knowledge]
     Learn --> Stronger[More options]
     Learn --> Suspicion[More suspicion]
     Suspicion --> Neighbours[Neighbours pay the price]
@@ -149,8 +152,9 @@ flowchart LR
 
 **Open**
 
-- Who the player controls. The earlier story used their mother, Kulsum.
-- What Kulsum knows, and whether their father Hendra exists in this version.
+- What Kulsum knows at the start, and how much Arka tells her.
+- What happened to their father, and whether Hendra exists in this version.
+- What happens if Kulsum lets Citra accept the prize.
 - How long Citra has before she is taken.
 
 ## 7. What this replaces
@@ -163,8 +167,7 @@ The earlier outbreak story is no longer the direction: infected swarms, Hendra's
 2. Which year do residents think it is?
 3. Were the founders sincere?
 4. What lies between the wall and the city, and what do residents see in the sky?
-5. Who does the player control in Episode 1?
-6. Residents see goods and river water arrive from outside. What are they told about both? "Outside is poisoned" makes this harder to explain.
+5. Residents see goods and river water arrive from outside. What are they told about both? "Outside is poisoned" makes this harder to explain.
 
 ## Sources
 

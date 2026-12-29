@@ -88,7 +88,7 @@ The newest world is on branch `claude/project-thread-2x8q0x`, not on `main`. The
 | "SEKTOR 01" and similar numbers on wall panels | Hints at other sectors and clashes with 6221 | Renumber as wall segments |
 | "PUSAT KOTA 4 KM" road sign | Names a city residents do not know | Remove, or keep one worn-out copy as a clue |
 | Old road that runs into the wall | Shows that something was once beyond | Keep as a clue |
-| Goods gate, with night trucks | Residents can ask where goods come from | Needs an official answer. See LORE.md, question 6 |
+| Goods gate, with night trucks | Residents can ask where goods come from | Needs an official answer. See LORE.md, question 5 |
 
 ### Residents who already fit
 
