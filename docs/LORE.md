@@ -170,7 +170,12 @@ The earlier "Kota Taman" plan is not approved. Do not build from it.
 - Her teacher is proud and nominates her for the Beasiswa Teladan. This is the trigger of Episode 1.
 - The player controls **Arka**, 16. He senses that something is wrong. He tries to hide his sister's gift and find out where the winners go.
 - **Their father** was clever and loved building things, with an engineer's talent. The regime saw that as dangerous.
-- **Kulsum** is their mother. She **dies in Episode 1**. Her death is pitiful and devastates Arka and Citra, but it is not sadistic. How she dies is open.
+- **Kulsum** is their mother. She **dies in Episode 1**. Her death is pitiful, not sadistic, and there is no blood:
+  1. Because of the trouble Arka and Citra cause, the rice ration is cut. Residents panic and scramble for it.
+  2. Kulsum queues for her children's sake and is pushed to the ground. Nobody means to kill her, and nobody stops to help.
+  3. Arka finds her after the crowd has gone. She looks asleep, and her hand still holds a small bag of rice for Citra.
+  4. The next day the queue reopens on the same spot. The clerk only says: *"Maju, maju, jangan melamun."* ("Move along, move along, no daydreaming.")
+  5. That night Arka has to cook the rice for Citra.
 - Two years ago their father was "chosen" to work for the good of the sector. He never came back.
 - His letters still arrive every month, but Kulsum has begun to feel that this is not how her husband writes. So when Citra is chosen too, she has reason to be both proud and suspicious.
 - At the start Kulsum does not know the truth. She hides one thing her husband built: a small, forbidden **radio** she has never dared to switch on.
@@ -188,7 +193,8 @@ flowchart LR
     Learn --> Stronger[More options]
     Learn --> Suspicion[More suspicion]
     Suspicion --> Neighbours[Neighbours pay the price]
-    Neighbours --> Hide
+    Neighbours --> Ration[The rice ration is cut]
+    Ration --> Queue[Kulsum dies in the rice queue]
 ```
 
 **Proposed**
@@ -200,7 +206,7 @@ flowchart LR
 **Open**
 
 - Who is broadcasting, and what the broadcast says.
-- How Kulsum dies, and when in the episode.
+- What exactly Arka and Citra do that gets the ration cut, and when in the episode Kulsum dies.
 - How the radio reaches Arka.
 - Where their father is now, whether he is alive, and who writes the letters.
 - Whether he keeps the name Hendra from the earlier story.
