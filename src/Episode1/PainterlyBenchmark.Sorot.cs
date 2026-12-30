@@ -7,7 +7,7 @@ using static System.MathF;
 
 namespace ArkaAndCitra;
 
-// The staging of Episode 1: camera cuts to whoever speaks, neighbours answer
+// The staging of Episode 1: Arka's eyes go to whoever speaks, neighbours answer
 // at their doors, and the two favours are things really carried down the lane.
 public partial class PainterlyBenchmark
 {
@@ -24,24 +24,22 @@ public partial class PainterlyBenchmark
     }
     private void EpSorot(float dt)
     {
-        if (ep == null || !EpTahan || !epDariAtas || epSorot == null || ep.Akhir != "" || ep.Adegan.AksiAwal == "gerbang") return;
-        epSorotLama += dt;
-        foreach (var p in selfShadows) p.Key.CastShadow = epSorot == walker ? p.Value : GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
-        var f = epSorot; float yaw = f.Rotation.Y; var kepala = f.Position + Vector3.Up * (f.Person.Height - .14f);
-        if (f == walker) { var d = feet.DirectionTo(epTempat[epHadap].Berdiri); yaw = Atan2(d.X, d.Y); }
-        var muka = new Vector3(Sin(yaw), 0, Cos(yaw)); var sisi = new Vector3(muka.Z, 0, -muka.X);
-        float jarak = 1.62f - .22f * Min(1, epSorotLama / 6); // a slow push in
-        // Arka listens from in front of the speaker: stand well off the side he is not on.
-        float geser = f == walker ? -.42f : (walker.Position - f.Position).Dot(sisi) > 0 ? -.72f : .72f;
-        var mata = kepala + muka * jarak + sisi * geser + Vector3.Up * .02f;
-        camera.Position = mata; camera.LookAt(kepala + Vector3.Down * .10f); camera.Fov = 44; camera.VOffset = -.14f;
-        epKabur ??= new CameraAttributesPractical { DofBlurFarEnabled = true, DofBlurAmount = .07f, DofBlurFarTransition = 2.5f };
-        epKabur.DofBlurFarDistance = jarak + 1.1f; camera.Attributes = epKabur;
+        if (ep == null || !EpTahan || epSorot == null || ep.Akhir != "" || ep.Adegan.AksiAwal == "gerbang") return;
+        // The scene stays in Arka's eyes: they turn to the speaker, and the
+        // attention narrows a little. While he talks himself they stay put.
+        epSorotLama += dt; float ikut = 1 - Exp(-dt * 5);
+        if (epSorot != walker)
+        {
+            var d = epSorot.Leher() + Vector3.Up * .07f - camera.Position; float jarak = d.Length(); if (jarak > 6 || jarak < .3f) return;
+            lookYaw = Mathf.LerpAngle(lookYaw, Atan2(-d.X, -d.Z), ikut); lookPitch = Mathf.Lerp(lookPitch, Atan2(d.Y, new Vector2(d.X, d.Z).Length()), ikut);
+            epKabur ??= new CameraAttributesPractical { DofBlurFarEnabled = true, DofBlurAmount = .07f, DofBlurFarTransition = 2.5f };
+            epKabur.DofBlurFarDistance = jarak + 1.1f; camera.Attributes = epKabur;
+        }
+        camera.Fov = Mathf.Lerp(camera.Fov, 75 - 20 * Min(1, epSorotLama), ikut); FirstPersonFrame();
     }
     private void EpSorotSelesai()
     {
         epSorot = null; camera.Attributes = null; camera.Fov = 75;
-        foreach (var p in selfShadows) p.Key.CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
     }
 
     // ---- neighbours at their doors -----------------------------------------

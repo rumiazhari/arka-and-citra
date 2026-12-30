@@ -223,7 +223,6 @@ public partial class PainterlyBenchmark
         }
         for(int i=0;i<tkWarga.Count;i++){
             var w=tkWarga[i];
-            if(Indoors){w.Actor.Visible=false;continue;}
             if(w.Jalur<0 || w.Actor.Position.DistanceTo(walker.Position)>44){
                 w.Actor.Visible=false;w.Jalur=-1;
                 if(tkDekatJalur.Length==0)continue;

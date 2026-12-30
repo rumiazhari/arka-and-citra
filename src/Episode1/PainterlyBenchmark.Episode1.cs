@@ -20,7 +20,7 @@ public partial class PainterlyBenchmark
     private readonly List<(Node3D Milik, Label3D Papan)> epNama = [];
     private Node3D epMesin = null!, epPeta = null!; private MultiMeshInstance3D epTitik = null!; private Label3D epPanah = null!;
     private Queue<Baris> epAntre = new(); private Action? epSesudah;
-    private bool epDariAtas, epMenawar, epIkut; private float epWaktu, epJam, epCariRute, epCeletuk, epDetik;
+    private bool epBicara, epMenawar, epIkut; private float epWaktu, epJam, epCariRute, epCeletuk, epDetik;
     private int epKeCeletuk; private List<Vector2> epRute = []; private string epDekat = "";
     private Vector2 epPt; private List<Vector2> epPtRute = []; private int epPtKe; private float epPtDiam = 6, epPtFase; private string epPtTuju = "", epHadap = "sd";
     private const float EpDengar = 16;
@@ -139,8 +139,7 @@ public partial class PainterlyBenchmark
         var a = ep!.Adegan;
         if (a.AksiAwal == "gerbang") EpGerbang();
         if (ep.Kini == "pagi") EpTaruh("Citra", "sd", -1.75f, .45f);
-        // Conversations are held at eye level: from above, the lanes' roofs hide the faces.
-        if (!firstPerson) { SetFirstPerson(true); epDariAtas = true; EpTatap(); }
+        if (!firstPerson) SetFirstPerson(true); if (!epBicara) { epBicara = true; EpTatap(); }
         if (DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Visible;
         epLayar.Gambar(a.Gambar, ep, EpRekap()); epMenawar = false; epBaris = -1;
         if (a.Catat != null) EpCatat(a.Catat);
@@ -210,10 +209,10 @@ public partial class PainterlyBenchmark
     private void EpJalan()
     {
         epLayar.Tutup(); epCariRute = 0; EpSorotSelesai();
-        if (epDariAtas) { epDariAtas = false; SetFirstPerson(false); }
+        epBicara = false;
         if (ep!.Tugas == "berangkat") EpPindah("rumah"); else EpAtur();
         if (firstPerson && DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Captured;
-        epCeletuk = 7; if (ep.Tugas == "cari" && ep.Selesai.Count == 0) epLayar.Kabarkan("Ikuti titik kuning.  M  peta   •   Shift  lari   •   V  kamera");
+        epCeletuk = 7; if (ep.Tugas == "cari" && ep.Selesai.Count == 0) epLayar.Kabarkan("Ikuti titik kuning.  M  peta   •   Shift  lari");
     }
     private bool EpInput(InputEvent e)
     {

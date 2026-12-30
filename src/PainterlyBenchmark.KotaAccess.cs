@@ -93,6 +93,11 @@ public partial class PainterlyBenchmark
         foreach(var bay in active.Levels[next])if(HitsSpace(bay,to))return false;
         return stair>=0||!HuniTerhalang(active,next,to);
     }
+    // The street as everybody else walks it, whichever floor Arka is on.
+    private bool CanWalkLuar(Vector2 q){
+        if(visitPlan==null&&level==0)return CanWalk(q);
+        var (p,l,f)=(visitPlan,level,flight);visitPlan=null;level=0;flight=-1;bool boleh=CanWalk(q);(visitPlan,level,flight)=(p,l,f);return boleh;
+    }
     private bool StrideKota(Vector2 delta){
         int count=Math.Max(1,(int)Ceiling(delta.Length()/.075f));
         var origin=feet;

@@ -328,7 +328,7 @@ public partial class PainterlyBenchmark
         float lebar=LebarRuas(p.From,p.To),maks=Max(.1f,lebar*.5f-.31f),kini=inset+p.Samping,butuh=dari.Setengah+.31f,nilai=1e9f,ke=kini;
         for(float s=-maks;s<=maks+.001f;s+=Max(.12f,maks/7)){
             var q=a+axis*p.Distance+axis.Orthogonal()*s;if(!LlLihat(dari,q,out _,out float l,out _))continue;float d=l-dari.S,c=Abs(s-kini)+(Abs(d)<butuh?6*(butuh-Abs(d)):0)+(d*sisi<0&&Abs(sisi)>.05f?(tau<1.2f?1.8f:.5f):0);
-            foreach(var o in llRintang)if(o.P.DistanceSquaredTo(q)<(o.R+.19f)*(o.R+.19f)&&o.N!=p&&o.K!=dari)c+=o.Orang||o.K!=null?1.2f:5;if(c>=nilai||!CanWalk(q))continue;nilai=c;ke=s;}
+            foreach(var o in llRintang)if(o.P.DistanceSquaredTo(q)<(o.R+.19f)*(o.R+.19f)&&o.N!=p&&o.K!=dari)c+=o.Orang||o.K!=null?1.2f:5;if(c>=nilai||!CanWalkLuar(q))continue;nilai=c;ke=s;}
         p.Ingin=ke-inset;p.Cepat=tau<.85f?2.8f:1.5f;
         if(tau<.85f&&dari.Speed>1.3f&&Abs(ke-kini)>.12f&&p.Lompat<=0){p.Lompat=.45f;llHitungLompat++;if(llHitungLompat%3==0)LlUcap(p.Actor,Pilih(["Eits!","Astaga!","Pelan-pelan, Bang!","Awas!"],llHitungLompat,79),1.5f);}
         return true;
@@ -340,8 +340,8 @@ public partial class PainterlyBenchmark
     private void LlMinggir(Passer p,Kendaraan v){
         if(p.Kendali!=null||p.Station!=null)return;if(!p.Stationary){p.Ancam=9;return;}if(p.Geser!=null)return;
         var at=LlDi(p);if(!LlLihat(v,at,out _,out float lat,out var u))return;var o=u.Orthogonal();float s=lat-v.S,terbaik=9;Vector2? ke=null;
-        for(float d=-1.6f;d<=1.61f;d+=.2f){var q=at+o*d;if(Abs(s+d)<v.Setengah+.30f||!CanWalk(q)||!LlKosong(q,at)&&Abs(d)>.1f)continue;if(Abs(d)<terbaik){terbaik=Abs(d);ke=q;}}
-        if(ke==null)for(float d=.6f;d<2.6f;d+=.4f)foreach(int g in new[]{1,-1}){var q=at+u*d*g;if(ke==null&&CanWalk(q)&&LlKosong(q,at))ke=q;}
+        for(float d=-1.6f;d<=1.61f;d+=.2f){var q=at+o*d;if(Abs(s+d)<v.Setengah+.30f||!CanWalkLuar(q)||!LlKosong(q,at)&&Abs(d)>.1f)continue;if(Abs(d)<terbaik){terbaik=Abs(d);ke=q;}}
+        if(ke==null)for(float d=.6f;d<2.6f;d+=.4f)foreach(int g in new[]{1,-1}){var q=at+u*d*g;if(ke==null&&CanWalkLuar(q)&&LlKosong(q,at))ke=q;}
         if(ke is {} y){p.Geser=y;p.Kaki??=new(p.Actor);p.Kaki.At=at;p.Kaki.Yaw=p.Actor.Rotation.Y;if(p.Kawan!=null){p.Kawan.Kawan=null;p.Kawan=null;}}
     }
     // Squeezed by a turning body: the shortest way out, at a hurried walk.

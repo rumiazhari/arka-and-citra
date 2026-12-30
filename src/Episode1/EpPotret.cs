@@ -16,7 +16,7 @@ public partial class PainterlyBenchmark
             for (int k = 0; k < adegan.Length; k++)
             {
                 if (bidik != null && !bidik.Contains(k)) continue;
-                epDariAtas = false; SetFirstPerson(false); EpSampai(adegan[k]); if (args.Contains("--mata")) SetFirstPerson(true);
+                epBicara = false; SetFirstPerson(true); EpSampai(adegan[k]); for (int i = 0; i < 90; i++) EpSorot(1 / 60f); RagaLeher(1);
                 KotaTrafikReset(); StreetCrowd(0); TkKerumunan(0); HidupLangkah(0); BrgAlirkan(true); FsAlirkan(true);
                 for (int i = 0; i < 5; i++) { epLayar.Tuntaskan(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
                 using var img = GetViewport().GetTexture().GetImage(); img.SaveJpg(ReviewFile($"episode1-{k:00}-{adegan[k].TrimStart('@')}.jpg"), .93f); GD.Print("EPISODE1_GAMBAR " + adegan[k]);

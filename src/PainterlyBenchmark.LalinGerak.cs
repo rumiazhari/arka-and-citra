@@ -90,7 +90,7 @@ public partial class PainterlyBenchmark
         else{var a=junctions[v.From].Point;var u=a.DirectionTo(junctions[v.To].Point);float y=(v.R-a).Dot(u.Orthogonal()),mau=Atan2(u.X,u.Y),lat=Mathf.Clamp(v.S,-LlTepi(v,v.From,v.To),LlTepi(v,v.From,v.To));
             float psi=Mathf.AngleDifference(mau,v.Heading),target=Mathf.Clamp((y-lat)*.55f,-.45f,.45f);LlPutarSetir(v,Atan((psi-target)*1.6f*v.Panjang),dt);}
         LlGulirke(v,ds,v.Setir,out var F,out var R,out var h);
-        if(!LlBolehPose(v,F,R,ds,out _,out _)){v.Lm=0;return false;}
+        if(!LlBolehPose(v,F,R,ds,out var k,out bool dinding)){v.Lm=0;if(!dinding)LlMintaMundur(v,k);return false;}
         LlGerakkan(v,F,R,h,ds,dt);LlUkurJalur(v,false);return true;
     }
 
@@ -141,6 +141,12 @@ public partial class PainterlyBenchmark
             if(v.Diam<(k.Main?30:3))return;}
         v.Diam=Max(0,v.Diam-dt);v.F=F;v.R=R;v.At=(F+R)*.5f;v.Heading=Mathf.Wrap(h,-PI,PI);v.Maju=Abs(w)*v.Panjang*.4f;v.Roll=Mathf.Lerp(v.Roll,0,Min(1,dt*5));LlSegarkan(v);
     }
+    // Someone behind keeps the one backing out shut in: the queue backs up with him.
+    private void LlMintaMundur(Kendaraan v,Rintang k){
+        if(k.N is {} n){LlSenggol(n,v);LlMinggir(n,v);return;}
+        if(k.Orang||k.K is not {Kini:Tahap.Jalan} o||o==naikDi&&naikTurun||o.Putar>0||o.Mundur>0||o.Tahan>0||o.Speed>.3f||o.Arah.Dot(v.At-o.At)<=0)return;
+        o.Mundur=o.Mobil?1.8f:1.3f;o.Potong=0;o.Lm=0;llHitungMundur++;
+    }
     // Whoever stands in the swing of a turning machine rolls back a little.
     private static void LlBeriRuang(Kendaraan o,Kendaraan v){if(o.Kini==Tahap.Jalan&&o.Putar<=0&&o.Mundur<=0&&o.JedaMundur<=0&&o.Speed<.3f&&o.Arah.Dot(v.At-o.At)>0){o.Mundur=o.Mobil?1.4f:1.0f;o.Potong=0;o.Lm=0;}}
     private void LlSelesaiBalik(Kendaraan v){
@@ -179,24 +185,16 @@ public partial class PainterlyBenchmark
 
     // ---- the player in the way ----------------------------------------------
     private Vector2 pemainDorong;private float pemainJatuh,pemainKebal,pemainGoyang;
-    private bool LlTabrakPemain(Kendaraan v){
-        if(pemainKebal>0||naikDi!=null||Indoors||EpTahan)return false;float laju=v.Speed,M=v.M.Massa;if(laju<.7f)return false;
-        // One-dimensional impact with a 62 kg walker, then friction stops the slide.
-        var arah=(v.Arah*1.5f+(feet-v.F).Normalized()).Normalized();float ke=Min(4.6f,(1+.15f)*M/(M+62)*laju);pemainDorong=arah*ke;pemainKebal=3.5f;pemainGoyang=Min(1,.35f+laju*.16f);
-        if(laju>2.2f)pemainJatuh=1;v.Speed*=(M-.15f*62)/(M+62);v.Akses=-v.M.RemMaks;v.Diam=0;v.Tahan=Max(v.Tahan,laju>2.2f?3.2f:1.2f);if(v.RodaDua)v.Oleng=.12f;
-        llHitungTabrakPemain++;LlBunyi(v);LlUcap(v.Awak[0].F,laju>2.2f?Pilih(["Astaga! Nggak apa-apa, Dek?","Waduh! Sakit nggak?","Ya ampun, maaf, maaf!"],v.Trip,91):Pilih(["Eh, awas dong!","Hati-hati, Dek!","Jangan di tengah jalan!"],v.Trip,92),2.8f);
-        foreach(var n in neighbours)if(n.Actor.Visible&&LlDi(n).DistanceSquaredTo(feet)<20&&n.Lompat<=0&&n.Kendali==null){LlUcap(n.Actor,"Eh, ketabrak!",1.6f);break;}
-        return true;
-    }
     // Slide, tumble, get up. The eye drops and rolls; nothing worse follows.
     private void LlPemainLangkah(float dt){
-        pemainKebal=Max(0,pemainKebal-dt);pemainGoyang=Mathf.MoveToward(pemainGoyang,0,dt*.7f);if(pemainJatuh>0)pemainJatuh=Max(0,pemainJatuh-dt/1.9f);
+        pemainKebal=Max(0,pemainKebal-dt);pemainGoyang=Mathf.MoveToward(pemainGoyang,0,dt*.7f);if(pemainJatuh>0)pemainJatuh=Max(0,pemainJatuh-dt/ragaLama);
         if(pemainDorong==Vector2.Zero)return;var s=pemainDorong*dt;if(!StrideKota(s)&&!StrideKota(new(s.X,0)))StrideKota(new(0,s.Y));StreamKota();
         pemainDorong=pemainDorong.MoveToward(Vector2.Zero,(pemainJatuh>0?.45f:.65f)*9.81f*dt);
     }
     private bool PemainTerganggu=>pemainDorong!=Vector2.Zero||pemainJatuh>.12f;
     private void LlKamera(){
-        if(naikDi!=null){if(firstPerson)NaikKamera();return;}if(pemainJatuh<=0&&pemainGoyang<=0||!firstPerson)return;float u=1-pemainJatuh,turun=pemainJatuh>0?Halus(0,.16f,u)*(1-Halus(.55f,1,u)):0;
-        camera.Position+=Vector3.Down*(1.02f*turun);camera.Rotation+=new Vector3(.22f*turun+.05f*pemainGoyang*Sin(idleTime*31),.03f*pemainGoyang*Sin(idleTime*23),.62f*turun+.06f*pemainGoyang*Sin(idleTime*19));
+        if(!firstPerson)return;if(naikDi is {} v)camera.Rotation+=new Vector3((v.Rangka?.Rotation.X??0)*.8f,0,-(v.Rangka?.Rotation.Z??0)*.6f);
+        if(pemainGoyang>0)camera.Rotation+=new Vector3(.05f*pemainGoyang*Sin(idleTime*31),.03f*pemainGoyang*Sin(idleTime*23),.06f*pemainGoyang*Sin(idleTime*19));
+        if(pemainJatuh>0)camera.Basis=new Basis(ragaMiring)*camera.Basis;
     }
 }

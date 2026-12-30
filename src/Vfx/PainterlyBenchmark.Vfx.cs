@@ -56,7 +56,7 @@ public partial class PainterlyBenchmark
         bool inside=Indoors;
         var at=walker.GlobalPosition;
         if(vfxMotes!=null){vfxMotes.Position=at;vfxMotes.Visible=firstPerson;}
-        if(vfxMist!=null){vfxMist.Position=at;vfxMist.Visible=firstPerson && !inside;}
+        if(vfxMist!=null){vfxMist.Position=at;vfxMist.Transparency=Mathf.MoveToward(vfxMist.Transparency,inside?1:0,(float)GetProcessDeltaTime()/.8f);vfxMist.Visible=firstPerson && vfxMist.Transparency<.99f;}
         VfxSteps(dt,inside);
         VfxMirror(dt,inside);
     }

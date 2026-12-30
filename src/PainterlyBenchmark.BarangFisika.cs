@@ -327,7 +327,7 @@ public partial class PainterlyBenchmark
         var goal=new Basis(Vector3.Up,yaw);var rot=(goal*body.GlobalBasis.Orthonormalized().Inverse()).GetRotationQuaternion();
         float ang=2*Acos(Mathf.Clamp(Abs(rot.W),0,1));var axis=new Vector3(rot.X,rot.Y,rot.Z)*(rot.W<0?-1:1);if(axis.LengthSquared()>1e-6f)axis=axis.Normalized();
         body.AngularVelocity=body.AngularVelocity.Lerp(axis*ang*8,Min(1,dt*12));
-        if(!firstPerson){var side=new Vector3(ahead.Z,0,-ahead.X);var f=(Figure)walker;float half=Mathf.Clamp(d.R*.8f,.05f,.24f);for(int i=0;i<2;i++)f.Raih(i,centre+side*(i*2-1)*half-ahead*.04f,Min(1,pegangLama*5));}
+        {var side=new Vector3(ahead.Z,0,-ahead.X);var f=(Figure)walker;float half=Mathf.Clamp(d.R*.8f,.05f,.24f);for(int i=0;i<2;i++)f.Raih(i,centre+side*(i*2-1)*half-ahead*.04f,Min(1,pegangLama*5));}
     }
 
     // ---- impacts --------------------------------------------------------------

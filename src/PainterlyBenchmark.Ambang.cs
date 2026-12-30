@@ -117,7 +117,7 @@ public partial class PainterlyBenchmark
     }
     private bool HuniTerhalang(HousePlan plan,int f,Vector2 ke){
         if(!pintuHidup)return false;
-        foreach(var p in plan.Warga)if(p.Bangkit&&!p.Pergi&&p.Lantai==f&&p.Tubuh!=null){float d=p.At.DistanceSquaredTo(ke);if(d<.40f*.40f&&d<p.At.DistanceSquaredTo(feet))return true;}
+        foreach(var p in plan.Warga)if(p.Bangkit&&!p.Pergi&&p.Lantai==f&&p.Tubuh!=null){if(p.At.DistanceSquaredTo(ke)>1)continue;var dia=RagaOrang(p.Tubuh,p.At,p.Yaw);float d=RagaCelah(RagaSaya(ke),dia,out _);if(d<0&&d<RagaCelah(RagaSaya(feet),dia,out _)-1e-5f)return true;}
         return false;
     }
     // Rooms are only drawn while their door lets anyone look in.

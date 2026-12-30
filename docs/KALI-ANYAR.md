@@ -23,7 +23,7 @@ Mulai di Pasar Sore. Ikuti jalan beraspal ke timur menuju jalan raya atau belok 
 
 Pilih **12** pada peta untuk menuju Gang Pasar. Papan **GANG BUNTU** menandai gang selebar 1,47 m yang berbelok di antara rumah. Putar balik untuk kembali ke mulut gang.
 
-Gunakan **WASD** untuk berjalan, **Shift** untuk berlari, **E** untuk membuka atau menutup pintu depan dan sekat dari kedua sisi, **V** untuk berganti kamera, dan **F3** untuk kembali ke klinik. Di kamera orang pertama, **Esc** melepas penunjuk tetikus dan klik kiri menangkapnya kembali.
+Gunakan **WASD** untuk berjalan, **Shift** untuk berlari, **E** untuk membuka atau menutup pintu depan dan sekat dari kedua sisi, dan **F3** untuk kembali ke klinik. **Esc** melepas penunjuk tetikus dan klik kiri menangkapnya kembali.
 
 Semua 13.510 persil dapat dimasuki. Lihat [panduan tangga, denah dan galeri interior](KALI-ANYAR-INTERIORS.md).
 

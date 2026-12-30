@@ -9,7 +9,7 @@ Tekan **F4** dari klinik atau jalankan `-- --episode1`. [Cara main, isi, dan yan
 
 ## Act I · Kelurahan Kali Anyar
 
-Kampung utama kini memakai denah baru seluas 47,83 ha. Buka dengan **F3** dari klinik atau jalankan `-- --kelurahan`. Tekan **M** untuk peta, **E** untuk pintu, **V** untuk kamera dan **Tab** untuk berpindah lokasi.
+Kampung utama kini memakai denah baru seluas 47,83 ha. Buka dengan **F3** dari klinik atau jalankan `-- --kelurahan`. Tekan **M** untuk peta, **E** untuk pintu, dan **Tab** untuk berpindah lokasi.
 
 [Peta](assets/kali-anyar.png) · [Panduan dan riset Jakarta](docs/KALI-ANYAR.md) · [Material PBR dan cuplikan close-up](docs/KALI-ANYAR-MATERIAL.md) · [Interior dan galeri 3D](docs/KALI-ANYAR-INTERIORS.md)
 
@@ -56,10 +56,10 @@ See [surface generation, rig integration, hardware comparisons and remaining iss
 See [profiles, AEROMI measurements, screenshots and gameplay recording](docs/P05.md).
 
 ## First-person exploration
-Press **V** in the kampung to switch between isometric and first-person cameras. Mouse look, WASD/arrows to move, Esc releases the pointer, left-click recaptures. Launch directly with -- --kampung --first-person. The clinic benchmark remains unchanged.
+The game is played in first person only. Mouse look, WASD/arrows to move, Esc releases the pointer, left-click recaptures. Launch directly with -- --kampung --first-person. The clinic benchmark remains unchanged.
 
 ## P06–P10 integration
-[Enter the kampung and review the world changes](docs/P06-P10.md). Launch with `-- --kampung --first-person --sun=day --weather=humid`. Press V to switch views, E for a nearby sliding door, R for a sliding window and F to nudge a loose container.
+[Enter the kampung and review the world changes](docs/P06-P10.md). Launch with `-- --kampung --first-person --sun=day --weather=humid`. Press E for a nearby sliding door, R for a sliding window and F to nudge a loose container.
 
 ## Kampung interiors
 

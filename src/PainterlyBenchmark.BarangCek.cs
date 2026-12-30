@@ -76,15 +76,15 @@ public partial class PainterlyBenchmark
 
             cekSepi=false;
             // 4. Lift, hold, throw, break.
-            var ember=new Benda(Brg.Ember,1,new(Basis.Identity,GroundAt(feet+Vector2.Right*.7f,.06f)),0){Sementara=true};BrgHidupkan(ember,false);walker.Rotation=new(0,PI/2,0);lookYaw=PI*1.5f;await Tik(10);
-            BrgAmbil();Pasti(pegang!=null,"tidak bisa mengambil benda di depan");var dipegang=pegang!;await Tik(70);float tinggi=dipegang.Badan!.GlobalPosition.Y-walker.Position.Y;
+            var ember=new Benda(Brg.Ember,1,new(Basis.Identity,GroundAt(feet+Vector2.Right*.7f,.06f)),0){Sementara=true};BrgHidupkan(ember,false);walker.Rotation=new(0,PI/2,0);lookYaw=PI*1.5f;lookPitch=-1.05f;await Tik(10);
+            BrgAmbil();Pasti(pegang!=null,"tidak bisa mengambil benda di depan");var dipegang=pegang!;lookPitch=0;await Tik(70);float tinggi=dipegang.Badan!.GlobalPosition.Y-walker.Position.Y;
             BrgLempar();float v0=dipegang.Badan.LinearVelocity.Length(),janji=BrgLajuLempar(brgData[dipegang.Jenis].Massa);var asal=dipegang.Badan.GlobalPosition;await Tik(100);float jauh=dipegang.Hilang?0:dipegang.Badan!=null?dipegang.Badan.GlobalPosition.DistanceTo(asal):dipegang.T.Origin.DistanceTo(asal);
             int pecah=brgPecahJumlah;var vas=new Benda(Brg.VasBunga,0,new(Basis.Identity,GroundAt(feet+Vector2.Right*.8f,2.2f)),0){Sementara=true};BrgHidupkan(vas,false);await Tik(70);
             GD.Print($"BARANG_TANGAN tinggi={tinggi:F2}m lempar={v0:F1}/{janji:F1}m/s jarak={jauh:F1}m vas_pecah={brgPecahJumlah-pecah}");
             Pasti(tinggi>.45f&&Abs(v0-janji)<.4f&&jauh>1,"angkat atau lempar tidak bekerja");Pasti(brgPecahJumlah==pecah+1&&vas.Hilang,"vas jatuh 2,2 m tidak pecah");
 
             // A seat takes the player, and a hung thing comes off its nail.
-            var duduki=new Benda(Brg.KursiPlastik,0,new(Basis.Identity,GroundAt(feet+Vector2.Right*.8f,.06f)),0){Sementara=true};BrgHidupkan(duduki,false);walker.Rotation=new(0,PI/2,0);lookYaw=PI*1.5f;await Tik(20);
+            var duduki=new Benda(Brg.KursiPlastik,0,new(Basis.Identity,GroundAt(feet+Vector2.Right*.8f,.06f)),0){Sementara=true};BrgHidupkan(duduki,false);walker.Rotation=new(0,PI/2,0);lookYaw=PI*1.5f;lookPitch=-.9f;await Tik(20);
             BrgDuduk();await Tik(30);bool terduduk=dudukDi==duduki;float selisih=new Vector2(walker.Position.X-duduki.Di.X,walker.Position.Z-duduki.Di.Y).Length();BrgBangun();await Tik(10);BrgHapus(duduki);
             var gantung=brgAktif.FirstOrDefault(b=>b.Paku!=null&&b.Badan!=null);bool ayun=false,lepas=false;
             if(gantung!=null){var paku=gantung.Paku!.Value;gantung.Badan!.Sleeping=false;gantung.Badan.ApplyCentralImpulse(new Vector3(.8f,0,.8f)*gantung.Badan.Mass);await Tik(120);ayun=gantung.Badan.GlobalPosition.DistanceTo(paku)<1.4f&&gantung.Badan.GlobalPosition.Y<paku.Y+.3f&&gantung.Badan.GlobalPosition.Y>paku.Y-1.4f;BrgCabut(gantung);gantung.Badan.Sleeping=false;await Tik(90);lepas=gantung.Badan!=null&&gantung.Badan.GlobalPosition.Y<paku.Y-.4f;}

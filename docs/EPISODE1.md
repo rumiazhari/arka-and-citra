@@ -30,11 +30,11 @@ Tekan **F4** dari klinik, atau jalankan dengan `-- --episode1`.
 | 1 sampai 4, atau klik | memilih jawaban |
 | Spasi | lanjut |
 | A / D | memutar radio |
-| V, M | kamera, peta |
+| M | peta |
 
 ## Dialog
 
-- Kamera pindah ke wajah siapa pun yang sedang bicara.
+- Mata Arka menoleh ke siapa pun yang sedang bicara, dan pandangannya sedikit menyempit.
 - Sebagian kalimat bisa dipotong dengan Q.
 - Pilihan berbatas waktu; diam juga sebuah jawaban.
 - Teks di layar tidak memuat lore atau kesimpulan. Arka hanya tahu yang ia alami.

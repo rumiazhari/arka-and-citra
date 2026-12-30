@@ -113,8 +113,4 @@ public partial class PainterlyBenchmark
         var p=NaikPintu(v);yield return p;yield return p-v.Arah*.5f;yield return p+v.Arah*.6f;yield return p-v.Arah*2.9f;
         if(naikMenunggu>4)foreach(float r in new[]{1.3f,1.7f,2.3f,3.0f,3.8f})for(int i=0;i<16;i++)yield return v.At+v.Arah.Orthogonal().Rotated(i*Tau/16)*r;
     }
-    private void NaikKamera(){
-        if(naikDi is not {} v)return;float u=Halus(0,1,naikT);var mata=v.Root.GlobalTransform*new Vector3(kursiPemain.X,1.50f,kursiPemain.Z+.10f);var berdiri=walker.Position+Vector3.Up*((Figure)walker).Person.Height*.93f;
-        camera.Position=berdiri.Lerp(mata,u);camera.Rotation=new(lookPitch+(v.Rangka?.Rotation.X??0)*.8f,lookYaw,-(v.Rangka?.Rotation.Z??0)*.6f);
-    }
 }

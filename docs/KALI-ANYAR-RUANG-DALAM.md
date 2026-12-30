@@ -1,6 +1,6 @@
 # Kali Anyar: ruang dalam setiap bangunan
 
-Ke-13.510 bangunan punya denah, perabot dan orang sendiri. Dekati pintu, tekan **E**, masuk. Pintu dan tirai dalam juga memakai **E**; **V** mengganti kamera.
+Ke-13.510 bangunan punya denah, perabot dan orang sendiri. Dekati pintu, tekan **E**, masuk. Pintu dan tirai dalam juga memakai **E**.
 
 ```mermaid
 flowchart LR

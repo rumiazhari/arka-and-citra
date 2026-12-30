@@ -64,7 +64,7 @@ public partial class PainterlyBenchmark
         for(int i=0;i<llKantong.Count;i++){
             var g=llKantong[i];float d=g.P.DistanceSquaredTo(feet);
             if(d<40*40){
-                if(llKantongRupa.TryGetValue(i,out var ada)){ada.Visible=!Indoors;continue;}
+                if(llKantongRupa.TryGetValue(i,out var ada)){continue;}
                 var root=Group("Parkir",Vector3.Zero);llKantongRupa[i]=root;var cat=new Joinery();var tiang=new Joinery();
                 foreach(var q in g.Isi){
                     float L=q.Mobil?2.2f:1.02f,W=q.Mobil?.93f:.40f;var o=q.U.Orthogonal();
@@ -186,7 +186,7 @@ public partial class PainterlyBenchmark
         foreach(var n in neighbours)if(n.Actor.Visible){var p=n.Actor.Position;var q=new Vector2(p.X,p.Z);if(q.DistanceSquaredTo(feet)<44*44)llRintang.Add(new(){P=q,V=n.Laju,R=.21f,N=n,Orang=true});}
         foreach(var p in pemain)if(p.Tubuh.Visible&&p.Lantai==0)llRintang.Add(new(){P=p.At,R=.21f,Orang=true});
         foreach(var l in lintas)llRintang.Add(new(){P=l.K.At,R=.21f,Orang=true});
-        if(!DiAtas&&!Indoors&&naikDi==null)llRintang.Add(new(){P=feet,R=pemainKebal>0?.25f:.44f,Orang=true,Main=true});
+        if(!DiAtas&&!Indoors&&naikDi==null)llRintang.Add(new(){P=feet,R=pemainJatuh>0?.62f:.30f,Orang=true,Main=true});
         foreach(var x in llInsiden)if(x.Diusung){var u=new Vector2(x.Tandu!.Basis.Z.X,x.Tandu.Basis.Z.Z).Normalized();for(int i=-1;i<=1;i++)llRintang.Add(new(){P=x.Pusat+u*(.75f*i),R=.34f,Orang=true});}
         foreach(var b in brgRintang)llRintang.Add(new(){P=b.Di,R=brgData[b.Jenis].R,B=b});
         foreach(var v in trafik){if(!v.Active)continue;v.Ri=llRintang.Count;LlCakram(v,v.F,v.R,(p,r)=>llRintang.Add(new(){P=p,V=v.Arah*v.Speed,R=r,K=v}));
@@ -203,6 +203,7 @@ public partial class PainterlyBenchmark
         foreach(var o in llRintang){
             if(o.K==v||o.B is {Hilang:true}||o.P.DistanceSquaredTo(f)>34)continue;
             float Dekat(Vector2 x,Vector2 y,Vector2 u){var a=x+u*(v.Moncong-v.Setengah);var b=y-u*(v.Buntut-v.Setengah);return Geometry2D.GetClosestPointToSegment(o.P,a,b).DistanceTo(o.P);}
+            if(o.Main){if(RagaKena(v,f,r)){hit=o;ada=true;break;}continue;}
             float d=Dekat(f,r,u1);if(d<v.Setengah+o.R-(o.Orang&&!o.Main?.03f:.015f)&&d<Dekat(F0,R0,u0)-1e-4f){hit=o;ada=true;if(o.Orang)break;}
         }
         kena=hit;return ada;
@@ -248,7 +249,6 @@ public partial class PainterlyBenchmark
     }
     private float llJeda0,llJedaInsiden=22;
     private void KotaTrafik(float dt){
-        if(Indoors){foreach(var v in trafik)v.Root.Visible=false;return;}
         LlUcapLangkah(dt);LlLukis();if(dt>0)LlIsiBangku(dt);llAnggaran=dt==0?999:3;
         LlKumpulkan();
         foreach(var v in trafik){

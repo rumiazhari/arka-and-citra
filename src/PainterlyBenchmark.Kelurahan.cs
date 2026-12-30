@@ -175,6 +175,7 @@ public partial class PainterlyBenchmark
         if(args.Contains("--cek-tembok")){TbPeriksa();return;}
         if(args.Contains("--gambar-tembok")){tbPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--cek-luar")){LuPeriksa();return;}
+        if(args.Contains("--cek-raga")){RagaPeriksa();return;}
         if(args.Contains("--gambar-luar")){luPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--cek-barang")){BrgPeriksa(false);return;}
         if(args.Contains("--cek-lalin")){LlPeriksa();return;}
@@ -341,6 +342,7 @@ public partial class PainterlyBenchmark
         }
         return InsideClear(pos,out _,out _);
     }
+    private float ragaLaju;
     private void KotaStep(float dt){
         if(v2DistrictWalk!=null)return;
         if(potret || tkPotret || v2Route!=null || materialProof || roomProof || (captureTown && worldShot>=12))return;
@@ -351,23 +353,24 @@ public partial class PainterlyBenchmark
         bool run=Input.IsKeyPressed(Key.Shift)&&epBawa=="";
         if(EpTahan||PemainTerganggu||naikDi!=null)dir=Vector3.Zero;
         if(cekArah is {} uji)dir=new(uji.X,0,uji.Y);
-        var step=new Vector2(dir.X,dir.Z).Normalized()*Min(dt,.033f)*(run?5.4f:2.5f);
-        bool melangkah=step!=Vector2.Zero;step=BrgHalang(step,dt);
+        // No faster than anybody else in the lane, and up to speed within a stride.
+        float mau=dir==Vector3.Zero?0:run?LariArka:JalanArka;ragaLaju=mau==0?0:Mathf.MoveToward(ragaLaju,mau,dt*6);
+        var awal=feet;var arahJalan=new Vector2(dir.X,dir.Z).Normalized();var step=arahJalan*Min(dt,.033f)*ragaLaju;
+        bool melangkah=step!=Vector2.Zero;step=RagaHalang(BrgHalang(step,dt),Min(dt,.033f));
         if(step!=Vector2.Zero){
             if(!StrideKota(step) && !StrideKota(new(step.X,0)))StrideKota(new(0,step.Y));
-            walker.Rotation=new(0,Atan2(dir.X,dir.Z),0);walkPhase+=dt*(run?1.4f:1);
             StreamKota();
         }
         LlPemainLangkah(dt);if(naikDi==null)walker.Position=WalkingPoint();
         idleTime+=dt;
-        if(naikDi==null&&!BrgPoseDuduk(dt,melangkah))((Figure)walker).Pose(step==Vector2.Zero?Activity.Stand:run?Activity.Run:Activity.Walk,step==Vector2.Zero?idleTime:walkPhase);
+        if(naikDi==null&&!BrgPoseDuduk(dt,melangkah))RagaPose(dt,arahJalan,run,awal);else ragaV=Vector2.Zero;
         if(kick>0)((Figure)walker).Menendang(1-kick/.45f,idleTime);
         long jam0=System.Diagnostics.Stopwatch.GetTimestamp();
         if(!cekSepi){StreetCrowd(dt);TkKerumunan(dt);KotaTrafik(dt);HidupLangkah(dt);}NaikLangkah(dt);
         long jam1=System.Diagnostics.Stopwatch.GetTimestamp();BrgLangkah(dt);LuLangkah(dt);
         if(cekMs!=null)cekMs.Add((System.Diagnostics.Stopwatch.GetElapsedTime(jam0,jam1).TotalMilliseconds,System.Diagnostics.Stopwatch.GetElapsedTime(jam1).TotalMilliseconds));
         RbSelesaikan(false);HuniLangkah(dt);PintuLangkah(dt);EpLangkah(dt);
-        KotaCamera();EpSorot(dt);
+        RagaLeher(dt);KotaCamera();EpSorot(dt);
     }
     private void KotaCamera(){
         KumuhKabut();TbKamera();
@@ -377,6 +380,7 @@ public partial class PainterlyBenchmark
             camera.LookAt(walker.Position);
         }
         var target=feet+new Vector2(18,21);
+        if(!Indoors)ragaDalam=null;
         foreach(var h in around){
             if(h.Shell==null||h.Centre.DistanceSquaredTo(feet)>1024)continue;
             bool show=firstPerson;
@@ -389,7 +393,7 @@ public partial class PainterlyBenchmark
                     for(int i=0;show&&i<h.V.Length;i++)show=Geometry2D.SegmentIntersectsSegment(feet,feet+ray,h.V[i],h.V[(i+1)%h.V.Length]).VariantType==Variant.Type.Nil;
                 }
             }
-            if(Indoors && visitPlan!.Home==h)show=false;
+            if(Indoors && visitPlan!.Home==h)show=firstPerson && RagaMuka(h);
             if(!firstPerson && Indoors && h.Centre.DistanceTo(visitPlan!.Home.Centre)<16)show=false;
             h.Shell.Visible=show;
         }
@@ -407,15 +411,13 @@ public partial class PainterlyBenchmark
         string info=room!=null?$"   •   E  {(room.Open?"Tutup":"Buka")} {(room.Tutup=="tirai"?"tirai":"pintu")} {room.Nama.ToLowerInvariant()}":
             front==null?"":front.Open||front.BukaKe>0?"   •   E  Tutup pintu depan":"   •   E  Buka pintu depan";
         string luar=LuPetunjuk();string angkot=NaikPetunjuk();info=angkot!=""&&(naikDi!=null||info=="")?angkot:info+(luar!=""?luar:BrgPetunjuk());
-        guide.Text=$"KALI ANYAR    /    {zone}    /    {title}{info}\nWASD  Jalan    Shift  Lari    V  Kamera    E  Pintu    M  Peta    Tab  Lokasi berikut    T  Tembok    F  Ambil/taruh    Klik/G  Lempar/dorong    R  Duduk    F3  Klinik";
+        guide.Text=$"KALI ANYAR    /    {zone}    /    {title}{info}\nWASD  Jalan    Shift  Lari    E  Pintu    M  Peta    Tab  Lokasi berikut    T  Tembok    F  Ambil/taruh    Klik/G  Lempar/dorong    R  Duduk    F3  Klinik";
     }
     private void KotaInput(InputEvent e){
         if(EpInput(e))return;
         if(!atlas.Visible && ViewInput(e)){if(cameraHelp!=null)cameraHelp.Visible=false;return;}
         if(!atlas.Visible && BrgInput(e))return;
         if(e is InputEventMouseButton {Pressed:true} m){
-            if(m.ButtonIndex==MouseButton.WheelUp)viewSize=Max(7,viewSize-1);
-            if(m.ButtonIndex==MouseButton.WheelDown)viewSize=Min(40,viewSize+1);
         }
         if(e is not InputEventKey{Pressed:true,Echo:false} k)return;
         if(k.Keycode==Key.M){

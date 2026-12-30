@@ -58,6 +58,11 @@ try {
         $lanes | Write-Host
         if ($code -ne 0 -or ($lanes -join "`n") -notmatch 'LALIN PASS') { throw "Lane traffic failed (part $part)" }
     }
+    # Arka's own body: outlines, bumps, falls, walking pace, and the street seen through a door.
+    $body = & $Godot --headless --path $root --fixed-fps 60 -- --kelurahan --still --quality=low --cek-raga 2>&1
+    $code = $LASTEXITCODE
+    $body | Where-Object { "$_" -match 'ERROR|RAGA' } | Write-Host
+    if ($code -ne 0 -or ($body -join "`n") -notmatch 'RAGA PASS') { throw 'Body contact or first-person body failed' }
     # Every building in the register: rooms, doors, furniture, beds and people.
     $plans = & $Godot --headless --path $root -- --kelurahan --still --audit-interiors 2>&1
     $code = $LASTEXITCODE
