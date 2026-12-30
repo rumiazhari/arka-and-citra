@@ -24,9 +24,25 @@ stateDiagram-v2
 | Gerobak | mangkal, melayani pembeli |
 | Pikap, minibus, angkot | antar barang, belanja, ngetem |
 
+## Ukuran
+
+| Model | Acuan | Panjang × lebar × tinggi (mm) | Jarak sumbu (mm) |
+|---|---|---|---|
+| Angkot, pikap | [Suzuki Carry 1.5 Real Van](https://oto.com/en/mobil-baru/suzuki/carry-1-5-real-van/futura-chasis) | 3720 × 1580 × 1825 | 1970 |
+| Minibus | [Toyota Avanza generasi 1](https://www.carmudi.co.id/journal/biar-pas-di-garasi-berapa-dimensi-toyota-avanza/) | 4120 × 1630 × 1695 | 2655 (perkiraan, belum bersumber) |
+
+Gerak roda belakang dengan jarak sumbu $L$ dan sudut setir $\delta$:
+
+$$\Delta\theta = \frac{\sin\delta}{L}\,\Delta s$$
+
 ## Aturan
 
-- **Kemudi.** Roda depan mengikuti jalur, roda belakang terseret (model sepeda). Sudut setang diturunkan dari kelengkungan yang benar-benar ditempuh. Lajur kiri.
+- **Kemudi.** Hanya roda depan yang menentukan arah; roda belakang terseret tanpa bergeser ke samping (model sepeda kinematik). Sudut dan kecepatan putar setir dibatasi per jenis kendaraan. Lajur kiri.
+- **Gas dan rem.** Tiap jenis punya percepatan, rem, dan massa sendiri. Pedal diinjak bertahap; bodi mengangguk saat mengerem. Lampu rem, mundur, dan sein menyala.
+- **Putar balik.** Maju-mundur beberapa kali sampai arahnya benar. Di gang yang lebih sempit dari 4,7 m mobil mundur keluar. Motor, becak, dan gerobak diangkat atau diputar tangan bila buntu.
+- **Benda.** Benda lepas terdorong menurut massanya dan memperlambat kendaraan. Yang rapuh pecah pada kecepatan cukup tinggi. Benda berat menghentikan kendaraan ringan.
+- **Pemain.** Pengemudi mengerem dan membunyikan klakson. Bila Arka tiba-tiba muncul di depan, ia terdorong, jatuh, lalu bangun lagi. Tidak ada cedera tetap.
+- **Angkot.** Penumpang naik dan turun dengan tubuh yang sama seperti di jalan. Arka menekan **E** untuk memanggil, naik di samping sopir, dan turun.
 - **Jarak.** Percepatan mengikuti *intelligent driver model* (Treiber dkk. 2000). Di gang sempit yang lebih kecil mengalah, mundur, atau berbalik.
 - **Warga.** Menghindar berdasarkan waktu menuju tabrakan (Karamouzas dkk. 2014), dengan jeda reaksi. Pejalan yang menatap ponsel bisa terlambat (Simmons dkk. 2020).
 - **Tertabrak.** Kurva risiko logistik terhadap kecepatan, *berbentuk seperti* Rosén & Sander (2009); konstanta disetel agar rasio 50/40/30 km/jam sesuai abstraknya, bukan disalin dari makalah. Pengemudi selalu turun. Akhirnya: ribut lalu dilerai, ditolong, digotong, atau (jarang) wafat dan ditutup kain. Tanpa darah; anak-anak tidak pernah menjadi korban.
@@ -38,6 +54,7 @@ stateDiagram-v2
 godot --headless --path . -- --kelurahan --still --cek-lalin              # semua, sekitar 70 detik
 godot --headless --path . -- --kelurahan --still --cek-lalin --bagian=1   # ketertiban dan urusan
 godot --headless --path . -- --kelurahan --still --cek-lalin --bagian=2   # empat akhir insiden, dua sengketa parkir
+godot --headless --path . --fixed-fps 60 -- --kelurahan --still --cek-lalin --bagian=3   # setir, rem, benda, pemain, angkot
 godot --path . -- --kelurahan --first-person --still --gambar-lalin [--bidik=0,8] [--klip=60]
 ```
 

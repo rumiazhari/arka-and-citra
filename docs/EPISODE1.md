@@ -24,7 +24,7 @@ Tekan **F4** dari klinik, atau jalankan dengan `-- --episode1`.
 | Tombol | Guna |
 | --- | --- |
 | WASD, Shift | jalan, lari |
-| E | bicara, sapa tetangga di pintu, angkat barang |
+| E | bicara, sapa tetangga di pintu, angkat barang, panggil / naik / turun angkot |
 | Q | memotong omongan (kalau tombolnya muncul) |
 | F8 | angka FPS |
 | 1 sampai 4, atau klik | memilih jawaban |
