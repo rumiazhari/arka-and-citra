@@ -278,6 +278,7 @@ public partial class PainterlyBenchmark
     }
     private void StreamKota(){
         if(visitPlan is {} active && !Indoors && active.Home.Door.DistanceTo(feet)>4)LeaveHouse();
+        if(tembok)TpAlirkan(lastBlock.X==-500);
         var key=BlockOf(feet);
         if(key!=lastBlock){
             foreach(var h in around)if(h.Centre.DistanceTo(feet)>94)DropHouse(h);

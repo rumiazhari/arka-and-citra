@@ -37,6 +37,17 @@ flowchart LR
 
 **Alasan resmi (usulan cerita).** Saat siaga, pintu hulu ditutup, debit kali dialihkan ke luar, dan hujan di dalam dipompa. **Petunjuk bohongnya** terlihat pemain: kawat condong ke dalam, dan kalinya sendiri ada di dalam tanggul.
 
+## Peralihan kampung ke tembok
+
+Jalur 7,5 m di kaki tembok terisi 248 petak (`PainterlyBenchmark.TembokTepi.cs`), 92% keliling. Sisanya mulut jalan, gerbang, dan pintu air.
+
+```mermaid
+flowchart LR
+    Gang[Gang dan rumah] --> Petak[Petak warga: kebun, jemuran, kandang, kolam, makam, lapangan, taman, rongsok] --> Kawat[Pagar kawat 2,1 m] --> Semak[Semak dan selokan] --> Tembok
+```
+
+Petak usaha dan rumah tangga terkunci. Jemuran, lapangan, dan taman bisa dimasuki. Tulisan di tembok hanya "SEKTOR 6221" dan peringatan bahwa di luar masih beracun.
+
 ## Hitungan
 
 `python scripts/hitung_tembok.py`. Ini perkiraan orde besaran, bukan rancangan teknik.
