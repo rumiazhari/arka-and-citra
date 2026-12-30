@@ -31,16 +31,23 @@ public partial class PainterlyBenchmark
         return Warga.Buat(40000+i);
     }
     // Is this place in view? In front of the camera, and no house in between.
-    // The wide form also counts what a small turn of the head would show.
+    // The wide form also counts what a turn of the head would show: any way at
+    // all within 30 m, since a flick of the mouse takes a single frame.
     private bool Tampak(Vector2 q,bool luas=false){
         var at=GroundAt(q);float jauh=at.DistanceTo(camera.GlobalPosition);
         if(!firstPerson)return camera.IsPositionInFrustum(at)||camera.IsPositionInFrustum(at+Vector3.Up*1.5f);
-        if(jauh>75)return false;if(luas){var maju=-camera.GlobalBasis.Z;if(new Vector2(maju.X,maju.Z).Normalized().Dot((q-new Vector2(camera.GlobalPosition.X,camera.GlobalPosition.Z)).Normalized())<.30f)return false;}
+        if(jauh>75)return false;if(luas){if(jauh>30){var maju=-camera.GlobalBasis.Z;if(new Vector2(maju.X,maju.Z).Normalized().Dot((q-new Vector2(camera.GlobalPosition.X,camera.GlobalPosition.Z)).Normalized())<.30f)return false;}}
         else if(!(camera.IsPositionInFrustum(at+Vector3.Up*.2f)||camera.IsPositionInFrustum(at+Vector3.Up*1.6f)))return false;
         var a=new Vector2(camera.GlobalPosition.X,camera.GlobalPosition.Z);if(Indoors&&!DiAtas&&visitPlan is {} p&&p.Home.Buka<.05f)return false;
         if(camera.GlobalPosition.Y>at.Y+3.2f)return true; // from a gallery one sees over the roofs' edges
         if(jauh<3)return true;foreach(var u in hunian)if(u.H.Buka<.05f&&u.H!=visitPlan?.Home&&Geometry2D.IsPointInPolygon(q,u.H.V))return false;
-        int n=(int)(jauh/.4f),padat=0;for(int i=2;i<n;i++){var s=a.Lerp(q,i/(float)n);if(TkIsiDi(s)!=null){if(++padat>=4)return false;}else padat=0;}
+        if(TampakGaris(a,q,4))return true;if(!luas)return false;
+        // A place just behind a corner shows after half a step: keep clear of it.
+        var tepi=a.DirectionTo(q).Orthogonal()*.7f;return TampakGaris(a,q,7)||TampakGaris(a,q+tepi,6)||TampakGaris(a,q-tepi,6)||TampakGaris(a+tepi,q,6)||TampakGaris(a-tepi,q,6);
+    }
+    // True unless the line runs through at least so many steps of solid house.
+    private bool TampakGaris(Vector2 a,Vector2 q,int tebal){
+        int n=(int)(a.DistanceTo(q)/.4f),padat=0;for(int i=2;i<n;i++){var s=a.Lerp(q,i/(float)n);if(TkIsiDi(s)!=null){if(++padat>=tebal)return false;}else padat=0;}
         return true;
     }
 }

@@ -207,12 +207,12 @@ public partial class PainterlyBenchmark
                 if(!neighbours[i].Actor.Visible)TryKAV2Station(neighbours[i]);
         }
         tibaOrang=dt==0;
-        for(int i=neighbours.Count-1;i>=0;i--)if(neighbours[i] is {Sementara:true,Kendali:null,Kawan:null} s&&(!s.Actor.Visible||LlDi(s).DistanceTo(feet)>22&&!Tampak(LlDi(s))||LlDi(s).DistanceTo(feet)>60)){
+        for(int i=neighbours.Count-1;i>=0;i--)if(neighbours[i] is {Sementara:true,Kendali:null,Kawan:null} s&&(!s.Actor.Visible||LlDi(s).DistanceTo(feet)>22&&!Tampak(LlDi(s),true)||LlDi(s).DistanceTo(feet)>76)){
             neighbours.RemoveAt(i);wargaTerikat.Remove(s.Siapa);s.Actor.QueueFree();}
         for(int i=0;i<neighbours.Count;i++){
             var person=neighbours[i];var actor=person.Actor;
             float jauhOrang=actor.Position.DistanceTo(walker.Position);
-            if(!person.Sementara&&(!actor.Visible&&(tibaOrang||idleTime>=person.Coba) || actor.Visible&&jauhOrang>(barang?34:46)&&(tibaOrang||jauhOrang>75||!Tampak(LlDi(person))))){
+            if(!person.Sementara&&(!actor.Visible&&(tibaOrang||idleTime>=person.Coba) || actor.Visible&&jauhOrang>(barang?34:46)&&(tibaOrang||jauhOrang>75||!Tampak(LlDi(person),true)))){
                 if(person.Kendali!=null&&actor.Visible)continue;
                 PlaceNeighbour(person,i);person.Coba=idleTime+.35f+.02f*(i%23);
             }
@@ -278,7 +278,7 @@ public partial class PainterlyBenchmark
                 if(!CanWalk(at)){
                     if(tibaOrang){actor.Visible=false;continue;}
                     (person.From,person.To)=(person.To,person.From);LlLurus(person,posLama);at=posLama;person.NextWalkProbe=idleTime+.5f;
-                    if(++person.Buntu>6&&!Tampak(at)){person.Buntu=0;actor.Visible=false;continue;}
+                    if(++person.Buntu>6&&!Tampak(at,true)){person.Buntu=0;actor.Visible=false;continue;}
                 }else person.Buntu=0;
             }
             actor.Position=GroundAt(at,.076f);

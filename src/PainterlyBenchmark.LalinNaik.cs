@@ -89,7 +89,7 @@ public partial class PainterlyBenchmark
         return NaikDekat(out bool pintu)==null?"":pintu?"   •   E  Naik angkot":"   •   E  Panggil angkot";
     }
     private bool NaikTombol(){
-        if(naikDi is {} v){if(!naikTurun){naikTurun=true;LlUcap(v.Awak[0].F,"Kiri ya, Dek.",1.8f);}return true;}
+        if(naikDi is {} v){if(!naikTurun){naikTurun=true;naikMenunggu=0;LlUcap(v.Awak[0].F,"Kiri ya, Dek.",1.8f);}return true;}
         if(NaikDekat(out bool pintu) is not {} a)return false;
         if(!pintu){a.Tahan=16;LlUcap(a.Awak[0].F,"Naik, Dek? Ayo!",2.2f,1.9f);LlTin(a,"Tin!");return true;}
         naikDi=a;naikT=0;naikTurun=false;naikArah=a.Heading;a.Tahan=2.4f;naikJumlah++;LlUcap(a.Awak[0].F,"Pegangan ya!",2);return true;
@@ -99,14 +99,20 @@ public partial class PainterlyBenchmark
     private void NaikLangkah(float dt){
         if(naikDi is not {} v)return;if(!v.Active){NaikLepas();return;}
         lookYaw=Mathf.Wrap(lookYaw+Mathf.AngleDifference(naikArah,v.Heading),-PI,PI);naikArah=v.Heading;
-        if(naikTurun){v.Tahan=Max(v.Tahan,.6f);
-            if(v.Speed<.03f&&naikT>=1){foreach(var p in new[]{NaikPintu(v),NaikPintu(v)-v.Arah*.5f,NaikPintu(v)+v.Arah*.6f,NaikPintu(v)-v.Arah*2.9f}){if(!CanWalk(p)||LlAdaKendaraan(p,.24f) is {} o&&o!=v)continue;naikT=.999f;feet=p;v.Tahan=2.2f;NaikLepas();walker.Position=WalkingPoint();StreamKota();return;}
+        if(naikTurun){v.Tahan=Max(v.Tahan,.6f);naikMenunggu+=dt;
+            if(v.Speed<.03f&&naikT>=1){foreach(var p in NaikTempatTurun(v)){if(!CanWalk(p)||LlAdaKendaraan(p,.24f) is {} o&&o!=v)continue;naikT=.999f;feet=p;v.Tahan=2.2f;NaikLepas();walker.Position=WalkingPoint();StreamKota();return;}
                 v.Tahan=0;v.JedaMundur=Max(v.JedaMundur,.5f);naikMencari+=dt;if(naikMencari<1.2f)v.Tahan=0;else naikMencari=0;}} // no room here: roll on a little
         naikT=Min(1,naikT+dt/1.1f);feet=v.At+v.Arah*.4f;StreamKota();
         var kursi=v.Root.GlobalTransform*new Vector3(kursiPemain.X,v.Lantai,kursiPemain.Z);var pintu=NaikPintu(v);var luar=new Vector3(pintu.X,v.Root.Position.Y+.05f,pintu.Y);float u=Halus(0,1,naikT);
         walker.Position=luar.Lerp(kursi,u);walker.Rotation=new(0,v.Heading,0);var f=(Figure)walker;if(u<1)f.Berdiri(.45f*u,.4f*Sin(PI*u),idleTime);else f.DudukPada(kursiPemain.Y-v.Lantai,.03f,idleTime);
     }
-    private float naikMencari;
+    private float naikMencari,naikMenunggu;
+    // The door side first. Boxed in for long, he squeezes out wherever there is
+    // room around the car: nobody is ever kept inside.
+    private IEnumerable<Vector2> NaikTempatTurun(Kendaraan v){
+        var p=NaikPintu(v);yield return p;yield return p-v.Arah*.5f;yield return p+v.Arah*.6f;yield return p-v.Arah*2.9f;
+        if(naikMenunggu>4)foreach(float r in new[]{1.3f,1.7f,2.3f,3.0f,3.8f})for(int i=0;i<16;i++)yield return v.At+v.Arah.Orthogonal().Rotated(i*Tau/16)*r;
+    }
     private void NaikKamera(){
         if(naikDi is not {} v)return;float u=Halus(0,1,naikT);var mata=v.Root.GlobalTransform*new Vector3(kursiPemain.X,1.50f,kursiPemain.Z+.10f);var berdiri=walker.Position+Vector3.Up*((Figure)walker).Person.Height*.93f;
         camera.Position=berdiri.Lerp(mata,u);camera.Rotation=new(lookPitch+(v.Rangka?.Rotation.X??0)*.8f,lookYaw,-(v.Rangka?.Rotation.Z??0)*.6f);

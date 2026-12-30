@@ -165,7 +165,7 @@ public partial class PainterlyBenchmark
 
     // ---- through the front door ---------------------------------------------------
     // Somebody between the rooms and the lane. The door is held for them.
-    private sealed class Lintas(Hunian u,Penghuni p,Kaki k){public readonly Hunian U=u;public readonly Penghuni P=p;public readonly Kaki K=k;public bool Masuk;public int Tahap;public float T;public bool Pegang;}
+    private sealed class Lintas(Hunian u,Penghuni p,Kaki k){public readonly Hunian U=u;public readonly Penghuni P=p;public readonly Kaki K=k;public bool Masuk;public int Tahap;public float T;public Vector2? Tikungan;public bool Pegang;}
     private readonly List<Lintas> lintas=new();
     private static Vector2 HuniDalam(Persil h)=>h.Door-h.Out*.62f;
     private void HuniBerangkat(Hunian u,HousePlan plan,Penghuni p){
@@ -178,14 +178,16 @@ public partial class PainterlyBenchmark
     }
     private void LintasPulang(Hunian u,Penghuni p){
         var h=u.H;var depan=LlDepan(h);if(!CanWalkBebas(depan))return;
-        var sekitar=nearbyStreets.Where(r=>Geometry2D.GetClosestPointToSegment(depan,junctions[r.from].Point,junctions[r.to].Point).DistanceSquaredTo(depan)<100).ToArray();
+        // Along the door's own street, or round one corner into it: never across a block.
+        var (ja,jb)=nearbyStreets.Select(r=>(r.from,r.to)).DefaultIfEmpty((-1,-1)).MinBy(r=>r.Item1<0?0:Geometry2D.GetClosestPointToSegment(depan,junctions[r.Item1].Point,junctions[r.Item2].Point).DistanceSquaredTo(depan));if(ja<0)return;
+        var sekitar=nearbyStreets.Where(r=>r.from==ja||r.from==jb||r.to==ja||r.to==jb).ToArray();
         // Start from a spot nobody is looking at, within one walk of the door.
-        for(int i=0;i<90;i++){
-            if(sekitar.Length==0)return;var (a,b)=sekitar[rng.Next(sekitar.Length)];var q=junctions[a].Point.Lerp(junctions[b].Point,(float)rng.NextDouble());
-            float d=q.DistanceTo(depan);if(d>10.5f||d<3||q.DistanceTo(feet)<3||Tampak(q,true)||!CanWalkBebas(q)||!RoomForPerson(q))continue;
+        for(int i=0;i<140;i++){
+            if(sekitar.Length==0)return;var ruas=sekitar[rng.Next(sekitar.Length)];int a=ruas.from,b=ruas.to;var q=junctions[a].Point.Lerp(junctions[b].Point,(float)rng.NextDouble());
+            float d=q.DistanceTo(depan);if(d>28||d<3||q.DistanceTo(feet)<3||Tampak(q,true)||!CanWalkBebas(q)||!RoomForPerson(q))continue;
             var f=Figure.Create(Warga.Buat(p.Benih,p.Umur,p.Wanita),p.Umur>16&&(p.Benih&3)==0?Kit.Satchel:Kit.Everyday,Condition.Well,Busana.Biasa);
             f.CollisionLayer=f.CollisionMask=0;world.AddChild(f);HuniLapis(f,3);var k=new Kaki(f){At=q,Yaw=Atan2(depan.X-q.X,depan.Y-q.Y)};LlTaruhOrang(k);
-            lintas.Add(new(u,p,k){Masuk=true});return;
+            bool sejalan=(a==ja||a==jb)&&(b==ja||b==jb);lintas.Add(new(u,p,k){Masuk=true,Tikungan=sejalan?null:junctions[a==ja||a==jb?a:b].Point});return;
         }
     }
     private void LintasPegang(Lintas l,bool pegang){if(l.Pegang==pegang)return;l.Pegang=pegang;l.U.Lewat+=pegang?1:-1;}
@@ -208,8 +210,9 @@ public partial class PainterlyBenchmark
             var l=lintas[i];var u=l.U;var h=u.H;var k=l.K;l.T+=dt;
             if(u.Plan is not {} plan||h.Inside==null){LintasPutus(l);continue;}
             if(l.Masuk)switch(l.Tahap){
-                case 0:if(LlPergi(k,LlDepan(h),dt,1.05f)){l.Tahap=1;l.T=0;}
-                    else if(l.T>45){lintas.RemoveAt(i);wargaTerikat.Add((h.Key,l.P.Benih));HuniLepas(k,(h.Key,l.P.Benih));}break;
+                case 0:if(l.Tikungan is {} belok&&l.T<70){if(LlPergi(k,belok,dt,1.05f)||k.At.DistanceTo(belok)<.7f)l.Tikungan=null;break;}
+                    if(LlPergi(k,LlDepan(h),dt,1.05f)){l.Tahap=1;l.T=0;}
+                    else if(l.T>70){lintas.RemoveAt(i);wargaTerikat.Add((h.Key,l.P.Benih));HuniLepas(k,(h.Key,l.P.Benih));}break;
                 case 1:LintasPegang(l,true);HuniMenunggu(plan,k,dt,h.Buka<.3f?Halus(.1f,.45f,l.T):0);if(h.Buka>.88f&&l.T>.3f)l.Tahap=2;break;
                 case 2:if(!HuniLurus(plan,k,HuniDalam(h),dt,.95f))break;
                     LintasPegang(l,false);lintas.RemoveAt(i);var p=l.P;var b=k.F;b.Reparent(plan.Tampilan[0].Root);p.Tubuh=b;p.Pergi=false;p.Lantai=0;p.Bangkit=true;p.Badan=null;p.Laku="berdiri";p.Tinggi=0;p.Alas=null;p.Nomor=-9;

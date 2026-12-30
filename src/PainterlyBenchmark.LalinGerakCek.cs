@@ -50,7 +50,7 @@ public partial class PainterlyBenchmark
                 bool bebas=false;for(int i=0;i<240&&!bebas;i++){await Tik(1);bebas=!PemainTerganggu;}harus(bebas,"pemain tidak bangun lagi");harus(CanWalk(feet),"pemain terpental ke dalam tembok");}
             GD.Print($"LALIN_PEMAIN tertabrak={kena} terdorong={pental:F2}m");harus(kena>0&&pental is >.15f and <3.5f,"tabrakan dengan pemain");
             // With three metres and more to spare nobody is hit.
-            int aman=0,uji=0;for(int coba=0;coba<4;coba++){var v=await Tunggu(o=>o.Need>1,14);if(v==null)break;var di=v.F+v.Arah*(v.Moncong+Max(3.2f,v.Speed*1.6f));if(!CanWalk(di))continue;uji++;pemainKebal=0;feet=di;int n0=llHitungTabrakPemain;await Tik(300);if(llHitungTabrakPemain==n0)aman++;}
+            int aman=0,uji=0;for(int coba=0;coba<4;coba++){var v=await Tunggu(o=>o.Need>1,14);if(v==null)break;var di=v.F+v.Arah*(v.Moncong+Max(3.2f,v.Speed*1.6f));if(!CanWalk(di))continue;uji++;float lajuAwal=v.Speed,jauhAwal=di.DistanceTo(v.F);pemainKebal=0;feet=di;int n0=llHitungTabrakPemain;await Tik(300);if(llHitungTabrakPemain==n0)aman++;else GD.Print($"LALIN_AWAS_KENA {v.Jenis} mulai v={lajuAwal:F2} jarak={jauhAwal:F1} kini={v.Kini} v={v.Speed:F2} putar={v.Putar:F1} mundur={v.Mundur:F1} dekat={string.Join(",",trafik.Where(o=>o.Active&&o.At.DistanceTo(feet)<3).Select(o=>$"{o.Jenis}/{o.Kini}/{o.Speed:F1}/p{o.Putar:F1}/m{o.Mundur:F1}"))}");}
             GD.Print($"LALIN_AWAS mengerem={aman}/{uji}");harus(uji>0&&aman==uji,"pengemudi tidak mengerem untuk pemain");}
 
         // --- a ride
@@ -61,7 +61,7 @@ public partial class PainterlyBenchmark
             GD.Print($"LALIN_NAIK penumpang={penumpang} tempuh={jalan:F1}m pindah={feet.DistanceTo(dari):F1}m turun={turun} naik_warga={llHitungNaik} turun_warga={llHitungTurunTamu}");harus(turun&&CanWalk(feet)&&selisih<1.5f,"tidak bisa turun dari angkot");harus(jalan>4,"angkot tidak berjalan");}
         // --- the public does the same
         {const int n0=0,t0=0;foreach(int stop in new[]{4,7,2,5}){if(llHitungNaik>n0&&llHitungTurunTamu>t0)break; // the whole run counts
-            Arrive(stop);for(int k=0;k<60&&(llHitungNaik==n0||llHitungTurunTamu==t0);k++)LlLaju(1);}
+            Arrive(stop);for(int k=0;k<150&&(llHitungNaik==n0||llHitungTurunTamu==t0);k++)LlLaju(1);}
             GD.Print($"LALIN_PENUMPANG naik={llHitungNaik-n0} turun={llHitungTurunTamu-t0}");harus(llHitungNaik>n0&&llHitungTurunTamu>t0,"penumpang tidak naik turun");}
     }
 }

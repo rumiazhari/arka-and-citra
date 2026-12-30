@@ -116,7 +116,7 @@ public partial class PainterlyBenchmark
     private bool HidupTerlihat(Vector3 at)=>Tampak(new(at.X,at.Z));
     private IEnumerable<Adegan> HidupAdegan(int r){var c=BrgSel(feet);for(int i=-r;i<=r;i++)for(int j=-r;j<=r;j++)if(brgPetak.TryGetValue(c+new Vector2I(i,j),out var p) && p.Tampil)foreach(var a in p.Adegan)yield return a;}
     private void HidupBagi(bool tiba){
-        foreach(var p in pemain)if(p.A!=null && p.At.DistanceTo(feet) is var jauh && jauh>31 && (tiba||jauh>60||!Tampak(p.At)))p.Bebas();
+        foreach(var p in pemain)if(p.A!=null && p.At.DistanceTo(feet) is var jauh && jauh>31 && (tiba||jauh>76||!Tampak(p.At,true)))p.Bebas();
         var free=new Queue<Pemain>(pemain.Where(p=>p.Peran==Peran.Adegan && p.A==null));
         foreach(var a in HidupAdegan(3).Where(a=>a.Jenis!=Kegiatan.Tumpukan && a.Slot.Count>0 && a.Slot.All(s=>s.Isi==null)).OrderBy(a=>a.Pusat.DistanceSquaredTo(feet))){
             float d=a.Pusat.DistanceTo(feet);if(d>27||free.Count<a.Slot.Count)continue;
@@ -360,7 +360,7 @@ public partial class PainterlyBenchmark
 
     // ---- porters: move stock, and return what was knocked away ---------------
     private void HidupKuli(Pemain p,float dt){
-        if(p.Tubuh.Visible && p.At.DistanceTo(feet)>30 && (p.At.DistanceTo(feet)>60||!Tampak(p.At)))p.Bebas();
+        if(p.Tubuh.Visible && p.At.DistanceTo(feet)>30 && (p.At.DistanceTo(feet)>76||!Tampak(p.At,true)))p.Bebas();
         if(p.Sasaran is {} b){
             if(b==pegang||b.Hilang){p.Sasaran=null;p.Bawa=null;p.Tahap=0;return;}
             if(!Pindahkan(p,b,p.Akhir2,dt))return;
@@ -392,7 +392,7 @@ public partial class PainterlyBenchmark
     }
     // ---- sweeping: the broom tip pushes real litter ----------------------------
     private void HidupMenyapu(Pemain p,float dt){
-        if(p.Tubuh.Visible && p.At.DistanceTo(feet)>30 && (p.At.DistanceTo(feet)>60||!Tampak(p.At)))p.Bebas();
+        if(p.Tubuh.Visible && p.At.DistanceTo(feet)>30 && (p.At.DistanceTo(feet)>76||!Tampak(p.At,true)))p.Bebas();
         p.Tunggu-=dt;
         if(!p.Tubuh.Visible||p.Tunggu<=0){
             bool baru=!p.Tubuh.Visible;Benda? best=null;int most=2;

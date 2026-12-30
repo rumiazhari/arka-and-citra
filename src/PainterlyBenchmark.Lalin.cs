@@ -235,7 +235,7 @@ public partial class PainterlyBenchmark
         return false;
     }
     private float LlTepi(Kendaraan v,int i,int j)=>Max(0,BrgSisa(LebarRuas(i,j))-v.Setengah-.02f);
-    private bool LlTampakV(Kendaraan v)=>LlTampakBadan(v,v.At,v.Arah,false);
+    private bool LlTampakV(Kendaraan v)=>LlTampakBadan(v,v.At,v.Arah,true);
     // Any corner of the body counts: a gap between two houses is enough to be seen through.
     private bool LlTampakBadan(Kendaraan v,Vector2 p,Vector2 u,bool luas){
         float l=v.Panjang*.6f+1,s=v.Mobil?.95f:.45f;var o=u.Orthogonal();
@@ -276,13 +276,14 @@ public partial class PainterlyBenchmark
         float suka=Min(lebar*.21f,tepi),pandang=2.2f+v.Speed*2.0f+(v.Mobil?1.5f:0),sisa=999;bool parkir=false;
         if(v.Tuju is {} t&&v.From==t.Gi&&v.To==t.Gj&&v.Sisa.Count==0){sisa=t.Henti-v.Distance;if(sisa<(v.Mobil?6.5f:v.Kecil?2.6f:4)){suka=t.Lat;tepi=Max(tepi,Abs(t.Lat));parkir=true;}}
         // Free road for each sideways position; oncoming ones close the gap too.
-        Span<float> pilih=stackalloc float[7];pilih[0]=suka;pilih[1]=tepi;pilih[2]=tepi*.5f;pilih[3]=0;pilih[4]=-tepi*.45f;pilih[5]=-tepi;pilih[6]=v.S;
-        Span<float> lega=stackalloc float[7];lega.Fill(pandang);float samping=9,kiniLega=pandang,kiniV=0;Kendaraan? hadapK=null;bool orang=false;Rintang penghalang=default;
+        Span<float> pilih=stackalloc float[7];pilih[0]=suka;pilih[1]=tepi;pilih[2]=tepi*.5f;pilih[3]=0;pilih[4]=-tepi*.45f;pilih[5]=-tepi;pilih[6]=Mathf.Clamp(v.S,-tepi,tepi); // from outside the lane the only way is back in
+        Span<float> lega=stackalloc float[7];lega.Fill(pandang);float samping=9,sampingArka=9,kiniLega=pandang,kiniV=0;Kendaraan? hadapK=null;bool orang=false;Rintang penghalang=default;
         foreach(var o in llRintang){
             if(o.K==v&&!o.Orang||o.N!=null&&o.N==v.Buta||o.P.DistanceSquaredTo(v.F)>(pandang+2)*(pandang+2))continue;
             if(o.K==v&&o.Orang&&v.Kini==Tahap.Jalan)continue;
             if(o.B is {} ringan&&LlRingan(v,ringan)&&v.Diam>.6f)continue; // light things are nudged aside
             if(!LlLihat(v,o.P,out float f,out float lat,out var arah))continue;float g=f-v.Moncong-o.R,along=o.V.Dot(arah);
+            if(o.Main&&f>-v.Panjang&&g<1.6f)sampingArka=Abs(lat-v.S)-v.Setengah-o.R;
             if(f<-.1f){if(f>-v.Panjang)samping=Min(samping,Abs(lat-v.S)-v.Setengah-o.R);continue;}if(g>pandang)continue;
             float buka=v.Setengah+o.R+(o.Orang?.09f:o.K!=null?.015f:.05f);if(o.K is{} m&&along<-.2f&&hadapK==null)hadapK=m;
             float eff=Max(0,g+Min(0,along)*Min(1.2f,Max(0,g)/(v.Speed+.6f)));
@@ -297,7 +298,7 @@ public partial class PainterlyBenchmark
         if(v.Tengah>0&&!parkir){v.Tengah-=dt;ke=Mathf.Clamp(ke,-tepi*.25f,tepi*.25f);} // the edge just scraped: hold the crown for a while
         // Intelligent-driver law on the tightest gap; margins shrink the desired speed.
         float celah=Min(kiniLega,Abs(ke-v.S)>.08f?Max(kiniLega,.25f):lega[ambil]);
-        float v0=Min(v.Pace,.55f+1.25f*lebar);if(v.Mobil&&lebar>5.5f)v0+=1.2f;if(v.Jenis==Roda.Gerobak)v0=v.Pace;v0=Min(v0,Max(.55f,1.0f+5.0f*Max(0,samping)));if(usung)v0=Min(v0,v.S>tepi-.12f?.25f:.7f);if(len-v.Distance<2.6f&&v.Sisa.Count>0){float belok=a.DirectionTo(b).Dot(b.DirectionTo(junctions[v.Sisa[0]].Point));v0=Min(v0,Mathf.Lerp(v.Kecil?1.1f:.9f,v0,Mathf.Clamp((belok+.2f)/1.2f,0,1)));}
+        float v0=Min(v.Pace,.55f+1.25f*lebar);if(v.Mobil&&lebar>5.5f)v0+=1.2f;if(v.Jenis==Roda.Gerobak)v0=v.Pace;v0=Min(v0,Max(.55f,1.0f+5.0f*Max(0,samping)));if(sampingArka<.5f)v0=Min(v0,.5f+3.5f*Max(0,sampingArka));if(usung)v0=Min(v0,v.S>tepi-.12f?.25f:.7f);if(len-v.Distance<2.6f&&v.Sisa.Count>0){float belok=a.DirectionTo(b).Dot(b.DirectionTo(junctions[v.Sisa[0]].Point));v0=Min(v0,Mathf.Lerp(v.Kecil?1.1f:.9f,v0,Mathf.Clamp((belok+.2f)/1.2f,0,1)));}
         if(orang&&v.Diam>1.2f&&!penghalang.Main)celah+=.38f; // nose through a crowd that does not end
         const float Tg=.70f;float A=v.M.Gas,B=v.M.Rem,s0=v.Mobil?.75f:.42f,acc;
         // Corners are taken no faster than the wheels can come round, and grip allows.
