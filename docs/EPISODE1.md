@@ -61,6 +61,8 @@ Nama Rizal, Bu Endang, dan Cepu; penguji berupa komputer sekolah; isi siaran rad
 
 ## Untuk pengembang
 
+Versi rakitan selalu langsung membuka Episode 1, juga bila `ArkaAndCitra.exe` dibuka tanpa argumen (kualitas `low`). `--rilis` meniru perilaku itu dari editor. Layar klinik hanya ada saat pengembangan.
+
 | Berkas di `src/Episode1/` | Isi |
 | --- | --- |
 | `episode1.json` | seluruh teks, pilihan, dan akibatnya |

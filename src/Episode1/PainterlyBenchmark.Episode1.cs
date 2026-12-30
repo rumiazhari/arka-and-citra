@@ -47,6 +47,7 @@ public partial class PainterlyBenchmark
         if (args.Contains("--cek-episode1")) { EpPeriksa(); return true; }
         if (args.Contains("--gambar-episode1")) { EpPotret(); return true; }
         EpBuka();
+        GD.Print($"EPISODE1 MULAI fps={firstPerson} mutu={tier}");
         return true;
     }
 

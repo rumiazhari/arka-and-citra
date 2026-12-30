@@ -13,7 +13,7 @@ public partial class PainterlyBenchmark
         foreach(var m in materials.Values)if(m.Shader==shader)m.SetShaderParameter("rainfall",amount);
     }
     private void Quality(string[] args){
-        var value=args.FirstOrDefault(s=>s.StartsWith("--quality="))?.Substring(10);
+        var value=args.LastOrDefault(s=>s.StartsWith("--quality="))?.Substring(10);
         if(System.Enum.TryParse<Tier>(value,true,out var requested)&&System.Enum.IsDefined(requested))tier=requested;
         if(mobileBudget && tier>Tier.Medium)tier=Tier.Medium;
         bool high=tier>=Tier.High, ultra=tier==Tier.Ultra;

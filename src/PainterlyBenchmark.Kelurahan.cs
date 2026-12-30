@@ -411,7 +411,7 @@ public partial class PainterlyBenchmark
         string info=room!=null?$"   •   E  {(room.Open?"Tutup":"Buka")} {(room.Tutup=="tirai"?"tirai":"pintu")} {room.Nama.ToLowerInvariant()}":
             front==null?"":front.Open||front.BukaKe>0?"   •   E  Tutup pintu depan":"   •   E  Buka pintu depan";
         string luar=LuPetunjuk();string angkot=NaikPetunjuk();info=angkot!=""&&(naikDi!=null||info=="")?angkot:info+(luar!=""?luar:BrgPetunjuk());
-        guide.Text=$"KALI ANYAR    /    {zone}    /    {title}{info}\nWASD  Jalan    Shift  Lari    E  Pintu    M  Peta    Tab  Lokasi berikut    T  Tembok    F  Ambil/taruh    Klik/G  Lempar/dorong    R  Duduk    F3  Klinik";
+        guide.Text=$"KALI ANYAR    /    {zone}    /    {title}{info}\nWASD  Jalan    Shift  Lari    E  Pintu    M  Peta    Tab  Lokasi berikut    T  Tembok    F  Ambil/taruh    Klik/G  Lempar/dorong    R  Duduk{(Rilis?"":"    F3  Klinik")}";
     }
     private void KotaInput(InputEvent e){
         if(EpInput(e))return;
@@ -434,6 +434,7 @@ public partial class PainterlyBenchmark
         if(k.Keycode==Key.Tab)Arrive((stopIndex+1)%destinations.Count);
         if(k.Keycode==Key.F8)FpsTampil();
         if(k.Keycode==Key.T&&tembok)TbKunjung(tbTuju=(tbTuju+1)%TbTempat().Length);
+        if(k.Keycode==Key.F3&&Rilis){if(ep?.Akhir is {Length:>0})GetTree().Quit();return;}
         if(k.Keycode==Key.F3){GetTree().SetMeta("visit",false);GetTree().ReloadCurrentScene();}
         if(k.Keycode==Key.E){var (pintuDepan,pintuDalam)=NearestLeaf();if(naikDi!=null||pintuDepan==null&&pintuDalam==null){if(NaikTombol())return;}UseLeaf();}
     }

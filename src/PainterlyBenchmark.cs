@@ -16,9 +16,17 @@ public partial class PainterlyBenchmark : Node3D
     private int frames;
     private double elapsed;
     private readonly List<double> frameMs = new();
+    // What players receive opens the game itself, whichever file they click. The
+    // old clinic bench stays for developers. --rilis plays the shipped build here.
+    private static bool Rilis => OS.HasFeature("template") || OS.GetCmdlineUserArgs().Contains("--rilis");
+    private static string[] Argumen()
+    {
+        var a = OS.GetCmdlineUserArgs();
+        return Rilis && a.All(x => x == "--rilis" || x.StartsWith("--quality=")) ? ["--episode1", "--quality=low", ..a] : a;
+    }
     public override void _Ready()
     {
-        var args = OS.GetCmdlineUserArgs();
+        var args = Argumen();
         smoke = args.Contains("--p01-smoke-test");
         capture = args.Contains("--p01-capture") || args.Contains("--p02-capture") || args.Contains("--p02-detail"); detail=args.Contains("--p02-detail");
         captureName = args.FirstOrDefault(a => a.StartsWith("--integrated-capture="))?.Substring("--integrated-capture=".Length) ?? "";
