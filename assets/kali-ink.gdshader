@@ -10,6 +10,7 @@ uniform float relief_metres;
 uniform float metal;
 #include "res://assets/kav2-weather.gdshaderinc"
 #include "res://assets/kumuh.gdshaderinc"
+#include "res://assets/vfx/permukaan.gdshaderinc"
 uniform bool parallax;
 // Low/mobile: still retain close relief, but stop the height search earlier.
 uniform bool compact_relief=false;
@@ -500,6 +501,18 @@ void fragment(){
     wet*=1.-.88*under_roof;
     base*=1.-.115*under_roof;
     pool=max(pool,genangan);
+    if(vfx && !indoor_finish && !soffit && !carried){
+        // On a soaked road, lower spots collect shallow sheets too. The dry
+        // road still uses only the existing potholes and tagged runoff.
+        if(paving && receiving && rainfall>.3){
+            float basin=ku_noise(site.xz*vec2(.85,1.23))*.66+ku_noise(site.zx*3.2)*.25+.09*paint.a;
+            pool=max(pool,smoothstep(.61,.71,basin)*rainfall*.97);
+        }
+        if(pool>.005 && floor_kind && n.y>.90){
+            bumped=vfx_water(site,bumped,pool,rainfall,vfx_motion?TIME:0.,length(fwidth(site)));
+            base*=1.-.51*pool;
+        }
+    }
     NORMAL=mat3(VIEW_MATRIX)*bumped;
     float porosity=paving?.62:masonry || surface_id==8 || surface_id==15?.53:surface_id==5?.32:.16;
     ALBEDO=base*(1.-porosity*wet)*(1.-.25*pool);
@@ -512,6 +525,29 @@ void fragment(){
     // Clear water has a second, smooth air/water interface above the stone.
     CLEARCOAT=.47*pool;
     CLEARCOAT_ROUGHNESS=.052;
+    if(vfx){
+        if(pool>.005){
+            ROUGHNESS=mix(ROUGHNESS,.059,pool);
+            SPECULAR=mix(SPECULAR,.49,pool);
+            CLEARCOAT=.32*pool;
+        }else if(surface_id==9 || surface_id==13){
+            // Dark backing behind the glass. Retain deposits at the edges.
+            float dirt=clamp(edge*.52+stain*.23,0.,1.);
+            NORMAL=mat3(VIEW_MATRIX)*normalize(mix(n,bumped,.024+.16*dirt));
+            ROUGHNESS=.062+.23*dirt;
+            METALLIC=.20;
+            SPECULAR=.84;
+            CLEARCOAT=.85;
+            ALBEDO*=vec3(.40,.52,.60);
+        }else if(surface_id==12 || surface_id==6){
+            float clean=(1.-oxide)*(1.-.6*stain);
+            float brush=ku_noise(vec2(dot(site,u)*4.,dot(site,v)*122.));
+            ROUGHNESS=mix(ROUGHNESS,.16+.17*brush,clean);
+            METALLIC=mix(METALLIC,.82,clean);
+            NORMAL=mat3(VIEW_MATRIX)*normalize(mix(bumped,n,.62*clean));
+            SPECULAR=.58;
+        }
+    }
     // A faint cool return from the upper hemisphere. Keep the residual
     // proportional to pigment and occlusion so pen lines stay black.
     vec3 bounce=mix(vec3(.026,.023,.021),vec3(.045,.064,.092),.5+.5*bumped.y);

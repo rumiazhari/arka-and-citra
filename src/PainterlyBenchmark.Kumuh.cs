@@ -462,6 +462,8 @@ public partial class PainterlyBenchmark
     }
     private void KumuhPartikel(){
         if(DisplayServer.GetName()=="headless")return;
+        VfxMulai();
+        if(vfxOn)return;
         // Suspended dust follows the walker; it is seen only against shade.
         var paint=new StandardMaterial3D{ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded,
             Transparency=BaseMaterial3D.TransparencyEnum.Alpha,BillboardMode=BaseMaterial3D.BillboardModeEnum.Particles,
@@ -477,6 +479,7 @@ public partial class PainterlyBenchmark
     // Charcoal and frying smoke from a working stall.
     private void KumuhAsap(Node3D parent,Vector3 at,int seed){
         if(DisplayServer.GetName()=="headless")return;
+        if(vfxOn){VfxUap(parent,at,seed);return;}
         var ramp=new Gradient();ramp.SetColor(0,new(.80f,.77f,.72f,0));ramp.SetColor(1,new(.72f,.70f,.67f,0));
         ramp.AddPoint(.18f,new(.78f,.75f,.70f,.17f));ramp.AddPoint(.6f,new(.74f,.72f,.69f,.07f));
         var soft=new GradientTexture2D{Fill=GradientTexture2D.FillEnum.Radial,FillFrom=new(.5f,.5f),FillTo=new(1,.5f),Width=64,Height=64,

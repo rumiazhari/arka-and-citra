@@ -14,6 +14,7 @@ public partial class PainterlyBenchmark
     private bool measuredRelief;
 
     private void PrepareKotaMaterials(string[] args){
+        vfxOn=!args.Contains("--vfx=off") && DisplayServer.GetName()!="headless";
         measuredRelief=args.Contains("--relief-terukur");
         mobileBudget=RenderingServer.GetCurrentRenderingMethod()=="mobile" || args.Contains("--mobile-budget");
         if(args.Contains("--cek-kelurahan"))KAV2CheckFinishChannels();
@@ -36,7 +37,7 @@ public partial class PainterlyBenchmark
             if(!inkSurfaces.ContainsKey(kind))throw new InvalidOperationException($"No ink material for {kind}");
         var outline=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/kali-contours.gdshader"),RenderPriority=90};
         camera.AddChild(new MeshInstance3D{
-            Mesh=new QuadMesh{Size=new Vector2(2,2)},MaterialOverride=outline,ExtraCullMargin=150,
+            Mesh=new QuadMesh{Size=new Vector2(2,2)},MaterialOverride=outline,ExtraCullMargin=150,Layers=VfxOverlay,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
     }
 
@@ -46,6 +47,8 @@ public partial class PainterlyBenchmark
     private ShaderMaterial KotaMaterial(Color pigment,float wear,FinishKind kind,bool indoor=false){
         var maps=inkSurfaces[kind];
         var mat=new ShaderMaterial{Shader=shader};
+        mat.SetShaderParameter("vfx",vfxOn);
+        mat.SetShaderParameter("vfx_motion",vfxOn && !stillWeather && tier!=Tier.Low && !mobileBudget);
         mat.SetShaderParameter("surface_id",(int)kind);
         mat.SetShaderParameter("pigment",pigment);
         mat.SetShaderParameter("wear",wear);

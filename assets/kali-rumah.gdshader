@@ -13,6 +13,7 @@ uniform vec4 ka_sash_pos[3];
 uniform vec4 ka_sash_frame[3];
 uniform vec4 ka_sash_limit[3];
 uniform float rainfall=0.;
+uniform bool vfx=false;
 varying vec3 site;
 varying vec3 wall_n;
 varying flat vec2 bahan;
@@ -84,6 +85,17 @@ void fragment(){
     // Contact shade where wall, floor and goods meet.
     float up=wall_n.y;
     ALBEDO=c;ROUGHNESS=rough;SPECULAR=spec;METALLIC=metal*.5;
+    if(vfx && k==3){
+        float grain=awan(q*vec2(5.,145.));
+        METALLIC=.76;ROUGHNESS=.16+.15*grain;SPECULAR=.57;
+        ALBEDO=c*(.91+.13*grain);
+    }else if(vfx && k==10){
+        // Glassware and dormant mirror backing. Replace the painted diagonal
+        // stripes with a real view-dependent specular response.
+        ALBEDO=COLOR.rgb*vec3(.30,.37,.42);
+        SPECULAR=.81;METALLIC=.32;ROUGHNESS=.055+.08*kabur;
+        CLEARCOAT=.72;CLEARCOAT_ROUGHNESS=.045;
+    }
     vec3 n=normalize(wall_n);
     vec3 glow=c*mix(vec3(.030,.026,.022),vec3(.045,.050,.058),.5+.5*up);
     if(ka_entry.w>.005){
