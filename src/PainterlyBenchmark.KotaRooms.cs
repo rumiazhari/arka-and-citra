@@ -9,7 +9,8 @@ public partial class PainterlyBenchmark
 {
     private sealed record StoreyView(Node3D Root,Node3D Full,Node3D Low,Node3D Flight,Node3D Front);
     private ShaderMaterial? plasterCeiling;
-    private readonly List<StoreyView> storeys=new();
+    private static readonly List<StoreyView> tanpaLantai=new();
+    private List<StoreyView> storeys=>visitPlan?.Tampilan??tanpaLantai;
     private readonly Dictionary<FinishKind,ShaderMaterial> dryFinishes=new();
     private sealed class KitRoom(PainterlyBenchmark game,Node3D root){
         private readonly Dictionary<FinishKind,Joinery> parts=new();
@@ -53,7 +54,7 @@ public partial class PainterlyBenchmark
             // Show the run and treads in plan. The real flight stays at
             // full height during traversal, including its physical rail.
             s.Flight.Scale=new(1,cut && f==level && flight<0?.095f:1,1);
-            s.Front.Visible=f==0 && !p.Home.Open;
+            s.Front.Visible=f==0;
             s.Front.Scale=new(1,cut?.16f:1,1);
             foreach(var b in p.Levels[f])if(b.Leaf!=null)b.Leaf.Scale=b.Leaf.Scale with{Y=cut?.21f:1};
         }
@@ -71,7 +72,7 @@ public partial class PainterlyBenchmark
             var low=Group("Potongan",Vector3.Zero,root);
             var stair=Group("Naik",Vector3.Zero,root);
             var face=Group("Daun depan",Vector3.Zero,root);
-            storeys.Add(new(root,full,low,stair,face));
+            plan.Tampilan.Add(new(root,full,low,stair,face));
             var slab=new KitRoom(this,root);var skin=new KitRoom(this,full);var curb=new KitRoom(this,low);
             var underside=new Joinery();
             var lining=V2LiningFor(plan,f);

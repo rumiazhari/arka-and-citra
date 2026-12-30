@@ -77,4 +77,4 @@ Kota dibangun dan dibongkar terus selagi pemain berjalan. Pembungkus C# sebuah m
 
 `--cek-tahan=3` berjalan 3 menit dan gagal bila memori naik lebih dari 160 MB sesudah setengah menit pertama. Sebelum perbaikan: naik sekitar 130 MB per 30 detik. Sesudahnya: 944 MB pada detik ke-30 dan pada detik ke-360.
 
-Windows memakai Vulkan. Direct3D 12 menaruh setiap buffer pada kelipatan 64 KB, sehingga 20 ribu buffer kecil berisi 462 MB memakan sekitar 1,5 GB. Belum diukur di PC Rumi; `Main Episode 1 (cadangan).cmd` menjalankan Direct3D 12.
+Windows memakai Vulkan. Direct3D 12 menaruh setiap buffer pada kelipatan 64 KB, sehingga 20 ribu buffer kecil berisi 462 MB memakan sekitar 1,5 GB. Belum diukur di PC pemain; `Main Episode 1 (cadangan).cmd` menjalankan Direct3D 12.

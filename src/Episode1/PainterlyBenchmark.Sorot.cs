@@ -46,18 +46,14 @@ public partial class PainterlyBenchmark
 
     // ---- neighbours at their doors -----------------------------------------
     private int epSapaKe;
-    private int EpTetangga()
-    {
-        for (int i = 0; i < ambang.Count; i++) if (ambang[i].F.Visible && new Vector2(ambang[i].F.Position.X, ambang[i].F.Position.Z).DistanceTo(feet) < 2.4f) return i;
-        return -1;
-    }
+    private Penghuni? EpTetangga() => HuniTetangga(2.6f);
     private bool EpSapa()
     {
-        int i = EpTetangga(); if (i < 0) return false;
+        if (EpTetangga() is not { Tubuh: { } f } siapa) return false;
         var kunci = ep!.Korban != "" ? "korban" : ep.Tugas == "simpul" ? "cari" : ep.Tugas;
         if (!ep.Naskah.Sapa.TryGetValue(kunci, out var daftar)) return false;
-        var b = EpCerita.Urai(daftar[(i + epSapaKe++) % daftar.Length]); epLayar.Celetuk(b.Siapa, b.Teks);
-        var f = ambang[i].F; var ke = feet - new Vector2(f.Position.X, f.Position.Z); f.Rotation = new(0, Atan2(ke.X, ke.Y), 0); f.Rasa(EpLayar.Rasa(b.Rasa), 4);
+        var b = EpCerita.Urai(daftar[(siapa.Benih + epSapaKe++) % daftar.Length]); epLayar.Celetuk(b.Siapa, b.Teks);
+        siapa.Toleh = 4; f.Rasa(EpLayar.Rasa(b.Rasa), 4);
         return true;
     }
 

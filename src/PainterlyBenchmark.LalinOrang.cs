@@ -12,7 +12,7 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private sealed class Kaki(Figure f){public readonly Figure F=f;public Vector2 At;public float Yaw,Fase,Macet,Umur;public Vector2 Tuju=new(-999,-999);public readonly List<Vector2> Jalur=new();}
-    private sealed class Awak(Figure f,int i){public readonly Figure F=f;public readonly int I=i;public readonly Kaki K=new(f);public bool Darat,Ada=true;public float U,T;public Transform3D Asal;public int Langkah;public Passer? P;}
+    private sealed class Awak(Figure f,int i){public readonly Figure F=f;public readonly int I=i;public readonly Kaki K=new(f);public bool Darat,Ada=true;public int Pintu;public float U,T;public Transform3D Asal;public int Langkah;public Passer? P;}
     private sealed class Ucapan(Label3D l){public readonly Label3D L=l;public Node3D? Siapa;public float Sisa,Tinggi;}
     private readonly List<Ucapan> llUcapan=new();private readonly List<AudioStreamPlayer3D> llCorong=new();private int llCorongKe;private readonly AudioStreamWav?[] llTin=new AudioStreamWav?[3];
     private (int I,int J,float W)[] llRuas=[],llRuasMobil=[];
@@ -207,7 +207,7 @@ public partial class PainterlyBenchmark
             if(tamu is {Ada:true}&&(apa==Urusan.Turunkan||sopirTurun))beres=LlTurunkan(v,tamu,dt==0?9:dt);
             if(beres&&sopirTurun)beres=LlTurunkan(v,sopir,dt==0?9:dt);
             if(!beres)return;v.Kini=Tahap.Urus;v.Waktu=0;foreach(var a in v.Awak){a.T=0;a.Langkah=0;}
-            if(apa==Urusan.Jemput&&tamu!=null){tamu.K.At=t.Depan;tamu.K.Yaw=Atan2(t.Rumah!.Out.X,t.Rumah.Out.Y);tamu.K.Macet=0;tamu.F.TopLevel=true;tamu.Darat=true;tamu.Ada=true;LlTaruhOrang(tamu.K);tamu.F.Berdiri(0,.03f,idleTime);LlUcap(tamu.F,"Bang, sini!",1.8f);}
+            if(apa==Urusan.Jemput&&tamu!=null&&dt>0&&Tampak(t.Depan)){tamu.Langkah=1;tamu.Pintu=0;}else if(apa==Urusan.Jemput&&tamu!=null){tamu.K.At=t.Depan;tamu.K.Yaw=Atan2(t.Rumah!.Out.X,t.Rumah.Out.Y);tamu.K.Macet=0;tamu.F.TopLevel=true;tamu.Darat=true;tamu.Ada=true;LlTaruhOrang(tamu.K);tamu.F.Berdiri(0,.03f,idleTime);LlUcap(tamu.F,"Bang, sini!",1.8f);}
             return;
         }
         if(v.Kini==Tahap.Naik){
@@ -221,7 +221,7 @@ public partial class PainterlyBenchmark
         var k=sopir.K;
         switch(apa){
             case Urusan.Antar:case Urusan.Belanja:case Urusan.Bertamu:{
-                if(v.Dipanggil&&sopir.Langkah<8){if(!sopir.F.Visible||!sopir.Ada){sopir.Ada=true;}sopir.Langkah=8;sopir.T=0;LlUcap(sopir.F,Pilih(["Iya, iya, maaf Pak!","Sebentar, saya geser!","Maaf, Bu… buru-buru tadi!"],v.Trip,88),2.4f);}
+                if(v.Dipanggil&&sopir.Langkah==5)sopir.T=999;else if(v.Dipanggil&&sopir.Langkah<5){sopir.Langkah=8;sopir.T=0;LlUcap(sopir.F,Pilih(["Iya, iya, maaf Pak!","Sebentar, saya geser!","Maaf, Bu… buru-buru tadi!"],v.Trip,88),2.4f);}
                 bool paket=apa==Urusan.Antar&&v.Paket!=null&&!v.Terkirim;
                 switch(sopir.Langkah){
                     case 0:{ // round to the tail for the load
@@ -230,11 +230,14 @@ public partial class PainterlyBenchmark
                     case 1:{float u=Halus(.35f,1.1f,sopir.T);k.F.Berdiri(.10f*(1-u),.35f*(1-u)+.04f,idleTime);LlTaruhOrang(k);var ke=LlBawa(k.F);v.Paket!.TopLevel=true;v.Paket.GlobalTransform=sopir.Asal.InterpolateWith(ke,u);LlGenggam(k.F,v.Paket,Halus(0,.35f,sopir.T));if(sopir.T>1.15f){sopir.Langkah=3;sopir.T=0;}break;}
                     case 3:if(LlPergi(k,t.Depan,dt,paket?1.05f:1.25f)){sopir.Langkah=4;sopir.T=0;LlUcap(k.F,Pilih(paket?kataAntar:apa==Urusan.Belanja?kataBeli:["Assalamualaikum…","Permisi…"],v.Trip+trafik.IndexOf(v),71),2.4f);}if(paket){v.Paket!.GlobalTransform=LlBawa(k.F);LlGenggam(k.F,v.Paket,1);}break;
                     case 4:LlHadap(k,rumah.Door,dt);
-                        if(apa==Urusan.Bertamu){k.F.Berdiri(0,.05f,idleTime);k.F.Raih(0,new(pintu.X,k.F.Position.Y+1.35f+.03f*Sin(idleTime*22),pintu.Y),sopir.T<1.3f?.85f:0);if(sopir.T>2.6f){sopir.Ada=false;sopir.Langkah=5;sopir.T=0;}break;}
+                        if(apa==Urusan.Bertamu){k.F.Berdiri(0,.05f,idleTime);k.F.Raih(0,new(pintu.X,k.F.Position.Y+1.35f+.03f*Sin(idleTime*22),pintu.Y),sopir.T<1.3f?.85f:0);if(sopir.T>1.5f){if(HuniMinta(rumah)==null){if(sopir.T>9){sopir.Langkah=9;sopir.T=0;}break;}sopir.Langkah=6;sopir.Pintu=0;sopir.T=0;}break;}
                         if(paket){float u=Halus(.4f,1.3f,sopir.T);k.F.Berdiri(.75f*Sin(PI*Halus(.2f,2.0f,sopir.T)),.18f*Sin(PI*Halus(.2f,2.0f,sopir.T)),idleTime);var lantaiPaket=new Transform3D(new Basis(Vector3.Up,k.Yaw),new Vector3(k.At.X,BrgAlas(k.At,0),k.At.Y)+k.F.GlobalBasis.Z*.36f);
                             v.Paket!.GlobalTransform=LlBawa(k.F).InterpolateWith(lantaiPaket,u);LlGenggam(k.F,v.Paket,1-Halus(1.3f,1.7f,sopir.T));if(sopir.T<2)break;}
                         LlBicara(k,idleTime*1.3f+v.Trip,GroundAt(rumah.Door,1.45f));if(sopir.T>(apa==Urusan.Belanja?9:5)+(apa==Urusan.Belanja?14:4)*Acak(v.Trip,72)){sopir.Langkah=9;sopir.T=0;if(paket)v.Terkirim=true;}break;
-                    case 5:if(sopir.T>22+45*Acak(v.Trip,73)){sopir.Ada=true;sopir.Langkah=9;sopir.T=0;}break;
+                    case 6: // the household lets the guest in, and the door shuts
+                        if(HuniTamuMasuk(rumah,k,ref sopir.Pintu,ref sopir.T,dt)&&(rumah.Buka<.02f||HuniDi(rumah)==null)){sopir.Ada=false;sopir.Langkah=5;sopir.T=0;}break;
+                    case 5:HuniMinta(rumah);if(sopir.T>22+45*Acak(v.Trip,73)&&visitPlan?.Home!=rumah){sopir.Ada=true;sopir.Langkah=7;sopir.T=0;}break;
+                    case 7:if(HuniTamuKeluar(rumah,k,t.Depan,ref sopir.Pintu,dt)){sopir.Langkah=9;sopir.T=0;}break;
                     case 8:if(paket){v.Paket!.TopLevel=false;v.Paket.Transform=new(Basis.Identity,v.Mobil?new(.20f,1.22f,-1.62f):new(0,.845f,-.62f));}goto case 9;
                     case 9:sopir.Ada=true;Selesai();break;
                 }
@@ -244,8 +247,16 @@ public partial class PainterlyBenchmark
                 if(tamu.Langkah==0){LlHadap(tamu.K,new(sopir.F.GlobalPosition.X,sopir.F.GlobalPosition.Z),dt);tamu.F.Berdiri(0,.03f,idleTime);var temu=(tamu.F.Bahu(0)+sopir.F.Bahu(LlSisi(v)>0?1:0))*.5f-Vector3.Up*.18f;float g=Halus(.2f,.6f,tamu.T)-Halus(1.3f,1.7f,tamu.T);tamu.F.Raih(0,temu,g);sopir.F.Raih(LlSisi(v)>0?1:0,temu,g);
                     if(tamu.T>.2f&&tamu.T-dt<=.2f)LlUcap(tamu.F,"Makasih, Bang.",1.6f);if(tamu.T>1.8f)tamu.Langkah=1;break;}
                 if(tamu.Langkah==1){if(LlPergi(tamu.K,t.Depan,dt,1.2f)){tamu.Langkah=2;tamu.T=0;}break;}
-                LlHadap(tamu.K,rumah.Door,dt);tamu.F.Berdiri(0,.04f,idleTime);tamu.F.Raih(0,new(pintu.X,tamu.F.Position.Y+1.3f+.03f*Sin(idleTime*22),pintu.Y),.8f);if(tamu.T>1.5f){tamu.Ada=false;tamu.Darat=false;tamu.F.TopLevel=false;tamu.U=0;v.Penumpang=false;Selesai();}break;
-            case Urusan.Jemput:if(tamu==null){Selesai();break;}v.Penumpang=true;if(tamu.T>.8f){v.Kini=Tahap.Naik;v.Waktu=0;}break;
+                if(tamu.Langkah==2){LlHadap(tamu.K,rumah.Door,dt);tamu.F.Berdiri(0,.04f,idleTime);tamu.F.Raih(0,new(pintu.X,tamu.F.Position.Y+1.3f+.03f*Sin(idleTime*22),pintu.Y),.8f);}if(tamu.Langkah==2){if(tamu.T>1.5f){tamu.Langkah=HuniMinta(rumah)==null?4:3;tamu.Pintu=0;tamu.T=0;}break;}
+                if(tamu.Langkah==3&&(!HuniTamuMasuk(rumah,tamu.K,ref tamu.Pintu,ref tamu.T,dt)||rumah.Buka>.02f&&HuniDi(rumah)!=null)&&tamu.T<30)break;
+                if(tamu.Langkah==4&&tamu.T<8&&Tampak(tamu.K.At)){tamu.F.Berdiri(0,.03f,idleTime);break;}
+                HuniTamuLupa(rumah,ref tamu.Pintu);tamu.Ada=false;tamu.Darat=false;tamu.F.TopLevel=false;tamu.U=0;v.Penumpang=false;Selesai();break;
+            case Urusan.Jemput:if(tamu==null){Selesai();break;}
+                if(tamu.Langkah==1){ // waits behind the door until the ride is there
+                    if(HuniMinta(t.Rumah!) is not {} hu){if(v.Waktu>9)Selesai();break;}if(!hu.Siap){if(v.Waktu>25)Selesai();break;}
+                    if(!tamu.Ada){if(t.Rumah!.Buka>.02f&&!hu.Terbuka)break;if(hu.Terbuka&&t.Rumah.Buka>.02f){hu.Terbuka=false;break;}tamu.K.At=t.Rumah.Door-t.Rumah.Out*.80f;tamu.K.Yaw=Atan2(t.Rumah.Out.X,t.Rumah.Out.Y);tamu.K.Macet=0;tamu.F.TopLevel=true;tamu.Darat=true;tamu.Ada=true;tamu.F.Visible=true;HuniLapis(tamu.F,3);}
+                    if(!HuniTamuKeluar(t.Rumah!,tamu.K,t.Depan,ref tamu.Pintu,dt))break;tamu.Langkah=2;tamu.T=0;LlUcap(tamu.F,"Bang, sini!",1.8f);break;}
+                v.Penumpang=true;if(tamu.T>.8f){v.Kini=Tahap.Naik;v.Waktu=0;}break;
             case Urusan.Jualan:LlJualan(v,sopir,dt,Selesai);break;
             case Urusan.Ngetem:LlNgetem(v,sopir,dt,Selesai);break;
         }
@@ -285,9 +296,19 @@ public partial class PainterlyBenchmark
     }
     private void LlPinjam(Passer p,object siapa){p.Kendali=siapa;p.Geser=null;p.Kaki=new(p.Actor){At=LlDi(p),Yaw=p.Actor.Rotation.Y,Fase=p.Fase};p.Laju=Vector2.Zero;p.Hindar=p.Lompat=p.Lengah=0;if(p.Kawan!=null){p.Kawan.Kawan=null;p.Kawan=null;}p.Stationary=false;p.Kerja=null;p.Actor.SembunyikanAlat();}
     private void LlLepas(Passer p){
-        if(p.Kendali==null)return;p.Kendali=null;var at=LlDi(p);p.Actor.Rotation=new(0,p.Kaki?.Yaw??0,0);p.Kaki=null;p.Geser=null;p.Stationary=false;
-        float best=1e9f;foreach(var (i,j) in nearbyStreets){var q=Geometry2D.GetClosestPointToSegment(at,junctions[i].Point,junctions[j].Point);float d=q.DistanceSquaredTo(at);if(d<best){best=d;(p.From,p.To)=rng.Next(2)==0?(i,j):(j,i);}}
-        if(best>9){p.Actor.Visible=false;return;}var a=junctions[p.From].Point;var u=a.DirectionTo(junctions[p.To].Point);p.Distance=Max(0,(at-a).Dot(u));p.Samping=(at-a).Dot(u.Orthogonal())-Min(.16f,Min(p.Distance,at.DistanceTo(junctions[p.To].Point))*.45f);p.Ingin=0;
+        if(p.Kendali==null)return;p.Kendali=null;p.Actor.Rotation=new(0,p.Kaki?.Yaw??0,0);p.Kaki=null;p.Geser=null;LlGabung(p);
+    }
+    // Same spot, told in terms of the lane now being walked.
+    private void LlLurus(Passer p,Vector2 at){
+        var a=junctions[p.From].Point;var b=junctions[p.To].Point;var u=a.DirectionTo(b);p.Distance=Mathf.Clamp((at-a).Dot(u),-1.5f,a.DistanceTo(b)-.01f);
+        p.Samping=(at-a).Dot(u.Orthogonal())-Min(.16f,Min(p.Distance,(a+u*p.Distance).DistanceTo(b))*.45f);p.Ingin=0;
+    }
+    // Take up the walk along the nearest lane from wherever one stands.
+    private void LlGabung(Passer p){
+        var at=LlDi(p);p.Stationary=false;p.Kerja=null;var titik=at;float best=1e9f;
+        foreach(var (i,j) in nearbyStreets){var q=Geometry2D.GetClosestPointToSegment(at,junctions[i].Point,junctions[j].Point);float d=q.DistanceSquaredTo(at);if(d<best){best=d;titik=q;(p.From,p.To)=rng.Next(2)==0?(i,j):(j,i);}}
+        if(best>1.4f*1.4f&&!p.Gabung){p.Stationary=true;p.Kaki=new(p.Actor){At=at,Yaw=p.Actor.Rotation.Y,Fase=p.Fase};p.Geser=titik;p.Gabung=true;return;}
+        p.Gabung=false;var a=junctions[p.From].Point;var u=a.DirectionTo(junctions[p.To].Point);p.Distance=Max(0,(at-a).Dot(u));p.Samping=(at-a).Dot(u.Orthogonal())-Min(.16f,Min(p.Distance,at.DistanceTo(junctions[p.To].Point))*.45f);p.Ingin=0;
     }
 
     // ---- judging the time left ----------------------------------------------

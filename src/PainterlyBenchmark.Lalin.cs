@@ -185,6 +185,7 @@ public partial class PainterlyBenchmark
         llRintang.Clear();
         foreach(var n in neighbours)if(n.Actor.Visible){var p=n.Actor.Position;var q=new Vector2(p.X,p.Z);if(q.DistanceSquaredTo(feet)<44*44)llRintang.Add(new(){P=q,V=n.Laju,R=.21f,N=n,Orang=true});}
         foreach(var p in pemain)if(p.Tubuh.Visible&&p.Lantai==0)llRintang.Add(new(){P=p.At,R=.21f,Orang=true});
+        foreach(var l in lintas)llRintang.Add(new(){P=l.K.At,R=.21f,Orang=true});
         if(!DiAtas&&!Indoors)llRintang.Add(new(){P=feet,R=.44f,Orang=true,Main=true});
         foreach(var x in llInsiden)if(x.Diusung){var u=new Vector2(x.Tandu!.Basis.Z.X,x.Tandu.Basis.Z.Z).Normalized();for(int i=-1;i<=1;i++)llRintang.Add(new(){P=x.Pusat+u*(.75f*i),R=.34f,Orang=true});}
         foreach(var b in brgRintang)llRintang.Add(new(){P=b.Di,R=brgData[b.Jenis].R});
@@ -219,7 +220,7 @@ public partial class PainterlyBenchmark
             // Streets are drawn by length, width and shop fronts: wide busy ones fill first.
             var (i,j,_)=LlRuasAcak(v.Mobil?1:0);if(LebarRuas(i,j)<v.Need)continue;if(rng.Next(2)==0)(i,j)=(j,i);
             var a=junctions[i].Point;var b=junctions[j].Point;float len=a.DistanceTo(b);if(len<v.Panjang+1)continue;float t=R(v.Panjang+.3f,len-.3f);var u=a.DirectionTo(b);var p=a+u*(t-v.Panjang*.5f);
-            float d=p.DistanceTo(feet);if(d<(v.Mobil?8:5.5f)||d>38||llJeda0>0&&d<16&&HidupTerlihat(GroundAt(p)))continue;
+            float d=p.DistanceTo(feet);if(d<(v.Mobil?8:5.5f)||d>38||llJeda0>0&&(Tampak(p,true)||Tampak(p-u*(v.Panjang*.6f+1),true)||Tampak(p+u*(v.Panjang*.6f+1),true)))continue;
             if(trafik.Any(o=>o!=v&&o.Active&&o.At.DistanceSquaredTo(p)<(v.Mobil||o.Mobil?46:10)))continue;
             v.Dari=-1;v.From=i;v.To=j;v.Distance=t;v.S=Min(LebarRuas(i,j)*.21f,LlTepi(v,i,j));v.Heading=Atan2(u.X,u.Y);v.F=LlTitik(v,t,v.S,out _);v.R=v.F-u*v.Panjang;v.At=(v.F+v.R)*.5f;
             if(neighbours.Any(n=>n.Actor.Visible&&Geometry2D.GetClosestPointToSegment(new(n.Actor.Position.X,n.Actor.Position.Z),v.F,v.R).DistanceTo(new(n.Actor.Position.X,n.Actor.Position.Z))<v.Setengah+.5f))continue;
@@ -234,7 +235,8 @@ public partial class PainterlyBenchmark
         return false;
     }
     private float LlTepi(Kendaraan v,int i,int j)=>Max(0,BrgSisa(LebarRuas(i,j))-v.Setengah-.02f);
-    private void LlMatikan(Kendaraan v){v.Active=false;v.Root.Visible=false;if(v.Slot?.Isi==v)v.Slot.Isi=null;if(v.Tuju?.Slot?.Isi==v)v.Tuju.Slot.Isi=null;v.Slot=null;v.Tuju=null;v.Protes=null;v.Sembarang=false;foreach(var a in v.Awak)LlKembali(v,a);}
+    private bool LlTampakV(Kendaraan v)=>Tampak(v.At)||Tampak(v.F+v.Arah*v.Moncong)||Tampak(v.R-v.Arah*.5f);
+    private void LlMatikan(Kendaraan v){if(v.Tuju?.Rumah is {} tujuan)foreach(var a in v.Awak)HuniTamuLupa(tujuan,ref a.Pintu);v.Active=false;v.Root.Visible=false;if(v.Slot?.Isi==v)v.Slot.Isi=null;if(v.Tuju?.Slot?.Isi==v)v.Tuju.Slot.Isi=null;v.Slot=null;v.Tuju=null;v.Protes=null;v.Sembarang=false;foreach(var a in v.Awak)LlKembali(v,a);}
     private void LlReset(){
         foreach(var x in llInsiden.ToArray())LlTutup(x);foreach(var p in llProtes)LlLepas(p.P);llProtes.Clear();
         foreach(var v in trafik)LlMatikan(v);llJeda0=0;llJedaInsiden=22;foreach(var u in llUcapan)u.L.Visible=false;
@@ -245,7 +247,7 @@ public partial class PainterlyBenchmark
         LlUcapLangkah(dt);LlLukis();llAnggaran=dt==0?999:3;
         LlKumpulkan();
         foreach(var v in trafik){
-            if(v.Active&&v.At.DistanceTo(feet)>46&&v.Kini!=Tahap.Celaka)LlMatikan(v);
+            if(v.Active&&v.Kini!=Tahap.Celaka&&v.At.DistanceTo(feet) is var jauh&&jauh>46&&(jauh>80||!LlTampakV(v)))LlMatikan(v);
             if(!v.Active){if(llAnggaran--<=0||!Lepaskan(v))continue;}
             v.Root.Visible=true;v.Klakson=Max(0,v.Klakson-dt);v.JedaPutar=Max(0,v.JedaPutar-dt);v.Waktu+=dt;v.Lalai=Max(0,v.Lalai-dt);if(v.Lalai<=0)v.Buta=null;
             switch(v.Kini){
@@ -343,10 +345,10 @@ public partial class PainterlyBenchmark
             // No room to swing here: shuffle back, else forward, else try the other way round.
             var maju=v.Arah;foreach(float s in new[]{-.45f*dt,.35f*dt})if(!LlBentur(v,v.F+maju*s,v.R+maju*s,out _)&&CanWalkBebas(v.At+maju*(s<0?-v.Panjang*.5f-.4f:v.Panjang*.5f+v.Moncong))&&v.Diam<6){v.F+=maju*s;v.R+=maju*s;v.At+=maju*s;v.Maju=s;v.Diam+=dt;LlSegarkan(v);return;}
             if(v.Diam>4&&v.Diam-dt<=4&&v.Putar>2.2f){v.Putaran=-v.Putaran;v.Putar=2*PI-v.Putar;}
-            if(v.Diam>6&&!HidupTerlihat(GroundAt(v.At))){LlMatikan(v);return;}
+            if(v.Diam>6&&v.At.DistanceTo(feet)>7&&!LlTampakV(v)){LlMatikan(v);return;}
         }
         if(k.Orang&&!k.Main){v.Diam+=dt;if(k.N!=null)LlSenggol(k.N,v);if(v.Diam<(v.Mobil?14:2.5f))return;}
-        if(k.Main||k.K!=null&&!k.Orang){v.Diam+=dt;if(k.K!=null&&v.Diam>3&&!HidupTerlihat(GroundAt(v.At))){LlMatikan(v);return;}if(v.Diam<(k.Main?99:7))return;}
+        if(k.Main||k.K!=null&&!k.Orang){v.Diam+=dt;if(k.K!=null&&v.Diam>3&&v.At.DistanceTo(feet)>7&&!LlTampakV(v)){LlMatikan(v);return;}if(v.Diam<(k.Main?99:7))return;}
         v.F=F;v.R=R;v.At=tengah;LlSegarkan(v);v.Heading=Atan2(u.X,u.Y);v.Putar-=w;v.Diam=Max(0,v.Diam-dt);v.Maju=w*v.Panjang*.5f;v.Setir=Mathf.Lerp(v.Setir,v.Putaran*.6f,Min(1,dt*5));v.Roll=Mathf.Lerp(v.Roll,0,Min(1,dt*5));
         if(v.Putar>.001f)return;
         // Now the same street the other way round.

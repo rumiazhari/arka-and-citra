@@ -323,7 +323,7 @@ public partial class PainterlyBenchmark
         }
         epTitik.Visible = true; epPanah.Visible = epDekat == ""; if (epRute.Count > 0) epPanah.Position = EpLantai(epRute[^1]) + Vector3.Up * (2.5f + .15f * Sin(idleTime * 4));
         epLayar.Ajak(epDekat != "" ? "E   " + (epDekat == "rumah" ? "Ngomong sama Ma" : epDekat == "sd" ? "Masuk tes" : epDekat == "peta" ? "Liat gambar di kardus" : epBawa == epDekat ? "Serahin" : "Ngomong sama " + (epDekat == "sari" ? "Bu Sari" : epDekat == "udin" ? "Mang Udin" : char.ToUpper(epDekat[0]) + epDekat[1..]))
-            : EpBisaAngkat() is { } angkat ? "E   Angkat " + (angkat == "sari" ? "galon" : "kursi") : EpTetangga() >= 0 ? "E   Sapa" : "");
+            : EpBisaAngkat() is { } angkat ? "E   Angkat " + (angkat == "sari" ? "galon" : "kursi") : EpTetangga() != null ? "E   Sapa" : "");
         EpSiul(dt);
         if (ep.Tugas == "antar" && epKeCeletuk < ep.Naskah.Celetuk.Length && (epCeletuk -= dt) <= 0) { var b = EpCerita.Urai(ep.Naskah.Celetuk[epKeCeletuk++]); epLayar.Celetuk(b.Siapa, b.Teks); epCeletuk = 5; }
         EpStatus(EpPanjang(epRute));

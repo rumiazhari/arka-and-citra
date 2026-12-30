@@ -113,14 +113,14 @@ public partial class PainterlyBenchmark
     }
 
     // ---- casting --------------------------------------------------------------
-    private bool HidupTerlihat(Vector3 at)=>at.DistanceTo(camera.GlobalPosition)<34 && camera.IsPositionInFrustum(at+Vector3.Up);
+    private bool HidupTerlihat(Vector3 at)=>Tampak(new(at.X,at.Z));
     private IEnumerable<Adegan> HidupAdegan(int r){var c=BrgSel(feet);for(int i=-r;i<=r;i++)for(int j=-r;j<=r;j++)if(brgPetak.TryGetValue(c+new Vector2I(i,j),out var p) && p.Tampil)foreach(var a in p.Adegan)yield return a;}
     private void HidupBagi(bool tiba){
-        foreach(var p in pemain)if(p.A!=null && p.At.DistanceTo(feet)>31)p.Bebas();
+        foreach(var p in pemain)if(p.A!=null && p.At.DistanceTo(feet) is var jauh && jauh>31 && (tiba||jauh>60||!Tampak(p.At)))p.Bebas();
         var free=new Queue<Pemain>(pemain.Where(p=>p.Peran==Peran.Adegan && p.A==null));
         foreach(var a in HidupAdegan(3).Where(a=>a.Jenis!=Kegiatan.Tumpukan && a.Slot.Count>0 && a.Slot.All(s=>s.Isi==null)).OrderBy(a=>a.Pusat.DistanceSquaredTo(feet))){
             float d=a.Pusat.DistanceTo(feet);if(d>27||free.Count<a.Slot.Count)continue;
-            if(d<1.5f||!tiba && d<13 && HidupTerlihat(GroundAt(a.Pusat)))continue;
+            if(d<1.5f||!tiba && (Tampak(a.Pusat,true)||a.Slot.Any(s=>Tampak(s.P,true))))continue;
             if(a.Alat.Concat(a.Slot.Where(s=>s.Kursi!=null).Select(s=>s.Kursi!)).Any(b=>b.Hilang||b.Tergeser&&brgData[b.Jenis].Massa>.5f||b.Pemakai!=null||b==pegang))continue;
             // The seat is theirs: passers-by placed here earlier are set down elsewhere.
             if(a.Lantai==0)foreach(var n in neighbours)if(n.Actor.Visible&&a.Slot.Any(s=>s.P.DistanceSquaredTo(new(n.Actor.Position.X,n.Actor.Position.Z))<.30f)){n.Actor.Visible=false;n.Station=null;}
@@ -360,7 +360,7 @@ public partial class PainterlyBenchmark
 
     // ---- porters: move stock, and return what was knocked away ---------------
     private void HidupKuli(Pemain p,float dt){
-        if(p.Tubuh.Visible && p.At.DistanceTo(feet)>30)p.Bebas();
+        if(p.Tubuh.Visible && p.At.DistanceTo(feet)>30 && (p.At.DistanceTo(feet)>60||!Tampak(p.At)))p.Bebas();
         if(p.Sasaran is {} b){
             if(b==pegang||b.Hilang){p.Sasaran=null;p.Bawa=null;p.Tahap=0;return;}
             if(!Pindahkan(p,b,p.Akhir2,dt))return;
@@ -369,7 +369,7 @@ public partial class PainterlyBenchmark
         }
         p.Tunggu-=dt;if(p.Tubuh.Visible){p.Tubuh.Berdiri(0,.02f,idleTime+p.Id);HidupPosisi(p);}
         if(p.Tunggu>0&&dt>0)return;p.Tunggu=.7f+.1f*(p.Id%5);bool baru=!p.Tubuh.Visible;
-        bool Dapat(Vector2 at)=>baru?at.DistanceTo(feet)<26 && (dt==0||!HidupTerlihat(GroundAt(at))||at.DistanceTo(feet)>15):at.DistanceTo(p.At)<13 && HidupLurus(p.At,at,0);
+        bool Dapat(Vector2 at)=>baru?at.DistanceTo(feet)<26 && (dt==0||!Tampak(at,true)):at.DistanceTo(p.At)<13 && HidupLurus(p.At,at,0);
         void Mulai(Benda q,Transform3D tuju){p.Sasaran=q;p.Akhir2=tuju;p.Tahap=0;p.T=0;if(baru){p.Lantai=0;var dir=Vector2.FromAngle(p.Id);for(int i=0;i<8;i++){var at=q.Di+dir.Rotated(i*.8f)*.8f;if(HidupBebas(at,0)){p.At=at;break;}p.At=q.Di+dir*.5f;}HidupPosisi(p);}}
         foreach(var petak in brgDekat)foreach(var q in petak.Isi){
             if(q.Lantai!=0||q.Sementara||q.Paku!=null||q.Pemakai!=null||q==pegang||q.Hilang||!q.Tergeser||brgData[q.Jenis].Massa is >27 or <.5f||idleTime-q.Umur<5||q.Di.DistanceTo(feet)<1.4f||BrgDiKali(q.Di)||!Dapat(q.Di))continue;
@@ -390,7 +390,7 @@ public partial class PainterlyBenchmark
     }
     // ---- sweeping: the broom tip pushes real litter ----------------------------
     private void HidupMenyapu(Pemain p,float dt){
-        if(p.Tubuh.Visible && p.At.DistanceTo(feet)>30)p.Bebas();
+        if(p.Tubuh.Visible && p.At.DistanceTo(feet)>30 && (p.At.DistanceTo(feet)>60||!Tampak(p.At)))p.Bebas();
         p.Tunggu-=dt;
         if(!p.Tubuh.Visible||p.Tunggu<=0){
             bool baru=!p.Tubuh.Visible;Benda? best=null;int most=2;

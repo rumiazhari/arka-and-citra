@@ -230,7 +230,7 @@ public partial class PainterlyBenchmark
                 // Private hash: the street crowd's own random order is untouched.
                 int pick=tkDekatJalur[(int)(Acak(i*31+tkJalurBlok.X*7+tkJalurBlok.Y,3)*tkDekatJalur.Length)%tkDekatJalur.Length];
                 w.Jalur=pick;w.At=TkPanjang(tkJalur[pick].P)*(.15f+.7f*Acak(i,pick));w.Pace=(i%2==0?1:-1)*(.55f+.3f*Acak(i,9));
-                w.Diam=i%3!=0;w.Kerja=new[]{Gerak.Ngobrol,Gerak.Merokok,Gerak.Pukul}[i%3];
+                if(dt>0&&Tampak(TkSepanjang(tkJalur[pick].P,w.At,out _))){w.Jalur=-1;continue;}w.Diam=i%3!=0;w.Kerja=new[]{Gerak.Ngobrol,Gerak.Merokok,Gerak.Pukul}[i%3];
             }
             var (level,line)=tkJalur[w.Jalur];float total=TkPanjang(line);
             if(!w.Diam){

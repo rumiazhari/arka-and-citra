@@ -16,6 +16,9 @@ public partial class PainterlyBenchmark
         public readonly int Benih=benih,Umur=umur;public readonly bool Wanita=wanita;public readonly string Peran=peran;
         public bool Pergi=true;public int Lantai;public string Laku="";
         public Vector2 Di,Hadap;public float Tinggi;public Space? Alas,Badan;public Figure? Tubuh;public float T;
+        // Moving about: which place of that piece is taken, and the way to the next.
+        public int Nomor;public int Tahap;public float Sisa,Fase,Yaw,U,Macet,Toleh;public Vector2 At;public bool Bangkit;
+        public Tempat? Ke;public List<Vector2>? Jalur;public Transform3D Asal;public readonly Queue<Sikap> Urut=new();public Space? Pintu;public Action? Usai;
     }
     private static List<Penghuni> DnKeluarga(Persil h){
         var q=new List<Penghuni>();int n=0;var r=new Dadu(Benih(h.Key,41,h.RT));
@@ -62,11 +65,7 @@ public partial class PainterlyBenchmark
         var plan=t.Plan;var h=plan.Home;int f=t.L.F;
         if(f==0){
             plan.Warga.AddRange(DnKeluarga(h));
-            var a=new Dadu(Benih(h.Key,43));int maks=(int)(plan.Warga.Count*.2f);
-            foreach(var p in plan.Warga){
-                float peluang=h.Use>0?0:p.Umur>59?.03f:p.Umur<18?.10f:.16f; // hot afternoon: home
-                p.Laku="siap";if(maks>0&&a.P(peluang)){p.Laku="keluar";maks--;}
-            }
+            DnPergi(h,plan.Warga);
         }
         var tunggu=plan.Warga.Where(p=>p.Laku=="siap").ToList();if(tunggu.Count==0)return;
         int jatah=h.Use>0?tunggu.Count:(int)Ceiling(tunggu.Count/(float)(h.Floors-f));
@@ -103,14 +102,14 @@ public partial class PainterlyBenchmark
                 var d=Dudukan(s);
                 for(int i=0;i<d.Length;i++)if(terisi.Add((s,i))){
                     if(s.Kind.StartsWith("Ranjang")&&terisi.Contains((s,-1)))continue;
-                    var q=d[i];p.Di=s.At(q.a,q.b);p.Hadap=s.U*q.ha+s.D*q.hb;p.Tinggi=q.t;p.Alas=s;p.Laku=q.laku;return true;
+                    var q=d[i];p.Di=s.At(q.a,q.b);p.Hadap=s.U*q.ha+s.D*q.hb;p.Tinggi=q.t;p.Alas=s;p.Nomor=i;p.Laku=q.laku;return true;
                 }
             }
             return false;
         }
         bool Tidur(Penghuni p){
             foreach(var s in t.Isi)if(s.Muat>0&&s.Kind!="KasurLipat"&&!terisi.Contains((s,-1))&&!terisi.Contains((s,0))){
-                terisi.Add((s,-1));p.Di=s.C;p.Hadap=s.U;p.Tinggi=TinggiKasur(s.Kind);p.Alas=s;p.Laku="tidur";return true;
+                terisi.Add((s,-1));p.Di=s.C;p.Hadap=s.U;p.Tinggi=TinggiKasur(s.Kind);p.Alas=s;p.Nomor=-1;p.Laku="tidur";return true;
             }
             return false;
         }
@@ -123,7 +122,7 @@ public partial class PainterlyBenchmark
                 t.K.Padat(kotak);if(!t.K.Lolos(null,persis)){t.K.Buang();continue;}
                 if(persis is {} x)t.K.Wajib.RemoveAll(w=>w==x);s.Pakai=false;
                 terisi.Add((s,-2));p.Badan=t.Jadikan("Orang",kotak,(0,1),.40f,.40f,1.6f);t.Isi.Add(p.Badan);
-                p.Di=c;p.Hadap=laku=="layan"&&(p.Benih&1)==0?-s.D:s.D;p.Alas=s;p.Laku=laku;return true;
+                p.Di=c;p.Hadap=laku=="layan"&&(p.Benih&1)==0?-s.D:s.D;p.Alas=s;p.Nomor=-2;p.Laku=laku;return true;
             }
             return false;
         }
@@ -145,40 +144,35 @@ public partial class PainterlyBenchmark
     private static float TinggiKasur(string j)=>j switch{"RanjangBesar" or "RanjangSedang" or "RanjangKecil"=>.50f,"RanjangSusun"=>.44f,_=>.20f};
 
     // ---- bodies: one at a time, so opening a door does not stall -----------
-    private HousePlan? pgRumah;private int pgGiliran,pgJeda;
-    private void PgLangkah(float dt){
-        if(visitPlan!=pgRumah){pgRumah=visitPlan;pgGiliran=0;pgJeda=2;}
-        if(pgRumah is not {} plan||plan.Home.Inside==null)return;
-        if(pgGiliran<plan.Warga.Count&&--pgJeda<=0){PgBuat(plan,plan.Warga[pgGiliran++]);pgJeda=3;}
-        foreach(var p in plan.Warga)if(p.Tubuh is {} b&&b.IsVisibleInTree()){p.T+=dt;PgPose(p,b);}
-    }
+    private HousePlan? pgRumah;private int pgGiliran;
     private void PgSemua(){if(visitPlan is {} plan){if(pgRumah!=plan)pgGiliran=0;pgRumah=plan;while(pgGiliran<plan.Warga.Count)PgBuat(plan,plan.Warga[pgGiliran++]);}}
     private void PgBuat(HousePlan plan,Penghuni p){
-        if(p.Pergi||p.Tubuh!=null||p.Lantai>=storeys.Count)return;
+        if(p.Pergi||p.Tubuh!=null||p.Lantai>=plan.Tampilan.Count)return;
         var who=Population.Warga.Buat(p.Benih,p.Umur,p.Wanita);
         var b=Figure.Create(who,Kit.Everyday,Condition.Well,p.Peran=="Murid"&&plan.Home.Use==17?Busana.Seragam:Busana.Biasa);
-        b.CollisionLayer=b.CollisionMask=0;storeys[p.Lantai].Root.AddChild(b);p.Tubuh=b;
-        float yaw=Atan2(p.Hadap.X,p.Hadap.Y);
-        if(p.Laku=="tidur"){
-            // on the back, head at the pillow end, a hand's breadth above the sheet
-            var atas=new Vector3(p.Hadap.X,0,p.Hadap.Y);var kanan=Vector3.Up.Cross(atas).Normalized()*-1;
-            var basis=new Basis(atas.Cross(Vector3.Up).Normalized(),atas,Vector3.Up);float t=b.Tinggi;
-            b.Transform=new(basis,new Vector3(p.Di.X,p.Tinggi+.105f,p.Di.Y)-atas*(t*.5f));
-        }else{b.Position=new(p.Di.X,0,p.Di.Y);b.Rotation=new(0,yaw,0);}
+        b.CollisionLayer=b.CollisionMask=0;plan.Tampilan[p.Lantai].Root.AddChild(b);p.Tubuh=b;HuniLapis(b,3);
+        b.Transform=PgLetak(p.Laku,p.Di,p.Hadap,p.Tinggi,b);p.At=p.Di;p.Yaw=Atan2(p.Hadap.X,p.Hadap.Y);p.Sisa=6+50*Acak(p.Benih,91);
         PgPose(p,b);
     }
-    private static void PgPose(Penghuni p,Figure b){
-        switch(p.Laku){
-            case "tidur":b.Rebah(p.T);break;
-            case "lesehan":b.Lesehan(p.Tinggi,p.T);break;
-            case "tegak":b.Berdiri(0,0,p.T);break;
-            case "masak":b.Memasak(p.T);break;
-            case "lipat":b.Pose(Activity.Fold,p.T);break;
-            case "layan":b.Beraksi(Gerak.Ngobrol,p.T);break;
-            case "jahit":b.DudukPada(p.Tinggi,.18f,p.T);b.TanganKerja(p.T,.9f);break;
-            case "tulis":b.DudukPada(p.Tinggi,.20f,p.T);b.TanganKerja(p.T,.25f);break;
-            case "makan":b.DudukPada(p.Tinggi,.10f,p.T);b.TanganKerja(p.T,.5f);break;
-            default:b.DudukPada(p.Tinggi,-.04f,p.T);break;
+    private static Transform3D PgLetak(string laku,Vector2 di,Vector2 hadap,float tinggi,Figure b){
+        if(laku!="tidur")return new(new Basis(Vector3.Up,Atan2(hadap.X,hadap.Y)),new(di.X,0,di.Y));
+        // on the back, head at the pillow end, a hand's breadth above the sheet
+        var atas=new Vector3(hadap.X,0,hadap.Y);var basis=new Basis(atas.Cross(Vector3.Up).Normalized(),atas,Vector3.Up);
+        return new(basis,new Vector3(di.X,tinggi+.105f,di.Y)-atas*(b.Tinggi*.5f));
+    }
+    private static void PgPose(Penghuni p,Figure b)=>PgSikap(p.Laku,p.Tinggi,p.T,b);
+    private static void PgSikap(string laku,float tinggi,float t,Figure b){
+        switch(laku){
+            case "tidur":b.Rebah(t);break;
+            case "lesehan":b.Lesehan(tinggi,t);break;
+            case "berdiri":case "tegak":b.Berdiri(0,0,t);break;
+            case "masak":b.Memasak(t);break;
+            case "lipat":b.Pose(Activity.Fold,t);break;
+            case "layan":b.Beraksi(Gerak.Ngobrol,t);break;
+            case "jahit":b.DudukPada(tinggi,.18f,t);b.TanganKerja(t,.9f);break;
+            case "tulis":b.DudukPada(tinggi,.20f,t);b.TanganKerja(t,.25f);break;
+            case "makan":b.DudukPada(tinggi,.10f,t);b.TanganKerja(t,.5f);break;
+            default:b.DudukPada(tinggi,-.04f,t);break;
         }
     }
     private string PgKabar(){

@@ -23,8 +23,8 @@ public partial class PainterlyBenchmark
 
     // Every neighbour is grown from a number: face, build, faith and wardrobe.
     // Trades then change only what that trade wears.
-    private static (Resident who,Kit kit,Busana wear) KotaSosok(int i){
-        var p=Warga.Buat(40000+i);var wear=Busana.Biasa;float u=Rupa.U(p.Id,80);
+    private (Resident who,Kit kit,Busana wear) KotaSosok(int i){
+        var p=WargaLuar(i);var wear=Busana.Biasa;float u=Rupa.U(p.Id,80);
         if(p.Age<17)wear=u<.45f?Busana.Seragam:Busana.Biasa;
         else if(p.Wanita)wear=p.Age>28&&u<.09f?Busana.Bakul:Busana.Biasa;
         else wear=u<.08f?Busana.Singlet:u<.18f?Busana.Kuli:u<.24f?Busana.Jaket:u<.28f?Busana.Caping:Busana.Biasa;
@@ -32,7 +32,7 @@ public partial class PainterlyBenchmark
     }
     // Crews keep the ages and trades of their vehicle; astride riders swap a
     // long skirt for loose culottes.
-    private static Resident Awakan(int id,int umur,bool wanita,bool astride=true){var p=Warga.Buat(60000+id,umur,wanita);return astride?Warga.Naik(p):p;}
+    private Resident Awakan(int id,int umur,bool wanita,bool astride=true){var p=WargaLuar(60000+id,q=>q.Wanita==wanita&&Math.Abs(q.Umur-umur)<(umur<17?3:10));return astride?Warga.Naik(p):p;}
 
     private MeshInstance3D[] BodyOf(Node3D root,params (Joinery batch,string dye,FinishKind kind,float wear)[] parts){
         foreach(var (batch,dye,kind,wear) in parts)Place(batch,dye,root,wear,kind);
