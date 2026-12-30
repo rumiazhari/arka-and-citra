@@ -46,7 +46,7 @@ public partial class PainterlyBenchmark
     // True for a body centre that stands clear of the wall and its railings.
     private bool TbBoleh(Vector2 p){
         if(p.Y<Body-TbSela||p.Y>850+TbSela-Body||p.X>eastLimit+TbSela-Body)return false;
-        if(p.X<TbBarat(p.Y)+Body)return false;
+        if(p.X<TbBarat(p.Y)+Body||!TpBoleh(p))return false;
         if(p.X<Kali(p.Y)-70)foreach(var r in tbRuas) // the bend makes the horizontal gap larger than the true one
             if(Abs(r.A.Y-p.Y)<14&&Geometry2D.GetClosestPointToSegment(p,r.A,r.B).DistanceSquaredTo(p)<Body*Body)return false;
         if(p.X>eastLimit-1||p.Y<1||p.Y>849){
@@ -304,37 +304,31 @@ public partial class PainterlyBenchmark
         akar.AddChild(new Label3D{Text=isi,Position=r.P(s,y,d),Rotation=new(0,Atan2(-r.N.X,-r.N.Y),0),PixelSize=tinggi/64,FontSize=64,OutlineSize=0,Modulate=new Color(warna),VisibilityRangeEnd=100,AlphaCut=Label3D.AlphaCutMode.Discard,Shaded=true});
     }
     private void TbTulisan(){
-        // Stencilled sector numbers and slogans every so often; the replies in
-        // paint are what people could reach from the ground.
-        string[] resmi=["TANGGUL PENGAMAN BANJIR KALI ANYAR","ZONA STERIL  •  DILARANG BERHENTI","TANGGUL KUAT, WARGA SELAMAT","DEMI KESELAMATAN ANDA"];
-        string[] balas=["KALINYA DI DALAM, PAK","BANJIR KOK KAWATNYA KE SINI?","SELAMAT DARI SIAPA","KAPAN DIBUKA"];
-        float jarak=26;int n=0;
+        // One name for the whole place, and the one warning everybody knows.
+        float jarak=40;int n=0;
         foreach(var r in tbRuas){
-            for(;jarak<r.L;jarak+=52,n++){
-                var p=r.Di(jarak,0);if(r.Lubang.Any(l=>jarak>l.Dari-12&&jarak<l.Ke+12)||r.L<5)continue;
-                float y=TbTanah(p);var akar=tbAtas.Where(t=>t.N==r.N).Select(t=>t.Atas).First();
-                TbTanda(akar,r,jarak,10.2f,-.03f,$"SEKTOR {n+1:00}",1.5f,"#4c4f4b");
-                if(n%2==0)TbTanda(akar,r,jarak,8.2f,-.03f,resmi[n/2%4],.95f,"#2d4f5c");
-                if(n%3==1)TbTanda(world,r,jarak+3,y+1.35f,-.03f,balas[n/3%4],.42f,n%2==0?"#8c2b1f":"#23282a");
+            for(;jarak<r.L;jarak+=104,n++){
+                if(r.Lubang.Any(l=>jarak>l.Dari-12&&jarak<l.Ke+12)||r.L<5)continue;
+                var akar=tbAtas.Where(t=>t.N==r.N).Select(t=>t.Atas).First();
+                TbTanda(akar,r,jarak,10.2f,-.03f,"SEKTOR 6221",1.5f,"#4c4f4b");
+                if(n%3==1)TbTanda(akar,r,jarak,8.2f,-.03f,"DI LUAR MASIH BERACUN AKIBAT PERANG",.8f,"#2d4f5c");
             }
             jarak-=r.L;
         }
         // The old arterial still points south, into concrete.
         var s=tbRuas[2];float di=(new Vector2(285.4f,850+TbSela)-s.A).Dot(s.U);
         TbTanda(world,s,di,4.3f,-.03f,"JALAN DITUTUP",1.1f,"#8c2b1f");TbTanda(world,s,di,3.4f,-.03f,"DEMI KESELAMATAN ANDA",.45f,"#26302f");
-        var tiang=new Joinery();float t=GroundAt(new(292.6f,853)).Y;tiang.Plank(292.6f,t+1.6f,853,.10f,3.2f,.10f,"#6d6f68");tiang.Plank(292.6f,t+3.1f,852.93f,2.3f,.95f,.06f,"#245f46");Place(tiang,"#c9c6bb",world,.4f,FinishKind.Iron);
-        world.AddChild(new Label3D{Text="PUSAT KOTA  4 KM\n↑",Position=new(292.6f,t+3.1f,852.88f),Rotation=new(0,PI,0),PixelSize=.0042f,FontSize=64,OutlineSize=0,Modulate=new("#f2efe0"),Shaded=true,VisibilityRangeEnd=60});
     }
     private void TbLahan(JsonElement map){
         // Ground under the setback, the wall and a cleared belt outside it.
-        var tanah=new Sculpt();var steril=new Sculpt();var jalan=new Sculpt();var cat=new Joinery();
+        var tanah=new Sculpt();var steril=new Sculpt();var jalan=new Sculpt();
         float jauh=TbLuar+34;var coklat=new Color("#8d7352");
         void Alas(Sculpt s,float x0,float x1,float z0,float z1,float naik,Color w){
             // Split where the slope of the district begins and ends.
             float k=Kali(z0);var xs=new[]{x0,x1,k+9,k+9+5.6f/.023f}.Where(x=>x>=x0&&x<=x1).Distinct().Order().ToArray();
             for(int i=1;i<xs.Length;i++)TbBidang(s,GroundAt(new(xs[i-1],z0),naik),GroundAt(new(xs[i],z0),naik),GroundAt(new(xs[i],z1),naik),GroundAt(new(xs[i-1],z1),naik),Vector3.Up,w);
         }
-        var pasir=new Color("#b9ab8c");
+        var pasir=new Color("#a39468");
         foreach(var (dalam,luar) in new[]{(0f,-jauh),(850f,850+jauh)}){
             float z0=Min(dalam,luar),z1=Max(dalam,luar),k=Kali(dalam),t0=dalam==0?-TbSela-.2f:850,t1=dalam==0?0:850+TbSela+.2f,x0=k-75;
             Alas(tanah,x0-jauh,k-25,z0,z1,0,coklat);Alas(tanah,k,eastLimit+jauh,z0,z1,0,coklat);
@@ -349,7 +343,9 @@ public partial class PainterlyBenchmark
             TbBidang(steril,GroundAt(new(eastLimit,a),.03f),GroundAt(new(eastLimit+TbSela+.2f,a),.03f),GroundAt(new(eastLimit+TbSela+.2f,b),.03f),GroundAt(new(eastLimit,b),.03f),Vector3.Up,w);
         }
         // Streets that used to go on: each carriageway runs on until the wall.
+        var ujung=new List<(Vector2 p,float w)>();
         void Terus(Vector2 dari,Vector2 arah,float w){
+            ujung.Add((dari,w));
             var n=arah.Orthogonal()*w*.5f;var ke=dari+arah*(TbSela+.1f);
             TbBidang(jalan,GroundAt(dari-n,.044f),GroundAt(dari+n,.044f),GroundAt(ke+n,.044f),GroundAt(ke-n,.044f),Vector3.Up,new(w>6?"#53575a":"#645f58"));
             if(w>6)for(int k=0;k<3;k++){var p=dari+arah*(1+k*2.4f);var q=p+arah*1.2f;var g=arah.Orthogonal()*.06f;TbBidang(jalan,GroundAt(p-g,.054f),GroundAt(p+g,.054f),GroundAt(q+g,.054f),GroundAt(q-g,.054f),Vector3.Up,new("#a79c84"));}
@@ -361,14 +357,11 @@ public partial class PainterlyBenchmark
                 else if(Abs(p.X-eastLimit)<.02f&&p.Y>5&&p.Y<845)Terus(p,Vector2.Right,w);
             }
         }
-        // Low striped markers show where the cleared strip starts. No fence: the
-        // strip works by being empty and overlooked.
-        void Patok(Vector2 p){var g=GroundAt(p);for(int k=0;k<4;k++)cat.Plank(g.X,g.Y+.09f+k*.18f,g.Z,.13f,.18f,.13f,k%2==0?"#b63723":"#e9e4cf");}
-        for(int z=8;z<850;z+=16){Patok(new(eastLimit+.55f,z));Patok(new(Kali(z)-75.6f,z));}
-        foreach(float z in new[]{-.65f,850.65f})for(float x=Kali(z)-68;x<eastLimit;x+=16)if((x<Kali(z)-26||x>Kali(z)+1)&&Abs(x-TbBarangX)>8)Patok(new(x,z));
+        TpDenah(ujung);
         Authored(tanah,Vector3.Zero,"#8a7050",world,.71f,FinishKind.Soil);Authored(steril,Vector3.Zero,"#cfc4aa",world,.55f,FinishKind.Soil);
-        Authored(jalan,Vector3.Zero,"#ddd4c5",world,.7f,FinishKind.Asphalt);Place(cat,"#c9c6bb",world,.4f,FinishKind.Paint);
+        Authored(jalan,Vector3.Zero,"#ddd4c5",world,.7f,FinishKind.Asphalt);
     }
+    private static readonly StringName sKabut="kabut";
     private void TbKamera(){
         if(!tembok||tbJauh==null)return;
         // In the isometric view the two sides nearest the lens are cut down to
@@ -376,7 +369,7 @@ public partial class PainterlyBenchmark
         var mata=new Vector2(18,21).Normalized();
         foreach(var (n,arah) in tbAtas)n.Visible=firstPerson||arah.Dot(mata)<.05f;
         tbJauh.Visible=firstPerson;
-        var env=Atmosphere;var kabut=env.FogLightColor*env.FogLightEnergy;kabut.A=1;tbSiluet!.SetShaderParameter("kabut",kabut);
+        var env=Atmosphere;var kabut=env.FogLightColor*env.FogLightEnergy;kabut.A=1;tbSiluet!.SetShaderParameter(sKabut,kabut);
         foreach(var (f,di) in tbOrang){bool dekat=di.DistanceTo(feet)<55;if(f.Visible!=dekat)f.Visible=dekat;if(dekat&&!stillWeather)f.Pose(Activity.Stand,idleTime+f.Position.Z);}
     }
     private string? TbNama(){
@@ -384,7 +377,7 @@ public partial class PainterlyBenchmark
         if(feet.DistanceTo(new(eastLimit+2,TbPintuZ))<8)return "GERBANG KERJA   •   Perlu kartu kerja dan penjamin";
         if(feet.Y<6&&Abs(feet.X-TbBarangX)<12)return "PINTU BARANG";
         if(feet.Y<8&&Abs(feet.X-Kali(0)+12.5f)<26)return "PINTU AIR HILIR";if(feet.Y>842&&Abs(feet.X-Kali(850)+12.5f)<26)return "PINTU AIR HULU";
-        if(feet.X>eastLimit||feet.Y<0||feet.Y>850||feet.X<Kali(feet.Y)-75)return "KAKI TANGGUL";
+        if(feet.X>eastLimit||feet.Y<0||feet.Y>850||feet.X<Kali(feet.Y)-75)return "KAKI TEMBOK";
         return null;
     }
     private int tbTuju=-1;
@@ -407,7 +400,11 @@ public partial class PainterlyBenchmark
             tbGaris=new Line2D{Closed=true,Width=9,DefaultColor=new("#2b2d2e"),JointMode=Line2D.LineJointMode.Round,Points=tbRuas.Select(r=>r.Di(0,TbTebal*.5f)+new Vector2(480,25)).ToArray()};atlas.AddChild(tbGaris);
             foreach(var (p,w) in new[]{(new Vector2(eastLimit+TbSela+2,TbPintuZ),"#e5b52e"),(new(TbBarangX,-TbSela-2),"#e07b2c"),(new(Kali(0)-12.5f,-TbSela-2),"#3aa0c8"),(new(Kali(850)-12.5f,850+TbSela+2),"#3aa0c8")})
                 tbGaris.AddChild(new Polygon2D{Polygon=Enumerable.Range(0,12).Select(i=>p+new Vector2(480,25)+10*new Vector2(Cos(i*Tau/12),Sin(i*Tau/12))).ToArray(),Color=new(w)});
-            kotaLegend.Text+="\nHitam tebal   Tembok (T)\n● kuning   Gerbang Kerja\n● jingga   Pintu Barang\n● biru   Pintu Air";
+            foreach(float z in KAJembatan){
+                var a=new Vector2(Kali(z)+1.5f,z)+new Vector2(480,25);
+                tbGaris.AddChild(new Line2D{Width=9,DefaultColor=new("#2b2d2e"),Points=[a,a+Vector2.Left*28]});tbGaris.AddChild(new Line2D{Width=5.5f,DefaultColor=new("#f0b04a"),Points=[a,a+Vector2.Left*28]});
+            }
+            kotaLegend.Text+="\nGaris jingga   Jembatan ke seberang\nHitam tebal   Tembok (T)\n● kuning   Gerbang Kerja\n● jingga   Pintu Barang\n● biru   Pintu Air";
         }
         tbGaris.Scale=Vector2.One*skala;
     }

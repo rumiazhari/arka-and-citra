@@ -15,14 +15,12 @@ public partial class PainterlyBenchmark
     private bool Indoors=>visitPlan is {} p && (level>0 || flight>=0 || Geometry2D.IsPointInPolygon(feet,p.Home.V));
     private void LeaveHouse(){
         if(visitPlan is {} active){
-            var h=active.Home;
-            h.Open=false;
-            KAV2DoorBounce(null);
-            if(h.Entry!=null)h.Entry.Visible=true;
-            if(h.Inside!=null){h.Inside.Hide();h.Inside.QueueFree();h.Inside=null;}
+            active.Home.Open=false;KAV2DoorBounce(null);LuruskanTetangga(null);
+            // In play the household goes on living behind its door; elsewhere
+            // the rooms are put away at once.
+            if(!HuniTitipkan(active)){PintuKe(active.Home,false,true);HuniBongkar(active);}
         }
-        if(visitPlan!=null)LuruskanTetangga(null);
-        visitPlan=null;level=0;flight=-1;lantai=0;naik=-1;storeys.Clear();
+        visitPlan=null;level=0;flight=-1;lantai=0;naik=-1;
     }
     private (Persil? front,Space? room) NearestLeaf(){
         if(flight>=0 || DiAtas)return (null,null);
@@ -50,15 +48,18 @@ public partial class PainterlyBenchmark
         }
         if(h==null || h.Entry==null)return;
         if(h.Open && Abs((feet-h.Door).Dot(h.Out))<Body+.03f)return;
+        bool buka=!(h.Open||visitPlan?.Home!=h&&h.BukaKe>0);
         if(visitPlan?.Home!=h){
             LeaveHouse();
-            visitPlan=FitPersil(h);
-            BangunRumah(visitPlan);LuruskanTetangga(visitPlan);
+            HuniKunjungi(HuniAmbil(h)??FitPersil(h));
         }
-        h.Open=!h.Open;h.Entry.Visible=!h.Open;
+        h.Open=buka;PintuKe(h,buka,!pintuHidup);HuniPintuPemain(h,buka);
         if(!h.Open && !Indoors)LeaveHouse();
         else KAV2DoorBounce(visitPlan);
         ShowStorey();
+    }
+    private void HuniKunjungi(HousePlan plan){
+        visitPlan=plan;BangunRumah(plan);LuruskanTetangga(plan);
     }
 
     private static bool HitsSpace(Space bay,Vector2 pos){
@@ -90,7 +91,12 @@ public partial class PainterlyBenchmark
             }
         }
         foreach(var bay in active.Levels[next])if(HitsSpace(bay,to))return false;
-        return true;
+        return stair>=0||!HuniTerhalang(active,next,to);
+    }
+    // The street as everybody else walks it, whichever floor Arka is on.
+    private bool CanWalkLuar(Vector2 q){
+        if(visitPlan==null&&level==0)return CanWalk(q);
+        var (p,l,f)=(visitPlan,level,flight);visitPlan=null;level=0;flight=-1;bool boleh=CanWalk(q);(visitPlan,level,flight)=(p,l,f);return boleh;
     }
     private bool StrideKota(Vector2 delta){
         int count=Math.Max(1,(int)Ceiling(delta.Length()/.075f));
@@ -101,7 +107,7 @@ public partial class PainterlyBenchmark
                 if(DiAtas && feet!=to && !TkLangkah(to,delta))return i>0;
                 origin=feet-delta*((i+1f)/count);continue;
             }
-            if(!CanWalk(to) || !InsideClear(to,out int f,out int s))return i>0;
+            if(!CanWalk(to) && !(HuniMasuki(to,delta) && CanWalk(to)) || !InsideClear(to,out int f,out int s))return i>0;
             feet=to;level=f;flight=s;
         }
         return true;

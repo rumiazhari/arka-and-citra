@@ -439,7 +439,7 @@ public partial class PainterlyBenchmark
         RenderingServer.EnvironmentSetSsaoQuality(tier>=Tier.High?RenderingServer.EnvironmentSsaoQuality.High:
             tier==Tier.Medium?RenderingServer.EnvironmentSsaoQuality.Medium:RenderingServer.EnvironmentSsaoQuality.Low,
             tier<Tier.High,.5f,2,40,110);
-        env.SsilEnabled=full && tier>=Tier.Medium;env.SsilIntensity=.85f;env.SsilRadius=3.6f;
+        env.SsilEnabled=full && tier>=Tier.Ultra;env.SsilIntensity=.85f;env.SsilRadius=3.6f;
         env.VolumetricFogEnabled=full && tier>=Tier.Medium;
         env.VolumetricFogDensity=Mathf.Lerp(.0055f,.0095f,cover);
         env.VolumetricFogAlbedo=new Color("#c9b797");env.VolumetricFogLength=72;env.VolumetricFogAnisotropy=.62f;
@@ -450,7 +450,7 @@ public partial class PainterlyBenchmark
         kuEnd=Mathf.Lerp(104,66,Max(cover,streetRain));kuDensity=Mathf.Lerp(.84f,.94f,Max(cover,streetRain));
         env.GlowEnabled=full && tier>=Tier.Medium;env.GlowIntensity=.32f;env.GlowBloom=.04f;env.GlowHdrThreshold=1.05f;
         env.AdjustmentEnabled=true;env.AdjustmentContrast=1.09f;env.AdjustmentSaturation=1.02f;env.AdjustmentBrightness=1f;
-        KumuhKabut();
+        KumuhKabut();RinganKota();
     }
     private void KumuhKabut(){
         // The isometric camera stands ~45 m off; measured from there the same
@@ -462,6 +462,8 @@ public partial class PainterlyBenchmark
     }
     private void KumuhPartikel(){
         if(DisplayServer.GetName()=="headless")return;
+        VfxMulai();
+        if(vfxOn)return;
         // Suspended dust follows the walker; it is seen only against shade.
         var paint=new StandardMaterial3D{ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded,
             Transparency=BaseMaterial3D.TransparencyEnum.Alpha,BillboardMode=BaseMaterial3D.BillboardModeEnum.Particles,
@@ -477,6 +479,7 @@ public partial class PainterlyBenchmark
     // Charcoal and frying smoke from a working stall.
     private void KumuhAsap(Node3D parent,Vector3 at,int seed){
         if(DisplayServer.GetName()=="headless")return;
+        if(vfxOn){VfxUap(parent,at,seed);return;}
         var ramp=new Gradient();ramp.SetColor(0,new(.80f,.77f,.72f,0));ramp.SetColor(1,new(.72f,.70f,.67f,0));
         ramp.AddPoint(.18f,new(.78f,.75f,.70f,.17f));ramp.AddPoint(.6f,new(.74f,.72f,.69f,.07f));
         var soft=new GradientTexture2D{Fill=GradientTexture2D.FillEnum.Radial,FillFrom=new(.5f,.5f),FillTo=new(1,.5f),Width=64,Height=64,

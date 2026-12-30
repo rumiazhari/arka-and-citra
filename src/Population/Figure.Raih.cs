@@ -7,6 +7,10 @@ namespace ArkaAndCitra.Population;
 public partial class Figure
 {
     public float Tinggi => h;
+    // Half widths of the standing body seen from above, shoulders and chest.
+    public Vector2 Penampang => new((armX+.028f)*h,.072f*h);
+    public Vector3 Leher() => GlobalTransform*Rig.GetBoneGlobalPose(head).Origin;
+    public void Menoleh(float yaw,float pitch) => Rig.SetBonePoseRotation(head,Quaternion.FromEuler(new Vector3(Clamp(pitch,-.6f,.9f),Clamp(yaw,-1.25f,1.25f),0)));
     private static float Sudut(float a,float b,float d) => Acos(Clamp((a*a+d*d-b*b)/(2*a*d+1e-6f),-1,1));
 
     public void SembunyikanAlat(){ parcel.Visible=broom.Visible=towel.Visible=false; }

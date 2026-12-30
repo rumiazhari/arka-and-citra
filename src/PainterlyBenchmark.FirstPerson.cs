@@ -23,14 +23,14 @@ public partial class PainterlyBenchmark
         cameraHelp.AddThemeConstantOverride("shadow_offset_y",2);
         overlay.AddChild(cameraHelp);
         UpdateViewHelp();
-        if(args.Contains("--first-person")) SetFirstPerson(true);
+        SetFirstPerson(true); // the only view of the game; the other remains for checks and plans
     }
 
     private void UpdateViewHelp()
     {
         if(cameraHelp!=null) cameraHelp.Text=firstPerson
-            ? "FIRST PERSON  |  WASD / arrows · Mouse look · Esc release · Click recapture · V isometric · E door · R shutter · F nudge"
-            : "ISOMETRIC  |  WASD / arrows · Wheel zoom · V first person · F3 clinic · E door · R shutter · F nudge";
+            ? "FIRST PERSON  |  WASD / arrows · Mouse look · Esc release · Click recapture · E door · R shutter · F nudge"
+            : "ISOMETRIC  |  WASD / arrows · Wheel zoom · F3 clinic · E door · R shutter · F nudge";
     }
 
     private void SetFirstPerson(bool enabled)
@@ -42,7 +42,10 @@ public partial class PainterlyBenchmark
             // Figure faces local +Z; Camera3D looks along local -Z.
             lookYaw=walker.Rotation.Y+Mathf.Pi;
             lookPitch=0;
+            bool kepala=walker.FindChild("Likeness",true,false)!=null;
             foreach(var mesh in walker.FindChildren("*","MeshInstance3D",true,false).OfType<MeshInstance3D>()){
+                // Everything below the neck stays in sight; the head would only be in the way.
+                if(kepala && mesh.Name!="Likeness")continue;
                 selfShadows[mesh]=mesh.CastShadow;
                 mesh.CastShadow=GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
             }
@@ -69,14 +72,13 @@ public partial class PainterlyBenchmark
 
     private void FirstPersonFrame()
     {
-        camera.Position=walker.Position+Vector3.Up*((Population.Figure)walker).Person.Height*.93f;
-        camera.Rotation=new Vector3(lookPitch,lookYaw,0);
+        camera.Position=RagaMata();
+        camera.Rotation=new Vector3(lookPitch,lookYaw,0);if(kota)LlKamera();
     }
 
     private bool ViewInput(InputEvent ev)
     {
         if(ev is InputEventKey {Pressed:true,Echo:false} key){
-            if(key.Keycode==Key.V){SetFirstPerson(!firstPerson);return true;}
             if(firstPerson && key.Keycode==Key.Escape){Input.MouseMode=Input.MouseModeEnum.Visible;return true;}
         }
         if(!firstPerson)return false;
@@ -101,7 +103,7 @@ public partial class PainterlyBenchmark
         SetFirstPerson(true);
         Expect(camera.Projection==Camera3D.ProjectionType.Perspective && camera.Position.Y>original.Y+1.3f,"first person eye-level perspective");
         Expect(lots.All(l=>l.Cap.Visible && l.Levels.All(v=>v.slab.Visible&&v.walls.Visible&&v.near.Visible&&v.fittings.Visible)) && perimeter.All(p=>p.Visible),"first person full building visibility");
-        Expect(hidden.Count>0&&hidden.Keys.All(m=>m.CastShadow==GeometryInstance3D.ShadowCastingSetting.ShadowsOnly),"first person body hidden but casts shadows");
+        Expect(selfShadows.Count>0&&hidden.Keys.All(m=>(m.CastShadow==GeometryInstance3D.ShadowCastingSetting.ShadowsOnly)==selfShadows.ContainsKey(m)),"first person head hidden but casts shadows");
         lookYaw=0;
         Expect(FirstPersonDirection(1,0).IsEqualApprox(Vector3.Forward)&&FirstPersonDirection(0,1).IsEqualApprox(Vector3.Right)&&Mathf.IsEqualApprox(FirstPersonDirection(1,1).Length(),1),"first person camera-relative normalized movement");
         SetFirstPerson(false);

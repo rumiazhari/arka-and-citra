@@ -32,27 +32,31 @@ public partial class PainterlyBenchmark
 
     private void BangunRumah(HousePlan plan){
         var h=plan.Home;
+        for(int f=plan.Tampilan.Count;f<h.Floors;f++)BangunLantai(plan,f);
+        HuniLampu(plan,true);
+        rbRumah=plan;rbTunda.Clear();for(int f=plan.Perabotan;f<h.Floors;f++)rbTunda.Enqueue(f);
+        if(plan.Perabotan==0)RbPerabot(plan,rbTunda.Dequeue());
+    }
+    // A house first seen through its open door only has its ground floor.
+    private void BangunLantai(HousePlan plan,int f){
+        var h=plan.Home;
         if(plasterCeiling==null){plasterCeiling=KotaMaterial(new Color("#e3dbc6"),.04f,FinishKind.Paint,true);plasterCeiling.SetShaderParameter("soffit",true);}
         _=BahanRumah;
-        h.Inside=Group($"Dalam {h.Key}",new(0,plan.Base,0));
-        for(int f=0;f<h.Floors;f++){
-            var root=Group($"Lantai {f+1}",Vector3.Up*(plan.Rise*f),h.Inside);
-            var full=Group("Utuh",Vector3.Zero,root);var low=Group("Potongan",Vector3.Zero,root);
-            var stair=Group("Naik",Vector3.Zero,root);var face=Group("Daun depan",Vector3.Zero,root);
-            storeys.Add(new(root,full,low,stair,face));
-            RbLantai(plan,f,root,full);RbDinding(plan,f,root,full,low,face);
-            if(plan.Flight is {} steps)BuildFlight(plan,f,steps,stair,root);
-            RbLampu(plan,f,root,full);
-        }
-        rbRumah=plan;rbTunda.Clear();for(int f=0;f<h.Floors;f++)rbTunda.Enqueue(f);
-        RbPerabot(plan,rbTunda.Dequeue());
+        h.Inside??=Group($"Dalam {h.Key}",new(0,plan.Base,0));
+        var root=Group($"Lantai {f+1}",Vector3.Up*(plan.Rise*f),h.Inside);
+        var full=Group("Utuh",Vector3.Zero,root);var low=Group("Potongan",Vector3.Zero,root);
+        var stair=Group("Naik",Vector3.Zero,root);var face=Group("Daun depan",Vector3.Zero,root);
+        plan.Tampilan.Add(new(root,full,low,stair,face));
+        low.Visible=false;RbLantai(plan,f,root,full);RbDinding(plan,f,root,full,low,face);
+        if(plan.Flight is {} steps)BuildFlight(plan,f,steps,stair,root);
+        RbLampu(plan,f,root,full);
     }
     // Goods upstairs are built on the following frames.
     private HousePlan? rbRumah;private readonly Queue<int> rbTunda=new();
     private void RbSelesaikan(bool semua){while(rbRumah==visitPlan&&visitPlan!=null&&rbTunda.Count>0){RbPerabot(visitPlan,rbTunda.Dequeue());if(!semua)return;}}
     private Transform3D RbBingkai(HousePlan p)=>new(new Basis(new(p.Sejajar.X,0,p.Sejajar.Y),Vector3.Up,new(p.Masuk.X,0,p.Masuk.Y)),new(p.Pojok.X,0,p.Pojok.Y));
     private void RbPerabot(HousePlan plan,int f){
-        if(f>=storeys.Count)return;
+        if(f>=plan.Tampilan.Count)return;plan.Perabotan=Math.Max(plan.Perabotan,f+1);
         var isi=new Pengrajin();var tergantung=new Pengrajin();var r=new Dadu(Benih(plan.Home.Key,f,77));
         foreach(var b in plan.Levels[f]){
             if(b.Sekat||b.Pintu||b.Kind=="Orang")continue;
@@ -60,7 +64,7 @@ public partial class PainterlyBenchmark
             RbGambar(isi,b,ref d,plan,f);
         }
         RbHiasan(plan,f,tergantung,ref r);
-        Pasang(isi,storeys[f].Root,"Perabot");Pasang(tergantung,storeys[f].Full,"Hiasan dinding");
+        Pasang(isi,plan.Tampilan[f].Root,"Perabot");Pasang(tergantung,plan.Tampilan[f].Full,"Hiasan dinding");
     }
     private void RbLantai(HousePlan plan,int f,Node3D root,Node3D full){
         var h=plan.Home;var l=plan.Denah[f];var g=new Pengrajin{T=RbBingkai(plan)};var atas=new Joinery();
@@ -86,7 +90,7 @@ public partial class PainterlyBenchmark
             if(!l.Ruang[i].Bilik){g.Pola=0;var u=l.Ruang[i].Pintu.Lubang;g.K(u.Cx,.0f,u.Cz,u.W,.022f,u.L,l.Ruang[i].Jenis=="WC"?"#6f6a62":"#8b6a48",l.Ruang[i].Jenis=="WC"?Bh.Glasir:Bh.Kayu,.004f);}
         }
         Pasang(g,root,"Ubin");
-        if(atas.Shape.Triangles>0)full.AddChild(new MeshInstance3D{Name="Plafon",Mesh=atas.Shape.Finish(),MaterialOverride=plasterCeiling});
+        if(atas.Shape.Triangles>0)full.AddChild(Titip(new MeshInstance3D{Name="Plafon",MaterialOverride=plasterCeiling},atas.Shape.Finish()));
     }
 
     private const float TinggiPotong=.42f;
@@ -137,10 +141,16 @@ public partial class PainterlyBenchmark
                 var kusen=GayaRuang(plan,0,-1).Kusen;float cx=l.W/2;
                 foreach(int k in new[]{-1,1})g.K(cx+k*(h.EntryWidth/2+.03f),0,.03f,.07f,2.29f,.06f,kusen);
                 g.K(cx,2.25f,.03f,h.EntryWidth+.13f,.08f,.06f,kusen);
-                var d=new Pengrajin{T=bingkai};float ew=h.EntryWidth;
-                d.K(cx,.012f,.02f,ew,2.22f,.036f,kusen);foreach(float y in new[]{.16f,.88f,1.60f})foreach(int k in new[]{-1,1})d.K(cx+k*ew*.235f,y,.042f,ew*.36f,.56f,.016f,kusen,Bh.Kayu,.012f);
-                d.P(cx+ew*.40f,1.0f,.065f,"#d8b25a",Bh.Logam,(0,0),(.022f,.01f),(.022f,.035f),(0,.045f));
-                d.K(cx+ew*.40f,1.32f,.045f,.05f,.10f,.02f,"#c9c3b2",Bh.Logam);Pasang(d,face,"Kayu");
+                // The leaves' inner face, hung on the same two hinges as outside.
+                float ew=h.EntryWidth,hw=ew/2;
+                foreach(int k in new[]{-1,1}){
+                    var sendi=plan.Dunia(cx+k*hw,0);var poros=Group("Daun "+(k<0?"kiri":"kanan"),new(sendi.X,0,sendi.Y),face);
+                    var isi=Group("Isi",new(-sendi.X,0,-sendi.Y),poros);var d=new Pengrajin{T=bingkai};
+                    d.K(cx+k*hw*.5f,.012f,.02f,hw-.006f,2.22f,.036f,kusen);foreach(float y in new[]{.16f,.88f,1.60f})d.K(cx+k*ew*.25f,y,.042f,ew*.34f,.56f,.016f,kusen,Bh.Kayu,.012f);
+                    if(k>0)d.P(cx+ew*.05f,1.0f,.065f,"#d8b25a",Bh.Logam,(0,0),(.022f,.01f),(.022f,.035f),(0,.045f));
+                    else d.K(cx-ew*.05f,1.32f,.045f,.05f,.10f,.02f,"#c9c3b2",Bh.Logam);
+                    Pasang(d,isi,"Kayu");PintuDaun(h,poros,sendi,false);
+                }
             }else Panel(0,w);
         }
         // partitions: both faces, the jambs and a head over each doorway

@@ -6,7 +6,7 @@ Lihat [ruang huni v2, sumber visual, dan empat rute bukti](KALI-ANYAR-RUANG-HUNI
 
 Jalankan `-- --kelurahan`. Dekati pintu sampai nama pintu muncul di layar. Tekan **E** untuk membuka, melangkah masuk dengan **WASD**, lalu tekan **E** lagi untuk menutup. Pintu depan, kamar, tirai, WC dan bilik periksa dapat dioperasikan dari kedua sisi. Mundur selangkah jika badan masih di ambang.
 
-Naik dari kaki tangga dan turun dari ujung bordes yang terbuka. Tekan **V** di dalam rumah untuk berganti antara potongan isometrik dan pandangan orang pertama. Potongan menyingkirkan bangunan sekitar yang menutup pandangan, menyisakan sekat rendah dan memperlihatkan lantai tujuan saat menapaki tangga.
+Naik dari kaki tangga dan turun dari ujung bordes yang terbuka. Permainan selalu dari mata Arka. Potongan isometrik pada galeri ini hanya untuk pemeriksaan: ia menyingkirkan bangunan sekitar yang menutup pandangan, menyisakan sekat rendah dan memperlihatkan lantai tujuan saat menapaki tangga.
 
 ## Tujuh pasang tampilan
 

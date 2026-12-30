@@ -17,5 +17,6 @@
     <EmbeddedResource Include="geography/kali-anyar-bankrooms.json" LogicalName="KABankRooms" />
     <EmbeddedResource Include="assets/kali-ink/surfaces.json" LogicalName="KaliInk" />
     <EmbeddedResource Include="assets/kali-cetak.json" LogicalName="KaliCetak" />
+    <EmbeddedResource Include="src/Episode1/episode1.json" LogicalName="Episode1" />
   </ItemGroup>
 </Project>

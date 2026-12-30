@@ -259,7 +259,7 @@ public partial class Figure : CharacterBody3D
         Vertices += mesh.SurfaceGetArrayLen(0);
         var part = new MeshInstance3D { Name = label, Mesh = mesh, MaterialOverride = paint,
             Skeleton = "..", Skin = Rig.CreateSkinFromRestTransforms(), ExtraCullMargin = h };
-        Rig.AddChild(part);
+        mesh.Dispose();Rig.AddChild(part);
         return part;
     }
 }

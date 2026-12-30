@@ -102,12 +102,12 @@ public partial class PainterlyBenchmark
             Vector2[] Rute(int f,Vector2 p)=>plan.Routes[f].MinBy(q=>q.Key.DistanceSquaredTo(p)).Value;
             for(int f=0;f<h.Floors;f++){
                 walker.Position=WalkingPoint();
-                if(firstPerson)E(Key.V);
+                if(firstPerson)SetFirstPerson(false);
                 KotaCamera();
                 Require(storeys[f].Low.IsVisibleInTree() && !storeys[f].Full.Visible &&
                     storeys.Count(s=>s.Root.Visible)==1 && !h.Shell!.Visible,"potongan");
                 Require(storeys[f].Flight.Scale.Y<.11f,"tinggi potongan tangga");
-                E(Key.V);
+                SetFirstPerson(true);
                 Require(storeys[f].Flight.Scale.Y==1 && storeys[f].Full.HasNode("Plafon"),"tangga dan plafon");
                 Require(storeys[f].Full.IsVisibleInTree() && !storeys[f].Low.Visible,"orang pertama");
                 var route=plan.Routes[f];

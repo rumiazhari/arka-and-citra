@@ -116,7 +116,7 @@ public partial class PainterlyBenchmark
             // are independent. A 25m dry-weather crossing really walks from
             // side to side; an interior point .55m beyond either bank is closed.
             int swept=0,blocked=0,bad=0;
-            foreach(float z in new[]{224f,601f})foreach(float dz in new[]{-.65f,0,.65f}){
+            foreach(float z in KAJembatan)foreach(float dz in new[]{-.65f,0,.65f}){
                 var start=new Vector2(Kali(z+dz)+.49f,z+dz);var end=new Vector2(start.X-26f,z+dz);
                 LeaveHouse();feet=start;lastBlock=new(-500,-500);StreamKota();
                 bool ok=CanWalk(feet)&&StrideKota(end-feet)&&feet.DistanceTo(end)<.004f;
@@ -128,7 +128,7 @@ public partial class PainterlyBenchmark
                 if(!CanWalk(p))blocked++;else bad++;
             }
             bool distinct=kaBankRooms.Count>200&&kaBankRooms.Any(r=>r.Partner==254811&&r.Use=="gudang")&&kaBankRooms.Any(r=>r.Key==547145&&r.Use=="jemur");
-            GD.Print($"KAV2_BANK_WALK crossings={swept}/6 wet_edge_blocked={blocked}/{kaBankRooms.Count} distinct={distinct} vertices={kaBankVertices} spills={kaBankSpills} failed={bad}");
+            GD.Print($"KAV2_BANK_WALK crossings={swept}/{KAJembatan.Length*3} wet_edge_blocked={blocked}/{kaBankRooms.Count} distinct={distinct} vertices={kaBankVertices} spills={kaBankSpills} failed={bad}");
             GetTree().Quit(bad==0&&distinct&&kaBankSpills==0&&kaBankVertices>=9000?0:1);
         }catch(Exception e){GD.PrintErr(e);GetTree().Quit(1);}
     }

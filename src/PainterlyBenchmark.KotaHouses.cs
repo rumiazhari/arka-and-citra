@@ -193,14 +193,18 @@ public partial class PainterlyBenchmark
             Place(junk.Kain,"#c8bfae",root,.40f,FinishKind.Fabric);
             Place(junk.Besi,"#4b443d",root,.50f,FinishKind.Iron);
             Place(junk.Cat,"#8f8a80",root,.45f,FinishKind.Paint);
-            var door=new Joinery();door.Shape.Lean=lean;
-            var leaf=h.Entry=Group("Pintu depan",Vector3.Zero,root);
-            Panel(door,0,-.21f,opening,2.46f,.008f,"#453631");
-            for(int i=0;i<7;i++)Panel(door,(i-3)*opening/7,0,opening/7-.008f,2.23f,.028f,(((seed/3)%4) switch{0=>i%3==0?"#6b4a2e":"#7a5636",1=>accent,2=>i%2==0?"#2f6b78":"#387683",_=>i%3==1?"#8c7a55":"#7b6a49"}));
-            door.Beam(F(opening*.32f,.89f,.067f),F(opening*.32f,1.08f,.067f),.026f,"#c2ae7c");
-            Place(door,"#ab804d",leaf,.36f,FinishKind.Wood);
-            leaf.Visible=!h.Open;
-            var daun=new LuRumah(leaf);var stiker=new Cetakan{Lean=lean};LuTempelkan(daun,stiker,lean,(x,y,z)=>F(-x,y,z+.026f),new Rect2(-opening/2+.05f,.85f,opening-.1f,1.2f),[],seed*3+2,(int)(4.6f*Acak(seed,1251)*Acak(seed,1254)));LuKertas(daun);CetakPasang(stiker,leaf,"Cat",false);luSemua.Add(daun);
+            // Two hinged leaves that swing inwards; the seam is at the middle.
+            var leaf=h.Entry=Group("Pintu depan",Vector3.Zero,root);float daunW=opening/2;
+            foreach(int k in new[]{-1,1}){
+                var sendi=F(k*daunW,0,0);var poros=Group("Daun "+(k<0?"kiri":"kanan"),sendi,leaf);var isi=Group("Isi",-sendi,poros);
+                var door=new Joinery();door.Shape.Lean=lean;
+                Panel(door,k*daunW/2,-.0f,daunW-.004f,2.24f,.008f,"#453631");
+                for(int i=0;i<4;i++){int n7=k<0?i:7-i;Panel(door,k*daunW*(1-(i+.5f)/4),0,daunW/4-.008f,2.23f,.028f,(((seed/3)%4) switch{0=>n7%3==0?"#6b4a2e":"#7a5636",1=>accent,2=>n7%2==0?"#2f6b78":"#387683",_=>n7%3==1?"#8c7a55":"#7b6a49"}));}
+                if(k>0)door.Beam(F(opening*.07f,.89f,.067f),F(opening*.07f,1.08f,.067f),.026f,"#c2ae7c");
+                Place(door,"#ab804d",isi,.36f,FinishKind.Wood);
+                if(k<0){var daun=new LuRumah(isi);var stiker=new Cetakan{Lean=lean};LuTempelkan(daun,stiker,lean,(x,y,z)=>F(-x,y,z+.026f),new Rect2(.03f,.85f,daunW-.05f,1.2f),[],seed*3+2,(int)(3f*Acak(seed,1251)*Acak(seed,1254)));LuKertas(daun);CetakPasang(stiker,isi,"Cat",false);luSemua.Add(daun);}
+                PintuDaun(h,poros,h.V[0].Lerp(h.V[1],.5f)+new Vector2(sendi.X-h.Door.X,sendi.Z-h.Door.Y),true);
+            }
             foreach(int side in new[]{-1,1})
                 Bar(side*(opening/2+.023f),0,side*(opening/2+.023f),2.28f,.023f,"#76533d");
             Bar(-opening/2-.04f,2.27f,opening/2+.04f,2.27f,.032f,"#77533a");

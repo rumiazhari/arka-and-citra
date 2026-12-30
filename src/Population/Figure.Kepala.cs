@@ -571,6 +571,8 @@ public partial class Figure
         return p;
     }
     public IReadOnlyList<Lapis> Lapisan=>lapisan;
+    // A string literal makes a new StringName on every call; people do this each step.
+    private static readonly StringName sAyun="ayun",sLengan="lengan",sKaki="kaki";
     private void Jatuhkan()
     {
         if(kainPart==null||IsInsideTree()&&!IsVisibleInTree())return;
@@ -581,10 +583,10 @@ public partial class Figure
             var at=GlobalPosition;var v=(at-dulu)/dt;dulu=at;if(v.LengthSquared()>100)v=Vector3.Zero;
             var tarik=GlobalBasis.Orthonormalized().Transposed()*(-v)*.040f;tarik=tarik.LimitLength(.07f*h);
             float w=Sqrt(1.5f*9.81f/(.50f*h)),z=.38f;laju+=((tarik-ayunan)*w*w-laju*2*z*w)*dt;ayunan+=laju*dt;ayunan=ayunan.LimitLength(.09f*h);
-            foreach(var m in longgarPart){m.SetShaderParameter("ayun",ayunan*.35f);((ShaderMaterial)m.NextPass).SetShaderParameter("ayun",ayunan*.35f);}
+            foreach(var m in longgarPart){m.SetShaderParameter(sAyun,ayunan*.35f);((ShaderMaterial)m.NextPass).SetShaderParameter(sAyun,ayunan*.35f);}
         }
-        if(Rupa.Kerudung!=Kerudung.Tanpa&&wajahPart!=null){var l=LenganKini();var w=(ShaderMaterial)wajahPart.MaterialOverride;w.SetShaderParameter("lengan",l);((ShaderMaterial)w.NextPass).SetShaderParameter("lengan",l);}
-        var paket=KerangkaKini().Paket();var a=(ShaderMaterial)kainPart.MaterialOverride;a.SetShaderParameter("kaki",paket);((ShaderMaterial)a.NextPass).SetShaderParameter("kaki",paket);
+        if(Rupa.Kerudung!=Kerudung.Tanpa&&wajahPart!=null){var l=LenganKini();var w=(ShaderMaterial)wajahPart.MaterialOverride;w.SetShaderParameter(sLengan,l);((ShaderMaterial)w.NextPass).SetShaderParameter(sLengan,l);}
+        var paket=KerangkaKini().Paket();var a=(ShaderMaterial)kainPart.MaterialOverride;a.SetShaderParameter(sKaki,paket);((ShaderMaterial)a.NextPass).SetShaderParameter(sKaki,paket);
         Hidupkan(t);
     }
 }

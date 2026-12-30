@@ -68,7 +68,7 @@ public partial class PainterlyBenchmark
             var k=kp.Kaki!;var f=k.F;var sopir=v.Awak[0];var s=sopir.K;var d=x.Arah;void Lanjut(){x.Tahap++;x.T=0;}
             // 0: carried along by the blow, friction stops the slide: s = v0^2 / 2 mu g.
             if(x.Tahap==0){
-                x.Geser=Max(0,x.Geser-.55f*9.81f*dt);var q=k.At+d*x.Geser*dt;if(CanWalk(q))k.At=q;x.Rebah=Halus(0,.55f,x.T);
+                x.Geser=Max(0,x.Geser-.55f*9.81f*dt);var q=k.At+d*x.Geser*dt;if(CanWalkLuar(q))k.At=q;x.Rebah=Halus(0,.55f,x.T);
                 f.Terkapar(idleTime,x.Rebah);f.Rasa(Mood.Frightened);if(x.Rebah<.7f)f.Terkejut(1-x.Rebah);LlBaring(k,d,x.Rebah,x.Telungkup,.18f*Sin(PI*x.Rebah));
                 if(x.T>.9f&&v.Speed<=0){x.Pusat=k.At+d*f.Tinggi*.45f;Lanjut();LlUcap(sopir.F,x.Akibat==Akibat.Ribut?"Waduh!":"Astaghfirullah!",1.8f);LlKumpul(x,x.Akibat switch{Akibat.Ribut=>4,Akibat.Tolong=>3,_=>6});}
                 continue;

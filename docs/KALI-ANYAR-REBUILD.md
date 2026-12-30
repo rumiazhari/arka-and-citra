@@ -1,6 +1,6 @@
 # Kali Anyar — rombakan kelurahan yang bisa dimainkan
 
-Buka **F3** dari klinik atau jalankan Godot .NET dengan `-- --kelurahan --first-person`. **WASD** untuk jalan, **E** untuk pintu, **V** untuk kamera, **Tab** untuk titik tujuan, dan **M** untuk peta. Kontrol dan cerita yang ada tidak diganti.
+Buka **F3** dari klinik atau jalankan Godot .NET dengan `-- --kelurahan --first-person`. **WASD** untuk jalan, **E** untuk pintu, **Tab** untuk titik tujuan, dan **M** untuk peta. Kontrol dan cerita yang ada tidak diganti.
 
 - **Dari gang ke rumah.** Gang punya sisi saluran yang berlanjut di belokan dan pelat beton di atasnya. Ada ruang di tepi untuk masuk rumah atau mampir; jalur tengah tetap terbuka.
 - **Dari muka rumah ke atap.** Gang teduh dibentuk oleh teritis, anjung papan/seng, loggia, serta sambungan ke tetangga. Bentuk fasad tetap sama saat berganti jarak render.

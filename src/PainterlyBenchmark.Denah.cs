@@ -149,6 +149,32 @@ public partial class PainterlyBenchmark
             foreach(var p in Wajib)if(p!=kecuali&&!Sampai(p.x,p.z))return false;
             return juga is not {} g||Sampai(g.x,g.z);
         }
+        // A person who gets up no longer blocks the way.
+        public void Angkat(in Petak p){int i=padat.LastIndexOf(p);if(i>=0){Cap(p,-1);padat.RemoveAt(i);}}
+        // Nearest open node within reach of a point.
+        private int Dekat(float x,float z,float r){
+            int i=(int)MathF.Round((x-ox)/S),j=(int)MathF.Round((z-oz)/S),n=(int)(r/S)+1,best=-1;float d=r;
+            for(int b=Math.Max(0,j-n);b<=Math.Min(nz-1,j+n);b++)for(int a=Math.Max(0,i-n);a<=Math.Min(nx-1,i+n);a++){
+                if(tutup[b*nx+a]!=0)continue;float q=MathF.Sqrt((ox+a*S-x)*(ox+a*S-x)+(oz+b*S-z)*(oz+b*S-z));if(q<d){d=q;best=b*nx+a;}}
+            return best;
+        }
+        // From anywhere to anywhere, with the corners of the lattice cut.
+        public List<(float x,float z)>? Jalan((float x,float z) dari,(float x,float z) ke,float r=.95f){
+            int a=Dekat(dari.x,dari.z,r),b=Dekat(ke.x,ke.z,r);if(a<0||b<0)return null;
+            var induk=new int[tutup.Length];cap++;int n=0;antre[n++]=a;tanda[a]=cap;
+            for(int q=0;q<n&&tanda[b]!=cap;q++){
+                int k=antre[q],x=k%nx;
+                void Ke(int j){if(tutup[j]==0&&tanda[j]!=cap){tanda[j]=cap;antre[n++]=j;induk[j]=k;}}
+                if(x>0)Ke(k-1);if(x<nx-1)Ke(k+1);if(k>=nx)Ke(k-nx);if(k+nx<tutup.Length)Ke(k+nx);
+            }
+            if(tanda[b]!=cap)return null;
+            var p=new List<(float x,float z)>();for(int k=b;;k=induk[k]){p.Add((ox+k%nx*S,oz+k/nx*S));if(k==a)break;}
+            p.Reverse();
+            bool Lurus((float x,float z) u,(float x,float z) v){float l=MathF.Sqrt((u.x-v.x)*(u.x-v.x)+(u.z-v.z)*(u.z-v.z));int m=(int)(l/.05f)+1;
+                for(int i=1;i<m;i++){float t=i/(float)m,x=u.x+(v.x-u.x)*t,z=u.z+(v.z-u.z)*t;int c=(int)MathF.Round((x-ox)/S)+(int)MathF.Round((z-oz)/S)*nx;if(c<0||c>=tutup.Length||tutup[c]!=0)return false;}return true;}
+            for(int i=0;i+2<p.Count;)if(Lurus(p[i],p[i+2]))p.RemoveAt(i+1);else i++;
+            return p;
+        }
         public List<(float x,float z)>? Rute((float x,float z) ke){
             var induk=new int[tutup.Length];Alir(induk);int k=Simpul(ke.x,ke.z);if(k<0||tanda[k]!=cap)return null;
             var p=new List<(float,float)>{ke};

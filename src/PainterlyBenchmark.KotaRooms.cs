@@ -9,7 +9,8 @@ public partial class PainterlyBenchmark
 {
     private sealed record StoreyView(Node3D Root,Node3D Full,Node3D Low,Node3D Flight,Node3D Front);
     private ShaderMaterial? plasterCeiling;
-    private readonly List<StoreyView> storeys=new();
+    private static readonly List<StoreyView> tanpaLantai=new();
+    private List<StoreyView> storeys=>visitPlan?.Tampilan??tanpaLantai;
     private readonly Dictionary<FinishKind,ShaderMaterial> dryFinishes=new();
     private sealed class KitRoom(PainterlyBenchmark game,Node3D root){
         private readonly Dictionary<FinishKind,Joinery> parts=new();
@@ -24,16 +25,16 @@ public partial class PainterlyBenchmark
         public void Rod(Vector3 a,Vector3 b,float r,string tint,FinishKind k=FinishKind.Iron)
             =>Part(k).Beam(a,b,r,tint,10);
         public void Finish(){
-            if(clear!=null && clear.Shape.Triangles>0)root.AddChild(new MeshInstance3D{
-                Name="Kaca bening",Mesh=clear.Shape.Finish(),MaterialOverride=game.V2CounterGlass(),
-                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+            if(clear!=null && clear.Shape.Triangles>0)root.AddChild(Titip(new MeshInstance3D{
+                Name="Kaca bening",MaterialOverride=game.V2CounterGlass(),
+                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off},clear.Shape.Finish()));
             foreach(var (kind,j) in parts){
                 if(j.Shape.Triangles==0)continue;
                 if(!game.dryFinishes.TryGetValue(kind,out var mat)){
                     mat=game.KotaMaterial(new Color("#d1bc9e"),.31f,kind,true);
                     game.dryFinishes.Add(kind,mat);
                 }
-                root.AddChild(new MeshInstance3D{Mesh=j.Shape.Finish(),MaterialOverride=mat});
+                root.AddChild(Titip(new MeshInstance3D{MaterialOverride=mat},j.Shape.Finish()));
             }
         }
     }
@@ -53,7 +54,7 @@ public partial class PainterlyBenchmark
             // Show the run and treads in plan. The real flight stays at
             // full height during traversal, including its physical rail.
             s.Flight.Scale=new(1,cut && f==level && flight<0?.095f:1,1);
-            s.Front.Visible=f==0 && !p.Home.Open;
+            s.Front.Visible=f==0;
             s.Front.Scale=new(1,cut?.16f:1,1);
             foreach(var b in p.Levels[f])if(b.Leaf!=null)b.Leaf.Scale=b.Leaf.Scale with{Y=cut?.21f:1};
         }
@@ -71,7 +72,7 @@ public partial class PainterlyBenchmark
             var low=Group("Potongan",Vector3.Zero,root);
             var stair=Group("Naik",Vector3.Zero,root);
             var face=Group("Daun depan",Vector3.Zero,root);
-            storeys.Add(new(root,full,low,stair,face));
+            plan.Tampilan.Add(new(root,full,low,stair,face));
             var slab=new KitRoom(this,root);var skin=new KitRoom(this,full);var curb=new KitRoom(this,low);
             var underside=new Joinery();
             var lining=V2LiningFor(plan,f);
@@ -166,7 +167,7 @@ public partial class PainterlyBenchmark
                 }
             }
             if(underside.Shape.Triangles>0)
-                full.AddChild(new MeshInstance3D{Name="Plafon",Mesh=underside.Shape.Finish(),MaterialOverride=plasterCeiling});
+                full.AddChild(Titip(new MeshInstance3D{Name="Plafon",MaterialOverride=plasterCeiling},underside.Shape.Finish()));
             slab.Finish();skin.Finish();curb.Finish();
             if(plan.Flight is {} steps)BuildFlight(plan,f,steps,stair,root);
             foreach(var b in plan.Levels[f])FurnishSpace(plan,b,f,root,full,low);

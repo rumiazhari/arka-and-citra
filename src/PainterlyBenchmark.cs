@@ -16,9 +16,17 @@ public partial class PainterlyBenchmark : Node3D
     private int frames;
     private double elapsed;
     private readonly List<double> frameMs = new();
+    // What players receive opens the game itself, whichever file they click. The
+    // old clinic bench stays for developers. --rilis plays the shipped build here.
+    private static bool Rilis => OS.HasFeature("template") || OS.GetCmdlineUserArgs().Contains("--rilis");
+    private static string[] Argumen()
+    {
+        var a = OS.GetCmdlineUserArgs();
+        return Rilis && a.All(x => x == "--rilis" || x.StartsWith("--quality=")) ? ["--episode1", "--quality=low", ..a] : a;
+    }
     public override void _Ready()
     {
-        var args = OS.GetCmdlineUserArgs();
+        var args = Argumen();
         smoke = args.Contains("--p01-smoke-test");
         capture = args.Contains("--p01-capture") || args.Contains("--p02-capture") || args.Contains("--p02-detail"); detail=args.Contains("--p02-detail");
         captureName = args.FirstOrDefault(a => a.StartsWith("--integrated-capture="))?.Substring("--integrated-capture=".Length) ?? "";
@@ -27,7 +35,7 @@ public partial class PainterlyBenchmark : Node3D
         world = new Node3D { Name = "World" }; AddChild(world);
         occluders = new Node3D { Name = "RoofAndNearWalls" }; world.AddChild(occluders);
         SetLighting();
-        if (GetTree().GetMeta("visit",args.Contains("--kelurahan") || args.Contains("--kampung")).AsBool() && !args.Contains("--kampung-lama") && !args.Any(a=>a.EndsWith("-review") || a.StartsWith("--p03") || a.StartsWith("--p05"))){StartKelurahan(args);return;}
+        if (GetTree().GetMeta("visit",args.Contains("--kelurahan") || args.Contains("--kampung") || args.Any(a=>a.EndsWith("-episode1") || a=="--episode1")).AsBool() && !args.Contains("--kampung-lama") && !args.Any(a=>a.EndsWith("-review") || a.StartsWith("--p03") || a.StartsWith("--p05"))){StartKelurahan(args);return;}
         if (GetTree().GetMeta("visit",args.Any(a=>a.StartsWith("--p03")||a.StartsWith("--p05")) || args.Contains("--kampung")).AsBool()) { StartKampung(args); return; }
         BuildTerrain(); BuildClinic(); BuildArtVan(); BuildArtTrees(); BuildArtDamage(); BuildArtSetDressing();
         BuildArtPerson("Mother",new Vector3(-1.2f,0.18f,-1.1f),1.68f,"#81725c");
@@ -51,12 +59,16 @@ public partial class PainterlyBenchmark : Node3D
         if(smoke) RunChecks();
     }
     private float R(float a,float b) => a+(b-a)*(float)rng.NextDouble();
-    private MeshInstance3D Mesh(Mesh mesh,Vector3 pos,string color,Node3D? parent=null,float wear=.48f,FinishKind kind=FinishKind.Paint)
+    private MeshInstance3D Mesh(Mesh mesh,Vector3 pos,string color,Node3D? parent=null,float wear=.48f,FinishKind kind=FinishKind.Paint,bool titip=false)
     {
         var n=new MeshInstance3D { Mesh=mesh, Position=pos, MaterialOverride=Mat(color,wear,kind) };
         if(kind==FinishKind.Pane)n.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
-        (parent??world).AddChild(n);meshCount++;return n;
+        (parent??world).AddChild(n);meshCount++;if(titip)mesh.Dispose();return n;
     }
+    // A managed wrapper keeps its mesh alive, also in video memory, until the
+    // garbage collector finds it. The city streams thousands of meshes a minute,
+    // so the node must be the only owner: freeing the node then frees the mesh.
+    internal static MeshInstance3D Titip(MeshInstance3D m,Mesh mesh){m.Mesh=mesh;mesh.Dispose();return m;}
     private MeshInstance3D Box(Vector3 pos,Vector3 size,string color,Node3D? parent=null,float wear=.48f)
         => Mesh(new BoxMesh { Size=size },pos,color,parent,wear);
     private MeshInstance3D Ball(Vector3 pos,Vector3 scale,string color,Node3D? parent=null)

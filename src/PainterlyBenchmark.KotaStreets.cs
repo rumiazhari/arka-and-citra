@@ -8,6 +8,34 @@ namespace ArkaAndCitra;
 public partial class PainterlyBenchmark
 {
     private const float KAFirstBridge=224f,KASecondBridge=601f,KABridgeDeckWidth=3.32f;
+    // The two surveyed crossings, then one wherever a main street used to stop
+    // dead at the water, so nobody on the west bank is cut off.
+    private static readonly float[] KAJembatan=[KAFirstBridge,KASecondBridge,112f,353f,477f,715f];
+    private static float KAJarakJembatan(float z){float d=9999;foreach(float b in KAJembatan)d=Min(d,Abs(z-b));return d;}
+    // A tall painted gate at both ends: a bridge has to be seen from down the lane.
+    private void KAGapura(Joinery besi,float z){
+        foreach(bool timur in new[]{true,false}){
+            float x=Kali(z)+(timur?-.30f:-24.70f),muka=timur?1:-1;
+            foreach(float s in new[]{-1.72f,1.72f}){
+                besi.Beam(new(x,-5.7f,z+s),new(x,-2.32f,z+s),.062f,"#c9a13b",7);
+                besi.Beam(new(x,-3.2f,z+s),new(x,-2.72f,z+s*.72f),.03f,"#c9a13b",5);
+            }
+            besi.Plank(x,-2.55f,z,.06f,.46f,3.36f,"#1f5a4c");besi.Plank(x,-2.29f,z,.10f,.05f,3.62f,"#c9a13b");
+            // Leftover independence-day bunting, strung out over the water.
+            for(int i=0;i<18;i++){
+                float t=i/18f,u=x-muka*t*12,y=-2.36f-1.5f*Sin(t*PI*.5f);
+                foreach(float s in new[]{-1.66f,1.66f}){
+                    besi.Beam(new(u,y,z+s),new(x-muka*(t+1/18f)*12,-2.36f-1.5f*Sin((t+1/18f)*PI*.5f),z+s),.008f,"#4a4338",3);
+                    besi.Shape.FlatTri(new(u,y,z+s),new(u-muka*.24f,y-.03f,z+s),new(u-muka*.12f,y-.27f,z+s),new(i%2==0?"#b3392c":"#e9e2cf"));
+                    besi.Shape.FlatTri(new(u-muka*.24f,y-.03f,z+s),new(u,y,z+s),new(u-muka*.12f,y-.27f,z+s),new(i%2==0?"#b3392c":"#e9e2cf"));
+                }
+            }
+            foreach(bool luar in new[]{true,false}){
+                var papan=Group("GapuraJembatan",new(x+muka*(luar?.045f:-.045f),-2.55f,z),world);papan.RotateY(muka*(luar?1:-1)*PI/2);
+                Sign(papan,timur==luar?"KE KAMPUNG SEBERANG":"KE PASAR",Vector3.Zero,.21f);
+            }
+        }
+    }
     private void BuildStreets(JsonElement map){
         var land=new Sculpt();using var water=new SurfaceTool();water.Begin(Godot.Mesh.PrimitiveType.Triangles);var walls=new Sculpt();
         for(int i=0;i<170;i++){
@@ -33,9 +61,9 @@ public partial class PainterlyBenchmark
         BuildRiverLife();
         Authored(walls,Vector3.Zero,"#b0a392",world,.74f,FinishKind.Concrete);
         var rails=new Joinery();var deck=new Joinery();
-        foreach(float z in new[]{KAFirstBridge,KASecondBridge}){
+        foreach(float z in KAJembatan){
             float x=Kali(z);
-            deck.Shape.BridgeDeck=new(x,z);
+            deck.Shape.BridgeDeck=z==KAFirstBridge||z==KASecondBridge?new(x,z):null;
             for(int i=0;i<100;i++){
                 bool north=z==KAFirstBridge;
                 // Short runs of boards repaired together; no uniformly spaced
@@ -58,8 +86,9 @@ public partial class PainterlyBenchmark
                 rails.Plank(x-12.5f,-5.76f,v,26.6f,.31f,.17f,"#4b483e");
             }
         }
+        foreach(float z in KAJembatan)KAGapura(rails,z);
         for(int i=0;i<850;i++){
-            if(Abs(i-KAFirstBridge)<3||Abs(i-KASecondBridge)<3)continue;
+            if(KAJarakJembatan(i)<3)continue;
             foreach(float offset in new[]{.055f,-25.055f}){
                 var a=new Vector3(Kali(i)+offset,-5.6f,i);
                 var b=new Vector3(Kali(i+1)+offset,-5.6f,i+1);

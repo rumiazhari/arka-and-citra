@@ -19,12 +19,12 @@ public partial class PainterlyBenchmark
     }
     private readonly List<Kendaraan> trafik=new();
     private readonly Dictionary<(int,int),float> kotaLebar=new();
-    private int KotaWarga=>tier==Tier.Low?72:tier==Tier.Medium?92:116;
+    private int KotaWarga=>tier==Tier.Low?40:tier==Tier.Medium?48:56;
 
     // Every neighbour is grown from a number: face, build, faith and wardrobe.
     // Trades then change only what that trade wears.
-    private static (Resident who,Kit kit,Busana wear) KotaSosok(int i){
-        var p=Warga.Buat(40000+i);var wear=Busana.Biasa;float u=Rupa.U(p.Id,80);
+    private (Resident who,Kit kit,Busana wear) KotaSosok(int i){
+        var p=WargaLuar(i);var wear=Busana.Biasa;float u=Rupa.U(p.Id,80);
         if(p.Age<17)wear=u<.45f?Busana.Seragam:Busana.Biasa;
         else if(p.Wanita)wear=p.Age>28&&u<.09f?Busana.Bakul:Busana.Biasa;
         else wear=u<.08f?Busana.Singlet:u<.18f?Busana.Kuli:u<.24f?Busana.Jaket:u<.28f?Busana.Caping:Busana.Biasa;
@@ -32,7 +32,7 @@ public partial class PainterlyBenchmark
     }
     // Crews keep the ages and trades of their vehicle; astride riders swap a
     // long skirt for loose culottes.
-    private static Resident Awakan(int id,int umur,bool wanita,bool astride=true){var p=Warga.Buat(60000+id,umur,wanita);return astride?Warga.Naik(p):p;}
+    private Resident Awakan(int id,int umur,bool wanita,bool astride=true){var p=WargaLuar(60000+id,q=>q.Wanita==wanita&&Math.Abs(q.Umur-umur)<(umur<17?3:10));return astride?Warga.Naik(p):p;}
 
     private MeshInstance3D[] BodyOf(Node3D root,params (Joinery batch,string dye,FinishKind kind,float wear)[] parts){
         foreach(var (batch,dye,kind,wear) in parts)Place(batch,dye,root,wear,kind);
@@ -194,73 +194,15 @@ public partial class PainterlyBenchmark
                 Pegang=[new(-.36f,1.035f,-.03f),new(.36f,1.035f,-.03f)],Pijakan=[new(-.13f,.17f,0),new(.13f,.17f,0)],Sadel=[new(0,.925f,-.62f),new(0,.65f,.34f)]}
             :new Kendaraan(jenis,root,wheels,[man],2.0f,.82f,.33f){Setengah=.42f,Moncong=.36f,Zf=.50f,Zr=-1.10f,Pegang=[new(-.30f,1.02f,-.97f),new(.30f,1.02f,-.97f)],Sadel=[new(0,0,-1.36f)]};
     }
-    private Kendaraan Mobil(Roda jenis,int id){
-        var root=Group(jenis.ToString()+id,Vector3.Zero);var body=new Joinery();var glass=new Joinery();var dark=new Joinery();var trim=new Joinery();
-        string dye=jenis==Roda.Angkot?(id%2==0?"#2f7fb8":"#b3261d"):jenis==Roda.Pikap?"#2a2f36":Pilih(["#b9b8b2","#1f2124","#7a1d1d","#8f8d84"],id,531);
-        var c=new Color(dye);float hw=.78f,kursi=0,engsel=0;
-        // Open-window cabin: roof, pillars, dark lining, seat backs and a wheel.
-        void Kabin(float z0,float z1,float kaca){
-            Badan(body,c,(z0,hw*.95f,1.69f,1.79f),(z1,hw*.92f,1.69f,1.77f));kursi=z0+.30f;engsel=Min(z1+.04f,z0+.92f);
-            foreach(int s in new[]{-1,1}){body.Beam(new(s*hw*.92f,1.72f,z1),new(s*hw*.93f,1.04f,kaca),.030f,dye,5);body.Beam(new(s*hw*.95f,1.04f,z0+.03f),new(s*hw*.95f,1.72f,z0+.03f),.032f,dye,5);
-                dark.Plank(s*.36f,.92f,z0+.10f,.44f,.62f,.09f,"#2d2a27");dark.Plank(s*.36f,1.30f,z0+.10f,.24f,.17f,.07f,"#26231f");}
-            dark.Shape.FlatQuad(new(-hw*.95f,1.045f,z0+.02f),new(hw*.95f,1.045f,z0+.02f),new(hw*.95f,1.045f,z1+.05f),new(-hw*.95f,1.045f,z1+.05f),new("#191715"));
-            dark.Plank(0,1.10f,Mathf.Lerp(z1,kaca,.45f),hw*1.7f,.09f,.20f,"#1d1c1b");
-        }
-        if(jenis==Roda.Pikap){
-            Badan(body,c,(.28f,hw,.36f,1.04f),(1.10f,hw*.98f,.36f,1.04f),(1.52f,hw*.97f,.36f,1.06f),(1.86f,hw*.9f,.38f,.94f));
-            Badan(body,c,(.28f,hw*.96f,1.02f,1.76f),(.36f,hw*.96f,1.02f,1.78f));Kabin(.36f,1.06f,1.48f);
-            foreach(int s in new[]{-1,1})body.Plank(s*hw,.90f,-.82f,.05f,.36f,2.16f,dye);
-            body.Plank(0,.90f,-1.90f,hw*2,.36f,.05f,dye);dark.Plank(0,.70f,-.82f,hw*2,.08f,2.16f,"#2a2826");
-            for(int i=0;i<9;i++){float x=-.48f+.48f*(i%3),z=-1.55f+.55f*(i/3);trim.Plank(x,.98f+.10f*(i%2),z,.44f,.44f,.50f,Pilih(["#a98452","#c7b995","#35659a","#8b5a36","#d5cfbd"],id*9+i,532));}
-        }else if(jenis==Roda.Angkot){
-            Badan(body,c,(-1.72f,hw,.34f,1.66f),(-1.60f,hw,.34f,1.80f),(.14f,hw,.34f,1.80f));
-            Badan(body,c,(.14f,hw,.34f,1.06f),(1.05f,hw,.34f,1.06f),(1.46f,hw*.97f,.34f,1.10f),(1.74f,hw*.92f,.36f,.98f));Kabin(.14f,1.02f,1.43f);
-            Badan(body,c.Lightened(.25f),(-1.60f,.60f,1.78f,1.83f),(.85f,.60f,1.78f,1.83f));
-        }else Badan(body,c,(-1.98f,hw*.94f,.36f,1.02f),(-1.86f,hw,.34f,1.62f),(-1.2f,hw,.34f,1.70f),(-.52f,hw,.34f,1.70f));
-        if(jenis==Roda.Minibus){Badan(body,c,(-.52f,hw,.34f,1.03f),(.38f,hw,.34f,1.03f),(1.02f,hw,.34f,1.05f),(1.78f,hw*.95f,.34f,.93f),(1.98f,hw*.86f,.38f,.76f));Kabin(-.52f,.42f,1.0f);}
-        float zf=jenis==Roda.Pikap?.62f:jenis==Roda.Angkot?-1.45f:-1.72f,zr=jenis==Roda.Pikap?1.15f:jenis==Roda.Angkot?1.02f:.42f,top=jenis==Roda.Minibus?1.54f:1.62f;
-        zr=jenis==Roda.Angkot?.12f:-.54f;int panes=jenis==Roda.Pikap?0:2;
-        foreach(int s in new[]{-1,1}){
-            for(int i=0;i<panes;i++){
-                float a=Mathf.Lerp(zf,zr,i/(float)panes)+.04f,b=Mathf.Lerp(zf,zr,(i+1f)/panes)-.04f;
-                bool door=jenis==Roda.Angkot && s==1 && i==1;
-                if(door)dark.Shape.FlatQuad(new(s*(hw+.008f),.44f,a),new(s*(hw+.008f),.44f,b),new(s*(hw+.008f),top,b),new(s*(hw+.008f),top,a),new("#0f0e0d"));
-                else glass.Shape.FlatQuad(new(s*(hw+.008f),1.08f,a),new(s*(hw+.008f),1.08f,b),new(s*(hw+.008f),top,b-(i==panes-1?.12f:0)),new(s*(hw+.008f),top,a),new("#1c262a"));
-            }
-            trim.Plank(s*.60f,.72f,jenis==Roda.Pikap?1.87f:jenis==Roda.Angkot?1.76f:1.96f,.26f,.13f,.03f,"#e8e0c0");
-            trim.Plank(s*.66f,.80f,jenis==Roda.Pikap?-1.94f:jenis==Roda.Angkot?-1.735f:-1.99f,.14f,.22f,.03f,"#9c1c16");
-            dark.Plank(s*(hw+.10f),1.12f,jenis==Roda.Minibus?.82f:1.22f,.16f,.11f,.05f,"#1c1c1c");
-        }
-        // Sloped screens lie just outside the body cross-section.
-        if(jenis!=Roda.Pikap&&jenis!=Roda.Angkot)Screen(-1.965f,1.08f,-1.885f,1.56f);else if(jenis==Roda.Angkot)Screen(-1.735f,1.10f,-1.68f,1.62f);
-        void Screen(float z0,float y0,float z1,float y1)=>glass.Shape.FlatQuad(new(-hw*.86f,y0,z0),new(hw*.86f,y0,z0),new(hw*.80f,y1,z1),new(-hw*.80f,y1,z1),new("#202b30"));
-        float nose=jenis==Roda.Pikap?1.87f:jenis==Roda.Angkot?1.75f:1.97f,tail=jenis==Roda.Pikap?-1.94f:jenis==Roda.Angkot?-1.74f:-1.99f;
-        foreach(float z in new[]{nose,tail}){dark.Plank(0,.45f,z,hw*1.9f,.17f,.10f,"#242424");trim.Plank(0,.52f,z+Mathf.Sign(z)*.06f,.42f,.12f,.012f,jenis==Roda.Angkot?"#d9b22c":"#d9d6c8");}
-        BodyOf(root,(body,dye,FinishKind.Paint,.35f),(glass,"#1f2a2e",FinishKind.Glass,.2f),(dark,"#1c1c1c",FinishKind.Rubber,.4f),(trim,"#c0b9a6",FinishKind.Paint,.3f));
-        if(jenis==Roda.Angkot){var route=Group("Trayek",new(0,1.90f,1.0f),root);Sign(route,"KALI ANYAR – PASAR",Vector3.Zero,.13f);}
-        float wz=jenis==Roda.Minibus?1.30f:1.22f;
-        // Right-hand drive: wheel, driver's door on its hinge, front wheels on pivots.
-        var kemudi=Group("Kemudi",new(-.36f,1.13f,kursi+.40f),root);kemudi.RotationDegrees=new(-28,0,0);var ring=new Joinery();
-        for(int i=0;i<16;i++)ring.Beam(new(.17f*Cos(i*Tau/16),.17f*Sin(i*Tau/16),0),new(.17f*Cos((i+1)*Tau/16),.17f*Sin((i+1)*Tau/16),0),.013f,"#171615",5);
-        ring.Beam(new(-.17f,0,0),new(.17f,0,0),.011f,"#171615",4);ring.Beam(new(0,0,0),new(0,-.12f,.16f),.018f,"#22201e",5);BodyOf(kemudi,(ring,"#171615",FinishKind.Rubber,.3f));
-        var pintu=Group("Pintu",new(-hw-.014f,0,engsel),root);var daun=new Joinery();float lebarPintu=Min(.80f,engsel-(kursi-.26f));
-        daun.Plank(0,.72f,-lebarPintu*.5f,.026f,.62f,lebarPintu,dye);daun.Plank(-.02f,.86f,-lebarPintu+.10f,.02f,.03f,.12f,"#22211f");BodyOf(pintu,(daun,dye,FinishKind.Paint,.35f));
-        var poros=new[]{Group("Poros",new(-hw+.06f,0,wz),root),Group("Poros",new(hw-.06f,0,wz),root)};
-        var sopir=Pengendara(root,Awakan(id*4,27+id*7%32,false),id%2==0?Busana.Biasa:Busana.Koko,kursi,.62f);
-        var wheels=new[]{Wheel(poros[0],new(0,.30f,0),.30f,.19f,false),Wheel(poros[1],new(0,.30f,0),.30f,.19f,false),Wheel(root,new(-hw+.06f,.30f,-1.22f),.30f,.19f,false),Wheel(root,new(hw-.06f,.30f,-1.22f),.30f,.19f,false)};
-        return new Kendaraan(jenis,root,wheels,[sopir],3.7f,3.4f+1.4f*Acak(id,533),.30f){Setengah=.80f,Moncong=.76f,Zf=wz,Zr=-1.22f,Kemudi=kemudi,Pintu=pintu,Poros=poros,Paket=jenis==Roda.Pikap?Paket(root,new(.20f,1.22f,-1.62f),0):null,
-            Pegang=[new(-.15f,.06f,0),new(.15f,.06f,0)],Pijakan=[new(-.44f,.44f,kursi+.62f),new(-.26f,.44f,kursi+.62f)],Sadel=[new(-.36f,.66f,kursi)]};
-    }
-
     private void KotaLaluLintas(){
-        for(int i=0;i<(tier==Tier.Low?11:17);i++)trafik.Add(Motor(i%3==0?Roda.Ojol:i%3==1?Roda.Bebek:Roda.Matic,i));
+        for(int i=0;i<(tier==Tier.Low?8:11);i++)trafik.Add(Motor(i%3==0?Roda.Ojol:i%3==1?Roda.Bebek:Roda.Matic,i));
         for(int i=0;i<5;i++)trafik.Add(Sepeda(i));
         for(int i=0;i<4;i++)trafik.Add(Dorongan(Roda.Gerobak,i));
         trafik.Add(Dorongan(Roda.Becak,1));trafik.Add(Dorongan(Roda.Becak,2));
         trafik.Add(Mobil(Roda.Angkot,0));trafik.Add(Mobil(Roda.Minibus,1));trafik.Add(Mobil(Roda.Pikap,2));trafik.Add(Mobil(Roda.Angkot,3));
         var worn=new Dictionary<Material,ShaderMaterial>();
         foreach(var v in trafik){
-            v.Root.Visible=false;
+            v.M=LlMesin(v.Jenis);if(!v.Mobil)v.Buntut=v.Jenis==Roda.Gerobak?.32f:v.Setengah+.06f;v.Root.Visible=false;
             foreach(var m in v.Root.FindChildren("*","MeshInstance3D",true,false).OfType<MeshInstance3D>()){
                 if(m.MaterialOverride is not ShaderMaterial old || old.Shader!=shader)continue;
                 if(!worn.TryGetValue(old,out var own)){
@@ -284,13 +226,15 @@ public partial class PainterlyBenchmark
                     if(!v.Active)continue;
                     kinds.Add(v.Jenis);travelled+=v.Speed/12f;if(v.Speed>.3f)moving++;
                     var ahead=new Vector2(Sin(v.Heading),Cos(v.Heading));var gap=feet-v.At;
-                    float l=Abs(gap.Dot(ahead))-(v.Need>3?1.95f:.90f),s=Abs(gap.Dot(ahead.Orthogonal()))-(v.Need>3?.80f:.34f);
+                    float l=Abs(gap.Dot(ahead))-(v.Need>3.5f?1.90f:.90f),s=Abs(gap.Dot(ahead.Orthogonal()))-(v.Need>3?.80f:.34f);
                     closest=Min(closest,Max(l,s));
                     if(LebarRuas(v.From,v.To)<v.Need)throw new InvalidOperationException($"{v.Jenis} masuk jalan yang terlalu sempit");
                     if(i%24!=0)continue;
                     float off=float.MaxValue;
                     foreach(var (a,b,w) in KAV2StreetEdges(v.At))off=Min(off,Geometry2D.GetClosestPointToSegment(v.At,a,b).DistanceTo(v.At)-w*.5f);
-                    if(off>worst){worst=off;siapa=$"{v.Jenis}/{v.Kini} S={v.S:F2} lebar={LebarRuas(v.From,v.To):F1} t={v.Distance:F1}/{junctions[v.From].Point.DistanceTo(junctions[v.To].Point):F1} putar={v.Putar:F1} lat={v.Tuju?.Lat:F2}";}
+                    // Pulling in to a parking spot beside the lane: the spot itself is the limit.
+                    if(v.Tuju is {} t&&Abs(t.Lat)>LebarRuas(v.From,v.To)*.5f)off-=Abs(t.Lat)-LebarRuas(v.From,v.To)*.5f;
+                    if(off>worst){worst=off;siapa=$"{v.Jenis}/{v.Kini} S={v.S:F2} lebar={LebarRuas(v.From,v.To):F1} t={v.Distance:F1}/{junctions[v.From].Point.DistanceTo(junctions[v.To].Point):F1} putar={v.Putar:F1} lat={v.Tuju?.Lat:F2} v={v.Speed:F2} setir={v.Setir:F2} mundur={v.Mundur:F1} jeda={v.LamaHindar:F0} hadap={Mathf.AngleDifference(Atan2(junctions[v.To].Point.X-junctions[v.From].Point.X,junctions[v.To].Point.Y-junctions[v.From].Point.Y),v.Heading):F2} dari={v.Dari} waktu={v.Waktu:F1} F={v.F} a={junctions[v.From].Point} b={junctions[v.To].Point}";}
                 }
             }
         }
@@ -307,7 +251,7 @@ public partial class PainterlyBenchmark
             var p=junctions[a].Point;var q=junctions[b].Point;
             // Narrowest of three probes: a car must not enter a tapering lane.
             width=Min(KAV2RoadWidthAt(p.Lerp(q,.5f)),Min(KAV2RoadWidthAt(p.Lerp(q,.2f)),KAV2RoadWidthAt(p.Lerp(q,.8f))));
-            if(Min(Abs(p.Y-KAFirstBridge),Abs(p.Y-KASecondBridge))<6 && p.X<Kali(p.Y)+4)width=Min(width,2.4f);
+            if(KAJarakJembatan(p.Y)<6 && p.X<Kali(p.Y)+4)width=Min(width,2.4f);
             kotaLebar[key]=width;
         }
         return width;

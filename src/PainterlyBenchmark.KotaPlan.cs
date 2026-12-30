@@ -53,6 +53,9 @@ public partial class PainterlyBenchmark
         public readonly List<Kisi> Kisi=new();
         public readonly List<Penghuni> Warga=new();
         public Space? Flight;
+        public readonly List<StoreyView> Tampilan=new(); // what has been built of it
+        public readonly List<Tempat>?[] Daftar=new List<Tempat>?[home.Floors];
+        public int Perabotan;                              // floors already furnished
         public readonly List<Dictionary<Vector2,Vector2[]>> Routes=new();
         public bool Shared=>Home.Use<14 && !Denah.Any(l=>l.Ruang.Any(r=>r.Jenis=="WC"));
         public float Rise=>2.79f+(Home.Key%8)*.067f;

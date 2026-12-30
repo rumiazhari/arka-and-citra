@@ -1,0 +1,496 @@
+{
+  "mulai": "buka",
+  "batas": 6,
+  "orang": {"Kulsum": 0, "Arka": 1, "Citra": 2, "Bagus": 8, "Yuni": 9, "Bayu": 12, "Marta": 13, "Kusnadi": 21},
+  "catatan": {"surat": "Surat Bapak bulan ini", "radio": "Radio Bapak", "karung": "Karung beras Mbak Marta", "tas": "Tas biru di bengkel", "papan": "Foto-foto di Rumah Baca"},
+  "tugas": {
+    "antar": {"teks": "Antar Citra pulang", "ke": {"rumah": "rumah"}},
+    "cari": {"teks": "Keliling buat Ma: rantang Marta, ban di Bagus, buku ke Pak Kusnadi", "ke": {"marta": "marta", "bagus": "bagus", "kusnadi": "kusnadi", "peta": "peta", "sari": "sari", "udin": "udin"}},
+    "simpul": {"teks": "Udah sore. Pulang", "ke": {"rumah": "simpul", "marta": "marta", "bagus": "bagus", "kusnadi": "kusnadi", "peta": "peta", "sari": "sari", "udin": "udin"}},
+    "berangkat": {"teks": "Antar Citra ke sekolah", "ke": {"sd": "pagi"}}
+  },
+  "ingatan": {
+    "bantu-sari": "Bu Sari inget siapa yang angkatin galonnya.",
+    "bantu-udin": "Mang Udin masih suka siul kalau kamu lewat.",
+    "sembunyi": "Citra belajar pura-pura.",
+    "lepas": "Citra inget kamu ngelepas tangannya.",
+    "berubah": "Citra inget kamu nggak ngelepas tangannya.",
+    "peta-simpan": "Bayu masih nyariin gambarnya.",
+    "peta-biar": "Gambar Bayu masih nempel di tembok.",
+    "keras-marta": "Mbak Marta tahu kamu nanya-nanya.",
+    "keras-bagus": "Segang denger suara Bang Bagus.",
+    "keras-kusnadi": "Pak Kusnadi jadi susah tidur."
+  },
+  "celetuk": [
+    "Citra|senang|Mas, di sana dapet es nggak, ya?",
+    "Arka|lelah|Mana Mas tahu.",
+    "Citra|netral|Kalau aku pergi, jatah tempe aku buat siapa?",
+    "Arka|netral|Buat Mas lah.",
+    "Citra|marah|Ih! Nggak jadi pergi, deh."
+  ],
+  "sapa": {
+    "antar": ["Warga|senang|Eh, itu yang kepilih, ya? Pinter banget!", "Warga|senang|Ka, salam buat ibumu. Enak bener nasibnya.", "Warga|netral|Panas banget. Ngadem dulu sini, Ka."],
+    "cari": ["Warga|lelah|Jam segini mah enakan di dalem.", "Warga|netral|Ibumu tadi antre beras dari subuh, lho.", "Warga|netral|Kalau ketemu si Cepu, bilang aja saya lagi tidur.", "Warga|senang|Adikmu udah siap-siap belum?"],
+    "berangkat": ["Warga|senang|Hari ini berangkatnya, ya? Ati-ati!", "Warga|netral|Pagi, Ka. Udah sarapan?"],
+    "korban": ["Warga|cemas|Maaf, Ka. Lagi repot.", "Warga|takut|Jangan berdiri depan pintu saya, ya.", "Warga|cemas|…"]
+  },
+  "adegan": {
+    "buka": {
+      "gambar": "judul",
+      "baris": ["|netral|Bel pulang."],
+      "ke": "sd"
+    },
+    "sd": {
+      "baris": [
+        "Bu Endang|senang|Arka! Arka, sini! Kamu udah denger belum?",
+        "Yuni|senang|Adikmu kepilih, Ka! Citra!",
+        "Bu Endang|senang|Beasiswa Teladan. Dari sekolah kita! Saya sampe gemeteran.",
+        "Citra|netral|Aku cuma nanya kenapa banjir, Mas.",
+        "Bu Endang|senang|Iya, nanyanya pinter banget. Persis bapak kalian."
+      ],
+      "sela": {"t": "Bu, bentar. Citra-nya mau, nggak?", "di": 2, "ke": "sd-2", "curiga": 1, "balas": ["Bu Endang|netral|Ya mau lah. Masa nggak mau.", "Citra|cemas|Aku belum ditanya…", "Bu Endang|senang|Nah, sekarang Ibu tanya. Mau, kan? Mau."]},
+      "waktu": 12,
+      "habis": 3,
+      "pilihan": [
+        {"t": "Wah… makasih, Bu.", "ke": "sd-2", "balas": ["Bu Endang|senang|Sama-sama! Kakaknya harus bangga, lho."]},
+        {"t": "Sekolahnya di mana, Bu?", "ke": "sd-2", "balas": ["Bu Endang|senang|Aduh, Ibu juga belum pernah ke sana. Pokoknya bagus.", "Yuni|senang|Katanya kasurnya sendiri-sendiri!"]},
+        {"t": "Harus berangkat, Bu?", "curiga": 1, "ke": "sd-2", "balas": ["Bu Endang|senang|Harus? Ini hadiah, Arka. Kamu ini.", "|netral|Dia ketawa. Terus nulis sesuatu di bukunya."]},
+        {"t": "(Diam. Liatin Citra.)", "ke": "sd-2", "balas": ["Citra|netral|Mas, kok diem?"]}
+      ]
+    },
+    "sd-2": {
+      "baris": [
+        "Bu Endang|senang|Besok pagi dites bentar. Formalitas aja. Jangan telat!",
+        "Bayu|senang|Cit! Sebelum pergi liat gambar aku dulu, ya!",
+        "Yuni|netral|Bayu, sini. Udah.",
+        "Citra|senang|Mas, pulang yuk. Aku mau cerita ke Ma."
+      ],
+      "aksi": "antar"
+    },
+    "rumah": {
+      "baris": [
+        "Kulsum|senang|Ma udah denger! Sini, sini! Anak Ma!",
+        "Citra|senang|Ma, aku dapet kasur sendiri katanya.",
+        "Kulsum|senang|Iya? Wah. Ma antre beras tiga jam cuma dapet seliter, tapi hari ini Ma nggak kesel sama sekali.",
+        "Kulsum|senang|Surat Bapak juga dateng. Pas banget, kan? Bacain, Ka. Tangan Ma minyak semua."
+      ],
+      "ke": "surat"
+    },
+    "surat": {
+      "gambar": "surat",
+      "catat": "surat",
+      "baris": ["|netral|Kamu baca pelan-pelan."],
+      "pilihan": [
+        {"t": "(Baca sampai habis.)", "ke": "rumah-2", "balas": ["Kulsum|senang|Tuh, Bapak sehat.", "Citra|netral|Bapak nggak nanyain aku?", "Kulsum|netral|Itu, salam buat anak-anak."]},
+        {"t": "Ma… jam dinding kan Bapak yang bikin.", "ke": "rumah-2", "balas": ["Kulsum|netral|Terus?", "Arka|cemas|Kok nyuruh panggil tukang?", "Kulsum|cemas|…Capek kali dia."]},
+        {"t": "Tulisannya rapi banget sekarang.", "ke": "rumah-2", "balas": ["Kulsum|senang|Bagus, dong. Berarti di sana dia sempet belajar."]}
+      ]
+    },
+    "rumah-2": {
+      "baris": [
+        "|netral|Ma melipat suratnya kecil-kecil, terus dimasukin kaleng.",
+        "Kulsum|netral|Nah, mumpung masih sore. Rantang Mbak Marta balikin. Ban sepeda ambil di Bang Bagus.",
+        "Citra|netral|Buku aku juga, Mas. Pinjeman Pak Kusnadi.",
+        "Kulsum|cemas|Jangan lama. Dan kalau ketemu si Cepu, mulutmu dijaga. Dia dapet kupon tiap ada yang diaduin."
+      ],
+      "aksi": "cari"
+    },
+    "marta": {
+      "baris": [
+        "Marta|senang|Eh, Arka! Rantang, ya? Taro situ aja. Selamat, lho, buat adikmu!",
+        "|netral|Di meja ada dua piring. Dia tinggal sendirian.",
+        "Marta|senang|Dulu pas Rizal kepilih, aku nangis seminggu. Seneng, maksudnya. Seneng."
+      ],
+      "sela": {"t": "Mbak nangis seminggu?", "di": 2, "ke": "marta-karung", "balas": ["Marta|netral|Hah? Enggak. Kelilipan.", "Marta|lelah|…Seminggu lebih, sih."]},
+      "ke": "marta-tanya"
+    },
+    "marta-tanya": {
+      "baris": ["Marta|netral|Duduk dulu, Ka. Ada air."],
+      "waktu": 12,
+      "habis": 3,
+      "pilihan": [
+        {"t": "Piringnya dua, Mbak. Ada tamu?", "ke": "marta-karung", "balas": ["Marta|lelah|Kebiasaan. Takutnya dia pulang, laper."]},
+        {"t": "Rizal udah pernah pulang, Mbak?", "curiga": 1, "bahaya": true, "tanda": "keras-marta", "ke": "marta-karung", "balas": ["Marta|takut|Ssst. Kecilin suaramu.", "Marta|duka|Belum. Sibuk kali. Namanya juga sekolah."]},
+        {"t": "Santunannya udah cair, Mbak?", "sekali": true, "ke": "marta-tanya", "balas": ["Marta|senang|Udah, udah. Alhamdulillah.", "|netral|Senyumnya kelamaan."]},
+        {"t": "(Minum aja airnya.)", "ke": "marta-karung", "balas": ["|netral|Kalian diem lama. Dia yang nggak tahan duluan."]}
+      ]
+    },
+    "marta-karung": {
+      "gambar": "karung",
+      "catat": "karung",
+      "baris": [
+        "Marta|lelah|Santunannya ya beras itu. Sekarung.",
+        "Marta|cemas|Capnya aneh, ya? Aku kira salah cetak."
+      ],
+      "pilihan": [
+        {"t": "Mbak punya utang beras?", "ke": "marta-akhir", "balas": ["Marta|netral|Enggak. Seumur-umur enggak."]},
+        {"t": "Salah cetak kali, Mbak.", "ke": "marta-akhir", "balas": ["Marta|lelah|Iya. Kali."]},
+        {"t": "(Lipet karungnya, capnya ke dalem.)", "ke": "marta-akhir", "balas": ["Marta|duka|…Makasih."]}
+      ]
+    },
+    "marta-akhir": {
+      "baris": [
+        "Arka|netral|Tas sekolahnya Rizal warna apa, Mbak?|tas",
+        "Marta|senang|Biru. Namanya aku jahit sendiri, pake benang ungu. Kenapa?|tas",
+        "Arka|cemas|…Nggak. Nanya aja.|tas",
+        "Marta|senang|Bilangin Citra bawa jaket. Rizal dulu lupa.|!tas",
+        "Marta|netral|Tasnya sih nggak lupa. Aku jahitin namanya, benang ungu, biar nggak ketuker.|!tas"
+      ],
+      "aksi": "kembali"
+    },
+    "bagus": {
+      "baris": [
+        "Bagus|senang|Ban emakmu? Sabar. Antre. Nih, yang di depan lo cuma… nggak ada, sih. Tapi sabar.",
+        "|netral|Di antara ban bekas ada tas sekolah. Biru, kecil."
+      ],
+      "ke": "bagus-tanya"
+    },
+    "bagus-tanya": {
+      "baris": ["Bagus|netral|Apaan? Liat-liat mulu."],
+      "waktu": 12,
+      "habis": 3,
+      "pilihan": [
+        {"t": "Tas itu boleh buat adik gue, Bang?", "ke": "bagus-tas", "balas": ["Bagus|senang|Ambil aja liat dulu. Gue beli kiloan di loakan deket Pintu Barang."]},
+        {"t": "Itu tas siapa, Bang?", "curiga": 1, "bahaya": true, "tanda": "keras-bagus", "ke": "bagus-tas", "balas": ["Bagus|takut|Lah, gue BELI! Kiloan! Di loakan! Ada timbangannya!", "|netral|Suaranya kedengeran sampai ujung gang."]},
+        {"t": "Tambal ban sekarang berapa?", "sekali": true, "ke": "bagus-tanya", "balas": ["Bagus|senang|Tergantung. Kena paku lima ribu. Kena sial, besok bocor lagi."]},
+        {"t": "(Ambil tasnya, nggak ngomong apa-apa.)", "ke": "bagus-tas", "balas": ["Bagus|netral|Woi, izin dulu kek."]}
+      ]
+    },
+    "bagus-tas": {
+      "gambar": "tas",
+      "catat": "tas",
+      "baris": [
+        "|netral|Di dalem tutupnya ada nama. Dijahit pake benang ungu.",
+        "Arka|takut|Rizal…|karung",
+        "Arka|cemas|Rizal. Anaknya Mbak Marta.|!karung"
+      ],
+      "pilihan": [
+        {"t": "Bang, jangan dijual dulu, ya.", "ke": "bagus-akhir", "balas": ["Bagus|cemas|Kenapa emang?", "Bagus|takut|…Nggak jadi. Gue nggak nanya."]},
+        {"t": "(Balikin, namanya ke dalem.)", "ke": "bagus-akhir", "balas": ["|netral|Bang Bagus liatin kamu. Tumben dia nggak ngomong."]},
+        {"t": "Kecil banget. Nggak muat.", "ke": "bagus-akhir", "balas": ["Bagus|netral|Adek lo aja segede itu."]}
+      ]
+    },
+    "bagus-akhir": {
+      "baris": ["Bagus|netral|Nih, ban emakmu. Bayarnya kapan-kapan. Udah, sono."],
+      "aksi": "kembali"
+    },
+    "kusnadi": {
+      "baris": [
+        "Kusnadi|senang|Buku Citra? Cepet amat bacanya.",
+        "Kusnadi|senang|Sini, liat. Tempat fotonya udah saya siapin. Paling tengah."
+      ],
+      "ke": "papan"
+    },
+    "papan": {
+      "gambar": "papan",
+      "catat": "papan",
+      "baris": ["|netral|Foto anak-anak yang udah berangkat. Rizal juga ada."],
+      "pilihan": [
+        {"t": "Bingkainya bagus amat, Pak.", "sekali": true, "ke": "papan", "balas": ["Kusnadi|senang|Dari kelurahan. Atap bocornya dari saya."]},
+        {"t": "Kok nilai rapornya kosong semua, Pak?", "ke": "kusnadi-akhir", "balas": ["Kusnadi|lelah|Tinggi, berat, gigi. Dulu saya yang ngisi.", "Kusnadi|netral|Saya pernah nanya, nilainya ditulis di mana. Sekali. Bulan depannya saya disuruh istirahat."]},
+        {"t": "Mereka pernah mampir ke sini lagi, Pak?", "curiga": 1, "bahaya": true, "tanda": "keras-kusnadi", "ke": "kusnadi-akhir", "balas": ["Kusnadi|takut|Ssst!", "Kusnadi|cemas|…Enggak. Belum ada."]},
+        {"t": "(Liatin fotonya satu-satu.)", "ke": "kusnadi-akhir", "balas": ["|netral|Semuanya senyum. Semuanya pake seragam yang sama."]}
+      ]
+    },
+    "kusnadi-akhir": {
+      "baris": [
+        "Kusnadi|cemas|Bilang ibumu…",
+        "|netral|Dia berhenti, ngelap kaca papannya.",
+        "Kusnadi|lelah|Bilang ibumu, selamat."
+      ],
+      "aksi": "kembali"
+    },
+    "sari": {
+      "baris": ["Sari|lelah|Ka! Badanmu masih muda. Galon saya ketinggalan di ujung sana. Pinggang saya udah nggak kuat."],
+      "waktu": 10,
+      "habis": 1,
+      "pilihan": [
+        {"t": "Sini, saya angkatin.", "tanda": "janji-sari", "ke": "sari-ok", "balas": ["Sari|senang|Yang biru. Pelan-pelan, jangan dikocok."]},
+        {"t": "Nanti ya, Bu. Lagi disuruh Ma.", "ke": "sari-ok", "balas": ["Sari|netral|Iya, iya. Anak sekarang sibuk."]}
+      ]
+    },
+    "sari-ok": {"baris": ["Sari|netral|Sana."], "aksi": "lanjut"},
+    "sari-tunggu": {"baris": ["Sari|lelah|Galonnya yang biru, Ka. Masih di sana."], "aksi": "lanjut"},
+    "sari-beres": {
+      "baris": [
+        "Sari|senang|Nah! Makasih, ya. Duduk bentar.",
+        "Sari|netral|Denger, ya. Kalau ada yang nanya-nanya soal kamu, saya nggak tahu apa-apa. Segang sini juga."
+      ],
+      "tanda": "bantu-sari",
+      "aksi": "lanjut"
+    },
+    "sari-lagi": {"baris": ["Sari|senang|Airnya seger, Ka. Salam buat ibumu."], "aksi": "lanjut"},
+    "udin": {
+      "baris": ["Udin|netral|Eh, tolong dong. Kursi hajatan saya dipinjem, nggak dibalikin. Tuh, numpuk di sana."],
+      "waktu": 10,
+      "habis": 1,
+      "pilihan": [
+        {"t": "Oke, saya ambilin, Mang.", "tanda": "janji-udin", "ke": "udin-ok", "balas": ["Udin|senang|Mantap. Yang merah."]},
+        {"t": "Aduh, lain kali, Mang.", "ke": "udin-ok", "balas": ["Udin|netral|Lain kali, lain kali. Hajatannya kali ini."]}
+      ]
+    },
+    "udin-ok": {"baris": ["Udin|netral|Ya udah."], "aksi": "lanjut"},
+    "udin-tunggu": {"baris": ["Udin|netral|Kursinya merah, Ka. Masih numpuk di sana."], "aksi": "lanjut"},
+    "udin-beres": {
+      "baris": [
+        "Udin|senang|Wah, beneran dibawain. Ganteng.",
+        "Udin|netral|Saya mah nongkrong di depan terus. Kalau si Cepu nongol, saya siulin."
+      ],
+      "tanda": "bantu-udin",
+      "aksi": "lanjut"
+    },
+    "udin-lagi": {"baris": ["Udin|senang|Santai. Kuping saya tajem, siulan saya kenceng."], "aksi": "lanjut"},
+    "peta": {
+      "baris": ["|netral|Gambar Bayu, di kardus mi. Semua gang ada. Temboknya juga, lengkap sama pintunya."],
+      "pilihan": [
+        {"t": "(Copot, lipet, kantongin.)", "tanda": "peta-simpan", "ke": "peta-akhir", "balas": ["|netral|Kardusnya anget kena matahari."]},
+        {"t": "(Biarin. Bangga banget dia.)", "tanda": "peta-biar", "ke": "peta-akhir", "balas": ["|netral|Di pojoknya ada tulisan: BAYU, 8 TAHUN."]}
+      ]
+    },
+    "peta-akhir": {"baris": ["|netral|Kamu jalan lagi."], "aksi": "kembali"},
+    "simpul": {
+      "baris": [
+        "Kulsum|marah|Lama amat! Nasinya udah dingin.",
+        "Kulsum|netral|…Kenapa mukamu?"
+      ],
+      "ke": "simpul-2"
+    },
+    "simpul-2": {
+      "baris": ["Kulsum|cemas|Ngomong, Ka. Pelan. Temboknya triplek."],
+      "waktu": 14,
+      "habis": 4,
+      "pilihan": [
+        {"t": "Tasnya Rizal ada di loakan, Ma.", "syarat": "tas", "ke": "malam", "balas": ["Kulsum|takut|…Tas yang mana?", "Arka|cemas|Yang dibawa waktu dia berangkat.", "Kulsum|takut|Udah. Udah, jangan keras-keras."]},
+        {"t": "Karung berasnya Mbak Marta dicap LUNAS.", "syarat": "karung", "ke": "malam", "balas": ["|netral|Sendok Ma berhenti.", "Kulsum|cemas|Salah cetak itu.", "Arka|netral|Ma percaya?", "Kulsum|duka|…Makan."]},
+        {"t": "Foto-foto itu nggak ada nilainya, Ma.", "syarat": "papan", "ke": "malam", "balas": ["Kulsum|netral|Nilai apa?", "Arka|cemas|Katanya dipilih karena pinter.", "|netral|Ma nggak jawab."]},
+        {"t": "Aku nggak enak hati soal Citra, Ma.", "ke": "malam", "balas": ["Kulsum|lelah|Kamu iri, kali.", "Arka|marah|Ma.", "Kulsum|duka|…Maaf. Ma juga nggak tahu kenapa ngomong gitu."]},
+        {"t": "Nggak apa-apa, Ma. Capek.", "ke": "malam", "balas": ["Kulsum|netral|Ya udah. Makan, terus tidur."]}
+      ]
+    },
+    "malam": {
+      "gambar": "malam",
+      "baris": ["|netral|Lampu dimatiin.", "Citra|cemas|Mas. Kalau aku nangis di sana, ada yang denger nggak?"],
+      "waktu": 10,
+      "habis": 3,
+      "pilihan": [
+        {"t": "Pasti ada.", "ke": "radio-1", "balas": ["Citra|netral|Siapa?", "Arka|lelah|…Tidur, Cit."]},
+        {"t": "Makanya jangan nangis.", "ke": "radio-1", "balas": ["Citra|marah|Jahat."]},
+        {"t": "Kamu mau pergi nggak, sih?", "ke": "radio-1", "balas": ["Citra|netral|Mau kasurnya. Nggak mau perginya."]},
+        {"t": "(Usap kepalanya.)", "ke": "radio-1", "balas": ["|netral|Dia geser, nempel ke lengan kamu."]}
+      ]
+    },
+    "radio-1": {
+      "gambar": "malam",
+      "baris": [
+        "|netral|Citra udah merem. Ma nyongkel ubin di bawah lemari.",
+        "Kulsum|takut|Punya Bapakmu. Jangan bilang siapa-siapa Ma nyimpen ini.",
+        "Arka|takut|Ma. Itu radio.",
+        "Kulsum|cemas|Dia bilang, kalau Ma bingung, nyalain. Ma bingung dari tadi.",
+        "Kulsum|netral|Kamu aja. Tanganmu kayak tangan dia."
+      ],
+      "ke": "radio-2"
+    },
+    "radio-2": {"gambar": "radio", "mini": "radio", "baris": ["|netral|Putar pelan-pelan."], "ke": "radio-3"},
+    "radio-3": {
+      "gambar": "radio",
+      "catat": "radio",
+      "baris": [
+        "Radio|netral|…selamat malam. Besok udara bersih, dua puluh enam derajat.",
+        "Radio|netral|Cocok sekali untuk piknik keluarga di taman.",
+        "Kulsum|takut|Matiin, Ka. Matiin.",
+        "Citra|netral|Mas… piknik itu apa?"
+      ],
+      "ke": "putuskan"
+    },
+    "putuskan": {
+      "gambar": "malam",
+      "baris": ["Kulsum|duka|Ma udah bangga seharian, Ka. Ma nggak bisa mikir. Besok gimana?"],
+      "pilihan": [
+        {"t": "Jangan sampai dia lolos. Aku ajarin.", "tanda": "sembunyi", "ke": "latih"},
+        {"t": "Biarin, Ma. Siapa tahu di sana enak.", "tanda": "lepas", "ke": "pagi-pindah", "balas": ["|netral|Ma nyetrika seragam Citra dua kali."]}
+      ]
+    },
+    "latih": {
+      "gambar": "malam",
+      "baris": [
+        "Arka|netral|Cit, bangun bentar. Kita main. Besok sebelum jawab, liat Mas dulu.",
+        "Arka|netral|Mas ngangguk, jawab yang kamu tahu. Mas genggam, jawab kayak buku. Mas geleng, ngasal.",
+        "Citra|senang|Ini permainan rahasia?",
+        "Kulsum|senang|Ma jadi komputernya. Ehem. Tujuh tambah lima. Tit."
+      ],
+      "pilihan": [
+        {"t": "ANGGUK", "ke": "latih-2", "balas": ["Citra|senang|Dua belas!", "Kulsum|senang|Anak biasa juga bisa. Aman."]},
+        {"t": "GENGGAM", "ke": "latih-2", "balas": ["Citra|netral|Dua belas, Bu Komputer.", "Kulsum|senang|Sopan banget. Aman."]},
+        {"t": "GELENG", "ke": "latih-2", "balas": ["Citra|senang|Seratus!", "Arka|cemas|Kebangetan. Ketauan bohongnya."]}
+      ]
+    },
+    "latih-2": {
+      "gambar": "malam",
+      "baris": ["Kulsum|netral|Kenapa ada siang sama malem? Tit."],
+      "pilihan": [
+        {"t": "ANGGUK", "ke": "pagi-pindah", "balas": ["Citra|senang|Buminya muter. Aku liatin bayangan jemuran.", "Arka|takut|Nah. Yang gitu jangan."]},
+        {"t": "GENGGAM", "ke": "pagi-pindah", "balas": ["Citra|netral|Biar kita bisa kerja, terus bersyukur.", "Arka|netral|…Aman."]},
+        {"t": "GELENG", "ke": "pagi-pindah", "balas": ["Citra|senang|Mataharinya juga capek!", "Kulsum|senang|Lucu. Aman."]}
+      ]
+    },
+    "pagi-pindah": {
+      "gambar": "malam",
+      "baris": [
+        "|netral|Pagi.",
+        "Kulsum|takut|Ka. Mbak Marta semalem dipanggil kelurahan. Belum pulang. Pintunya masih kebuka.|korban=marta",
+        "Kulsum|takut|Ka. Bang Bagus semalem dipanggil kelurahan. Belum pulang. Bengkelnya masih kebuka.|korban=bagus",
+        "Kulsum|takut|Ka. Pak Kusnadi semalem dipanggil kelurahan. Belum pulang. Rumah Baca digembok.|korban=kusnadi",
+        "Arka|duka|…Aku yang nanya-nanya.|korban",
+        "Kulsum|cemas|Dari subuh nggak ada yang mau negor Ma.|korban",
+        "Kulsum|netral|Ma nunggu di rumah aja. Muka Ma nggak bisa bohong.|!korban"
+      ],
+      "aksi": "berangkat"
+    },
+    "pagi": {
+      "baris": [
+        "Bu Endang|senang|Ini bintangnya! Duduk, Cit. Kameranya udah nyala.",
+        "Penguji|netral|Selamat pagi, Citra. Jawab setelah nada. Percakapan ini direkam untuk peningkatan mutu pelayanan."
+      ],
+      "cabang": [["lepas", "tahan"], ["", "uji-1"]]
+    },
+    "tahan": {
+      "baris": ["|netral|Citra pegang tanganmu. Kecil, basah.", "Citra|cemas|Mas ikut, kan?"],
+      "waktu": 8,
+      "habis": 0,
+      "pilihan": [
+        {"t": "(Lepas pegangannya.)", "ke": "gerbang"},
+        {"t": "(Pegang terus.) Dites dulu aja. Biar adil.", "curiga": 1, "tanda": "berubah", "ke": "uji-1", "balas": ["Penguji|netral|Tentu. Adil itu penting.", "|netral|Citra ngeliat kamu dulu sebelum jawab."]}
+      ]
+    },
+    "uji-1": {
+      "baris": ["Penguji|netral|Ada delapan telur, pecah tiga. Sisa berapa?"],
+      "waktu": 10,
+      "habis": 0,
+      "pilihan": [
+        {"t": "ANGGUK", "ke": "uji-2", "balas": ["Citra|senang|Lima.", "Penguji|netral|Baik."]},
+        {"t": "GENGGAM", "ke": "uji-2", "balas": ["Citra|netral|Lima, Pak Komputer.", "Penguji|netral|Baik."]},
+        {"t": "GELENG", "ke": "uji-2", "curiga": 1, "hitung": "asal", "balas": ["Citra|netral|Telurnya… sembilan.", "Penguji|netral|Pecah tiga, malah nambah. Menarik."]}
+      ]
+    },
+    "uji-2": {
+      "baris": ["Penguji|netral|Kenapa kampung kita sering banjir?"],
+      "waktu": 9,
+      "habis": 0,
+      "pilihan": [
+        {"t": "ANGGUK", "ke": "uji-3", "curiga": 2, "balas": ["Citra|netral|Pintu airnya ditutup dari sebelah sana.", "Penguji|netral|…Sebelah mana, Nak?"]},
+        {"t": "GENGGAM", "ke": "uji-3", "balas": ["Citra|netral|Karena kita kurang bersyukur.", "Bu Endang|senang|Nah! Pinter!"]},
+        {"t": "GELENG", "ke": "uji-3", "hitung": "asal", "balas": ["Citra|senang|Ikannya pada mandi!", "Penguji|netral|Baik. Ikannya mandi."]}
+      ]
+    },
+    "uji-3": {
+      "baris": ["Penguji|netral|Bacakan Janji Murid. Dua belas baris."],
+      "waktu": 9,
+      "habis": 0,
+      "pilihan": [
+        {"t": "ANGGUK", "ke": "uji-4", "curiga": 2, "balas": ["Citra|senang|…terus baris sembilan salah tulis. Harusnya 'kepada', bukan 'kepala'.", "Bu Endang|cemas|Dua puluh tahun saya nggak ngeh."]},
+        {"t": "GENGGAM", "ke": "uji-4", "curiga": 1, "balas": ["|netral|Citra baca dua belas baris. Nggak salah satu kata pun.", "Penguji|netral|Lengkap. Jarang."]},
+        {"t": "GELENG", "ke": "uji-4", "hitung": "asal", "balas": ["Citra|netral|Aku berjanji akan rajin, akan patuh, akan… makan siang.", "Penguji|netral|Baris ketiga. Seperti biasa."]}
+      ]
+    },
+    "uji-4": {
+      "baris": ["Penguji|netral|Ada apa di luar tembok?"],
+      "waktu": 8,
+      "habis": 0,
+      "pilihan": [
+        {"t": "ANGGUK", "ke": "uji-5", "curiga": 2, "balas": ["Citra|netral|Katanya racun. Tapi burungnya kok sehat?", "|netral|Bu Endang berhenti senyum."]},
+        {"t": "GENGGAM", "ke": "uji-5", "balas": ["Citra|netral|Racun. Nggak boleh ke sana.", "Penguji|netral|Betul."]},
+        {"t": "GELENG", "ke": "uji-5", "hitung": "asal", "balas": ["Citra|senang|Raksasa! Tapi udah tua.", "Penguji|netral|Baik. Sudah tua."]}
+      ]
+    },
+    "uji-5": {
+      "baris": ["Penguji|netral|Upah sehari dua belas ribu, dipotong tiga ribu. Seminggu bawa pulang berapa?"],
+      "waktu": 8,
+      "habis": 0,
+      "pilihan": [
+        {"t": "ANGGUK", "ke": "uji-asal", "curiga": 2, "balas": ["Citra|netral|Enam puluh tiga ribu. Kok dipotongnya tiap hari?", "Penguji|netral|Pertanyaan bagus sekali."]},
+        {"t": "GENGGAM", "ke": "uji-asal", "balas": ["Citra|netral|Upah belum diajarin.", "Penguji|netral|Memang tidak."]},
+        {"t": "GELENG", "ke": "uji-asal", "hitung": "asal", "balas": ["Citra|senang|Seribu! Buat es!", "Penguji|netral|Baik. Buat es."]}
+      ]
+    },
+    "uji-asal": {
+      "baris": [
+        "Penguji|netral|Anak yang ngasal sesering ini biasanya disuruh.|asal>=4",
+        "Penguji|netral|Terima kasih, Citra. Sekarang kakaknya.|asal<4"
+      ],
+      "cabang": [["asal>=4", "uji-kakak-asal"], ["", "uji-kakak"]]
+    },
+    "uji-kakak-asal": {"baris": ["|netral|Kursor di layarnya kedip makin cepet."], "tambah": 2, "ke": "uji-kakak"},
+    "uji-kakak": {
+      "baris": ["Penguji|netral|Arka. Di rumah, Citra pernah nanya 'kenapa'?"],
+      "waktu": 9,
+      "habis": 0,
+      "pilihan": [
+        {"t": "Nggak pernah.", "curiga": 1, "ke": "putusan", "balas": ["Penguji|netral|Catatan gurunya tidak begitu."]},
+        {"t": "Sering. Kenapa es meleleh. Kenapa ayam nggak pake sendal.", "ke": "putusan", "balas": ["|netral|Suaranya diem sebentar. Kayak hampir ketawa."]},
+        {"t": "Emang kenapa?", "curiga": 1, "ke": "putusan", "balas": ["Penguji|netral|Kamu baru saja bertanya 'kenapa'."]}
+      ]
+    },
+    "putusan": {
+      "baris": ["|netral|Di layar, jam pasirnya muter. Lama."],
+      "cabang": [["curiga>=6", "ketahuan"], ["", "lolos"]]
+    },
+    "lolos": {
+      "baris": [
+        "Penguji|netral|Maaf, Bu Guru. Anak ini biasa saja.",
+        "Bu Endang|duka|Biasa…? Oh.",
+        "|netral|Genggaman Citra makin kenceng.",
+        "Penguji|netral|Kuotanya tetap satu.",
+        "|netral|Bu Endang nengok kanan-kiri. Matanya berhenti.",
+        "Bu Endang|senang|Bayu! Anaknya Bu Yuni! Gambarnya pinter. Gambar semua gang!|!peta-simpan",
+        "Bu Endang|cemas|Bayu… ah, gambarnya nggak ada. Ilang.|peta-simpan",
+        "Bu Endang|senang|Tari! Sekali denger lagu langsung apal!|peta-simpan",
+        "Yuni|senang|Bayu? Bayu juga?! Ka, bilang ibumu!|!peta-simpan",
+        "|netral|Bu Yuni meluk kamu. Kenceng banget.|!peta-simpan",
+        "|netral|Di ujung gang, bapaknya Tari tepuk tangan paling keras. Dagangannya tumpah.|peta-simpan",
+        "Citra|takut|Mas… Bayu pergi gara-gara aku biasa aja?|!peta-simpan",
+        "Citra|takut|Mas… Tari pergi gara-gara aku biasa aja?|peta-simpan"
+      ],
+      "waktu": 10,
+      "habis": 1,
+      "pilihan": [
+        {"t": "Tepuk tangan, Cit. Pada ngeliatin.", "ke": "lolos-2"},
+        {"t": "(Diam.)", "ke": "lolos-2"}
+      ]
+    },
+    "lolos-2": {
+      "gambar": "malam",
+      "baris": [
+        "Pengeras Suara|netral|Pengumuman. Mulai besok jatah beras dipotong separuh.",
+        "Citra|cemas|Itu gara-gara aku, ya, Mas?",
+        "Kulsum|senang|Enggak, Nak. Nggak apa-apa. Besok Ma antre lebih pagi.",
+        "|netral|Sore itu Bu Sari naro setengah liter beras di depan pintu. Dia nggak ngetok.|bantu-sari"
+      ],
+      "ke": "akhir-lolos"
+    },
+    "ketahuan": {
+      "baris": [
+        "Penguji|netral|Anak biasa tidak melihat kakaknya sebelum menjawab.",
+        "Penguji|netral|Selamat, Citra. Berangkat besok.",
+        "Bu Endang|senang|Alhamdulillah!",
+        "Penguji|netral|Arka juga diundang ke kelurahan. Kami ingin berterima kasih secara langsung."
+      ],
+      "ke": "akhir-ketahuan"
+    },
+    "gerbang": {
+      "aksi_awal": "gerbang",
+      "baris": [
+        "|netral|Gerbang Kerja. Segang dateng. Ada musik.",
+        "Pengeras Suara|netral|Silakan berfoto. Masker tidak diperlukan. Masker menutupi senyuman.",
+        "Kulsum|senang|Jaketnya pake, Nak! Jangan lupa makan!",
+        "Yuni|senang|Dadah, Citra! Jangan lupa sama kita!",
+        "Citra|cemas|Mas. Kok gagang pintunya cuma di luar?",
+        "|netral|Musiknya dikencengin. Pintunya nutup.",
+        "|netral|Sorenya sekarung beras dianter ke rumah. Ma nggak mau buka."
+      ],
+      "ke": "akhir-lepas"
+    },
+    "akhir-lolos": {"gambar": "akhir", "baris": ["ANAK BIASA|akhir|Malam ini Citra tidur di rumah."], "aksi": "tamat"},
+    "akhir-ketahuan": {"gambar": "akhir", "baris": ["TERLALU PINTAR|akhir|Besok pagi Citra berangkat. Masih ada satu malam."], "aksi": "tamat"},
+    "akhir-lepas": {"gambar": "akhir", "baris": ["KELUARGA TELADAN|akhir|Di teras ada sekarung beras."], "aksi": "tamat"}
+  }
+}

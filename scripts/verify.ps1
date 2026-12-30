@@ -34,13 +34,35 @@ try {
     $code = $LASTEXITCODE
     $ring | Where-Object { "$_" -match 'ERROR|TEMBOK' } | Write-Host
     if ($code -ne 0 -or ($ring -join "`n") -notmatch 'TEMBOK PASS') { throw 'Ring wall is not closed' }
+    # A long walk: what the streamed city leaves behind must really be released.
+    $walk = & $Godot --headless --path $root --fixed-fps 60 -- --kelurahan --still --first-person --quality=low --cek-tahan=3 2>&1
+    $code = $LASTEXITCODE
+    $walk | Where-Object { "$_" -match 'ERROR|TAHAN' } | Write-Host
+    if ($code -ne 0 -or ($walk -join "`n") -notmatch 'TAHAN PASS') { throw 'Memory keeps climbing while walking' }
+    # Nobody and nothing appears, vanishes or jumps while Arka is looking.
+    $homes = & $Godot --headless --path $root -- --kelurahan --first-person --still --quality=low --cek-huni=6 2>&1
+    $code = $LASTEXITCODE
+    $homes | Where-Object { "$_" -match 'ERROR|HUNI' } | Write-Host
+    if ($code -ne 0 -or ($homes -join "`n") -notmatch 'HUNI PASS') { throw 'People or vehicles pop in, vanish or jump' }
+    # Episode 1: every branch of the script, every errand on foot, all three endings.
+    $story = & $Godot --headless --path $root -- --episode1 --still --cek-episode1 2>&1
+    $code = $LASTEXITCODE
+    $story | Where-Object { "$_" -match 'ERROR|EPISODE1' } | Write-Host
+    if ($code -ne 0 -or ($story -join "`n") -notmatch 'EPISODE1 PASS') { throw 'Episode 1 prototype failed' }
     # Traffic: order and errands, then every kind of collision and parking dispute.
-    foreach ($part in 1, 2) {
-        $lanes = & $Godot --headless --path $root -- --kelurahan --still --cek-lalin "--bagian=$part" 2>&1
+    # Part 3: steering, braking, goods and the player knocked, riding the angkot.
+    foreach ($part in 1, 2, 3) {
+        $rate = if ($part -eq 3) { @('--fixed-fps', '60') } else { @() }
+        $lanes = & $Godot --headless --path $root @rate -- --kelurahan --still --cek-lalin "--bagian=$part" 2>&1
         $code = $LASTEXITCODE
         $lanes | Write-Host
         if ($code -ne 0 -or ($lanes -join "`n") -notmatch 'LALIN PASS') { throw "Lane traffic failed (part $part)" }
     }
+    # Arka's own body: outlines, bumps, falls, walking pace, and the street seen through a door.
+    $body = & $Godot --headless --path $root --fixed-fps 60 -- --kelurahan --still --quality=low --cek-raga 2>&1
+    $code = $LASTEXITCODE
+    $body | Where-Object { "$_" -match 'ERROR|RAGA' } | Write-Host
+    if ($code -ne 0 -or ($body -join "`n") -notmatch 'RAGA PASS') { throw 'Body contact or first-person body failed' }
     # Every building in the register: rooms, doors, furniture, beds and people.
     $plans = & $Godot --headless --path $root -- --kelurahan --still --audit-interiors 2>&1
     $code = $LASTEXITCODE

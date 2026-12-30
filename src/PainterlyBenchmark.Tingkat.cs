@@ -201,7 +201,7 @@ public partial class PainterlyBenchmark
     private sealed class TkWarga(Figure f){public readonly Figure Actor=f;public int Jalur=-1;public float At,Pace;public bool Diam;public Gerak Kerja;}
     private readonly List<TkWarga> tkWarga=new();
     private void TkPenghuni(){
-        for(int i=0;i<16;i++){
+        for(int i=0;i<8;i++){
             var (who,kit,busana)=KotaSosok(2000+i);var actor=Figure.Create(who,kit,Condition.Well,busana);
             actor.CollisionLayer=actor.CollisionMask=0;actor.Visible=false;world.AddChild(actor);tkWarga.Add(new(actor));
         }
@@ -223,14 +223,13 @@ public partial class PainterlyBenchmark
         }
         for(int i=0;i<tkWarga.Count;i++){
             var w=tkWarga[i];
-            if(Indoors){w.Actor.Visible=false;continue;}
             if(w.Jalur<0 || w.Actor.Position.DistanceTo(walker.Position)>44){
                 w.Actor.Visible=false;w.Jalur=-1;
                 if(tkDekatJalur.Length==0)continue;
                 // Private hash: the street crowd's own random order is untouched.
                 int pick=tkDekatJalur[(int)(Acak(i*31+tkJalurBlok.X*7+tkJalurBlok.Y,3)*tkDekatJalur.Length)%tkDekatJalur.Length];
                 w.Jalur=pick;w.At=TkPanjang(tkJalur[pick].P)*(.15f+.7f*Acak(i,pick));w.Pace=(i%2==0?1:-1)*(.55f+.3f*Acak(i,9));
-                w.Diam=i%3!=0;w.Kerja=new[]{Gerak.Ngobrol,Gerak.Merokok,Gerak.Pukul}[i%3];
+                if(dt>0&&Tampak(TkSepanjang(tkJalur[pick].P,w.At,out _))){w.Jalur=-1;continue;}w.Diam=i%3!=0;w.Kerja=new[]{Gerak.Ngobrol,Gerak.Merokok,Gerak.Pukul}[i%3];
             }
             var (level,line)=tkJalur[w.Jalur];float total=TkPanjang(line);
             if(!w.Diam){

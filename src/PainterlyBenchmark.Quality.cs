@@ -13,7 +13,7 @@ public partial class PainterlyBenchmark
         foreach(var m in materials.Values)if(m.Shader==shader)m.SetShaderParameter("rainfall",amount);
     }
     private void Quality(string[] args){
-        var value=args.FirstOrDefault(s=>s.StartsWith("--quality="))?.Substring(10);
+        var value=args.LastOrDefault(s=>s.StartsWith("--quality="))?.Substring(10);
         if(System.Enum.TryParse<Tier>(value,true,out var requested)&&System.Enum.IsDefined(requested))tier=requested;
         if(mobileBudget && tier>Tier.Medium)tier=Tier.Medium;
         bool high=tier>=Tier.High, ultra=tier==Tier.Ultra;
@@ -61,6 +61,7 @@ public partial class PainterlyBenchmark
     public override void _ExitTree(){
         if(firstPerson && DisplayServer.GetName()!="headless")Input.MouseMode=Input.MouseModeEnum.Visible;
         if(!configured)return;
+        if(ringanTerpasang){GetViewport().SizeChanged-=Ketajaman;GetViewport().Scaling3DScale=1;GetViewport().Scaling3DMode=Viewport.Scaling3DModeEnum.Bilinear;}
         int Setting(string key)=>ProjectSettings.GetSetting("rendering/lights_and_shadows/"+key).AsInt32();
         RS.DirectionalShadowAtlasSetSize(Setting("directional_shadow/size"),false);
         RS.DirectionalSoftShadowFilterSetQuality((RS.ShadowQuality)Setting("directional_shadow/soft_shadow_filter_quality"));

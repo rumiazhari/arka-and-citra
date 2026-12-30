@@ -25,6 +25,7 @@ public partial class PainterlyBenchmark
         Authored(panel,pin,"#fcf1df",parent,kind:FinishKind.Fabric);
     }
 
+    private static readonly StringName sDrift="drift",sBreeze="breeze";
     private void Breeze(float dt)
     {
         // Damped angular response of hanging cloth, integrated in bounded steps.
@@ -38,11 +39,11 @@ public partial class PainterlyBenchmark
             windBend+=windSpeed*step;
             remaining-=step;
         }
-        skyPaint.SetShaderParameter("drift",windClock*5f);
+        skyPaint.SetShaderParameter(sDrift,windClock*5f);
         // Use the same observer for main and shadow passes, including orthographic views.
         var focus=walker.GlobalPosition;
         var sample=new Vector4(windClock,windBend,focus.X,focus.Z);
-        foreach(var mat in movingMaterials)mat.SetShaderParameter("breeze",sample);
+        foreach(var mat in movingMaterials)mat.SetShaderParameter(sBreeze,sample);
     }
 
     private void WaterCan(Node3D parent,Vector3 pos,bool pail)

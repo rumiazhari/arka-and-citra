@@ -119,7 +119,7 @@ public sealed class Jaring(float skala)
 
     public ArrayMesh Jadi(Func<int,Vector3,int,Vector3>? bentuk=null,string[]? nama=null)
     {
-        var mesh=new ArrayMesh();var a=new Godot.Collections.Array();a.Resize((int)Mesh.ArrayType.Max);
+        var mesh=new ArrayMesh();using var a=new Godot.Collections.Array();a.Resize((int)Mesh.ArrayType.Max);
         var p=P.ToArray();var nn=N.ToArray();
         a[(int)Mesh.ArrayType.Vertex]=p;a[(int)Mesh.ArrayType.Normal]=nn;a[(int)Mesh.ArrayType.Color]=warna.ToArray();
         a[(int)Mesh.ArrayType.TexUV]=uv.ToArray();a[(int)Mesh.ArrayType.TexUV2]=uv2.ToArray();
@@ -140,6 +140,7 @@ public sealed class Jaring(float skala)
         }
         var lod=new Godot.Collections.Dictionary{{.0045f,i1.ToArray()},{.016f,i2.ToArray()}};
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a,sh,lod);
+        if(sh!=null){foreach(var b in sh)b.Dispose();((Godot.Collections.Array)sh).Dispose();}lod.Dispose();
         return mesh;
     }
     private static Vector3[] Muka(Vector3[] p,int[] idx)

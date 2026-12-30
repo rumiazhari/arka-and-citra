@@ -33,7 +33,20 @@ flowchart LR
 | Barang | Pintu Barang di ujung utara jalan raya |
 | Jalan lama | Aspal tetap menabrak tembok: kota ini dulu menyambung |
 
+**Alasan resmi kini berbeda.** Sejak 30 Desember 2026 ceritanya: di luar tembok masih beracun akibat perang. Slogan di tembok sudah diganti. Paragraf berikut mencatat alasan lama.
+
 **Alasan resmi (usulan cerita).** Saat siaga, pintu hulu ditutup, debit kali dialihkan ke luar, dan hujan di dalam dipompa. **Petunjuk bohongnya** terlihat pemain: kawat condong ke dalam, dan kalinya sendiri ada di dalam tanggul.
+
+## Peralihan kampung ke tembok
+
+Jalur 7,5 m di kaki tembok terisi 248 petak (`PainterlyBenchmark.TembokTepi.cs`), 92% keliling. Sisanya mulut jalan, gerbang, dan pintu air.
+
+```mermaid
+flowchart LR
+    Gang[Gang dan rumah] --> Petak[Petak warga: kebun, jemuran, kandang, kolam, makam, lapangan, taman, rongsok] --> Kawat[Pagar kawat 2,1 m] --> Semak[Semak dan selokan] --> Tembok
+```
+
+Petak usaha dan rumah tangga terkunci. Jemuran, lapangan, dan taman bisa dimasuki. Tulisan di tembok hanya "SEKTOR 6221" dan peringatan bahwa di luar masih beracun.
 
 ## Hitungan
 
