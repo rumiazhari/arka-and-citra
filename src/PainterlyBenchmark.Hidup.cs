@@ -370,11 +370,13 @@ public partial class PainterlyBenchmark
         p.Tunggu-=dt;if(p.Tubuh.Visible){p.Tubuh.Berdiri(0,.02f,idleTime+p.Id);HidupPosisi(p);}
         if(p.Tunggu>0&&dt>0)return;p.Tunggu=.7f+.1f*(p.Id%5);bool baru=!p.Tubuh.Visible;
         bool Dapat(Vector2 at)=>baru?at.DistanceTo(feet)<26 && (dt==0||!Tampak(at,true)):at.DistanceTo(p.At)<13 && HidupLurus(p.At,at,0);
-        void Mulai(Benda q,Transform3D tuju){p.Sasaran=q;p.Akhir2=tuju;p.Tahap=0;p.T=0;if(baru){p.Lantai=0;var dir=Vector2.FromAngle(p.Id);for(int i=0;i<8;i++){var at=q.Di+dir.Rotated(i*.8f)*.8f;if(HidupBebas(at,0)){p.At=at;break;}p.At=q.Di+dir*.5f;}HidupPosisi(p);}}
+        bool Mulai(Benda q,Transform3D tuju){
+            if(baru){int i=0;var dir=Vector2.FromAngle(p.Id);Vector2 at=default;for(;i<8;i++){at=q.Di+dir.Rotated(i*.8f)*.8f;if(HidupBebas(at,0)&&(dt==0||!Tampak(at,true)))break;}if(i==8)return false;p.Lantai=0;p.At=at;}
+            p.Sasaran=q;p.Akhir2=tuju;p.Tahap=0;p.T=0;if(baru)HidupPosisi(p);return true;}
         foreach(var petak in brgDekat)foreach(var q in petak.Isi){
             if(q.Lantai!=0||q.Sementara||q.Paku!=null||q.Pemakai!=null||q==pegang||q.Hilang||!q.Tergeser||brgData[q.Jenis].Massa is >27 or <.5f||idleTime-q.Umur<5||q.Di.DistanceTo(feet)<1.4f||BrgDiKali(q.Di)||!Dapat(q.Di))continue;
             if(pemain.Any(o=>o!=p&&o.Sasaran==q)||!HidupLurus(q.Di,new(q.Rumah.Origin.X,q.Rumah.Origin.Z),0)&&q.Di.DistanceTo(new(q.Rumah.Origin.X,q.Rumah.Origin.Z))>1)continue;
-            Mulai(q,q.Rumah);return;
+            if(Mulai(q,q.Rumah))return;
         }
         var stok=HidupAdegan(2).Where(a=>a.Jenis==Kegiatan.Tumpukan&&a.Lantai==0).ToArray();
         foreach(var a in stok.OrderBy(a=>Acak(a.Seed,(int)(idleTime/3)+p.Id))){
@@ -383,9 +385,9 @@ public partial class PainterlyBenchmark
             if(q==null)continue;
             foreach(var z in stok){if(z==a||z.Lowong.Count==0||z.Pusat.DistanceTo(a.Pusat)>15||z.Alat[0].Jenis!=a.Alat[0].Jenis&&brgData[a.Alat[0].Jenis].R>brgData[z.Alat[0].Jenis].R+.02f||!HidupLurus(a.Pusat,z.Pusat,0))continue;
                 var slot=z.Lowong[0];if(pemain.Any(o=>o.Sasaran!=null&&o.Akhir2.Origin.IsEqualApprox(slot.Origin)))continue;
-                p.Dari=a;p.Ke=z;p.Rumah0=q.Rumah;Mulai(q,slot);return;}
+                if(!Mulai(q,slot))break;p.Dari=a;p.Ke=z;p.Rumah0=q.Rumah;return;}
             // Restack within the same pile when the lane offers no second one.
-            if(a.Lowong.Count>0 && !pemain.Any(o=>o.Sasaran!=null&&o.Akhir2.Origin.IsEqualApprox(a.Lowong[0].Origin))){p.Dari=p.Ke=a;p.Rumah0=q.Rumah;Mulai(q,a.Lowong[0]);return;}
+            if(a.Lowong.Count>0 && !pemain.Any(o=>o.Sasaran!=null&&o.Akhir2.Origin.IsEqualApprox(a.Lowong[0].Origin))){if(!Mulai(q,a.Lowong[0]))continue;p.Dari=p.Ke=a;p.Rumah0=q.Rumah;return;}
         }
     }
     // ---- sweeping: the broom tip pushes real litter ----------------------------

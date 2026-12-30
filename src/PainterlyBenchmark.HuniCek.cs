@@ -28,11 +28,11 @@ public partial class PainterlyBenchmark
                     feet=junctions[dari].Point.MoveToward(junctions[ke].Point,s);StreamKota();var u=junctions[dari].Point.DirectionTo(junctions[ke].Point);lookYaw=Atan2(-u.X,-u.Y);}
                 else if(hunian.Where(x=>x.H.Buka>.5f).MinBy(x=>x.H.Door.DistanceTo(feet)) is {} dekat){var u=feet.DirectionTo(dekat.H.Door);lookYaw=Mathf.LerpAngle(lookYaw,Atan2(-u.X,-u.Y),.03f);}
                 KotaStep(dt);if(n%3==0)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-                kini.Clear();
+                kini.Clear(); // riders are only judged within 44 m: farther off they are left out behind the glass
                 void Catat(Figure f,string siapa,bool dalam=false){if(IsInstanceValid(f)&&!f.IsQueuedForDeletion())kini[f]=(f.GlobalPosition,f.IsVisibleInTree(),siapa,dalam);}
                 foreach(var x in neighbours)Catat(x.Actor,x.Sementara?"tetangga":$"pejalan{(x.Stationary?" diam":"")}{(x.Kendali!=null?" dipinjam":"")}");foreach(var x in pemain)Catat(x.Tubuh,"kegiatan "+x.Peran);
-                foreach(var v in trafik)if(v.Active)foreach(var a in v.Awak)Catat(a.F,$"awak {v.Jenis} {v.Kini} {v.Tuju?.Apa} {a.I}/{a.Langkah}");foreach(var x in tkWarga)Catat(x.Actor,"selasar");
-                foreach(var l in lintas){Catat(l.K.F,"lintas");serah++;float d=(l.K.At-l.U.H.Door).Dot(l.U.H.Out);if(Abs(d)<.28f&&l.K.At.DistanceTo(l.U.H.Door)<.6f&&l.U.H.Buka<.8f)Salah("tembus pintu",$"{l.U.H.Key} buka={l.U.H.Buka:F2}");}
+                foreach(var v in trafik)if(v.Active){foreach(var a in v.Awak)Catat(a.F,$"awak {v.Jenis} {v.Kini} {v.Tuju?.Apa} {a.I}/{a.Langkah}");foreach(var k in v.Bangku)if(k.F is {} duduk&&v.At.DistanceTo(feet)<44)Catat(duduk,$"penumpang {v.Jenis} gerak {k.Gerak}",v.At.DistanceTo(feet)>42);}foreach(var x in tkWarga)Catat(x.Actor,"selasar");
+                foreach(var l in lintas){Catat(l.K.F,"lintas");serah++;float d=(l.K.At-l.U.H.Door).Dot(l.U.H.Out);if(Abs(d)<.28f&&l.K.At.DistanceTo(l.U.H.Door)<.6f&&l.U.H.Buka<.8f)Salah("tembus pintu",$"{l.U.H.Key} buka={l.U.H.Buka:F2} {(l.Masuk?"pulang":"pergi")} tahap {l.Tahap} d={d:F2} lewat={l.U.Lewat} t={n*dt:F1}");}
                 maksRumah=Math.Max(maksRumah,hunian.Count(u=>u.Tahap>=4));if(hunian.Any(u=>u.H.Buka>.9f))tungguBuka+=dt;
                 foreach(var u in hunian){if(u.Plan is not {} p||u.Tahap<4)continue;
                     foreach(var w in p.Warga){if(w.Tubuh is {} b&&!w.Pergi)Catat(b,"warga "+w.Laku,true);

@@ -33,7 +33,7 @@ public partial class PainterlyBenchmark
         static float Clamp1(float x)=>Mathf.Clamp(x,-1,1);
     }
     private void LlBangkuTampil(Kendaraan v,float dt){
-        if(v.Bangku.Count==0)return;float d2=v.At.DistanceSquaredTo(feet);bool tampak=d2<34*34,gerak=dt==0||d2<15*15||(Engine.GetPhysicsFrames()+(ulong)v.GetHashCode()&7)==0;
+        if(v.Bangku.Count==0)return;float d2=v.At.DistanceSquaredTo(feet);bool tampak=d2<48*48,gerak=dt==0||d2<15*15||(Engine.GetPhysicsFrames()+(ulong)v.GetHashCode()&7)==0;
         foreach(var k in v.Bangku){if(k.F==null)continue;k.F.Visible=tampak;if(tampak&&(gerak||k.Gerak!=0))LlDudukTamu(v,k,dt);}
     }
     private Kursi? LlKursiKosong(Kendaraan v)=>v.Bangku.Where(k=>k.F==null).OrderBy(k=>k.Di.Z).FirstOrDefault();
