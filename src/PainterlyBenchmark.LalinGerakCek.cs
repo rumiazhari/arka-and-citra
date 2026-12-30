@@ -54,10 +54,14 @@ public partial class PainterlyBenchmark
             GD.Print($"LALIN_AWAS mengerem={aman}/{uji}");harus(uji>0&&aman==uji,"pengemudi tidak mengerem untuk pemain");}
 
         // --- a ride
-        {Kendaraan? a=null;foreach(int stop in new[]{4,7,2,5,0,11}){Arrive(stop);llJedaInsiden=999;for(int i=0;i<40&&a==null;i++){await Tik(30);a=trafik.FirstOrDefault(v=>v.Jenis==Roda.Angkot&&v.Active&&v.Kini==Tahap.Jalan&&v.Putar<=0&&v.Mundur<=0&&v.At.DistanceTo(feet)<26&&CanWalk(NaikPintu(v)));}if(a!=null)break;}
-            harus(a!=null,"tidak ada angkot");int penumpang=a!.Bangku.Count(k=>k.F!=null);a.Tahan=12;bool naik=false;
-            for(int i=0;i<900&&!naik;i++){await Tik(1);if(a.Speed<.05f){a.Tahan=Max(a.Tahan,2);var p=NaikPintu(a);if(CanWalk(p)){feet=p;naik=NaikDekat(out bool d)==a&&d&&NaikTombol()&&naikDi==a;}else a.Tahan=0;}else if(a.Tahan<=0)a.Tahan=6;}
-            harus(naik,"tidak bisa naik angkot");var dari=feet;float jalan=0;await Tik(60*25,()=>{jalan+=a.Speed*dt;harus(naikDi==a,"terlempar dari angkot");});float selisih=feet.DistanceTo(a.At);NaikTombol();bool turun=false;for(int i=0;i<60*40&&!turun;i++){await Tik(1);turun=naikDi==null;}
+        // Like a player: any spot within reach of the door will do, and an
+        // angkot wedged against a wall is left for the next one.
+        {Kendaraan? a=null;bool naik=false;int penumpang=0,dicoba=0;foreach(int stop in new[]{4,7,2,5,0,11}){Arrive(stop);llJedaInsiden=999;a=null;for(int i=0;i<40&&a==null;i++){await Tik(30);a=trafik.FirstOrDefault(v=>v.Jenis==Roda.Angkot&&v.Active&&v.Kini==Tahap.Jalan&&v.Putar<=0&&v.Mundur<=0&&v.At.DistanceTo(feet)<26&&CanWalk(NaikPintu(v)));}if(a==null)continue;
+                dicoba++;penumpang=a.Bangku.Count(k=>k.F!=null);a.Tahan=12;
+                for(int i=0;i<900&&!naik&&a.Active;i++){await Tik(1);if(a.Speed<.05f){a.Tahan=Max(a.Tahan,2);var p=NaikPintu(a);bool ada=false;foreach(float d in new[]{0f,-.5f,.6f,-1.1f,1.1f}){var q=p+a.Arah*d;if(!CanWalk(q))continue;ada=true;feet=q;if(naik=NaikDekat(out bool dekat)==a&&dekat&&NaikTombol()&&naikDi==a)break;}if(!ada)a.Tahan=0;}else if(a.Tahan<=0)a.Tahan=6;}
+                if(naik)break;GD.Print($"LALIN_NAIK_GAGAL titik={stop} kini={a.Kini} v={a.Speed:F2} mundur={a.Mundur:F1} diam={a.Diam:F1}");}
+            harus(a!=null,"tidak ada angkot");harus(dicoba<=2,"terlalu sering gagal naik angkot");
+            harus(naik,"tidak bisa naik angkot");var dari=feet;float jalan=0;await Tik(60*25,()=>{jalan+=a!.Speed*dt;harus(naikDi==a,"terlempar dari angkot");});float selisih=feet.DistanceTo(a!.At);NaikTombol();bool turun=false;for(int i=0;i<60*40&&!turun;i++){await Tik(1);turun=naikDi==null;}
             GD.Print($"LALIN_NAIK penumpang={penumpang} tempuh={jalan:F1}m pindah={feet.DistanceTo(dari):F1}m turun={turun} naik_warga={llHitungNaik} turun_warga={llHitungTurunTamu}");harus(turun&&CanWalk(feet)&&selisih<1.5f,"tidak bisa turun dari angkot");harus(jalan>4,"angkot tidak berjalan");}
         // --- the public does the same
         {const int n0=0,t0=0;foreach(int stop in new[]{4,7,2,5}){if(llHitungNaik>n0&&llHitungTurunTamu>t0)break; // the whole run counts
