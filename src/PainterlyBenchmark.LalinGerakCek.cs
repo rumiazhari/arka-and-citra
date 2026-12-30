@@ -28,6 +28,9 @@ public partial class PainterlyBenchmark
         harus(jarak>1500&&belok>200&&mundur>5,"kendaraan jarang bergerak, berbelok atau mundur");harus(llSelipMaks<.004f,"roda belakang bergeser ke samping");harus(llTekukMaks<=.0001f,"setir melewati batas");
         harus(loncat<.26f,"kendaraan melompat "+siapa);harus(putarDiam<.0005f,"kendaraan berputar di tempat");harus(gas<4.6f,$"akselerasi {gas:F1}");harus(mentok<kali*.0012f,$"berhenti mendadak {mentok} kali");
 
+        // Somebody who is taken away in mid-sentence must not stop the street.
+        {var hilang=new Node3D();world.AddChild(hilang);LlUcap(hilang,"Eh…",9);hilang.Free();LlUcapLangkah(dt);harus(llUcapan.All(u=>u.Siapa==null||IsInstanceValid(u.Siapa)),"ucapan menempel pada orang yang sudah pergi");}
+
         // --- goods in the way
         Kendaraan? Laju(Predicate<Kendaraan> f)=>trafik.Where(v=>v.Active&&v.Kini==Tahap.Jalan&&v.Putar<=0&&v.Mundur<=0&&v.Speed>1.5f&&v.At.DistanceTo(feet) is >3 and <9&&f(v)&&v.Distance+4<junctions[v.From].Point.DistanceTo(junctions[v.To].Point)).FirstOrDefault();
         async Task<Kendaraan?> Tunggu(Predicate<Kendaraan> f,int detik){foreach(int stop in new[]{4,7,2,5,0}){Arrive(stop);llJedaInsiden=999;for(int i=0;i<detik*60;i+=10){await Tik(10);if(Laju(f) is {} v)return v;}}return null;}

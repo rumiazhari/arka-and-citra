@@ -40,7 +40,7 @@ public partial class PainterlyBenchmark
         var u=llUcapan.FirstOrDefault(x=>x.Siapa==siapa)??llUcapan.FirstOrDefault(x=>x.Siapa==null)??llUcapan.MinBy(x=>x.Sisa)!;u.Siapa=siapa;u.Sisa=lama;u.Tinggi=tinggi;u.L.Text=kata;
     }
     private void LlUcapLangkah(float dt){
-        foreach(var u in llUcapan){if(u.Siapa==null)continue;u.Sisa-=dt;if(u.Sisa<=0||!u.Siapa.IsVisibleInTree()){u.Siapa=null;u.L.Visible=false;continue;}
+        foreach(var u in llUcapan){if(u.Siapa==null)continue;u.Sisa-=dt;if(u.Sisa<=0||!IsInstanceValid(u.Siapa)||!u.Siapa.IsVisibleInTree()){u.Siapa=null;u.L.Visible=false;continue;}
             u.L.Position=u.Siapa.GlobalPosition+Vector3.Up*u.Tinggi;u.L.Visible=u.L.Position.DistanceSquaredTo(walker.Position)<17*17;var c=u.L.Modulate;c.A=Min(1,u.Sisa*3);u.L.Modulate=c;}
     }
     private void LlBunyi(Kendaraan v){

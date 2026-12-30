@@ -254,7 +254,7 @@ public partial class PainterlyBenchmark
         foreach(var v in trafik){
             if(v.Active&&v.Kini!=Tahap.Celaka&&v.At.DistanceTo(feet) is var jauh&&jauh>46&&(jauh>80||!LlTampakV(v)))LlMatikan(v);
             if(!v.Active){if(llAnggaran--<=0||!Lepaskan(v))continue;}
-            v.Root.Visible=true;v.Klakson=Max(0,v.Klakson-dt);v.JedaPutar=Max(0,v.JedaPutar-dt);v.Waktu+=dt;v.Lalai=Max(0,v.Lalai-dt);if(v.Lalai<=0)v.Buta=null;
+            v.Root.Visible=true;v.Klakson=Max(0,v.Klakson-dt);v.JedaPutar=Max(0,v.JedaPutar-dt);v.Waktu+=dt;v.Lalai=Max(0,v.Lalai-dt);if(v.Lalai<=0||v.Buta!=null&&!IsInstanceValid(v.Buta.Actor))v.Buta=null;
             switch(v.Kini){
                 case Tahap.Jalan:LlJalan(v,dt);break;
                 case Tahap.Rapikan:LlRapikan(v,dt);break;
