@@ -25,7 +25,7 @@ public partial class PainterlyBenchmark
         public Passer? Buta;public float Lalai,JedaPutar;public int Putaran,Trip;public float Putar;public Protes? Protes;public Kendaraan? Penghalang;
         public int Ri=-1;public Rintang Depan;public Vector2 Arah=>new(Sin(Heading),Cos(Heading));
     }
-    private struct Rintang{public Vector2 P,V;public float R;public Kendaraan? K;public Passer? N;public bool Orang,Main;}
+    private struct Rintang{public Vector2 P,V;public float R;public Kendaraan? K;public Passer? N;public bool Orang,Main;public Benda? B;}
     private readonly List<Rintang> llRintang=new();
     private readonly Dictionary<Vector2I,List<Parkiran>> llSelParkir=new();
     private readonly List<(Vector2 P,Vector2 U,Vector2 N,List<Parkiran> Isi)> llKantong=new();
@@ -186,23 +186,23 @@ public partial class PainterlyBenchmark
         foreach(var n in neighbours)if(n.Actor.Visible){var p=n.Actor.Position;var q=new Vector2(p.X,p.Z);if(q.DistanceSquaredTo(feet)<44*44)llRintang.Add(new(){P=q,V=n.Laju,R=.21f,N=n,Orang=true});}
         foreach(var p in pemain)if(p.Tubuh.Visible&&p.Lantai==0)llRintang.Add(new(){P=p.At,R=.21f,Orang=true});
         foreach(var l in lintas)llRintang.Add(new(){P=l.K.At,R=.21f,Orang=true});
-        if(!DiAtas&&!Indoors)llRintang.Add(new(){P=feet,R=.44f,Orang=true,Main=true});
+        if(!DiAtas&&!Indoors&&naikDi==null)llRintang.Add(new(){P=feet,R=pemainKebal>0?.25f:.44f,Orang=true,Main=true});
         foreach(var x in llInsiden)if(x.Diusung){var u=new Vector2(x.Tandu!.Basis.Z.X,x.Tandu.Basis.Z.Z).Normalized();for(int i=-1;i<=1;i++)llRintang.Add(new(){P=x.Pusat+u*(.75f*i),R=.34f,Orang=true});}
-        foreach(var b in brgRintang)llRintang.Add(new(){P=b.Di,R=brgData[b.Jenis].R});
+        foreach(var b in brgRintang)llRintang.Add(new(){P=b.Di,R=brgData[b.Jenis].R,B=b});
         foreach(var v in trafik){if(!v.Active)continue;v.Ri=llRintang.Count;LlCakram(v,v.F,v.R,(p,r)=>llRintang.Add(new(){P=p,V=v.Arah*v.Speed,R=r,K=v}));
             foreach(var a in v.Awak)if(a.Darat)llRintang.Add(new(){P=a.K.At,R=.20f,Orang=true,K=v});}
     }
     private void LlSegarkan(Kendaraan v){int i=v.Ri;if(i<0||i>=llRintang.Count||llRintang[i].K!=v)return;LlCakram(v,v.F,v.R,(p,r)=>{if(i<llRintang.Count&&llRintang[i].K==v&&!llRintang[i].Orang){var o=llRintang[i];o.P=p;llRintang[i]=o;}i++;});}
     private static void LlCakram(Kendaraan v,Vector2 f,Vector2 r,Action<Vector2,float> isi){
         var u=r.DirectionTo(f);float R=v.Setengah;int n=v.Mobil?4:v.Jenis is Roda.Becak or Roda.Gerobak?3:3;
-        var a=f+u*(v.Moncong-R);var b=r-u*(v.Mobil?.05f:v.Jenis==Roda.Gerobak?-.10f:.06f);for(int i=0;i<n;i++)isi(a.Lerp(b,i/(n-1f)),R);
+        var a=f+u*(v.Moncong-R);var b=r-u*(v.Buntut-R);for(int i=0;i<n;i++)isi(a.Lerp(b,i/(n-1f)),R);
     }
     // Would this pose press deeper into somebody or something?
     private bool LlBentur(Kendaraan v,Vector2 f,Vector2 r,out Rintang kena){
         Rintang hit=default;bool ada=false;var F0=v.F;var R0=v.R;var u0=R0.DirectionTo(F0);var u1=r.DirectionTo(f);
         foreach(var o in llRintang){
-            if(o.K==v||o.P.DistanceSquaredTo(f)>30)continue;
-            float Dekat(Vector2 x,Vector2 y,Vector2 u){var a=x+u*(v.Moncong-v.Setengah);var b=y;return Geometry2D.GetClosestPointToSegment(o.P,a,b).DistanceTo(o.P);}
+            if(o.K==v||o.B is {Hilang:true}||o.P.DistanceSquaredTo(f)>34)continue;
+            float Dekat(Vector2 x,Vector2 y,Vector2 u){var a=x+u*(v.Moncong-v.Setengah);var b=y-u*(v.Buntut-v.Setengah);return Geometry2D.GetClosestPointToSegment(o.P,a,b).DistanceTo(o.P);}
             float d=Dekat(f,r,u1);if(d<v.Setengah+o.R-(o.Orang&&!o.Main?.03f:.015f)&&d<Dekat(F0,R0,u0)-1e-4f){hit=o;ada=true;if(o.Orang)break;}
         }
         kena=hit;return ada;
@@ -224,7 +224,7 @@ public partial class PainterlyBenchmark
             if(trafik.Any(o=>o!=v&&o.Active&&o.At.DistanceSquaredTo(p)<(v.Mobil||o.Mobil?46:10)))continue;
             v.Dari=-1;v.From=i;v.To=j;v.Distance=t;v.S=Min(LebarRuas(i,j)*.21f,LlTepi(v,i,j));v.Heading=Atan2(u.X,u.Y);v.F=LlTitik(v,t,v.S,out _);v.R=v.F-u*v.Panjang;v.At=(v.F+v.R)*.5f;
             if(neighbours.Any(n=>n.Actor.Visible&&Geometry2D.GetClosestPointToSegment(new(n.Actor.Position.X,n.Actor.Position.Z),v.F,v.R).DistanceTo(new(n.Actor.Position.X,n.Actor.Position.Z))<v.Setengah+.5f))continue;
-            v.Speed=v.Pace*.5f;v.Active=true;v.Root.Visible=true;v.Kini=Tahap.Jalan;v.Waktu=v.Diam=v.Lalai=v.Miring=v.Buka=v.Rebah=v.Roll=v.Putar=v.Berhenti=0;v.Buta=null;v.Jatuh=v.Sembarang=v.Dipanggil=false;v.Protes=null;v.Penghalang=null;v.Sisa.Clear();v.Trip=rng.Next(4);v.Penumpang=rng.Next(4)!=0;
+            v.Speed=v.Pace*.5f;v.Active=true;v.Akses=v.Setir=v.Mundur=v.JedaMundur=v.Tahan=v.Oleng=v.Ganti=0;v.Tengah=0;v.Cuts=0;v.Angkat=v.Nyasar=v.Rem=false;v.Sein=0;v.Root.Visible=true;v.Kini=Tahap.Jalan;v.Waktu=v.Diam=v.Lalai=v.Miring=v.Buka=v.Rebah=v.Roll=v.Putar=v.Berhenti=0;v.Buta=null;v.Jatuh=v.Sembarang=v.Dipanggil=false;v.Protes=null;v.Penghalang=null;v.Sisa.Clear();v.Trip=rng.Next(4);v.Penumpang=rng.Next(4)!=0;
             foreach(var w in v.Awak)LlKembali(v,w);LlRencana(v);
             // Life did not begin with the player: a third already stand at a door.
             if(llJeda0<=0&&v.Tuju is {Slot:{} q} tj&&rng.Next(100)<45&&q.P.DistanceTo(feet)>3.5f&&trafik.All(o=>o==v||!o.Active||o.At.DistanceTo(q.P)>(o.Panjang+v.Panjang)*.5f+1)){
@@ -236,7 +236,7 @@ public partial class PainterlyBenchmark
     }
     private float LlTepi(Kendaraan v,int i,int j)=>Max(0,BrgSisa(LebarRuas(i,j))-v.Setengah-.02f);
     private bool LlTampakV(Kendaraan v)=>Tampak(v.At)||Tampak(v.F+v.Arah*v.Moncong)||Tampak(v.R-v.Arah*.5f);
-    private void LlMatikan(Kendaraan v){if(v.Tuju?.Rumah is {} tujuan)foreach(var a in v.Awak)HuniTamuLupa(tujuan,ref a.Pintu);v.Active=false;v.Root.Visible=false;if(v.Slot?.Isi==v)v.Slot.Isi=null;if(v.Tuju?.Slot?.Isi==v)v.Tuju.Slot.Isi=null;v.Slot=null;v.Tuju=null;v.Protes=null;v.Sembarang=false;foreach(var a in v.Awak)LlKembali(v,a);}
+    private void LlMatikan(Kendaraan v){if(v==naikDi)NaikLepas();LlKosongkanBangku(v);if(v.Tuju?.Rumah is {} tujuan)foreach(var a in v.Awak)HuniTamuLupa(tujuan,ref a.Pintu);v.Active=false;v.Root.Visible=false;if(v.Slot?.Isi==v)v.Slot.Isi=null;if(v.Tuju?.Slot?.Isi==v)v.Tuju.Slot.Isi=null;v.Slot=null;v.Tuju=null;v.Protes=null;v.Sembarang=false;foreach(var a in v.Awak)LlKembali(v,a);}
     private void LlReset(){
         foreach(var x in llInsiden.ToArray())LlTutup(x);foreach(var p in llProtes)LlLepas(p.P);llProtes.Clear();
         foreach(var v in trafik)LlMatikan(v);llJeda0=0;llJedaInsiden=22;foreach(var u in llUcapan)u.L.Visible=false;
@@ -244,7 +244,7 @@ public partial class PainterlyBenchmark
     private float llJeda0,llJedaInsiden=22;
     private void KotaTrafik(float dt){
         if(Indoors){foreach(var v in trafik)v.Root.Visible=false;return;}
-        LlUcapLangkah(dt);LlLukis();llAnggaran=dt==0?999:3;
+        LlUcapLangkah(dt);LlLukis();if(dt>0)LlIsiBangku(dt);llAnggaran=dt==0?999:3;
         LlKumpulkan();
         foreach(var v in trafik){
             if(v.Active&&v.Kini!=Tahap.Celaka&&v.At.DistanceTo(feet) is var jauh&&jauh>46&&(jauh>80||!LlTampakV(v)))LlMatikan(v);
@@ -263,21 +263,23 @@ public partial class PainterlyBenchmark
     }
     private void LlJalan(Kendaraan v,float dt){
         if(v.Putar>0){LlBalik(v,dt);return;}
-        LlLanjut(v);
+        LlLanjut(v);if(v.Mundur<=0&&v.Diam<.1f)v.Lm=0;v.JedaMundur=Max(0,v.JedaMundur-dt);v.Tahan=Max(0,v.Tahan-dt);
         var a=junctions[v.From].Point;var b=junctions[v.To].Point;float len=a.DistanceTo(b),lebar=LebarRuas(v.From,v.To);
-        if(v.Sisa.Count>0&&v.Sisa[0]==v.From&&v.Distance>len-.25f){LlMulaiBalik(v,"rute");return;}
+        if(v.Mundur>0){LlMundurkan(v,dt);return;}
+        if(v.Sisa.Count>0&&v.Sisa[0]==v.From&&v.Distance>len-(v.Mobil?2.2f:.6f)){if(v.Speed>.5f)LlPedal(v,-v.M.Rem,dt);else{LlMulaiBalik(v,"rute");return;}}
         float tepi=LlTepi(v,v.From,v.To);if(v.Sisa.Count>0&&len-v.Distance<2.4f)tepi=Min(tepi,LlTepi(v,v.To,v.Sisa[0]));
         float suka=Min(lebar*.21f,tepi),pandang=2.2f+v.Speed*2.0f+(v.Mobil?1.5f:0),sisa=999;bool parkir=false;
         if(v.Tuju is {} t&&v.From==t.Gi&&v.To==t.Gj&&v.Sisa.Count==0){sisa=t.Henti-v.Distance;if(sisa<(v.Mobil?6.5f:v.Kecil?2.6f:4)){suka=t.Lat;tepi=Max(tepi,Abs(t.Lat));parkir=true;}}
         // Free road for each sideways position; oncoming ones close the gap too.
         Span<float> pilih=stackalloc float[7];pilih[0]=suka;pilih[1]=tepi;pilih[2]=tepi*.5f;pilih[3]=0;pilih[4]=-tepi*.45f;pilih[5]=-tepi;pilih[6]=v.S;
-        Span<float> lega=stackalloc float[7];lega.Fill(pandang);float samping=9,kiniLega=pandang,kiniV=0;Kendaraan? hadap=null;bool orang=false;Rintang penghalang=default;
+        Span<float> lega=stackalloc float[7];lega.Fill(pandang);float samping=9,kiniLega=pandang,kiniV=0;Kendaraan? hadapK=null;bool orang=false;Rintang penghalang=default;
         foreach(var o in llRintang){
             if(o.K==v&&!o.Orang||o.N!=null&&o.N==v.Buta||o.P.DistanceSquaredTo(v.F)>(pandang+2)*(pandang+2))continue;
             if(o.K==v&&o.Orang&&v.Kini==Tahap.Jalan)continue;
+            if(o.B is {} ringan&&LlRingan(v,ringan)&&v.Diam>.6f)continue; // light things are nudged aside
             if(!LlLihat(v,o.P,out float f,out float lat,out var arah))continue;float g=f-v.Moncong-o.R,along=o.V.Dot(arah);
             if(f<-.1f){if(f>-v.Panjang)samping=Min(samping,Abs(lat-v.S)-v.Setengah-o.R);continue;}if(g>pandang)continue;
-            float buka=v.Setengah+o.R+(o.Orang?.09f:o.K!=null?.015f:.05f);if(o.K is{} m&&along<-.2f&&hadap==null)hadap=m;
+            float buka=v.Setengah+o.R+(o.Orang?.09f:o.K!=null?.015f:.05f);if(o.K is{} m&&along<-.2f&&hadapK==null)hadapK=m;
             float eff=Max(0,g+Min(0,along)*Min(1.2f,Max(0,g)/(v.Speed+.6f)));
             for(int i=0;i<7;i++)if(Abs(lat-pilih[i])<buka)lega[i]=Min(lega[i],eff);
             if(Abs(lat-v.S)<buka){float x=Max(0,g);if(x<kiniLega){kiniLega=x;kiniV=along;penghalang=o;orang=o.Orang;}}
@@ -285,81 +287,83 @@ public partial class PainterlyBenchmark
         }
         // Everyone pulls in for a stretcher.
         bool usung=llInsiden.Any(x=>x.Diusung&&x.Pusat.DistanceSquaredTo(v.At)<49);if(usung&&!parkir)suka=tepi;
-        int ambil=0;if(hadap!=null&&!parkir&&lebar<4.5f)suka=tepi;if(!parkir){float top=-99;for(int i=0;i<7;i++){float n=Min(lega[i],pandang)-1.1f*Abs(pilih[i]-suka)-.7f*Abs(pilih[i]-v.S)-(pilih[i]<-.05f?.5f:0);if(hadap!=null&&pilih[i]<suka-.05f)n-=1.5f;if(n>top){top=n;ambil=i;}}}
+        int ambil=0;if(hadapK!=null&&!parkir&&lebar<4.5f)suka=tepi;if(!parkir){float top=-99;for(int i=0;i<7;i++){float n=Min(lega[i],pandang)-1.1f*Abs(pilih[i]-suka)-.7f*Abs(pilih[i]-v.S)-(pilih[i]<-.05f?.5f:0);if(hadapK!=null&&pilih[i]<suka-.05f)n-=1.5f;if(n>top){top=n;ambil=i;}}}
         float ke=pilih[ambil];if(v.Buta!=null&&LlLihat(v,LlDi(v.Buta),out float fb,out float lb,out _)&&fb is >0 and <9)ke=Mathf.Clamp(lb,-tepi,tepi);
+        if(v.Tengah>0&&!parkir){v.Tengah-=dt;ke=Mathf.Clamp(ke,-tepi*.25f,tepi*.25f);} // the edge just scraped: hold the crown for a while
         // Intelligent-driver law on the tightest gap; margins shrink the desired speed.
         float celah=Min(kiniLega,Abs(ke-v.S)>.08f?Max(kiniLega,.25f):lega[ambil]);
         float v0=Min(v.Pace,.55f+1.25f*lebar);if(v.Mobil&&lebar>5.5f)v0+=1.2f;if(v.Jenis==Roda.Gerobak)v0=v.Pace;v0=Min(v0,Max(.55f,1.0f+5.0f*Max(0,samping)));if(usung)v0=Min(v0,v.S>tepi-.12f?.25f:.7f);if(len-v.Distance<2.6f&&v.Sisa.Count>0){float belok=a.DirectionTo(b).Dot(b.DirectionTo(junctions[v.Sisa[0]].Point));v0=Min(v0,Mathf.Lerp(v.Kecil?1.1f:.9f,v0,Mathf.Clamp((belok+.2f)/1.2f,0,1)));}
         if(orang&&v.Diam>1.2f&&!penghalang.Main)celah+=.38f; // nose through a crowd that does not end
-        const float A=1.7f,B=2.6f,Tg=.70f;float s0=v.Mobil?.75f:.42f,acc;
-        if(sisa<20){v0=Min(v0,Sqrt(Max(0,2*1.3f*(sisa-.02f)))+.06f);}
-        {float vv=v.Speed,ss=s0+Max(0,vv*Tg+vv*(vv-Max(0,kiniV))/(2*Sqrt(A*B)));float bebas=1-Pow(vv/Max(.1f,v0),vv>v0?2:4);acc=A*(bebas-(celah<pandang-.01f?Pow(ss/Max(.05f,celah),2):0));}
-        acc=Mathf.Clamp(acc,-7.5f,A);v.Speed=Max(0,v.Speed+acc*dt);if(celah<.10f)v.Speed=0;if(v.Speed<.04f&&acc<=0)v.Speed=0;if(sisa<.05f)v.Speed=0;
+        const float Tg=.70f;float A=v.M.Gas,B=v.M.Rem,s0=v.Mobil?.75f:.42f,acc;
+        // Corners are taken no faster than the wheels can come round, and grip allows.
+        float tekuk=Abs(LlBidik(v,ke,LlPandang(v)+.35f*v.Speed));if(tekuk>.12f)v0=Min(v0,Max(v.Mobil?.75f:.6f,Sqrt(2.2f*v.Panjang/Max(.05f,Tan(Min(1.2f,tekuk))))));
+        if(sisa<20){v0=Min(v0,Sqrt(Max(0,2*Min(1.3f,B)*(sisa-.02f)))+.06f);}
+        if(v.Tahan>0)v0=.05f;
+        {float vv=v.Speed,ss=s0+Max(0,vv*Tg+vv*(vv-Max(0,kiniV))/(2*Sqrt(A*B)));float bebas=1-Pow(vv/Max(.1f,v0),vv>v0?2:4);if(vv>v0)bebas=Max(bebas,-1.6f*B/A);acc=A*(bebas-(celah<pandang-.01f?Pow(ss/Max(.05f,celah),2):0));}
+        if(celah<.10f)acc=-v.M.RemMaks;if(sisa<.05f){acc=-v.M.RemMaks;if(v.Speed<.3f)v.Speed=0;}
+        LlPedal(v,acc,dt);if(v.Tahan>0&&v.Speed<.12f)v.Speed=0;
         v.Depan=penghalang;
         // Somebody in the way: horn, then a request, then another way round.
-        bool tertahan=celah<1.7f&&v.Speed<.25f&&sisa>.08f;v.Diam=tertahan?v.Diam+dt:Max(0,v.Diam-dt*2);
+        bool tertahan=celah<1.7f&&v.Speed<.25f&&sisa>.08f&&v.Tahan<=0;v.Diam=tertahan?v.Diam+dt:Max(0,v.Diam-dt*2);
         if(kiniLega<pandang&&orang&&v.Speed>.8f&&kiniLega/Max(.3f,v.Speed-kiniV)<2.4f&&v.Lalai<=0)LlTin(v);
         if(v.Diam>.7f&&dt>0){
-            if(penghalang.N is {} p)LlMinggir(p,v);
+            if(penghalang.N is {} p){LlMinggir(p,v);if(v.Diam>1.6f&&!p.Stationary)LlSenggol(p,v);}
             if(v.Diam>1.4f)LlTin(v,penghalang.Main?"Permisi, permisi!":penghalang.N!=null?"Permisi, numpang lewat!":null);
             if(penghalang.K is {Kini:Tahap.Urus,Sembarang:true} s){v.Penghalang=s;LlAdukan(s,null,v);}
         }
         // Nose to nose in a narrow lane: the one that must yield paddles back.
         if(v.Diam>.9f&&dt>0&&v.Distance>.6f&&penghalang.K is {Kini:Tahap.Jalan} lawan&&!penghalang.Orang&&lawan.Arah.Dot(v.Arah)<-.2f&&LlMengalah(v,lawan)){
-            float d=.55f*dt;var u=v.Arah;if(!LlBentur(v,v.F-u*d,v.R-u*d,out _)){v.F-=u*d;v.R-=u*d;v.At-=u*d;v.Maju=-d;var ax=a.DirectionTo(b);v.Distance=Max(0,(v.F-a).Dot(ax));v.S=(v.F-a).Dot(ax.Orthogonal());v.Diam=Min(v.Diam,3);LlSegarkan(v);return;}
+            float lama=v.Diam;if(LlUndur(v,.6f,dt)){v.Diam=Min(lama,3);return;}
         }
-        if((v.JedaPutar<=0||v.Diam>8)&&v.Diam>(penghalang.Main?7:penghalang.N?.Kendali is Insiden||penghalang.K is {Kini:Tahap.Celaka}?1.8f:3.2f+1.3f*Acak(trafik.IndexOf(v),5))&&(penghalang.K==null||penghalang.K.Speed<.05f&&LlMengalah(v,penghalang.K)||v.Diam>9)){LlMulaiBalik(v,"macet"+(penghalang.Main?"Pemain":penghalang.K!=null?penghalang.K.Kini.ToString():penghalang.N!=null?"Orang":penghalang.Orang?"Warga":"Barang"));return;}
+        // Room beside the obstacle but too close to swing out: back off a little first.
+        if(v.Diam>(v.Mobil?1.8f:1.0f)&&v.JedaMundur<=0&&dt>0&&!penghalang.Main&&lega[ambil]>kiniLega+.5f&&Abs(ke-v.S)>.10f){v.Mundur=v.Mobil?1.5f:.55f;v.Speed=0;v.JedaMundur=5;v.Potong=ke>v.S?1:-1;llHitungMundur++;if(++v.Cuts>4){v.Cuts=0;v.Mundur=0;LlMulaiBalik(v,"samping");}return;}
+        if((v.JedaPutar<=0||v.Diam>8)&&v.Diam>(penghalang.Main?7:penghalang.N?.Kendali is Insiden||penghalang.K is {Kini:Tahap.Celaka}?1.8f:(v.Mobil&&penghalang.N!=null?7f:3.2f)+1.3f*Acak(trafik.IndexOf(v),5))&&(penghalang.K==null||penghalang.K.Speed<.05f&&LlMengalah(v,penghalang.K)||v.Diam>9)){LlMulaiBalik(v,"macet"+(penghalang.Main?"Pemain":penghalang.K!=null?penghalang.K.Kini.ToString():penghalang.N!=null?"Orang":penghalang.Orang?"Warga":"Barang"));return;}
         if(sisa<.08f||sisa<.5f&&v.Diam>1){v.Kini=Tahap.Rapikan;v.Waktu=0;v.Speed=0;v.Maju=0;return;}
-        // Side drift only while rolling, as with any steered wheel.
-        float laju=Max(v.Speed*(parkir?.85f:.55f),!v.Mobil&&v.Diam>.1f?.24f:0)*dt,S=Mathf.MoveToward(v.S,ke,laju);S=Mathf.Clamp(S,-Max(tepi,Abs(v.S)-laju),Max(tepi,Abs(v.S)-laju));
-        float maju=v.Speed*dt;if(maju<=0&&Abs(S-v.S)<1e-4f){v.Maju=0;return;}if(sisa<maju)maju=Max(0,sisa);
-        for(int c=0;c<3;c++){
-            var F=LlTitik(v,v.Distance+maju,S,out _);var R=F-v.R.DirectionTo(F)*v.Panjang;
-            if(LlBentur(v,F,R,out var kena)){
-                if(kena.N!=null&&v.Speed>1.05f&&LlTabrak(v,kena.N))return;
-                if(c==0){S=v.S;continue;}
-                if(kena.N is {} n&&c==1){LlSenggol(n,v);}
-                v.Speed=0;v.Maju=0;v.Diam+=dt*(tertahan?0:3);v.Depan=kena;return;} // touching counts as waiting too
-            LlSetirkan(v,F,R,maju,dt);LlSegarkan(v);v.S=S;v.Distance+=maju;break;
+        v.Sein=LlSein(v,len,sisa,parkir);
+        LlPutarSetir(v,LlBidik(v,ke,Min(LlPandang(v),Max(.3f,sisa))),dt);
+        float maju=Min(v.Speed*dt,Max(0,sisa));if(maju<=1e-5f)return;
+        LlGulirke(v,maju,v.Setir,out var F,out var R,out var hadap);
+        bool lewat=!LlBentur(v,F,R,out var kena);
+        if(!lewat){
+            if(kena.N!=null&&v.Speed>1.05f&&LlTabrak(v,kena.N))return;
+            if(kena.Main&&LlTabrakPemain(v))lewat=true;
+            else if(kena.B is {} benda){lewat=LlTabrakBenda(v,benda);if(lewat){maju=v.Speed*dt;LlGulirke(v,maju,v.Setir,out F,out R,out hadap);}}
+            else if(kena.N is {} n)LlSenggol(n,v);
+            else if(kena.K!=null&&v.Speed>.9f){v.Oleng=.04f;if(v.At.DistanceSquaredTo(feet)<20*20)LlBunyi(v);}
         }
-        for(int hop=0;hop<4&&v.Distance>=len&&v.Sisa.Count>0;hop++){v.Distance-=len;v.Dari=v.From;v.From=v.To;v.To=v.Sisa[0];v.Sisa.RemoveAt(0);a=b;b=junctions[v.To].Point;len=a.DistanceTo(b);}
-        if(hadap!=null&&v.Speed>.3f&&hadap.At.DistanceSquaredTo(v.At)<2.2f)llHitungPapasan++;
+        bool tembokDepan=lewat&&LlDinding(v,F,R,maju);
+        if(!lewat||tembokDepan){
+            v.Speed=0;v.Akses=0;v.Diam+=dt*(tertahan?0:1);v.Depan=kena;
+            // Nose against a wall or a corner cut too fine: straighten up in reverse.
+            if(tembokDepan){v.Gores+=dt;if(v.Gores>.35f&&v.Mundur<=0){v.Gores=0;v.Potong=Abs(v.S)>.25f?-Mathf.Sign(v.S):Mathf.Sign(v.Setir);v.Mundur=v.Mobil?1.7f:.6f;v.Tengah=5;llHitungMundur++;v.Cuts++;if(v.Cuts>7){v.Cuts=0;LlMulaiBalik(v,"sudut");}}}
+            return;}
+        LlGerakkan(v,F,R,hadap,maju,dt);LlMiringkan(v,dt);LlUkurJalur(v);v.Tempuh+=maju;v.Gores=0;if(v.Tempuh>6){v.Tempuh=0;v.Cuts=0;}
+        if(hadapK!=null&&v.Speed>.3f&&hadapK.At.DistanceSquaredTo(v.At)<2.2f)llHitungPapasan++;
         if(v.Sisa.Count==0&&v.Tuju==null&&llAnggaran-->0)LlRencana(v);
     }
-    private void LlSetirkan(Kendaraan v,Vector2 F,Vector2 R,float maju,float dt){
-        float lama=v.Heading;v.F=F;v.R=R;v.At=(F+R)*.5f;var u=R.DirectionTo(F);v.Heading=Atan2(u.X,u.Y);v.Maju=maju;
-        // Bicycle model read backwards: steer angle from the curvature just driven.
-        float belok=Mathf.AngleDifference(lama,v.Heading);if(maju>1e-4f)v.Setir=Mathf.Lerp(v.Setir,Mathf.Clamp(Atan(belok/maju*v.Panjang),-.75f,.75f),Min(1,dt*7));
-        if(dt>0){float lean=v.RodaDua?Mathf.Clamp(belok/dt*v.Speed/9.81f,-.30f,.30f):0;v.Roll=Mathf.Lerp(v.Roll,lean,Min(1,dt*6));}
+    private int LlSein(Kendaraan v,float len,float sisa,bool parkir){
+        if(parkir&&sisa<5)return v.Tuju!.Lat>=v.S?1:-1;if(v.Sisa.Count==0||len-v.Distance>6.5f)return 0;
+        float b=junctions[v.From].Point.DirectionTo(junctions[v.To].Point).AngleTo(junctions[v.To].Point.DirectionTo(junctions[v.Sisa[0]].Point));return Abs(b)<.45f?0:b>0?1:-1;
+    }
+    // Back a short way with the wheels turned so that the nose swings clear.
+    private void LlMundurkan(Kendaraan v,float dt){
+        float awal=v.Lm*dt;bool jauh=v.Mundur>50;v.Sein=0;
+        if(!LlUndur(v,jauh?1.1f:.6f,dt,jauh?null:(float?)(-v.Potong*v.M.Kunci))){v.Mundur=0;v.Lm=0;v.JedaMundur=3;return;}
+        if(jauh){if(v.At.DistanceTo(feet)>9&&!LlTampakV(v)){LlMatikan(v);return;}
+            // Past the crossing: turn there if it is wide, else keep reversing down the straightest street.
+            var simpang=junctions[v.From].Point;var u=simpang.DirectionTo(junctions[v.To].Point);if((v.R-simpang).Dot(u)>-.2f)return;
+            int ke=-1;float lurus=-.2f;foreach(int n in junctions[v.From].Next)if(n!=v.To&&LebarRuas(v.From,n)>=v.Need&&-simpang.DirectionTo(junctions[n].Point).Dot(u) is var x&&x>lurus){lurus=x;ke=n;}
+            if(ke<0||LebarRuas(v.From,ke)>=5){v.Mundur=0;v.Nyasar=false;if(ke>=0){(v.From,v.To)=(ke,v.From);v.Dari=-1;v.Sisa.Clear();LlUkurJalur(v,false);}LlMulaiBalik(v,"mundur");return;}
+            (v.From,v.To)=(ke,v.From);v.Dari=-1;v.Sisa.Clear();v.Tuju=null;LlUkurJalur(v,false);return;}
+        v.Mundur-=Max(.004f,awal);if(v.Mundur<=0){v.Lm=0;v.JedaMundur=2.5f;v.Diam=Min(v.Diam,.4f);}
     }
     // The one with less to lose gives way: smaller first, then a fixed order.
     private bool LlMengalah(Kendaraan v,Kendaraan o)=>o.Kini!=Tahap.Jalan||(v.Need!=o.Need?v.Need<o.Need:trafik.IndexOf(v)>trafik.IndexOf(o));
     private readonly Dictionary<string,int> llCatat=new();private void LlCatat(string k)=>llCatat[k]=llCatat.GetValueOrDefault(k)+1;
-    private void LlMulaiBalik(Kendaraan v,string sebab){LlCatat("putar-"+sebab);v.Speed=0;v.Diam=0;v.Putar=PI;v.Putaran=Acak(v.Trip*7+v.From,3)<.5f?1:-1;llHitungPutar++;}
-    private void LlBalik(Kendaraan v,float dt){
-        float w=(v.Mobil?.8f:v.Kecil?1.5f:1.0f)*dt;w=Min(w,v.Putar);v.Waktu=0;
-        // The turn works its way to the middle of the road, where there is room.
-        var tengah=v.At.MoveToward(Geometry2D.GetClosestPointToSegment(v.At,junctions[v.From].Point,junctions[v.To].Point),.7f*dt);
-        var u=v.Arah.Rotated(-v.Putaran*w);var F=tengah+u*v.Panjang*.5f;var R=tengah-u*v.Panjang*.5f;
-        if(LlBentur(v,F,R,out var k)){
-            // No room to swing here: shuffle back, else forward, else try the other way round.
-            var maju=v.Arah;foreach(float s in new[]{-.45f*dt,.35f*dt})if(!LlBentur(v,v.F+maju*s,v.R+maju*s,out _)&&CanWalkBebas(v.At+maju*(s<0?-v.Panjang*.5f-.4f:v.Panjang*.5f+v.Moncong))&&v.Diam<6){v.F+=maju*s;v.R+=maju*s;v.At+=maju*s;v.Maju=s;v.Diam+=dt;LlSegarkan(v);return;}
-            if(v.Diam>4&&v.Diam-dt<=4&&v.Putar>2.2f){v.Putaran=-v.Putaran;v.Putar=2*PI-v.Putar;}
-            if(v.Diam>6&&v.At.DistanceTo(feet)>7&&!LlTampakV(v)){LlMatikan(v);return;}
-        }
-        if(k.Orang&&!k.Main){v.Diam+=dt;if(k.N!=null)LlSenggol(k.N,v);if(v.Diam<(v.Mobil?14:2.5f))return;}
-        if(k.Main||k.K!=null&&!k.Orang){v.Diam+=dt;if(k.K!=null&&v.Diam>3&&v.At.DistanceTo(feet)>7&&!LlTampakV(v)){LlMatikan(v);return;}if(v.Diam<(k.Main?99:7))return;}
-        v.F=F;v.R=R;v.At=tengah;LlSegarkan(v);v.Heading=Atan2(u.X,u.Y);v.Putar-=w;v.Diam=Max(0,v.Diam-dt);v.Maju=w*v.Panjang*.5f;v.Setir=Mathf.Lerp(v.Setir,v.Putaran*.6f,Min(1,dt*5));v.Roll=Mathf.Lerp(v.Roll,0,Min(1,dt*5));
-        if(v.Putar>.001f)return;
-        // Now the same street the other way round.
-        v.Putar=0;v.Diam=0;v.JedaPutar=14;var a=junctions[v.To].Point;var b=junctions[v.From].Point;var axis=a.DirectionTo(b);(v.From,v.To)=(v.To,v.From);v.Dari=-1;
-        v.Distance=Mathf.Clamp((v.F-a).Dot(axis),0,a.DistanceTo(b));v.S=(v.F-a).Dot(axis.Orthogonal());v.Heading=Atan2(axis.X,axis.Y);v.R=v.F-axis*v.Panjang;v.At=(v.F+v.R)*.5f;
-        var tj=v.Tuju;v.Sisa.Clear();if(tj?.Slot!=null)tj.Slot.Isi=null;LlRencana(v);
-    }
     private void LlRapikan(Kendaraan v,float dt){
         if(v.Tuju?.Slot is not {} q){v.Kini=Tahap.Jalan;return;}
         float want=Atan2(q.U.X,q.U.Y);if(Abs(Mathf.AngleDifference(want,v.Heading))>PI/2)want+=PI;
-        v.Heading=Mathf.LerpAngle(v.Heading,want,Min(1,dt*4));v.At=v.At.MoveToward(q.P,dt*.5f);var u=v.Arah;v.F=v.At+u*v.Panjang*.5f;v.R=v.At-u*v.Panjang*.5f;v.Setir=Mathf.Lerp(v.Setir,0,Min(1,dt*4));v.Roll=Mathf.Lerp(v.Roll,0,Min(1,dt*6));v.Maju=0;
+        if(v.Kecil){v.Heading=Mathf.LerpAngle(v.Heading,want,Min(1,dt*2.2f));v.At=v.At.MoveToward(q.P,dt*.28f);}v.Speed=0;v.Akses=0;v.Rem=true;var u=v.Arah;v.F=v.At+u*v.Panjang*.5f;v.R=v.At-u*v.Panjang*.5f;v.Setir=Mathf.Lerp(v.Setir,0,Min(1,dt*4));v.Roll=Mathf.Lerp(v.Roll,0,Min(1,dt*6));v.Maju=0;
         if(v.Waktu>.7f)LlTiba(v);
     }
     private void LlTiba(Kendaraan v){
@@ -374,7 +378,7 @@ public partial class PainterlyBenchmark
         if(!(ulang&&h!=null&&LlRencana(v,h,true)))LlRencana(v);
     }
     private void LlRem(Kendaraan v,float dt){
-        v.Speed=Max(0,v.Speed-6.5f*dt);float maju=v.Speed*dt;v.Maju=maju;if(maju<=0)return;
+        LlPedal(v,-v.M.RemMaks,dt);float maju=v.Speed*dt;v.Maju=maju;if(maju<=0)return;
         var u=v.Arah;var F=v.F+u*maju;var R=v.R+u*maju;if(LlBentur(v,F,R,out var k)&&!(k.N!=null&&k.N.Kendali!=null)){v.Speed=0;return;}
         v.F=F;v.R=R;v.At=(F+R)*.5f;v.Distance+=maju;
     }

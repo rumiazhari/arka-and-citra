@@ -70,7 +70,7 @@ public partial class PainterlyBenchmark
     private void FirstPersonFrame()
     {
         camera.Position=walker.Position+Vector3.Up*((Population.Figure)walker).Person.Height*.93f;
-        camera.Rotation=new Vector3(lookPitch,lookYaw,0);
+        camera.Rotation=new Vector3(lookPitch,lookYaw,0);if(kota)LlKamera();
     }
 
     private bool ViewInput(InputEvent ev)

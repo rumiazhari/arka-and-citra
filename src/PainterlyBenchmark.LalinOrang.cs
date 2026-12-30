@@ -116,7 +116,7 @@ public partial class PainterlyBenchmark
 
     // ---- on the machine -----------------------------------------------------
     private static float Halus(float a,float b,float x){x=Mathf.Clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);}
-    private Vector3 LlPedal(Kendaraan v,int i)=>v.Engkol!=null?v.Engkol.Transform*new Vector3(i==0?-.135f:.135f,i==0?.187f:-.153f,0):v.Pijakan[i];
+    private Vector3 LlInjakan(Kendaraan v,int i)=>v.Engkol!=null?v.Engkol.Transform*new Vector3(i==0?-.135f:.135f,i==0?.187f:-.153f,0):v.Pijakan[i];
     private Vector3 LlGagang(Kendaraan v,int i)=>(v.Stang?.Transform??v.Kemudi?.Transform??Transform3D.Identity)*v.Pegang[i];
     private void LlKembali(Kendaraan v,Awak a){
         a.F.TopLevel=false;a.Darat=false;a.U=0;a.T=0;a.Langkah=0;a.K.Macet=0;if(a.P!=null){LlLepas(a.P);a.P=null;}if(v.Paket!=null){v.Terkirim=false;v.Paket.TopLevel=false;v.Paket.Visible=true;v.Paket.Transform=new(Basis.Identity,v.Mobil?new(.20f,1.22f,-1.62f):new(0,.845f,-.62f));}
@@ -145,7 +145,7 @@ public partial class PainterlyBenchmark
             if(kurang<=.004f)break;condong=Min(.95f,condong+(kurang+.004f)/(.26f*f.Tinggi));
         }
         for(int i=0;i<2;i++){
-            float s=i*2-1;Vector3 awal=becakTamu?new(s*.10f,.43f,.80f):a.I==1?v.Pijakan[i]+new Vector3(0,.02f,-.30f):LlPedal(v,i);float jinjit=0;
+            float s=i*2-1;Vector3 awal=becakTamu?new(s*.10f,.43f,.80f):a.I==1?v.Pijakan[i]+new Vector3(0,.02f,-.30f):LlInjakan(v,i);float jinjit=0;
             if(b>0&&i==1){awal=awal.Lerp(new(.27f,.0f,seat.Z+.10f),b);jinjit=.55f*b;}
             Vector3 kaki;
             if(u<=0)kaki=awal;
@@ -188,6 +188,14 @@ public partial class PainterlyBenchmark
         v.Miring=Mathf.MoveToward(v.Miring,standar&&v.RodaDua?.12f:0,dt*.35f);v.Rebah=Mathf.MoveToward(v.Rebah,v.Jatuh?1:0,dt*(v.Jatuh?2.2f:.8f));
         var o=v.R-u*v.Zr;v.Root.Position=new(o.X,v.Yr+(v.Yf-v.Yr)*(-v.Zr/v.Panjang)+.006f+Max(0,jolt)+.10f*v.Rebah,o.Y);v.Root.Rotation=new(-anjak+jolt*1.2f,v.Heading,-(v.Roll+v.Miring+1.32f*v.Rebah*v.Rebah));
         foreach(var w in v.Wheels)w.RotateX(v.Maju/v.Radius);if(v.Stang!=null)v.Stang.Rotation=new(0,Mathf.Clamp(v.Setir,-.48f,.48f),0);foreach(var p in v.Poros)p.Rotation=new(0,v.Setir,0);
+        // Springs: the body dips under braking and leans out of a bend while the wheels stay down.
+        float angguk=Mathf.Clamp(-v.Akses*.0085f,-.022f,.036f),limbung=Mathf.Clamp(-v.Speed*v.Speed*Tan(v.Setir)/v.Panjang*.012f,-.03f,.03f);
+        if(v.Rangka!=null){v.Rangka.Rotation=v.Rangka.Rotation.Lerp(new(angguk+jolt*.5f,0,limbung),Min(1,dt==0?1:dt*7));
+            v.LampuRem!.Visible=v.Rem;v.LampuMundur!.Visible=v.Kini==Tahap.Jalan&&(v.Mundur>0||v.Lm>.02f||v.Putar>0&&v.Gigi<0);bool kedip=Mathf.PosMod(idleTime+v.Need,.72f)<.40f,henti=v.Kini is Tahap.Turun or Tahap.Urus or Tahap.Naik||v.Tahan>0;
+            v.LampuSein[0]!.Visible=kedip&&(henti||v.Sein>0||v.Putar>0&&v.Putaran>0);v.LampuSein[1]!.Visible=kedip&&(henti&&v.Tahan<=0||v.Sein<0||v.Putar>0&&v.Putaran<0);}
+        else if(v.RodaDua)v.Root.Rotation+=new Vector3(angguk*.7f,0,0);
+        if(v.PintuKiri!=null){v.BukaKiri=Mathf.MoveToward(v.BukaKiri,naikDi==v&&naikT<1?1:0,dt*2.6f);v.PintuKiri.Rotation=new(0,1.1f*v.BukaKiri,0);}
+        LlBangkuTampil(v,dt);
         v.Engkol?.RotateX(v.Maju/v.Radius*.42f);if(v.Kemudi!=null)v.Kemudi.Basis=new Basis(Vector3.Right,Mathf.DegToRad(-28))*new Basis(Vector3.Back,-v.Setir*2.2f);
         if(v.Pintu!=null){bool buka=v.Awak.Any(a=>!a.Darat&&a.U>0||a.Darat&&a.K.At.DistanceSquaredTo(LlTumpu(v,a))<.25f);v.Buka=Mathf.MoveToward(v.Buka,buka?1:0,dt*3.4f);v.Pintu.Rotation=new(0,-1.15f*v.Buka,0);}
         bool dekat=dt==0||!firstPerson||jauh<24*24;
@@ -226,7 +234,7 @@ public partial class PainterlyBenchmark
                 switch(sopir.Langkah){
                     case 0:{ // round to the tail for the load
                         if(!paket){sopir.Langkah=3;break;}
-                        var g=v.Root.GlobalTransform*(v.Mobil?new Vector3(-.10f,0,-2.36f):new(LlSisi(v)*.50f,0,-.72f));var p=new Vector2(g.X,g.Z);if(!LlPergi(k,p,dt,1.2f))break;LlHadap(k,new(v.Paket!.GlobalPosition.X,v.Paket.GlobalPosition.Z),dt);if(sopir.T<.3f)break;sopir.Langkah=1;sopir.T=0;sopir.Asal=v.Paket.GlobalTransform;break;}
+                        var g=v.Root.GlobalTransform*(v.Mobil?new Vector3(-.10f,0,-2.38f):new(LlSisi(v)*.50f,0,-.72f));var p=new Vector2(g.X,g.Z);if(!LlPergi(k,p,dt,1.2f))break;LlHadap(k,new(v.Paket!.GlobalPosition.X,v.Paket.GlobalPosition.Z),dt);if(sopir.T<.3f)break;sopir.Langkah=1;sopir.T=0;sopir.Asal=v.Paket.GlobalTransform;break;}
                     case 1:{float u=Halus(.35f,1.1f,sopir.T);k.F.Berdiri(.10f*(1-u),.35f*(1-u)+.04f,idleTime);LlTaruhOrang(k);var ke=LlBawa(k.F);v.Paket!.TopLevel=true;v.Paket.GlobalTransform=sopir.Asal.InterpolateWith(ke,u);LlGenggam(k.F,v.Paket,Halus(0,.35f,sopir.T));if(sopir.T>1.15f){sopir.Langkah=3;sopir.T=0;}break;}
                     case 3:if(LlPergi(k,t.Depan,dt,paket?1.05f:1.25f)){sopir.Langkah=4;sopir.T=0;LlUcap(k.F,Pilih(paket?kataAntar:apa==Urusan.Belanja?kataBeli:["Assalamualaikum…","Permisi…"],v.Trip+trafik.IndexOf(v),71),2.4f);}if(paket){v.Paket!.GlobalTransform=LlBawa(k.F);LlGenggam(k.F,v.Paket,1);}break;
                     case 4:LlHadap(k,rumah.Door,dt);
@@ -278,15 +286,6 @@ public partial class PainterlyBenchmark
             if(a.T>12){LlLepas(p);a.P=null;selesai();}return;
         }
         if(a.T>13)selesai();
-    }
-    private void LlNgetem(Kendaraan v,Awak a,float dt,Action selesai){
-        if(a.Langkah==0&&a.T>.6f){a.Langkah=1;LlUcap(v.Root,Pilih(kataNgetem,v.Trip,77),2.4f,2.2f);a.P=LlAjak(v.At,11,v);}
-        var g=v.Root.GlobalTransform*new Vector3(1.22f,0,-.28f);var pintu=new Vector2(g.X,g.Z);
-        if(a.P is {} p){if(p.Kendali!=v||!p.Actor.Visible){a.P=null;return;}
-            if(a.Langkah==1){if(LlPergi(p.Kaki!,pintu,dt,1.3f)){a.Langkah=2;a.T=0;}else if(a.T>14){LlLepas(p);a.P=null;}return;}
-            var m=v.Root.GlobalTransform*new Vector3(.55f,0,-.28f);float u=Halus(.1f,1.1f,a.T);LlHadap(p.Kaki!,new(m.X,m.Z),dt,10);var q=pintu.Lerp(new(m.X,m.Z),u);p.Actor.Position=new(q.X,BrgAlas(pintu,0)+.42f*u,q.Y);p.Actor.Berdiri(.42f*u,.40f*u,idleTime);for(int i=0;i<2;i++)p.Actor.Raih(i,v.Root.GlobalTransform*new Vector3(.80f,1.25f,i==0?.10f:-.62f),1);
-            if(a.T>1.15f){LlLepas(p);p.Actor.Visible=false;a.P=null;a.T=20;}return;}
-        if(a.T>8)selesai();
     }
 
     // ---- borrowed passers-by -------------------------------------------------
@@ -347,7 +346,7 @@ public partial class PainterlyBenchmark
     }
     // Squeezed by a turning body: the shortest way out, at a hurried walk.
     private Vector2 LlTerdesak(Vector2 at,float dt){
-        var geser=Vector2.Zero;foreach(var v in trafik){if(!v.Active||v.At.DistanceSquaredTo(at)>12)continue;var u=v.Arah;var c=Geometry2D.GetClosestPointToSegment(at,v.R,v.F+u*(v.Moncong-v.Setengah));var e=at-c;float l=e.Length(),r=v.Setengah+.20f;if(l<r)geser+=(l<.02f?u.Orthogonal():e/l)*Min(r-l,2.4f*dt);}
+        var geser=Vector2.Zero;foreach(var v in trafik){if(!v.Active||v.At.DistanceSquaredTo(at)>12)continue;var u=v.Arah;var c=Geometry2D.GetClosestPointToSegment(at,v.Ekor,v.F+u*(v.Moncong-v.Setengah));var e=at-c;float l=e.Length(),r=v.Setengah+.20f;if(l<r)geser+=(l<.02f?u.Orthogonal():e/l)*Min(r-l,2.4f*dt);}
         if(geser==Vector2.Zero)return at;bool Sepi(Vector2 q)=>CanWalkBebas(q)&&!BrgAda(q,.20f);var o=geser.Orthogonal();foreach(var g in new[]{geser,o,-o})if(Sepi(at+g))return at+g;if(CanWalkBebas(at+geser))return at+geser;return CanWalkBebas(at+o)?at+o:CanWalkBebas(at-o)?at-o:at;
     }
     // Shoulders do not merge: each walker gives half of any overlap.
@@ -359,6 +358,6 @@ public partial class PainterlyBenchmark
         return geser!=Vector2.Zero&&CanWalkBebas(at+geser)&&!BrgAda(at+geser,.20f)?at+geser:at;
     }
     private Kendaraan? LlAdaKendaraan(Vector2 q,float r=.20f){
-        foreach(var v in trafik){if(!v.Active||v.At.DistanceSquaredTo(q)>12)continue;var u=v.Arah;var a=v.F+u*(v.Moncong-v.Setengah);if(Geometry2D.GetClosestPointToSegment(q,a,v.R).DistanceTo(q)<v.Setengah+r)return v;}return null;
+        foreach(var v in trafik){if(!v.Active||v.At.DistanceSquaredTo(q)>12)continue;var u=v.Arah;var a=v.F+u*(v.Moncong-v.Setengah);if(Geometry2D.GetClosestPointToSegment(q,a,v.Ekor).DistanceTo(q)<v.Setengah+r)return v;}return null;
     }
 }

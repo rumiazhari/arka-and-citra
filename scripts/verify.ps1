@@ -39,14 +39,21 @@ try {
     $code = $LASTEXITCODE
     $walk | Where-Object { "$_" -match 'ERROR|TAHAN' } | Write-Host
     if ($code -ne 0 -or ($walk -join "`n") -notmatch 'TAHAN PASS') { throw 'Memory keeps climbing while walking' }
+    # Nobody and nothing appears, vanishes or jumps while Arka is looking.
+    $homes = & $Godot --headless --path $root -- --kelurahan --first-person --still --quality=low --cek-huni=6 2>&1
+    $code = $LASTEXITCODE
+    $homes | Where-Object { "$_" -match 'ERROR|HUNI' } | Write-Host
+    if ($code -ne 0 -or ($homes -join "`n") -notmatch 'HUNI PASS') { throw 'People or vehicles pop in, vanish or jump' }
     # Episode 1: every branch of the script, every errand on foot, all three endings.
     $story = & $Godot --headless --path $root -- --episode1 --still --cek-episode1 2>&1
     $code = $LASTEXITCODE
     $story | Where-Object { "$_" -match 'ERROR|EPISODE1' } | Write-Host
     if ($code -ne 0 -or ($story -join "`n") -notmatch 'EPISODE1 PASS') { throw 'Episode 1 prototype failed' }
     # Traffic: order and errands, then every kind of collision and parking dispute.
-    foreach ($part in 1, 2) {
-        $lanes = & $Godot --headless --path $root -- --kelurahan --still --cek-lalin "--bagian=$part" 2>&1
+    # Part 3: steering, braking, goods and the player knocked, riding the angkot.
+    foreach ($part in 1, 2, 3) {
+        $rate = if ($part -eq 3) { @('--fixed-fps', '60') } else { @() }
+        $lanes = & $Godot --headless --path $root @rate -- --kelurahan --still --cek-lalin "--bagian=$part" 2>&1
         $code = $LASTEXITCODE
         $lanes | Write-Host
         if ($code -ne 0 -or ($lanes -join "`n") -notmatch 'LALIN PASS') { throw "Lane traffic failed (part $part)" }

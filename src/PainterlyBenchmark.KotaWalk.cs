@@ -198,6 +198,7 @@ public partial class PainterlyBenchmark
         var point=GroundAt(pt,.076f);
         return neighbours.All(p=>!p.Actor.Visible || p.Actor.Position.DistanceSquaredTo(point)>.68f);
     }
+    private static readonly float[] langkahSamping=[.34f,-.50f,.58f,-.78f,1.05f,-1.25f,1.5f,-1.75f];
     private void StreetCrowd(float dt){
         // A freshly streamed stop fills actual work/seating positions before
         // decorative passers-by can reserve the only clear approach.
@@ -260,7 +261,7 @@ public partial class PainterlyBenchmark
                     foreach(var o in pemain)if(o.Tubuh.Visible&&o.Lantai==0&&o.At.DistanceSquaredTo(q)<.18f)return true;
                     for(int j=0;j<(giliran?i:neighbours.Count);j++){var o=neighbours[j];if(o==person||!o.Actor.Visible||giliran&&o.Stationary||o==person.Kawan||o.Kawan==person)continue;var di=new Vector2(o.Actor.Position.X,o.Actor.Position.Z);if(di.DistanceSquaredTo(q)<.16f&&axis.Dot(di-at)>.12f)return true;}return false;}
                 if(idleTime>=person.NextWalkProbe){
-                    float pilih=0;if(Penuh(0)){pilih=9;foreach(float s in new[]{.34f,-.50f,.58f,-.78f})if(!Penuh(s)&&CanWalk(at+axis.Orthogonal()*(inset+s))&&CanWalk(at+axis*.55f+axis.Orthogonal()*(inset+s))){pilih=s;break;}}
+                    float pilih=0;if(Penuh(0)){pilih=9;foreach(float s in langkahSamping)if(!Penuh(s)&&CanWalk(at+axis.Orthogonal()*(inset+s))&&CanWalk(at+axis*.55f+axis.Orthogonal()*(inset+s))){pilih=s;break;}}
                     if(LlAdaKendaraan(at+axis*.8f,.45f) is {Kini:Tahap.Urus} parkir){if(parkir.Sembarang&&(pilih>8||Acak(i*31+parkir.Trip,81)<.4f))LlAdukan(parkir,person,null);else if(pilih>8){(person.From,person.To)=(person.To,person.From);LlLurus(person,posLama);person.NextWalkProbe=idleTime+.7f;actor.Berdiri(0,.02f,idleTime+i);continue;}if(person.Kendali!=null)continue;}
                     if(pilih>8){if(BrgAda(at+axis*.5f,.2f)||neighbours.Any(o=>o.Stationary&&o.Actor.Visible&&new Vector2(o.Actor.Position.X,o.Actor.Position.Z).DistanceSquaredTo(at+axis*.5f)<.12f)){(person.From,person.To)=(person.To,person.From);LlLurus(person,posLama);person.NextWalkProbe=idleTime+.7f;actor.Berdiri(0,.02f,idleTime+i);continue;}else if(Penuh(0,true))person.Distance=Max(-1.5f,person.Distance-dt*.9f);}
                     else person.Ingin=pilih;
