@@ -148,7 +148,7 @@ public partial class Figure
     private MeshInstance3D Pasang(string nama,Jaring j,bool kain=false,Func<int,Vector3,int,Vector3>? bentuk=null)
     {
         var mesh=j.Jadi(bentuk,bentuk==null?null:NamaBentuk);var m=Cat(kain);
-        var part=new MeshInstance3D{Name=nama,Mesh=mesh,MaterialOverride=m};
+        var part=new MeshInstance3D{Name=nama,Mesh=mesh,MaterialOverride=m};mesh.Dispose();
         if(kain){part.CustomAabb=new Aabb(new Vector3(-.62f,-.25f,-.62f)*h,new Vector3(1.24f,1.1f,1.24f)*h);kainPart=part;m.SetShaderParameter("lapis",PaketLapis());((ShaderMaterial)m.NextPass).SetShaderParameter("lapis",PaketLapis());}
         else{part.ExtraCullMargin=h*.6f;if(j.Jumlah>0)longgarPart.Add(m);}
         Rig.AddChild(part);if(!kain){part.Skeleton="..";part.Skin=Rig.CreateSkinFromRestTransforms();}

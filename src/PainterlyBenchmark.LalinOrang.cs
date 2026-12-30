@@ -283,9 +283,9 @@ public partial class PainterlyBenchmark
         Passer? best=null;float n=r*r;foreach(var p in neighbours){if(!p.Actor.Visible||p.Kendali!=null||p.Station!=null||p.Lengah>0||!anak&&p.Actor.Person.Age is >0 and <17||p.Actor.Wear==Busana.Bakul)continue;float d=LlDi(p).DistanceSquaredTo(dekat);if(d<n){n=d;best=p;}}
         if(best!=null)LlPinjam(best,siapa);return best;
     }
-    private void LlPinjam(Passer p,object siapa){p.Kendali=siapa;p.Kaki=new(p.Actor){At=LlDi(p),Yaw=p.Actor.Rotation.Y,Fase=p.Fase};p.Laju=Vector2.Zero;p.Hindar=p.Lompat=p.Lengah=0;if(p.Kawan!=null){p.Kawan.Kawan=null;p.Kawan=null;}p.Stationary=false;p.Kerja=null;p.Actor.SembunyikanAlat();}
+    private void LlPinjam(Passer p,object siapa){p.Kendali=siapa;p.Geser=null;p.Kaki=new(p.Actor){At=LlDi(p),Yaw=p.Actor.Rotation.Y,Fase=p.Fase};p.Laju=Vector2.Zero;p.Hindar=p.Lompat=p.Lengah=0;if(p.Kawan!=null){p.Kawan.Kawan=null;p.Kawan=null;}p.Stationary=false;p.Kerja=null;p.Actor.SembunyikanAlat();}
     private void LlLepas(Passer p){
-        if(p.Kendali==null)return;p.Kendali=null;var at=LlDi(p);p.Actor.Rotation=new(0,p.Kaki?.Yaw??0,0);p.Kaki=null;p.Stationary=false;
+        if(p.Kendali==null)return;p.Kendali=null;var at=LlDi(p);p.Actor.Rotation=new(0,p.Kaki?.Yaw??0,0);p.Kaki=null;p.Geser=null;p.Stationary=false;
         float best=1e9f;foreach(var (i,j) in nearbyStreets){var q=Geometry2D.GetClosestPointToSegment(at,junctions[i].Point,junctions[j].Point);float d=q.DistanceSquaredTo(at);if(d<best){best=d;(p.From,p.To)=rng.Next(2)==0?(i,j):(j,i);}}
         if(best>9){p.Actor.Visible=false;return;}var a=junctions[p.From].Point;var u=a.DirectionTo(junctions[p.To].Point);p.Distance=Max(0,(at-a).Dot(u));p.Samping=(at-a).Dot(u.Orthogonal())-Min(.16f,Min(p.Distance,at.DistanceTo(junctions[p.To].Point))*.45f);p.Ingin=0;
     }

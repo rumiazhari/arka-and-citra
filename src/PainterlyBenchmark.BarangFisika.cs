@@ -59,12 +59,12 @@ public partial class PainterlyBenchmark
     private static void FsTambah(CollisionObject3D body,Shape3D shape,Transform3D t){uint o=body.CreateShapeOwner(body);body.ShapeOwnerSetTransform(o,t);body.ShapeOwnerAddShape(o,shape);}
     private static void FsKotak(StaticBody3D body,Vector2 c,Vector2 u,float w,float d,float y0,float y1){
         var n=new Vector3(-u.Y,0,u.X);
-        FsTambah(body,new BoxShape3D{Size=new(w,y1-y0,d)},new(new Basis(new(u.X,0,u.Y),Vector3.Up,n),new(c.X,(y0+y1)/2,c.Y)));
+        using var kotak=new BoxShape3D{Size=new(w,y1-y0,d)};FsTambah(body,kotak,new(new Basis(new(u.X,0,u.Y),Vector3.Up,n),new(c.X,(y0+y1)/2,c.Y)));
     }
     private static void FsPrisma(StaticBody3D body,Vector2[] v,Func<Vector2,float> lo,Func<Vector2,float> hi){
         var parts=v.Length<4?[v]:Geometry2D.DecomposePolygonInConvex(v);
         if(parts.Count==0){var t=Geometry2D.TriangulatePolygon(v);for(int i=0;i+2<t.Length;i+=3)parts.Add([v[t[i]],v[t[i+1]],v[t[i+2]]]);}
-        foreach(var q in parts)FsTambah(body,new ConvexPolygonShape3D{Points=q.Select(p=>new Vector3(p.X,lo(p),p.Y)).Concat(q.Select(p=>new Vector3(p.X,hi(p),p.Y))).ToArray()},Transform3D.Identity);
+        foreach(var q in parts){using var prisma=new ConvexPolygonShape3D{Points=q.Select(p=>new Vector3(p.X,lo(p),p.Y)).Concat(q.Select(p=>new Vector3(p.X,hi(p),p.Y))).ToArray()};FsTambah(body,prisma,Transform3D.Identity);}
     }
     private void FsMulai(){
         barang=true;
@@ -114,7 +114,7 @@ public partial class PainterlyBenchmark
             Vector3 P(int a,int b)=>new(k.X*8+a*s,h[a,b],k.Y*8+b*s);
             faces.AddRange([P(i,j),P(i+1,j),P(i,j+1),P(i+1,j),P(i+1,j+1),P(i,j+1)]);
         }
-        var body=FsBadan();if(faces.Count>0){var shape=new ConcavePolygonShape3D{BackfaceCollision=true};shape.SetFaces(faces.ToArray());FsTambah(body,shape,Transform3D.Identity);}
+        var body=FsBadan();if(faces.Count>0){using var shape=new ConcavePolygonShape3D{BackfaceCollision=true};shape.SetFaces(faces.ToArray());FsTambah(body,shape,Transform3D.Identity);}
         world.AddChild(body);fsTanah[k]=body;
     }
     private (Persil?,int) fsTamu;

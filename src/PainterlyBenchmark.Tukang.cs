@@ -99,7 +99,7 @@ public partial class PainterlyBenchmark
                 for(int i=0;i<R;i++)for(int j=0;j<N;j++){int k=d+i*(N+1)+j;Q(k,k+1,k+N+2,k+N+1);}}
         }
         public ArrayMesh Jadi(){
-            var a=new Godot.Collections.Array();a.Resize((int)Godot.Mesh.ArrayType.Max);
+            using var a=new Godot.Collections.Array();a.Resize((int)Godot.Mesh.ArrayType.Max);
             a[(int)Godot.Mesh.ArrayType.Vertex]=v.ToArray();a[(int)Godot.Mesh.ArrayType.Normal]=n.ToArray();a[(int)Godot.Mesh.ArrayType.Color]=c.ToArray();
             a[(int)Godot.Mesh.ArrayType.TexUV]=uv.ToArray();a[(int)Godot.Mesh.ArrayType.TexUV2]=uv2.ToArray();a[(int)Godot.Mesh.ArrayType.Index]=ix.ToArray();
             var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles,a);return mesh;
@@ -110,6 +110,6 @@ public partial class PainterlyBenchmark
     // Every finish that receives the light of the open door and the windows.
     private IEnumerable<ShaderMaterial> BahanDalam{get{foreach(var m in dryFinishes.Values)yield return m;if(bahanRumah!=null)yield return bahanRumah;}}
     private MeshInstance3D? Pasang(Pengrajin g,Node3D parent,string nama){
-        if(g.Segitiga==0)return null;var m=new MeshInstance3D{Name=nama,Mesh=g.Jadi(),MaterialOverride=BahanRumah};parent.AddChild(m);return m;
+        if(g.Segitiga==0)return null;var m=Titip(new MeshInstance3D{Name=nama,MaterialOverride=BahanRumah},g.Jadi());parent.AddChild(m);return m;
     }
 }

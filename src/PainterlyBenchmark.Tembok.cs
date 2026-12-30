@@ -361,6 +361,7 @@ public partial class PainterlyBenchmark
         Authored(tanah,Vector3.Zero,"#8a7050",world,.71f,FinishKind.Soil);Authored(steril,Vector3.Zero,"#cfc4aa",world,.55f,FinishKind.Soil);
         Authored(jalan,Vector3.Zero,"#ddd4c5",world,.7f,FinishKind.Asphalt);
     }
+    private static readonly StringName sKabut="kabut";
     private void TbKamera(){
         if(!tembok||tbJauh==null)return;
         // In the isometric view the two sides nearest the lens are cut down to
@@ -368,7 +369,7 @@ public partial class PainterlyBenchmark
         var mata=new Vector2(18,21).Normalized();
         foreach(var (n,arah) in tbAtas)n.Visible=firstPerson||arah.Dot(mata)<.05f;
         tbJauh.Visible=firstPerson;
-        var env=Atmosphere;var kabut=env.FogLightColor*env.FogLightEnergy;kabut.A=1;tbSiluet!.SetShaderParameter("kabut",kabut);
+        var env=Atmosphere;var kabut=env.FogLightColor*env.FogLightEnergy;kabut.A=1;tbSiluet!.SetShaderParameter(sKabut,kabut);
         foreach(var (f,di) in tbOrang){bool dekat=di.DistanceTo(feet)<55;if(f.Visible!=dekat)f.Visible=dekat;if(dekat&&!stillWeather)f.Pose(Activity.Stand,idleTime+f.Position.Z);}
     }
     private string? TbNama(){

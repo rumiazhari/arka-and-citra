@@ -204,7 +204,7 @@ public partial class PainterlyBenchmark
         luKainRupa.Visible=true;var mesh=(ArrayMesh)luKainRupa.Mesh;mesh.ClearSurfaces();
         lkLarik[(int)Godot.Mesh.ArrayType.Vertex]=lkV;lkLarik[(int)Godot.Mesh.ArrayType.Normal]=lkN;mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles,lkLarik);
     }
-    private bool luKainUbah;private readonly List<(float d,Tali t)> luUrut=new();
+    private readonly Cetakan luSerpihCetak=new();private bool luKainUbah;private readonly List<(float d,Tali t)> luUrut=new();
     private void LkSusun(){
         int c=luKain.Count;lkV=new Vector3[c*LkN];lkN=new Vector3[c*LkN];lkU=new Vector2[c*LkN];lkU2=new Vector2[c*LkN];lkC=new Color[c*LkN];lkI=new int[c*LkSegi.Length];
         for(int k=0;k<c;k++){var uv=LkUv(luKain[k]);var kode=Cetakan.Kode(Bh2.Kain,.15f+.5f*luKain[k].Seed,luKain[k].Seed,0);
@@ -276,11 +276,11 @@ public partial class PainterlyBenchmark
         }
         for(int i=0;i<luDekat.Count;i++)Satu(luDekat[i],i);for(int i=0;i<luSerpih.Count;i++)Satu(luSerpih[i],i+7000);
         if(!gerak&&!luSerpihKotor)return;luSerpihKotor=false;
-        var m=new Cetakan();foreach(var s in luDekat.Concat(luSerpih)){if(s.P.DistanceSquaredTo(walker.Position)>14*14)continue;
+        var m=luSerpihCetak;m.Kosongkan();for(int n=0;n<luDekat.Count+luSerpih.Count;n++){var s=n<luDekat.Count?luDekat[n]:luSerpih[n-luDekat.Count];if(s.P.DistanceSquaredTo(walker.Position)>14*14)continue;
             var f=new Vector3(Sin(s.Hadap),0,Cos(s.Hadap));var t=(f*Cos(s.Sudut)+Vector3.Up*Sin(s.Sudut))*s.L;var e=f.Cross(Vector3.Up)*s.L*(.7f+.6f*s.Seed);float g=s.L*.28f*(s.Seed-.2f);
             m.Lembar(s.Uv,s.P-t-e,s.P-t+e,s.P+t+e,s.P+t-e,Bh2.Kertas,.24f,s.Seed,2,2,(x,y)=>g*(1-4*(x-.5f)*(x-.5f))*(.4f+y));}
         if(luSerpihRupa==null){luSerpihRupa=new MeshInstance3D{Name="Serpihan",MaterialOverride=cetakBahan,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};world.AddChild(luSerpihRupa);}
-        luSerpihRupa.Mesh=m.Jadi();
+        luSerpihRupa.Mesh??=new ArrayMesh();m.Ulang((ArrayMesh)luSerpihRupa.Mesh); // one mesh, refilled: a new one each step piles up in video memory
     }
 
     // ---- frame ---------------------------------------------------------------

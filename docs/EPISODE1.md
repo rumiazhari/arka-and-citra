@@ -70,3 +70,11 @@ Nama Rizal, Bu Endang, dan Cepu; penguji berupa komputer sekolah; isi siaran rad
 | `PainterlyBenchmark.Sorot.cs` | kamera dialog, sapaan, bantuan warga |
 
 `--cek-episode1` memeriksa semua cabang cerita, menempuh semua rute dengan tabrakan asli, dan memainkan ketiga akhir. `--gambar-episode1` menyimpan gambar tiap adegan. Belum ada simpan/muat.
+
+## Memori
+
+Kota dibangun dan dibongkar terus selagi pemain berjalan. Pembungkus C# sebuah mesh menahan mesh itu, juga di memori GPU, sampai pengumpul sampah menemukannya. Karena itu setiap mesh diserahkan ke node lalu pembungkusnya dilepas (`Titip`), dan mesh yang diisi ulang tiap langkah (kertas beterbangan) memakai satu mesh tetap.
+
+`--cek-tahan=3` berjalan 3 menit dan gagal bila memori naik lebih dari 160 MB sesudah setengah menit pertama. Sebelum perbaikan: naik sekitar 130 MB per 30 detik. Sesudahnya: 944 MB pada detik ke-30 dan pada detik ke-360.
+
+Windows memakai Vulkan. Direct3D 12 menaruh setiap buffer pada kelipatan 64 KB, sehingga 20 ribu buffer kecil berisi 462 MB memakan sekitar 1,5 GB. Belum diukur di PC Rumi; `Main Episode 1 (cadangan).cmd` menjalankan Direct3D 12.

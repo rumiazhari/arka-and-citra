@@ -24,16 +24,16 @@ public partial class PainterlyBenchmark
         public void Rod(Vector3 a,Vector3 b,float r,string tint,FinishKind k=FinishKind.Iron)
             =>Part(k).Beam(a,b,r,tint,10);
         public void Finish(){
-            if(clear!=null && clear.Shape.Triangles>0)root.AddChild(new MeshInstance3D{
-                Name="Kaca bening",Mesh=clear.Shape.Finish(),MaterialOverride=game.V2CounterGlass(),
-                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+            if(clear!=null && clear.Shape.Triangles>0)root.AddChild(Titip(new MeshInstance3D{
+                Name="Kaca bening",MaterialOverride=game.V2CounterGlass(),
+                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off},clear.Shape.Finish()));
             foreach(var (kind,j) in parts){
                 if(j.Shape.Triangles==0)continue;
                 if(!game.dryFinishes.TryGetValue(kind,out var mat)){
                     mat=game.KotaMaterial(new Color("#d1bc9e"),.31f,kind,true);
                     game.dryFinishes.Add(kind,mat);
                 }
-                root.AddChild(new MeshInstance3D{Mesh=j.Shape.Finish(),MaterialOverride=mat});
+                root.AddChild(Titip(new MeshInstance3D{MaterialOverride=mat},j.Shape.Finish()));
             }
         }
     }
@@ -166,7 +166,7 @@ public partial class PainterlyBenchmark
                 }
             }
             if(underside.Shape.Triangles>0)
-                full.AddChild(new MeshInstance3D{Name="Plafon",Mesh=underside.Shape.Finish(),MaterialOverride=plasterCeiling});
+                full.AddChild(Titip(new MeshInstance3D{Name="Plafon",MaterialOverride=plasterCeiling},underside.Shape.Finish()));
             slab.Finish();skin.Finish();curb.Finish();
             if(plan.Flight is {} steps)BuildFlight(plan,f,steps,stair,root);
             foreach(var b in plan.Levels[f])FurnishSpace(plan,b,f,root,full,low);

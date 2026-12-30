@@ -34,6 +34,11 @@ try {
     $code = $LASTEXITCODE
     $ring | Where-Object { "$_" -match 'ERROR|TEMBOK' } | Write-Host
     if ($code -ne 0 -or ($ring -join "`n") -notmatch 'TEMBOK PASS') { throw 'Ring wall is not closed' }
+    # A long walk: what the streamed city leaves behind must really be released.
+    $walk = & $Godot --headless --path $root --fixed-fps 60 -- --kelurahan --still --first-person --quality=low --cek-tahan=3 2>&1
+    $code = $LASTEXITCODE
+    $walk | Where-Object { "$_" -match 'ERROR|TAHAN' } | Write-Host
+    if ($code -ne 0 -or ($walk -join "`n") -notmatch 'TAHAN PASS') { throw 'Memory keeps climbing while walking' }
     # Episode 1: every branch of the script, every errand on foot, all three endings.
     $story = & $Godot --headless --path $root -- --episode1 --still --cek-episode1 2>&1
     $code = $LASTEXITCODE

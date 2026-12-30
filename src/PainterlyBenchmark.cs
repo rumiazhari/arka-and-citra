@@ -51,12 +51,16 @@ public partial class PainterlyBenchmark : Node3D
         if(smoke) RunChecks();
     }
     private float R(float a,float b) => a+(b-a)*(float)rng.NextDouble();
-    private MeshInstance3D Mesh(Mesh mesh,Vector3 pos,string color,Node3D? parent=null,float wear=.48f,FinishKind kind=FinishKind.Paint)
+    private MeshInstance3D Mesh(Mesh mesh,Vector3 pos,string color,Node3D? parent=null,float wear=.48f,FinishKind kind=FinishKind.Paint,bool titip=false)
     {
         var n=new MeshInstance3D { Mesh=mesh, Position=pos, MaterialOverride=Mat(color,wear,kind) };
         if(kind==FinishKind.Pane)n.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
-        (parent??world).AddChild(n);meshCount++;return n;
+        (parent??world).AddChild(n);meshCount++;if(titip)mesh.Dispose();return n;
     }
+    // A managed wrapper keeps its mesh alive, also in video memory, until the
+    // garbage collector finds it. The city streams thousands of meshes a minute,
+    // so the node must be the only owner: freeing the node then frees the mesh.
+    internal static MeshInstance3D Titip(MeshInstance3D m,Mesh mesh){m.Mesh=mesh;mesh.Dispose();return m;}
     private MeshInstance3D Box(Vector3 pos,Vector3 size,string color,Node3D? parent=null,float wear=.48f)
         => Mesh(new BoxMesh { Size=size },pos,color,parent,wear);
     private MeshInstance3D Ball(Vector3 pos,Vector3 scale,string color,Node3D? parent=null)

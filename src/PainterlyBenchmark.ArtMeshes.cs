@@ -89,6 +89,7 @@ public partial class PainterlyBenchmark
         { HardFaces(true); Quad(a,b,c,d,tint); HardFaces(false); }
         public void FlatTri(Vector3 a,Vector3 b,Vector3 c,Color tint)
         { HardFaces(true); Tri(a,b,c,tint); HardFaces(false); }
+        // Whoever hands this mesh to a node should dispose the wrapper (see Titip).
         public ArrayMesh Finish(){
             using(st){
                 st.GenerateNormals();
@@ -145,7 +146,7 @@ public partial class PainterlyBenchmark
     private MeshInstance3D Authored(Sculpt s,Vector3 p,string pigment,Node3D? parent=null,float wear=.5f,FinishKind kind=FinishKind.Paint)
     {
         authoredMeshes++;
-        var part=Mesh(s.Finish(),p,pigment,parent,wear,kind);
+        var part=Mesh(s.Finish(),p,pigment,parent,wear,kind,true);
         if(kampung && (s.Animated || kind==FinishKind.Leaf) &&
             part.MaterialOverride is ShaderMaterial paint && !movingMaterials.Contains(paint))
             movingMaterials.Add(paint);

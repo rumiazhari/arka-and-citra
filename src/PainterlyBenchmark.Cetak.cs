@@ -66,14 +66,28 @@ public partial class PainterlyBenchmark
             for(int i=0;i+1<p.Length;i++)for(int j=0;j<sisi;j++){int a=o+i*(sisi+1)+j,b=a+1,c=b+sisi+1,d=a+sisi+1;I.AddRange([a,c,d,a,b,c]);}
         }
         public ArrayMesh Jadi(){
-            var m=new ArrayMesh();if(I.Count==0)return m;var a=new Godot.Collections.Array();a.Resize((int)Godot.Mesh.ArrayType.Max);
-            a[(int)Godot.Mesh.ArrayType.Vertex]=V.ToArray();a[(int)Godot.Mesh.ArrayType.Normal]=N.ToArray();a[(int)Godot.Mesh.ArrayType.TexUV]=U.ToArray();a[(int)Godot.Mesh.ArrayType.TexUV2]=U2.ToArray();
-            a[(int)Godot.Mesh.ArrayType.Color]=C.ToArray();a[(int)Godot.Mesh.ArrayType.Index]=I.ToArray();m.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles,a);return m;
+            var m=new ArrayMesh();Isi(m);return m;
+        }
+        public void Kosongkan(){V.Clear();N.Clear();U.Clear();U2.Clear();C.Clear();I.Clear();}
+        // Filled again and again: keep the arrays, padded with empty triangles.
+        private Vector3[]? v0,n0;private Vector2[]? u0,w0;private Color[]? c0;private int[]? i0;
+        public void Ulang(ArrayMesh m){
+            m.ClearSurfaces();if(I.Count==0)return;
+            if(v0==null||v0.Length<V.Count){int k=(V.Count/1024+1)*1024;v0=new Vector3[k];n0=new Vector3[k];u0=new Vector2[k];w0=new Vector2[k];c0=new Color[k];}
+            if(i0==null||i0.Length<I.Count)i0=new int[(I.Count/3072+1)*3072];
+            V.CopyTo(v0);N.CopyTo(n0!);U.CopyTo(u0!);U2.CopyTo(w0!);C.CopyTo(c0!);I.CopyTo(i0);Array.Fill(v0,V[0],V.Count,v0.Length-V.Count);Array.Fill(i0,0,I.Count,i0.Length-I.Count);
+            Susun(m,v0,n0!,u0!,w0!,c0!,i0);
+        }
+        public void Isi(ArrayMesh m){m.ClearSurfaces();if(I.Count>0)Susun(m,V.ToArray(),N.ToArray(),U.ToArray(),U2.ToArray(),C.ToArray(),I.ToArray());}
+        private static void Susun(ArrayMesh m,Vector3[] v,Vector3[] n,Vector2[] u,Vector2[] w,Color[] c,int[] i){
+            using var a=new Godot.Collections.Array();a.Resize((int)Godot.Mesh.ArrayType.Max);
+            a[(int)Godot.Mesh.ArrayType.Vertex]=v;a[(int)Godot.Mesh.ArrayType.Normal]=n;a[(int)Godot.Mesh.ArrayType.TexUV]=u;a[(int)Godot.Mesh.ArrayType.TexUV2]=w;
+            a[(int)Godot.Mesh.ArrayType.Color]=c;a[(int)Godot.Mesh.ArrayType.Index]=i;m.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles,a);
         }
     }
     private MeshInstance3D? CetakPasang(Cetakan c,Node3D parent,string nama,bool bayang=true){
         if(c.I.Count==0)return null;
-        var m=new MeshInstance3D{Name=nama,Mesh=c.Jadi(),MaterialOverride=cetakBahan,CastShadow=bayang?GeometryInstance3D.ShadowCastingSetting.DoubleSided:GeometryInstance3D.ShadowCastingSetting.Off};
+        var m=Titip(new MeshInstance3D{Name=nama,MaterialOverride=cetakBahan,CastShadow=bayang?GeometryInstance3D.ShadowCastingSetting.DoubleSided:GeometryInstance3D.ShadowCastingSetting.Off},c.Jadi());
         parent.AddChild(m);return m;
     }
 }

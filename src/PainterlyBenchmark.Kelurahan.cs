@@ -169,6 +169,7 @@ public partial class PainterlyBenchmark
         if(args.Contains("--gambar-kumuh")){potret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--gambar-tingkat")){tkPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--gambar-barang")){brgPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
+        if(args.FirstOrDefault(a=>a.StartsWith("--cek-tahan")) is {} tahan){TahanCek(tahan.Contains('=')?float.Parse(tahan.Split('=')[1],System.Globalization.CultureInfo.InvariantCulture):6);return;}
         if(args.Contains("--cek-tembok")){TbPeriksa();return;}
         if(args.Contains("--gambar-tembok")){tbPotret=true;guide.Visible=false;worldShot=0;int at=Array.FindIndex(args,a=>a.StartsWith("--bidik="));potretPilih=at<0?null:args[at][8..].Split(',').Select(int.Parse).ToArray();}
         if(args.Contains("--cek-luar")){LuPeriksa();return;}
@@ -276,10 +277,11 @@ public partial class PainterlyBenchmark
         StreetCrowd(0);TkKerumunan(0);HidupLangkah(0);AmbangLangkah(0);
         lookPitch=index==0?-.025f:-.09f;KotaCamera();
     }
+    private bool kotaTiba=true;private readonly List<(Persil H,bool Detail,float Urut)> kotaAntre=new();
     private void StreamKota(){
         if(visitPlan is {} active && !Indoors && active.Home.Door.DistanceTo(feet)>4)LeaveHouse();
         if(tembok)TpAlirkan(lastBlock.X==-500);
-        var key=BlockOf(feet);
+        var key=BlockOf(feet);if(lastBlock.X==-500)kotaTiba=true;
         if(key!=lastBlock){
             foreach(var h in around)if(h.Centre.DistanceTo(feet)>94)DropHouse(h);
             around.Clear();
@@ -288,6 +290,10 @@ public partial class PainterlyBenchmark
             LocalStreets(key);lastBlock=key;
             KAV2StreamSocial();
         }
+        // On arrival everything is raised at once. While walking only what is
+        // needed near the player is; the rest waits its turn, nearest first,
+        // so that no single step carries a whole street.
+        bool tiba=kotaTiba;kotaTiba=false;kotaAntre.Clear();
         foreach(var h in around){
             float distance=feet.DistanceTo(h.Centre);
             if(distance>94){DropHouse(h);continue;}
@@ -297,8 +303,14 @@ public partial class PainterlyBenchmark
                 h.RoadWidth=KAV2RoadWidthAt(probe);
             }
             if(h.Shell!=null && h.Detail==detail)continue;
-            DropHouse(h);h.Detail=detail;RaiseHouse(h);
+            if(tiba || h.Shell==null && distance<46 || detail && distance<20)Bangun(h,detail);
+            else kotaAntre.Add((h,detail,h.Shell==null?distance-40:distance));
         }
+        if(kotaAntre.Count>0){
+            kotaAntre.Sort((a,b)=>a.Urut.CompareTo(b.Urut));long mulai=System.Diagnostics.Stopwatch.GetTimestamp();
+            foreach(var (h,detail,_) in kotaAntre){Bangun(h,detail);if(System.Diagnostics.Stopwatch.GetElapsedTime(mulai).TotalMilliseconds>2.5)break;}
+        }
+        void Bangun(Persil h,bool detail){DropHouse(h);h.Detail=detail;RaiseHouse(h);}
         TkAlirkan();
     }
     private static void DropHouse(Persil h){
@@ -371,8 +383,8 @@ public partial class PainterlyBenchmark
                 show=closest.DistanceTo(h.Centre)>10 || closest.DistanceTo(feet)>h.Tingkat*2.6f+7;
                 if(!show){
                     var ray=feet.DirectionTo(target)*(h.Tingkat*2.6f+.65f);
-                    show=!Geometry2D.IsPointInPolygon(feet,h.V)&&!Enumerable.Range(0,h.V.Length).Any(i=>
-                        Geometry2D.SegmentIntersectsSegment(feet,feet+ray,h.V[i],h.V[(i+1)%h.V.Length]).VariantType!=Variant.Type.Nil);
+                    show=!Geometry2D.IsPointInPolygon(feet,h.V);
+                    for(int i=0;show&&i<h.V.Length;i++)show=Geometry2D.SegmentIntersectsSegment(feet,feet+ray,h.V[i],h.V[(i+1)%h.V.Length]).VariantType==Variant.Type.Nil;
                 }
             }
             if(Indoors && visitPlan!.Home==h)show=false;

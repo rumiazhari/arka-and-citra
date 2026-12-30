@@ -86,7 +86,7 @@ public partial class PainterlyBenchmark
             if(!l.Ruang[i].Bilik){g.Pola=0;var u=l.Ruang[i].Pintu.Lubang;g.K(u.Cx,.0f,u.Cz,u.W,.022f,u.L,l.Ruang[i].Jenis=="WC"?"#6f6a62":"#8b6a48",l.Ruang[i].Jenis=="WC"?Bh.Glasir:Bh.Kayu,.004f);}
         }
         Pasang(g,root,"Ubin");
-        if(atas.Shape.Triangles>0)full.AddChild(new MeshInstance3D{Name="Plafon",Mesh=atas.Shape.Finish(),MaterialOverride=plasterCeiling});
+        if(atas.Shape.Triangles>0)full.AddChild(Titip(new MeshInstance3D{Name="Plafon",MaterialOverride=plasterCeiling},atas.Shape.Finish()));
     }
 
     private const float TinggiPotong=.42f;
