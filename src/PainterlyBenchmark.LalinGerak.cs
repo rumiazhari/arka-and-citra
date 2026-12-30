@@ -102,6 +102,7 @@ public partial class PainterlyBenchmark
         // Swing towards the wider side: away from the edge one is keeping to.
         v.Putaran=v.S>=0?-1:1;var u=junctions[v.From].Point.DirectionTo(junctions[v.To].Point);if(v.Arah.Orthogonal().Dot(u.Orthogonal())<0)v.Putaran=-v.Putaran;
     }
+    private float LlLuarJalan(Vector2 p){float off=9;foreach(var (a,b,w) in KAV2StreetEdges(p))off=Min(off,Geometry2D.GetClosestPointToSegment(p,a,b).DistanceTo(p)-w*.5f);return off;}
     private void LlBalik(Kendaraan v,float dt){
         if(dt<=0)return;v.LamaPutar+=dt;
         var u=junctions[v.To].Point.DirectionTo(junctions[v.From].Point);float sisa=Mathf.AngleDifference(v.Heading,Atan2(u.X,u.Y));
@@ -115,6 +116,8 @@ public partial class PainterlyBenchmark
         float laju=v.Mobil?.85f:v.Kecil?.95f:.7f;v.Speed=Mathf.MoveToward(v.Speed,laju,dt*1.2f);v.Rem=false;
         float ds=v.Gigi*v.Speed*dt;LlGulirke(v,ds,v.Setir,out var F,out var R,out var h);
         bool boleh=LlBolehPose(v,F,R,ds,out var k,out _);
+        // Open ground beside the lane is somebody's yard: change gear at its edge.
+        if(boleh){float luar=LlLuarJalan((F+R)*.5f);if(luar>.15f&&luar>LlLuarJalan(v.At)+1e-4f)boleh=false;}
         // Room to spare matters for the next cut, so no gear is held for ever.
         if(boleh&&v.Tempuh<(v.Gigi>0?6:v.Panjang*1.15f)){v.Tempuh+=Abs(ds);LlGerakkan(v,F,R,h,ds,dt);LlMiringkan(v,dt);v.Diam=Max(0,v.Diam-dt*.3f);return;}
         v.Speed=0;v.Rem=true;

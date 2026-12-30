@@ -232,6 +232,8 @@ public partial class PainterlyBenchmark
                     if(i%24!=0)continue;
                     float off=float.MaxValue;
                     foreach(var (a,b,w) in KAV2StreetEdges(v.At))off=Min(off,Geometry2D.GetClosestPointToSegment(v.At,a,b).DistanceTo(v.At)-w*.5f);
+                    // Pulling in to a parking spot beside the lane: the spot itself is the limit.
+                    if(v.Tuju is {} t&&Abs(t.Lat)>LebarRuas(v.From,v.To)*.5f)off-=Abs(t.Lat)-LebarRuas(v.From,v.To)*.5f;
                     if(off>worst){worst=off;siapa=$"{v.Jenis}/{v.Kini} S={v.S:F2} lebar={LebarRuas(v.From,v.To):F1} t={v.Distance:F1}/{junctions[v.From].Point.DistanceTo(junctions[v.To].Point):F1} putar={v.Putar:F1} lat={v.Tuju?.Lat:F2}";}
                 }
             }

@@ -48,6 +48,8 @@ public partial class PainterlyBenchmark
             System.Array.Clear(vfxStrides);
             return;
         }
+        // The street list grows and shrinks as people leave houses and board an angkot.
+        if(vfxStrides.Length<neighbours.Count+1)System.Array.Resize(ref vfxStrides,neighbours.Count+17);
         if(!DiAtas)VfxTrack((Figure)walker,0,dt);
         else vfxStrides[0]=default;
         for(int i=0;i<neighbours.Count;i++){
