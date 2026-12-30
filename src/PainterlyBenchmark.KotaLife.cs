@@ -244,6 +244,7 @@ public partial class PainterlyBenchmark
         for(int i=0;i<4;i++)for(int j=0;j<2;j++)
             Spin(iron,new(-.51f+i*.17f,.88f+j*.25f,.11f),"#c59c62",(.063f,0),(.073f,.054f),(.042f,.095f),(0,.105f));
         Spin(iron,new(.366f,.88f,0),"#b9aea2",(.19f,0),(.211f,.244f),(.23f,.26f),(.043f,.34f),(0,.37f));
+        if(vfxOn)VfxUap(n,new(.366f,1.245f,0),seed);
         wood.Beam(new(-.5f,.83f,-.2f),new(-.5f,2.26f,-.2f),.023f,"#705342");
         for(int j=0;j<12;j++){
             Vector3 Edge(int i)=>new(-.5f+.883f*Cos(i*Tau/12),1.95f,-.2f+.794f*Sin(i*Tau/12));
