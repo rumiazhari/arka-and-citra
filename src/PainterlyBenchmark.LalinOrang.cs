@@ -262,7 +262,7 @@ public partial class PainterlyBenchmark
             case Urusan.Jemput:if(tamu==null){Selesai();break;}
                 if(tamu.Langkah==1){ // waits behind the door until the ride is there
                     if(HuniMinta(t.Rumah!) is not {} hu){if(v.Waktu>9)Selesai();break;}if(!hu.Siap){if(v.Waktu>25)Selesai();break;}
-                    if(!tamu.Ada){if(t.Rumah!.Buka>.02f&&!hu.Terbuka)break;if(hu.Terbuka&&t.Rumah.Buka>.02f){hu.Terbuka=false;break;}tamu.K.At=t.Rumah.Door-t.Rumah.Out*.80f;tamu.K.Yaw=Atan2(t.Rumah.Out.X,t.Rumah.Out.Y);tamu.K.Macet=0;tamu.F.TopLevel=true;tamu.Darat=true;tamu.Ada=true;tamu.F.Visible=true;HuniLapis(tamu.F,3);}
+                    if(!tamu.Ada){if(t.Rumah!.Buka>.02f&&!hu.Terbuka)break;if(hu.Terbuka&&t.Rumah.Buka>.02f){hu.Terbuka=false;break;}tamu.K.At=t.Rumah.Door-t.Rumah.Out*.80f;tamu.K.Yaw=Atan2(t.Rumah.Out.X,t.Rumah.Out.Y);tamu.K.Macet=0;tamu.F.TopLevel=true;tamu.Darat=true;tamu.Ada=true;tamu.F.Visible=true;HuniLapis(tamu.F,3);LlTaruhOrang(tamu.K);tamu.F.Berdiri(0,.03f,idleTime);break;} // already standing there when the door starts to open
                     if(!HuniTamuKeluar(t.Rumah!,tamu.K,t.Depan,ref tamu.Pintu,dt))break;tamu.Langkah=2;tamu.T=0;LlUcap(tamu.F,"Bang, sini!",1.8f);break;}
                 v.Penumpang=true;if(tamu.T>.8f){v.Kini=Tahap.Naik;v.Waktu=0;}break;
             case Urusan.Jualan:LlJualan(v,sopir,dt,Selesai);break;

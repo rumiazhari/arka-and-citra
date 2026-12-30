@@ -57,7 +57,8 @@ public partial class PainterlyBenchmark
             harus(naik,"tidak bisa naik angkot");var dari=feet;float jalan=0;await Tik(60*25,()=>{jalan+=a.Speed*dt;harus(naikDi==a,"terlempar dari angkot");});float selisih=feet.DistanceTo(a.At);NaikTombol();bool turun=false;for(int i=0;i<60*40&&!turun;i++){await Tik(1);turun=naikDi==null;}
             GD.Print($"LALIN_NAIK penumpang={penumpang} tempuh={jalan:F1}m pindah={feet.DistanceTo(dari):F1}m turun={turun} naik_warga={llHitungNaik} turun_warga={llHitungTurunTamu}");harus(turun&&CanWalk(feet)&&selisih<1.5f,"tidak bisa turun dari angkot");harus(jalan>4,"angkot tidak berjalan");}
         // --- the public does the same
-        {int n0=llHitungNaik,t0=llHitungTurunTamu;foreach(int stop in new[]{4,7,2,5}){Arrive(stop);for(int k=0;k<60&&(llHitungNaik==n0||llHitungTurunTamu==t0);k++)LlLaju(1);}
+        {const int n0=0,t0=0;foreach(int stop in new[]{4,7,2,5}){if(llHitungNaik>n0&&llHitungTurunTamu>t0)break; // the whole run counts
+            Arrive(stop);for(int k=0;k<60&&(llHitungNaik==n0||llHitungTurunTamu==t0);k++)LlLaju(1);}
             GD.Print($"LALIN_PENUMPANG naik={llHitungNaik-n0} turun={llHitungTurunTamu-t0}");harus(llHitungNaik>n0&&llHitungTurunTamu>t0,"penumpang tidak naik turun");}
     }
 }

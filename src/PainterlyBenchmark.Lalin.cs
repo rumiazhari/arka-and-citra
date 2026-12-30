@@ -220,7 +220,7 @@ public partial class PainterlyBenchmark
             // Streets are drawn by length, width and shop fronts: wide busy ones fill first.
             var (i,j,_)=LlRuasAcak(v.Mobil?1:0);if(LebarRuas(i,j)<v.Need)continue;if(rng.Next(2)==0)(i,j)=(j,i);
             var a=junctions[i].Point;var b=junctions[j].Point;float len=a.DistanceTo(b);if(len<v.Panjang+1)continue;float t=R(v.Panjang+.3f,len-.3f);var u=a.DirectionTo(b);var p=a+u*(t-v.Panjang*.5f);
-            float d=p.DistanceTo(feet);if(d<(v.Mobil?8:5.5f)||d>38||llJeda0>0&&(Tampak(p,true)||Tampak(p-u*(v.Panjang*.6f+1),true)||Tampak(p+u*(v.Panjang*.6f+1),true)))continue;
+            float d=p.DistanceTo(feet);if(d<(v.Mobil?8:5.5f)||d>38||llJeda0>0&&LlTampakBadan(v,p,u,true))continue;
             if(trafik.Any(o=>o!=v&&o.Active&&o.At.DistanceSquaredTo(p)<(v.Mobil||o.Mobil?46:10)))continue;
             v.Dari=-1;v.From=i;v.To=j;v.Distance=t;v.S=Min(LebarRuas(i,j)*.21f,LlTepi(v,i,j));v.Heading=Atan2(u.X,u.Y);v.F=LlTitik(v,t,v.S,out _);v.R=v.F-u*v.Panjang;v.At=(v.F+v.R)*.5f;
             if(neighbours.Any(n=>n.Actor.Visible&&Geometry2D.GetClosestPointToSegment(new(n.Actor.Position.X,n.Actor.Position.Z),v.F,v.R).DistanceTo(new(n.Actor.Position.X,n.Actor.Position.Z))<v.Setengah+.5f))continue;
@@ -235,7 +235,12 @@ public partial class PainterlyBenchmark
         return false;
     }
     private float LlTepi(Kendaraan v,int i,int j)=>Max(0,BrgSisa(LebarRuas(i,j))-v.Setengah-.02f);
-    private bool LlTampakV(Kendaraan v)=>Tampak(v.At)||Tampak(v.F+v.Arah*v.Moncong)||Tampak(v.R-v.Arah*.5f);
+    private bool LlTampakV(Kendaraan v)=>LlTampakBadan(v,v.At,v.Arah,false);
+    // Any corner of the body counts: a gap between two houses is enough to be seen through.
+    private bool LlTampakBadan(Kendaraan v,Vector2 p,Vector2 u,bool luas){
+        float l=v.Panjang*.6f+1,s=v.Mobil?.95f:.45f;var o=u.Orthogonal();
+        for(int i=-2;i<=2;i++)for(int j=-1;j<=1;j++)if(Tampak(p+u*(i*.5f*l)+o*(j*s),luas))return true;return false;
+    }
     private void LlMatikan(Kendaraan v){if(v==naikDi)NaikLepas();LlKosongkanBangku(v);if(v.Tuju?.Rumah is {} tujuan)foreach(var a in v.Awak)HuniTamuLupa(tujuan,ref a.Pintu);v.Active=false;v.Root.Visible=false;if(v.Slot?.Isi==v)v.Slot.Isi=null;if(v.Tuju?.Slot?.Isi==v)v.Tuju.Slot.Isi=null;v.Slot=null;v.Tuju=null;v.Protes=null;v.Sembarang=false;foreach(var a in v.Awak)LlKembali(v,a);}
     private void LlReset(){
         foreach(var x in llInsiden.ToArray())LlTutup(x);foreach(var p in llProtes)LlLepas(p.P);llProtes.Clear();
