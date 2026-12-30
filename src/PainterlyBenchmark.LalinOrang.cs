@@ -20,7 +20,7 @@ public partial class PainterlyBenchmark
     private void LlMulai(){
         foreach(var v in trafik)v.Awak=v.Crew.Select((f,i)=>new Awak(f,i)).ToArray();
         for(int i=0;i<9;i++){var l=new Label3D{Billboard=BaseMaterial3D.BillboardModeEnum.Enabled,PixelSize=.0030f,FontSize=56,OutlineSize=16,Modulate=new Color("#fff6da"),OutlineModulate=new Color("#1a1410"),Visible=false,NoDepthTest=true,RenderPriority=8,OutlineRenderPriority=7};world.AddChild(l);llUcapan.Add(new(l));}
-        LlParkirMulai();
+        LlParkirMulai();foreach(float need in trafik.Select(v=>v.Need).Distinct())LlJaring(need);
     }
     // Where people and wheels are drawn from: street area, weighted by shop fronts.
     private void LlHitungRuas(){

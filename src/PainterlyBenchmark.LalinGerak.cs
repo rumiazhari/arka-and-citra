@@ -18,7 +18,7 @@ public partial class PainterlyBenchmark
         Roda.Sepeda=>new(82,.9f,1.9f,3.6f,.72f,2.6f),Roda.Gerobak=>new(150,.55f,1.2f,2.4f,.9f,1.6f),Roda.Becak=>new(215,.6f,1.5f,2.8f,.80f,1.5f),
         Roda.Angkot=>new(1210,1.35f,2.4f,6.8f,.59f,.95f),Roda.Pikap=>new(1180,1.3f,2.4f,6.6f,.59f,.95f),Roda.Minibus=>new(1240,1.5f,2.5f,7f,.66f,.95f),_=>new(225,2.1f,2.7f,6.2f,.70f,2.4f)};
     private sealed partial class Kendaraan{
-        public Mesin M;public float Akses,Buntut=.34f,Mundur,JedaMundur,Tahan,Oleng;public int Gigi=1,Potong,Cuts;public bool Angkat,Rem,Nyasar;public float Lm,Tengah,Gores;public float Ganti,Tempuh,LamaPutar;public int Sein;
+        public Mesin M;public float Akses,Buntut=.34f,Mundur,JedaMundur,Tahan,Oleng;public int Gigi=1,Potong,Cuts;public bool Angkat,Rem;public float Tertahan,Lm,Tengah,Gores;public float Ganti,Tempuh,LamaPutar;public int Sein;
         public Vector2 Ekor=>R-Arah*(Buntut-Setengah); // centre of the last body disc
     }
     private int llHitungMundur,llHitungSenggolBenda,llHitungTabrakBenda,llHitungTabrakPemain;private float llTekukMaks,llSelipMaks,llAksesMaks,llRemMaks;
@@ -96,8 +96,7 @@ public partial class PainterlyBenchmark
 
     // ---- turning round ------------------------------------------------------
     private void LlMulaiBalik(Kendaraan v,string sebab){
-        // A lane narrower than the car is long leaves no way round: reverse out of it.
-        if(v.Mobil&&sebab!="mundur"&&LebarRuas(v.From,v.To)<4.7f){LlCatat("mundur-keluar");v.Diam=0;v.Nyasar=true;v.Mundur=99;v.Lm=0;return;}
+        // Only for a street with no way on at all; the routes never lead into one.
         LlCatat("putar-"+sebab);v.Diam=0;v.Putar=PI;v.Gigi=1;v.Ganti=0;v.Cuts=0;v.Tempuh=0;v.LamaPutar=0;v.Angkat=false;v.Mundur=0;llHitungPutar++;
         // Swing towards the wider side: away from the edge one is keeping to.
         v.Putaran=v.S>=0?-1:1;var u=junctions[v.From].Point.DirectionTo(junctions[v.To].Point);if(v.Arah.Orthogonal().Dot(u.Orthogonal())<0)v.Putaran=-v.Putaran;
@@ -129,7 +128,7 @@ public partial class PainterlyBenchmark
             LlCatat("putar-buntu"+(v.Mobil?"M":""));
             if(!v.Mobil){v.Angkat=true;v.Waktu=0;}
             else if(v.At.DistanceTo(feet)>9&&!LlTampakV(v))LlMatikan(v);
-            else{v.Nyasar=true;v.Cuts=0;v.LamaPutar=0;v.Putar=0;v.Mundur=99;} // too tight: back out the way it came
+            else{v.Cuts=0;v.LamaPutar=0;v.Putar=0;v.Mundur=99;} // too tight: back out the way it came
         }
     }
     // Riders who cannot turn in a gang lift or drag the machine round by hand.
@@ -145,7 +144,7 @@ public partial class PainterlyBenchmark
     // Whoever stands in the swing of a turning machine rolls back a little.
     private static void LlBeriRuang(Kendaraan o,Kendaraan v){if(o.Kini==Tahap.Jalan&&o.Putar<=0&&o.Mundur<=0&&o.JedaMundur<=0&&o.Speed<.3f&&o.Arah.Dot(v.At-o.At)>0){o.Mundur=o.Mobil?1.4f:1.0f;o.Potong=0;o.Lm=0;}}
     private void LlSelesaiBalik(Kendaraan v){
-        v.Putar=0;v.Diam=0;v.JedaPutar=14;v.Angkat=false;v.Speed*=.6f;(v.From,v.To)=(v.To,v.From);v.Dari=-1;v.Sisa.Clear();if(v.Tuju?.Slot is {} q&&q.Isi==v)q.Isi=null;
+        v.Putar=0;v.Diam=0;v.Angkat=false;v.Speed*=.6f;(v.From,v.To)=(v.To,v.From);v.Dari=-1;v.Sisa.Clear();if(v.Tuju?.Slot is {} q&&q.Isi==v)q.Isi=null;
         LlUkurJalur(v,false);LlRencana(v);
     }
 

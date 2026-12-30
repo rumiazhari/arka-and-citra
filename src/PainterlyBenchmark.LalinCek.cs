@@ -28,6 +28,7 @@ public partial class PainterlyBenchmark
                 }
             }
             if(bagian is 0 or 1){
+                LlCekRute();
                 int resmi=0;foreach(int stop in arg.Contains("--tenang")?new[]{0}:new[]{0,2,4,5,7}){
                     Arrive(stop);var lama=idleTime;for(int k=0;k<42;k++){LlLaju(1,Ukur);resmi+=trafik.Count(v=>v.Active&&v.Slot is {Resmi:true});}
                     GD.Print($"LALIN_LOKASI {stop} aktif={trafik.Count(v=>v.Active)} jalan={trafik.Count(v=>v.Active&&v.Kini==Tahap.Jalan&&v.Speed>.3f)} parkir={trafik.Count(v=>v.Active&&v.Kini==Tahap.Urus)} kantong_dekat={llKantong.Count(g=>g.P.DistanceTo(feet)<30)}");
@@ -35,10 +36,10 @@ public partial class PainterlyBenchmark
                 }
                 GD.Print($"LALIN_TERTIB jenis={macam.Count} kiri={(gerak>0?100*kiri/gerak:0)}% tumpuk={tumpuk}/{cekKend} tembus={tembus}/{cekOrang} macet_maks={macet:F1}s ({kunciMacet}) tangan={tangan*100:F1}cm ({kunciTangan}) sol={sol*100:F1}cm ({kunciSol}) {string.Join(" ",contoh.OrderByDescending(c=>c.Value).Take(9).Select(c=>c.Key+"x"+c.Value))}");
                 GD.Print($"LALIN_RINCI kantong={llKantong.Count} {string.Join(" ",llCatat.OrderByDescending(c=>c.Value).Select(c=>c.Key+"="+c.Value))}");
-                GD.Print($"LALIN_KEGIATAN urusan={llHitungAntar} parkir={llHitungParkir} resmi_detik={resmi} sembarang={llHitungSalah} hindar={llHitungHindar} lompat={llHitungLompat} klakson={llHitungKlakson} putar={llHitungPutar} papasan={llHitungPapasan} protes={llHitungProtes} dorong={llHitungDorong} panggil={llHitungPanggil} celaka={string.Join(",",llHitungAkibat)}");
+                GD.Print($"LALIN_KEGIATAN urusan={llHitungAntar} parkir={llHitungParkir} resmi_detik={resmi} sembarang={llHitungSalah} hindar={llHitungHindar} lompat={llHitungLompat} klakson={llHitungKlakson} putar={llHitungPutar} cari_jalan_lain={llHitungLain} papasan={llHitungPapasan} protes={llHitungProtes} dorong={llHitungDorong} panggil={llHitungPanggil} celaka={string.Join(",",llHitungAkibat)}");
                 Harus(macam.Count>=7,$"hanya {macam.Count} jenis kendaraan");Harus(gerak>0&&kiri>gerak*.7f,"kendaraan tidak di lajur kiri");Harus(tumpuk<=cekKend*.004f,$"kendaraan bertumpuk {tumpuk}/{cekKend}");Harus(tembus<=cekOrang*.004f,$"orang di dalam kendaraan {tembus}/{cekOrang}");
                 Harus(tangan<.05f,$"tangan lepas dari setang {tangan:F3} m");Harus(sol<.06f,$"kaki lepas dari pijakan {sol:F3} m");Harus(macet<26,$"macet {macet:F0} detik");
-                Harus(llHitungAntar>=8&&llHitungParkir>=12,"kendaraan tidak punya kegiatan");Harus(resmi>0,"tempat parkir tidak terpakai");Harus(llHitungHindar>=10,"orang tidak menghindar");
+                Harus(llHitungPutar==0,$"{llHitungPutar} kendaraan putar balik di tengah jalan");Harus(llHitungAntar>=8&&llHitungParkir>=12,"kendaraan tidak punya kegiatan");Harus(resmi>0,"tempat parkir tidak terpakai");Harus(llHitungHindar>=10,"orang tidak menghindar");
             }
             if(bagian is 0 or 2){
                 // Each ending is forced once; contact itself still has to happen by motion.

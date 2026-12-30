@@ -234,7 +234,7 @@ public partial class PainterlyBenchmark
                     foreach(var (a,b,w) in KAV2StreetEdges(v.At))off=Min(off,Geometry2D.GetClosestPointToSegment(v.At,a,b).DistanceTo(v.At)-w*.5f);
                     // Pulling in to a parking spot beside the lane: the spot itself is the limit.
                     if(v.Tuju is {} t&&Abs(t.Lat)>LebarRuas(v.From,v.To)*.5f)off-=Abs(t.Lat)-LebarRuas(v.From,v.To)*.5f;
-                    if(off>worst){worst=off;siapa=$"{v.Jenis}/{v.Kini} S={v.S:F2} lebar={LebarRuas(v.From,v.To):F1} t={v.Distance:F1}/{junctions[v.From].Point.DistanceTo(junctions[v.To].Point):F1} putar={v.Putar:F1} lat={v.Tuju?.Lat:F2} v={v.Speed:F2} setir={v.Setir:F2} mundur={v.Mundur:F1} jeda={v.JedaPutar:F1} hadap={Mathf.AngleDifference(Atan2(junctions[v.To].Point.X-junctions[v.From].Point.X,junctions[v.To].Point.Y-junctions[v.From].Point.Y),v.Heading):F2} dari={v.Dari} waktu={v.Waktu:F1} F={v.F} a={junctions[v.From].Point} b={junctions[v.To].Point}";}
+                    if(off>worst){worst=off;siapa=$"{v.Jenis}/{v.Kini} S={v.S:F2} lebar={LebarRuas(v.From,v.To):F1} t={v.Distance:F1}/{junctions[v.From].Point.DistanceTo(junctions[v.To].Point):F1} putar={v.Putar:F1} lat={v.Tuju?.Lat:F2} v={v.Speed:F2} setir={v.Setir:F2} mundur={v.Mundur:F1} jeda={v.LamaHindar:F0} hadap={Mathf.AngleDifference(Atan2(junctions[v.To].Point.X-junctions[v.From].Point.X,junctions[v.To].Point.Y-junctions[v.From].Point.Y),v.Heading):F2} dari={v.Dari} waktu={v.Waktu:F1} F={v.F} a={junctions[v.From].Point} b={junctions[v.To].Point}";}
                 }
             }
         }
