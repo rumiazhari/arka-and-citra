@@ -23,7 +23,7 @@ public partial class PainterlyBenchmark
             const float dt=1/30f;int total=(int)(menit*60/dt),maksRumah=0;var laku=new HashSet<string>();float tungguBuka=0;
             for(int n=0;n<total;n++){
                 // Stroll thirty seconds, stand and look for sixty.
-                bool jalan=n/30%90<30&&n>900;
+                bool jalan=n/30%90<30&&n>900;var tadi=feet; 
                 if(jalan){s+=1.5f*dt;while(s>=junctions[dari].Point.DistanceTo(junctions[ke].Point)){s-=junctions[dari].Point.DistanceTo(junctions[ke].Point);var next=junctions[ke].Next.Where(j=>j!=dari&&LebarRuas(ke,j)>1.2f).ToArray();int l=dari;dari=ke;ke=next.Length==0?l:next[acak.Next(next.Length)];}
                     feet=junctions[dari].Point.MoveToward(junctions[ke].Point,s);StreamKota();var u=junctions[dari].Point.DirectionTo(junctions[ke].Point);lookYaw=Atan2(-u.X,-u.Y);}
                 else if(hunian.Where(x=>x.H.Buka>.5f).MinBy(x=>x.H.Door.DistanceTo(feet)) is {} dekat){var u=feet.DirectionTo(dekat.H.Door);lookYaw=Mathf.LerpAngle(lookYaw,Atan2(-u.X,-u.Y),.03f);}
@@ -40,13 +40,15 @@ public partial class PainterlyBenchmark
                         if(!Geometry2D.IsPointInPolygon(w.At,u.H.V))Salah("di luar dinding",$"{u.H.Key} {w.Laku} tahap {w.Tahap} {w.At-u.H.Door}");
                         if(w.Tahap==0){laku.Add(w.Laku);if(w.Laku!="wc"&&w.Alas is {} a&&a.Local(w.Di).Abs() is var q&&(q.X>a.W/2+.75f||q.Y>a.L/2+.75f))Salah("jauh dari perabot",$"{w.Laku} {a.Kind} {q}");}}
                     if(u.H.Use==0&&p.Warga.Count!=u.H.People)Salah("jumlah keluarga",$"{u.H.Key} {p.Warga.Count}/{u.H.People}");}
-                if(n>30)foreach(var (f,a) in kini){
+                // The first stroll starts at the nearest corner: that one jump is the watcher's own.
+                bool pindah=feet.DistanceTo(tadi)>.5f;
+                if(n>30&&!pindah)foreach(var (f,a) in kini){
                     var at=new Vector2(a.P.X,a.P.Z);
                     if(!lalu.TryGetValue(f,out var b)||!b.Ada){if(a.Ada&&!a.Dalam&&!b.Dalam&&Tampak(at))Salah("muncul",$"{a.Siapa} jarak {at.DistanceTo(feet):F1} t={n*dt:F0}");continue;}
                     if(!a.Ada){if(!a.Dalam&&!b.Dalam&&Tampak(at))Salah("hilang",$"{b.Siapa}->{a.Siapa} jarak {at.DistanceTo(feet):F1} t={n*dt:F0}");continue;}
                     if(new Vector2(a.P.X-b.P.X,a.P.Z-b.P.Z).Length()>(a.Siapa.StartsWith("awak")?.75f:.45f)&&Tampak(at)&&Tampak(new(b.P.X,b.P.Z)))Salah("melompat",$"{b.Siapa}->{a.Siapa} {a.P.DistanceTo(b.P):F2} m jarak {at.DistanceTo(feet):F1} t={n*dt:F0}");
                 }
-                if(n>30)foreach(var (f,b) in lalu)if(b.Ada&&!b.Dalam&&!kini.ContainsKey(f)&&Tampak(new(b.P.X,b.P.Z)))Salah("hilang",$"{b.Siapa} (dilepas) jarak {new Vector2(b.P.X,b.P.Z).DistanceTo(feet):F1} t={n*dt:F0}");
+                if(n>30&&!pindah)foreach(var (f,b) in lalu)if(b.Ada&&!b.Dalam&&!kini.ContainsKey(f)&&Tampak(new(b.P.X,b.P.Z)))Salah("hilang",$"{b.Siapa} (dilepas) jarak {new Vector2(b.P.X,b.P.Z).DistanceTo(feet):F1} t={n*dt:F0}");
                 (lalu,kini)=(kini,lalu);
             }
             int terdaftar=parcels.Where(h=>h.Use==0).Sum(h=>h.People),luar=0;foreach(var h in parcels)if(h.Use==0&&h.People>0){var k=DnKeluarga(h);if(k.Count!=h.People)Salah("daftar",$"{h.Key}");DnPergi(h,k);luar+=k.Count(p=>p.Laku=="keluar");}
